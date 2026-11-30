@@ -921,6 +921,9 @@ That file is too large to be a font. Nothing was changed.	Ese archivo es demasia
 That isn't a font file Android can use. Nothing was changed.	Ese no es un archivo de fuente que Android pueda usar. No se cambió nada.
 Custom font	Fuente personalizada
 Shows Pinterest's text in the font file you pick below. Icons keep their own font. Restart Pinterest to see the change.	Muestra el texto de Pinterest con el archivo de fuente que elijas abajo. Los iconos conservan su propia fuente. Reinicia Pinterest para ver el cambio.
+# context: a Pin page switch under Hide Remix button on pins. Pinterest's own chip on the picture of a pin made in its Shuffles app reads Made with Shuffles (Pinterest string shuffles_closeup_made_with_shuffles); use that language's label for it.
+Hide Made with Shuffles	Ocultar Hecho con Shuffles
+Takes the Made with Shuffles label off the picture of a pin made in Pinterest's Shuffles app. The change shows on the next pin you open.	Quita la etiqueta Hecho con Shuffles de la imagen de un pin creado en la app Shuffles de Pinterest. El cambio se ve en el siguiente pin que abras.
 # context: an Interface switch under Hide pin title and description. It takes the title off every pin in the grids (Home, search results, boards, related pins), not the pin page.
 Hide titles under grid pins	Ocultar títulos bajo los pines de la cuadrícula
 Takes the title off the pins in Home, search, boards and related pins, with no space left behind. The change shows the next time a list loads.	Quita el título de los pines en Inicio, la búsqueda, los tableros y los pines relacionados, sin dejar hueco. El cambio se ve la próxima vez que cargue una lista.

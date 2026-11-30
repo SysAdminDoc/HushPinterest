@@ -655,6 +655,11 @@ public final class HushPinterestPreferenceFragment extends AbstractPreferenceFra
                         L10n.t("Hides the Remix button on a pin you open. The change shows on the next pin you open.")),
                         SettingsIcons.BLOCK));
             }
+            if (build.contains(PatchFamily.HIDE_CLOSEUP_BUTTONS) && PatchFamily.Capability.CLOSEUP_SHUFFLES.installed()) {
+                ui.addPreference(mark(toggle(context, Settings.HIDE_CLOSEUP_SHUFFLES, L10n.t("Hide Made with Shuffles"),
+                        L10n.t("Takes the Made with Shuffles label off the picture of a pin made in Pinterest's "
+                            + "Shuffles app. The change shows on the next pin you open.")), SettingsIcons.BLOCK));
+            }
             if (build.contains(PatchFamily.HIDE_CLOSEUP_BUTTONS) && PatchFamily.Capability.CLOSEUP_VISIT_SITE.installed()) {
                 ui.addPreference(mark(toggle(context, Settings.HIDE_CLOSEUP_VISIT_SITE, L10n.t("Hide Visit site button on pins"),
                         L10n.t("Hides the Visit site button under a pin that links to a website. The change shows on "

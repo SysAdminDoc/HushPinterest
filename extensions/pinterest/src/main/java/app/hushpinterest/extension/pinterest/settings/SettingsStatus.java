@@ -122,6 +122,7 @@ public final class SettingsStatus {
     public static boolean closeupSearchLabel() { return false; }
     public static boolean closeupActionBar() { return false; }
     public static boolean closeupRemix() { return false; }
+    public static boolean closeupShuffles() { return false; }
     public static boolean closeupVisitSite() { return false; }
     public static boolean closeupSaveButton() { return false; }
     public static boolean hidePinMenuItems() { return false; }
