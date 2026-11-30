@@ -556,6 +556,7 @@ public class SettingsBackupPreference extends Preference implements ImmediateAct
             case "hushpinterest_show_posted_date": return L10n.t("Show posted date");
             case "hushpinterest_hide_suggested_boards": return L10n.t("Hide suggested boards");
             case "hushpinterest_expand_board_list": return L10n.t("Expand board list");
+            case "hushpinterest_save_right_away": return L10n.t("Save right away");
             case "hushpinterest_board_order_when_saving": return L10n.t("Board order when saving");
             case "hushpinterest_no_pin_video_autoplay": return L10n.t("Don't autoplay pin videos");
             case "hushpinterest_start_pin_videos_muted": return L10n.t("Start pin videos muted");

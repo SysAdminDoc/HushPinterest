@@ -727,6 +727,12 @@ Hide suggested boards	Vorgeschlagene Pinnwände ausblenden
 When you save a pin, hides the board Pinterest suggests under your own boards. Your own boards stay. The change shows the next time you save a pin.	Blendet beim Speichern eines Pins die Pinnwand aus, die Pinterest unter deinen eigenen Pinnwänden vorschlägt. Deine eigenen Pinnwände bleiben. Die Änderung zeigt sich, wenn du das nächste Mal einen Pin speicherst.
 Expand board list	Pinnwandliste ganz öffnen
 Opens the sheet that lists your boards all the way up when you save a pin, so more boards show without dragging it. The change shows the next time you save a pin.	Öffnet das Fenster mit deinen Pinnwänden beim Speichern eines Pins ganz, damit mehr Pinnwände zu sehen sind, ohne es hochzuziehen. Die Änderung zeigt sich, wenn du das nächste Mal einen Pin speicherst.
+Board list height	Höhe der Pinnwandliste
+%s. How far Expand board list opens the sheet when you save a pin. Fit your boards stops under your last board, or at the top of the screen when they don't all fit.	%s. Wie weit Pinnwandliste ganz öffnen das Fenster öffnet, wenn du einen Pin merkst. Passend zu deinen Pinnwänden endet unter deiner letzten Pinnwand oder am oberen Bildschirmrand, wenn nicht alle hineinpassen.
+Fit your boards	Passend zu deinen Pinnwänden
+Full screen	Ganzer Bildschirm
+Save right away	Sofort merken
+When you save from a pin you opened, Pinterest waits a moment after you tap a board before it saves. With this on, it saves and closes the sheet at once. A save that fails still tells you.	Wenn du aus einem geöffneten Pin merkst, wartet Pinterest nach dem Tippen auf eine Pinnwand kurz, bevor es merkt. Ist das an, merkt es sofort und schließt das Fenster gleich. Schlägt das Merken fehl, siehst du es trotzdem.
 Install microG-RE to use Google sign-in.	Installiere microG-RE für die Google-Anmeldung.
 Turn on microG-RE to use Google sign-in.	Aktiviere microG-RE für die Google-Anmeldung.
 microG-RE didn't answer. Open it, then try again.	microG-RE antwortet nicht. Öffne es und versuche es erneut.

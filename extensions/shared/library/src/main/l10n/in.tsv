@@ -727,6 +727,12 @@ Hide suggested boards	Sembunyikan papan saran
 When you save a pin, hides the board Pinterest suggests under your own boards. Your own boards stay. The change shows the next time you save a pin.	Saat menyimpan pin, menyembunyikan papan yang disarankan Pinterest di bawah papan Anda sendiri. Papan Anda tetap ada. Perubahan terlihat saat Anda menyimpan pin berikutnya.
 Expand board list	Buka penuh daftar papan
 Opens the sheet that lists your boards all the way up when you save a pin, so more boards show without dragging it. The change shows the next time you save a pin.	Membuka penuh lembar berisi papan Anda saat menyimpan pin, sehingga lebih banyak papan terlihat tanpa perlu menariknya. Perubahan terlihat saat Anda menyimpan pin berikutnya.
+Board list height	Tinggi daftar papan
+%s. How far Expand board list opens the sheet when you save a pin. Fit your boards stops under your last board, or at the top of the screen when they don't all fit.	%s. Seberapa jauh Buka penuh daftar papan membuka lembar saat kamu menyimpan pin. Pas dengan papanmu berhenti di bawah papan terakhirmu, atau di atas layar jika tidak semuanya muat.
+Fit your boards	Pas dengan papanmu
+Full screen	Layar penuh
+Save right away	Langsung simpan
+When you save from a pin you opened, Pinterest waits a moment after you tap a board before it saves. With this on, it saves and closes the sheet at once. A save that fails still tells you.	Saat kamu menyimpan dari pin yang dibuka, Pinterest menunggu sebentar setelah kamu mengetuk papan sebelum menyimpan. Jika ini aktif, pin langsung disimpan dan lembar langsung ditutup. Jika gagal, kamu tetap diberi tahu.
 Install microG-RE to use Google sign-in.	Instal microG-RE untuk masuk dengan Google.
 Turn on microG-RE to use Google sign-in.	Aktifkan microG-RE untuk masuk dengan Google.
 microG-RE didn't answer. Open it, then try again.	microG-RE tidak merespons. Buka lalu coba lagi.

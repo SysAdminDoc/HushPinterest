@@ -155,6 +155,7 @@
         "extensions/pinterest/src/main/java/app/hushpinterest/extension/pinterest/settings/SaveButtonColorPreference.java",
         "extensions/pinterest/src/main/java/app/hushpinterest/extension/pinterest/settings/PinMenuRowsPreference.java",
         "extensions/pinterest/src/main/java/app/hushpinterest/extension/pinterest/settings/BoardTabPositionPreference.java",
+        "extensions/pinterest/src/main/java/app/hushpinterest/extension/pinterest/settings/BoardSheetSizePreference.java",
         "extensions/pinterest/src/main/java/app/hushpinterest/extension/pinterest/settings/SaveSoundPreference.java",
         "extensions/pinterest/src/main/java/app/hushpinterest/extension/pinterest/settings/FontFilePreference.java",
         "extensions/pinterest/src/main/java/app/hushpinterest/extension/pinterest/settings/SeenPinsForPreference.java",

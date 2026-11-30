@@ -475,18 +475,70 @@ public final class UiHooks {
         cells.add(board);
     }
 
+    /** Whether the last suggested names to go into the list Save to sheet were taken out. */
+    private static volatile boolean suggestedNamesHidden;
+
+    /**
+     * The list Save to sheet's suggested board names (#32), right before they go in under your
+     * boards and Profile. With the switch on they're taken out, so the list ends with your boards.
+     * Off, paused, or a list that can't be changed, they go in as they were.
+     */
+    @SuppressWarnings("rawtypes")
+    public static void suggestedBoardNames(List names) {
+        suggestedNamesHidden = false;
+        if (names == null || !enabled(FamilyNames.HIDE_SUGGESTED_BOARDS, Settings.HIDE_SUGGESTED_BOARDS)) return;
+        try {
+            boolean had = !names.isEmpty();
+            names.clear();
+            suggestedNamesHidden = true;
+            if (had) HookStatus.counted(FamilyNames.HIDE_SUGGESTED_BOARDS, "suggested board names hidden");
+        } catch (RuntimeException failure) {
+            HookStatus.threw(FamilyNames.HIDE_SUGGESTED_BOARDS, "suggested board names", failure);
+        }
+    }
+
+    /**
+     * How many suggested names the list Save to sheet notes it holds, right after they went in. It's
+     * none once {@link #suggestedBoardNames} took them out, so no row is laid out as one; otherwise
+     * it's Pinterest's count.
+     */
+    public static int suggestedBoardNameCount(int count) {
+        if (count <= 0 || !suggestedNamesHidden) return count;
+        return enabled(FamilyNames.HIDE_SUGGESTED_BOARDS, Settings.HIDE_SUGGESTED_BOARDS) ? 0 : count;
+    }
+
     /** All the way up, in the percent of the screen the Save to sheet opens at. */
     static final int FULL_SHEET = 100;
 
     /**
-     * The Save to sheet's opening height, in percent of the screen. Pinterest opens it part way up
-     * for anything under 100. While the switch is on it opens all the way, and otherwise, or paused,
-     * at the height Pinterest gave.
+     * The grid Save to sheet's opening height, in percent of the screen. Pinterest opens it part way
+     * up for anything under 100. While the switch is on with Full screen picked it opens all the way.
+     * Fit your boards keeps Pinterest's height, which that sheet sizes for the three boards or fewer
+     * it shows. Off or paused, it opens at the height Pinterest gave.
      */
     public static int saveSheetHeight(int percent) {
         if (!enabled(FamilyNames.EXPAND_BOARD_LIST, Settings.EXPAND_BOARD_LIST) || percent >= FULL_SHEET) return percent;
+        if (BoardSheet.FIT.equals(BoardSheet.size())) return percent;
         HookStatus.counted(FamilyNames.EXPAND_BOARD_LIST, "sheet opened all the way");
         return FULL_SHEET;
+    }
+
+    /**
+     * The state the list Save to sheet (#33), the one people with more than three boards get, is
+     * about to open in, with the fragment showing it. Pinterest opens it part way up. While the
+     * switch is on it opens all the way, sized by {@link BoardSheet}. Other states, or off or
+     * paused, go through as they were.
+     */
+    public static int boardSheetState(Object fragment, int state) {
+        if (state != BoardSheet.COLLAPSED && state != BoardSheet.EXPANDED) return state;
+        if (!enabled(FamilyNames.EXPAND_BOARD_LIST, Settings.EXPAND_BOARD_LIST)) return state;
+        try {
+            BoardSheet.open(fragment, BoardSheet.size());
+        } catch (RuntimeException failure) {
+            HookStatus.threw(FamilyNames.EXPAND_BOARD_LIST, "list sheet size", failure);
+        }
+        if (state == BoardSheet.COLLAPSED) HookStatus.counted(FamilyNames.EXPAND_BOARD_LIST, "list sheet opened all the way");
+        return BoardSheet.EXPANDED;
     }
 
     /** The board order keys Pinterest's API takes, as the profile's sort options name them (14.45.0). */
@@ -524,6 +576,19 @@ public final class UiHooks {
         if (wanted.equals(sort)) return sort;
         HookStatus.counted(FamilyNames.BOARD_ORDER_WHEN_SAVING, "boards listed in the profile's order");
         return wanted;
+    }
+
+    /**
+     * #48, Save right away. The pause in milliseconds Pinterest waits after you tap a board on the
+     * list Save to sheet opened from a pin, before it sends the save. Nothing waits on the server
+     * then: it's a fixed pause so the board's row can show its tap. The sheet closes and the save
+     * starts as soon as it's over, and a save that fails still says so. While the switch is on there's
+     * no pause; off or paused, Pinterest's.
+     */
+    public static long boardSavePause(long pause) {
+        if (pause <= 0 || !enabled(FamilyNames.EXPAND_BOARD_LIST, Settings.SAVE_RIGHT_AWAY)) return pause;
+        HookStatus.counted(FamilyNames.EXPAND_BOARD_LIST, "save sent without the pause");
+        return 0;
     }
 
     /**

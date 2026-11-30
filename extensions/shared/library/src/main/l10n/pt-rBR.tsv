@@ -724,6 +724,12 @@ Hide suggested boards	Ocultar pastas sugeridas
 When you save a pin, hides the board Pinterest suggests under your own boards. Your own boards stay. The change shows the next time you save a pin.	Quando você salva um pin, oculta a pasta que o Pinterest sugere abaixo das suas pastas. As suas pastas continuam. A mudança aparece na próxima vez que você salvar um pin.
 Expand board list	Abrir toda a lista de pastas
 Opens the sheet that lists your boards all the way up when you save a pin, so more boards show without dragging it. The change shows the next time you save a pin.	Abre por completo a tela com as suas pastas quando você salva um pin, para mostrar mais pastas sem precisar arrastar. A mudança aparece na próxima vez que você salvar um pin.
+Board list height	Altura da lista de pastas
+%s. How far Expand board list opens the sheet when you save a pin. Fit your boards stops under your last board, or at the top of the screen when they don't all fit.	%s. Até onde Abrir toda a lista de pastas abre a janela quando você salva um pin. Ajustar às suas pastas para logo abaixo da sua última pasta, ou no topo da tela quando nem todas cabem.
+Fit your boards	Ajustar às suas pastas
+Full screen	Tela cheia
+Save right away	Salvar na hora
+When you save from a pin you opened, Pinterest waits a moment after you tap a board before it saves. With this on, it saves and closes the sheet at once. A save that fails still tells you.	Quando você salva de um pin aberto, o Pinterest espera um momento depois que você toca numa pasta antes de salvar. Com isto ativado, ele salva e fecha a janela na hora. Se o salvamento falhar, você ainda fica sabendo.
 Install microG-RE to use Google sign-in.	Instale o microG-RE para entrar com o Google.
 Turn on microG-RE to use Google sign-in.	Ative o microG-RE para entrar com o Google.
 microG-RE didn't answer. Open it, then try again.	O microG-RE não respondeu. Abra-o e tente de novo.

@@ -727,6 +727,12 @@ Hide suggested boards	Önerilen panoları gizle
 When you save a pin, hides the board Pinterest suggests under your own boards. Your own boards stay. The change shows the next time you save a pin.	Bir pini kaydederken Pinterest'in kendi panolarının altında önerdiği panoyu gizler. Kendi panoların kalır. Değişiklik bir sonraki pin kaydedişinde görünür.
 Expand board list	Pano listesini tam aç
 Opens the sheet that lists your boards all the way up when you save a pin, so more boards show without dragging it. The change shows the next time you save a pin.	Bir pini kaydederken panolarını listeleyen sayfayı sonuna kadar açar, böylece sürüklemeden daha fazla pano görünür. Değişiklik bir sonraki pin kaydedişinde görünür.
+Board list height	Pano listesi yüksekliği
+%s. How far Expand board list opens the sheet when you save a pin. Fit your boards stops under your last board, or at the top of the screen when they don't all fit.	%s. Pano listesini tam aç, bir pini kaydettiğinde sayfanın ne kadar açılacağını belirler. Panolarına sığdır son panonun altında durur, hepsi sığmazsa ekranın üstüne kadar açılır.
+Fit your boards	Panolarına sığdır
+Full screen	Tam ekran
+Save right away	Hemen kaydet
+When you save from a pin you opened, Pinterest waits a moment after you tap a board before it saves. With this on, it saves and closes the sheet at once. A save that fails still tells you.	Açtığın bir pinden kaydederken Pinterest, bir panoya dokunduktan sonra kaydetmeden önce kısa bir süre bekler. Bu açıkken hemen kaydeder ve sayfayı kapatır. Kaydetme başarısız olursa yine haber verir.
 Install microG-RE to use Google sign-in.	Google ile giriş için microG-RE'yi yükle.
 Turn on microG-RE to use Google sign-in.	Google ile giriş için microG-RE'yi aç.
 microG-RE didn't answer. Open it, then try again.	microG-RE yanıt vermedi. Açıp tekrar dene.

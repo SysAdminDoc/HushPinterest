@@ -349,6 +349,9 @@ public class Settings extends BaseSettings {
             new BooleanSetting("hushpinterest_hide_suggested_boards", FALSE);
     public static final BooleanSetting EXPAND_BOARD_LIST =
             new BooleanSetting("hushpinterest_expand_board_list", FALSE);
+    /** #48: a board tapped on the Save to sheet gets the pin without Pinterest's short pause first. */
+    public static final BooleanSetting SAVE_RIGHT_AWAY =
+            new BooleanSetting("hushpinterest_save_right_away", FALSE);
     /** #48: the Save to sheet lists your boards in your profile's order instead of A to Z. */
     public static final BooleanSetting BOARD_ORDER_WHEN_SAVING =
             new BooleanSetting("hushpinterest_board_order_when_saving", FALSE);

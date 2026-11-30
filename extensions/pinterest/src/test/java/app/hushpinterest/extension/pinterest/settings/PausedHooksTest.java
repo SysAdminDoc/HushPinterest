@@ -681,12 +681,18 @@ public class PausedHooksTest {
             return !sizes.isEmpty();
         }));
         probes.put(Settings.SHOW_POSTED_DATE, Collections.singletonList(PausedHooksTest::addsPostedDate));
-        probes.put(Settings.HIDE_SUGGESTED_BOARDS, Collections.singletonList(() -> {
+        probes.put(Settings.HIDE_SUGGESTED_BOARDS, Arrays.asList(() -> {
             List<Object> cells = new ArrayList<>();
             UiHooks.suggestedBoard(cells, "suggested board");
             return cells.isEmpty();
+        }, () -> {
+            List<Object> names = new ArrayList<>(Collections.singletonList("suggested name"));
+            UiHooks.suggestedBoardNames(names);
+            return names.isEmpty() || UiHooks.suggestedBoardNameCount(1) != 1;
         }));
-        probes.put(Settings.EXPAND_BOARD_LIST, Collections.singletonList(() -> UiHooks.saveSheetHeight(73) != 73));
+        probes.put(Settings.EXPAND_BOARD_LIST, Arrays.asList(() -> UiHooks.saveSheetHeight(73) != 73,
+                () -> UiHooks.boardSheetState(null, 4) != 4));
+        probes.put(Settings.SAVE_RIGHT_AWAY, Collections.singletonList(() -> UiHooks.boardSavePause(800L) != 800L));
         probes.put(Settings.BOARD_ORDER_WHEN_SAVING, Collections.singletonList(() -> {
             UiHooks.profileBoardSort("custom");
             return !"alphabetical".equals(UiHooks.boardPickerSort("alphabetical"));

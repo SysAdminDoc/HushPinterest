@@ -191,6 +191,7 @@ public final class SettingsStatus {
     public static boolean suggestedBoards() { return false; }
     public static boolean expandBoardList() { return false; }
     public static boolean boardListHeight() { return false; }
+    public static boolean boardSavePause() { return false; }
     public static boolean boardOrderWhenSaving() { return false; }
     public static boolean boardPickerSort() { return false; }
     public static boolean pinVideoPlayback() { return false; }

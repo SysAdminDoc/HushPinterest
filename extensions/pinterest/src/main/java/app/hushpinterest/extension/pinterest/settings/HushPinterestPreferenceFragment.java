@@ -877,6 +877,16 @@ public final class HushPinterestPreferenceFragment extends AbstractPreferenceFra
                     L10n.t("Expand board list"),
                     L10n.t("Opens the sheet that lists your boards all the way up when you save a pin, so more boards "
                         + "show without dragging it. The change shows the next time you save a pin."), SettingsIcons.FEED);
+            if (build.contains(PatchFamily.EXPAND_BOARD_LIST)) {
+                ui.addPreference(mark(new BoardSheetSizePreference(context), SettingsIcons.FEED));
+            }
+            // Its own hook, on the pause after a board tap: no row where that wasn't found.
+            if (build.contains(PatchFamily.EXPAND_BOARD_LIST) && PatchFamily.Capability.BOARD_SAVE_PAUSE.installed()) {
+                ui.addPreference(mark(toggle(context, Settings.SAVE_RIGHT_AWAY, L10n.t("Save right away"),
+                        L10n.t("When you save from a pin you opened, Pinterest waits a moment after you tap a board "
+                            + "before it saves. With this on, it saves and closes the sheet at once. A save that "
+                            + "fails still tells you.")), SettingsIcons.FEED));
+            }
             patchToggle(ui, context, build, PatchFamily.BOARD_ORDER_WHEN_SAVING, Settings.BOARD_ORDER_WHEN_SAVING,
                     L10n.t("Board order when saving"),
                     L10n.t("Lists your boards in the Save to sheet in the order your profile shows them, a custom order "

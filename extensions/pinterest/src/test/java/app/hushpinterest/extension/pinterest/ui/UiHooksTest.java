@@ -93,7 +93,7 @@ public class UiHooksTest {
             Settings.HIDE_COMMENTS, Settings.HIDE_SUGGESTED_REPLIES, Settings.HIDE_COMMENT_PREVIEWS,
             Settings.HIDE_TOPIC_SUGGESTIONS, Settings.HIDE_INBOX_UPDATES, Settings.QUIET_EMAIL_REMINDER,
             Settings.HIDE_SURVEY_PROMPTS, Settings.HIDE_POPUP_BANNERS, Settings.HIDE_OFFLINE_BANNER, Settings.HIDE_RELATED_PINS, Settings.HIDE_CREATOR_NAME, Settings.HIDE_HIGHLIGHT_RING, Settings.LET_SCREEN_SLEEP, Settings.HIDE_VISUAL_SEARCH_THUMBNAILS, Settings.CUSTOM_SAVE_SOUND, Settings.HIDE_BOARD_TAB_BUTTON, Settings.HIDE_BOARD_TAB_SUBTITLE, Settings.BOARD_TAB_COVERS, Settings.HIDE_SAVE_TOASTS, Settings.HIDE_DOWNLOAD_TOASTS, Settings.ORIGINAL_IMAGES, Settings.SHOW_POSTED_DATE,
-            Settings.HIDE_SUGGESTED_BOARDS, Settings.EXPAND_BOARD_LIST,
+            Settings.HIDE_SUGGESTED_BOARDS, Settings.EXPAND_BOARD_LIST, Settings.SAVE_RIGHT_AWAY,
             Settings.SWIPE_TO_CLOSE_PINS, Settings.FULL_SIZE_PROFILE_PHOTOS,
             Settings.BEST_VIDEO_QUALITY, Settings.BOARD_ORDER_WHEN_SAVING,
             Settings.NO_PIN_VIDEO_AUTOPLAY, Settings.START_PIN_VIDEOS_MUTED,
@@ -105,6 +105,7 @@ public class UiHooksTest {
         for (BooleanSetting setting : switches()) setting.resetToDefault();
         SaveSound.PICKED.resetToDefault();
         SaveSound.NAME.resetToDefault();
+        BoardSheet.SIZE.resetToDefault();
         HookStatus.clear();
     }
 
@@ -183,6 +184,27 @@ public class UiHooksTest {
         assertEquals("paused, the sheet keeps it", Arrays.asList("your board", "suggested"), cells);
     }
 
+    @Test public void theListSheetsSuggestedNamesGoOnlyWhileItsSwitchIsOn() {
+        List<Object> names = new ArrayList<>(Arrays.asList("Recipes", "Travel"));
+        UiHooks.suggestedBoardNames(names);
+        assertEquals("off by default, the names stay", 2, names.size());
+        assertEquals(2, UiHooks.suggestedBoardNameCount(2));
+        Settings.HIDE_SUGGESTED_BOARDS.save(true);
+        UiHooks.suggestedBoardNames(names);
+        assertTrue(names.isEmpty());
+        assertEquals("no row is laid out as a suggestion", 0, UiHooks.suggestedBoardNameCount(2));
+        assertEquals(0, UiHooks.suggestedBoardNameCount(0));
+        String report = String.join("\n", HookStatus.report());
+        assertTrue(report, report.contains("suggested board names hidden"));
+        UiHooks.suggestedBoardNames(Collections.unmodifiableList(new ArrayList<Object>(Collections.singletonList("Recipes"))));
+        assertEquals("names that can't be taken out keep their count", 1, UiHooks.suggestedBoardNameCount(1));
+        PauseForTests.pause(HushPinterestPause.Reason.SWITCH);
+        names = new ArrayList<>(Collections.singletonList("Recipes"));
+        UiHooks.suggestedBoardNames(names);
+        assertEquals("paused, the names stay", 1, names.size());
+        assertEquals(1, UiHooks.suggestedBoardNameCount(1));
+    }
+
     @Test public void theSaveSheetOpensAllTheWayOnlyWhileItsSwitchIsOn() {
         assertEquals("off by default, Pinterest's height", 73, UiHooks.saveSheetHeight(73));
         Settings.EXPAND_BOARD_LIST.save(true);
@@ -190,6 +212,9 @@ public class UiHooksTest {
         assertEquals("all the way already stays as it is", 100, UiHooks.saveSheetHeight(100));
         String report = String.join("\n", HookStatus.report());
         assertTrue(report, report.contains("sheet opened all the way"));
+        BoardSheet.SIZE.save(BoardSheet.FIT);
+        assertEquals("Fit your boards keeps the grid's own height", 73, UiHooks.saveSheetHeight(73));
+        BoardSheet.SIZE.save(BoardSheet.FULL);
         PauseForTests.pause(HushPinterestPause.Reason.SWITCH);
         assertEquals("paused, Pinterest's height", 73, UiHooks.saveSheetHeight(73));
     }
@@ -462,6 +487,22 @@ public class UiHooksTest {
         assertNull("a file that won't open leaves Pinterest's chime", UiHooks.pickedSaveSound(app));
         report = String.join("\n", HookStatus.report());
         assertTrue(report, report.contains("picked sound didn't open, Pinterest's played"));
+    }
+
+
+    @Test public void aBoardTapSavesWithoutPinterestsPauseOnlyWhileSaveRightAwayIsOn() {
+        assertEquals("off by default, Pinterest's pause", 800L, UiHooks.boardSavePause(800L));
+        Settings.EXPAND_BOARD_LIST.save(true);
+        assertEquals("Expand board list alone keeps the pause", 800L, UiHooks.boardSavePause(800L));
+        Settings.SAVE_RIGHT_AWAY.save(true);
+        assertEquals(0L, UiHooks.boardSavePause(800L));
+        assertEquals("no pause stays none", 0L, UiHooks.boardSavePause(0L));
+        String report = String.join("\n", HookStatus.report());
+        assertTrue(report, report.contains("save sent without the pause"));
+        Settings.EXPAND_BOARD_LIST.save(false);
+        assertEquals("its own switch, apart from Expand board list", 0L, UiHooks.boardSavePause(800L));
+        PauseForTests.pause(HushPinterestPause.Reason.SWITCH);
+        assertEquals("paused, Pinterest's pause", 800L, UiHooks.boardSavePause(800L));
     }
 
     @Test public void theCreatorNameGoesAndTheAvatarAndItsRowStayOnlyWhileTheSwitchIsOn() {
