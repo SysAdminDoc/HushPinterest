@@ -750,7 +750,8 @@ public class HushPinterestPreferenceFragmentTest {
                 assertNotNull(row);
                 assertEquals(titles[n], String.valueOf(row.getTitle()));
                 assertFalse(titles[n] + " starts off", row.isChecked());
-                assertEquals(indexOfKey(rows, Settings.LONG_PRESS_DOWNLOAD.key) + 2 + n, indexOfKey(rows, longPressHides()[n].key));
+                // After Long-press view, Arrows in View and Keep the long-press menu open.
+                assertEquals(indexOfKey(rows, Settings.LONG_PRESS_DOWNLOAD.key) + 4 + n, indexOfKey(rows, longPressHides()[n].key));
             }
         }
     }
@@ -765,6 +766,7 @@ public class HushPinterestPreferenceFragmentTest {
         try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
             HushPinterestPreferenceFragment page = pageOf(controller);
             assertNull(page.findPreference(Settings.LONG_PRESS_VIEW.key));
+            assertNull("its arrows go with it", page.findPreference(Settings.VIEWER_ARROWS.key));
             assertNotNull(page.findPreference(Settings.LONG_PRESS_HIDE_SAVE.key));
         }
         PatchFamily.capabilitiesForTests = EnumSet.allOf(PatchFamily.Capability.class);
@@ -777,6 +779,61 @@ public class HushPinterestPreferenceFragmentTest {
             assertEquals("Long-press view", String.valueOf(row.getTitle()));
             assertFalse("Long-press view starts off", row.isChecked());
             assertEquals(indexOfKey(rows, Settings.LONG_PRESS_DOWNLOAD.key) + 1, indexOfKey(rows, Settings.LONG_PRESS_VIEW.key));
+            SwitchPreference arrows = (SwitchPreference) page.findPreference(Settings.VIEWER_ARROWS.key);
+            assertNotNull(arrows);
+            assertEquals("Arrows in View", String.valueOf(arrows.getTitle()));
+            assertFalse("the viewer's arrows start off (#48)", arrows.isChecked());
+            assertEquals(indexOfKey(rows, Settings.LONG_PRESS_VIEW.key) + 1, indexOfKey(rows, Settings.VIEWER_ARROWS.key));
+        }
+    }
+
+    /** Keep the long-press menu open (#48) sits under Arrows in View, starts off, and shows only where its hook went in. */
+    @Test
+    public void keepTheLongPressMenuOpenShowsOnlyWhereItsHookWentIn() {
+        PatchFamily.inBuildForTests = EnumSet.allOf(PatchFamily.class);
+        Set<PatchFamily.Capability> withoutIt = EnumSet.allOf(PatchFamily.Capability.class);
+        withoutIt.remove(PatchFamily.Capability.LONG_PRESS_STAYS);
+        PatchFamily.capabilitiesForTests = withoutIt;
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            HushPinterestPreferenceFragment page = pageOf(controller);
+            assertNull(page.findPreference(Settings.LONG_PRESS_STAYS.key));
+            assertNotNull(page.findPreference(Settings.LONG_PRESS_VIEW.key));
+        }
+        PatchFamily.capabilitiesForTests = EnumSet.allOf(PatchFamily.Capability.class);
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            HushPinterestPreferenceFragment page = pageOf(controller);
+            List<Preference> rows = new ArrayList<>();
+            collect(page.getPreferenceScreen(), rows);
+            SwitchPreference row = (SwitchPreference) page.findPreference(Settings.LONG_PRESS_STAYS.key);
+            assertNotNull(row);
+            assertEquals("Keep the long-press menu open", String.valueOf(row.getTitle()));
+            assertFalse("it starts off", row.isChecked());
+            assertEquals(indexOfKey(rows, Settings.VIEWER_ARROWS.key) + 1, indexOfKey(rows, Settings.LONG_PRESS_STAYS.key));
+        }
+    }
+
+    /** Arrows on pin pages (#48) sits under Swipe down to close pins, starts off, and shows only where its hook went in. */
+    @Test
+    public void arrowsOnPinPagesShowOnlyWhereTheirHookWentIn() {
+        PatchFamily.inBuildForTests = EnumSet.allOf(PatchFamily.class);
+        Set<PatchFamily.Capability> withoutIt = EnumSet.allOf(PatchFamily.Capability.class);
+        withoutIt.remove(PatchFamily.Capability.PIN_PAGE_ARROWS);
+        PatchFamily.capabilitiesForTests = withoutIt;
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            HushPinterestPreferenceFragment page = pageOf(controller);
+            assertNull(page.findPreference(Settings.PIN_PAGE_ARROWS.key));
+            assertNotNull("the pull-down keeps its row", page.findPreference(Settings.SWIPE_TO_CLOSE_PINS.key));
+        }
+        PatchFamily.capabilitiesForTests = EnumSet.allOf(PatchFamily.Capability.class);
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            HushPinterestPreferenceFragment page = pageOf(controller);
+            List<Preference> rows = new ArrayList<>();
+            collect(page.getPreferenceScreen(), rows);
+            SwitchPreference row = (SwitchPreference) page.findPreference(Settings.PIN_PAGE_ARROWS.key);
+            assertNotNull(row);
+            assertEquals("Arrows on pin pages", String.valueOf(row.getTitle()));
+            assertFalse("they start off", row.isChecked());
+            assertEquals(indexOfKey(rows, Settings.SWIPE_TO_CLOSE_PINS.key) + 1, indexOfKey(rows, Settings.PIN_PAGE_ARROWS.key));
         }
     }
 

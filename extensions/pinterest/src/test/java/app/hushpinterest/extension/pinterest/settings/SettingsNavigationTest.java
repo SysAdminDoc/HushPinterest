@@ -1314,7 +1314,10 @@ public class SettingsNavigationTest {
         summaryContains(Settings.LONG_PRESS_HIDE_SEND.key, "Pinterest's Send button", "long-press menu", "Sharing from the pin itself still works");
         summaryContains(Settings.LONG_PRESS_HIDE_SEND_APP.key, "straight to WhatsApp or the app you last shared with", "long-press menu", "Send still lists every app");
         summaryContains(Settings.LONG_PRESS_HIDE_SEARCH.key, "Pinterest's Search image button", "long-press menu", "The lens on a pin you open still searches");
-        summaryContains(Settings.LONG_PRESS_VIEW.key, "View to a grid pin's long-press menu", "full screen without opening the pin", "Pinch or double-tap to zoom");
+        summaryContains(Settings.LONG_PRESS_VIEW.key, "View to a grid pin's long-press menu", "full screen without opening the pin", "Pinch or double-tap to zoom",
+                "Swipe sideways for the next pin");
+        summaryContains(Settings.VIEWER_ARROWS.key, "arrow buttons", "pins before and after it in the grid", "Swiping sideways works either way");
+        summaryContains(Settings.LONG_PRESS_STAYS.key, "without choosing leaves it open", "so you can tap a button", "Tap outside it or press Back");
         summaryContains(Settings.HIDE_COMMENTS.key, "comments and comment previews under pins", "next time the screen updates", "doesn't change who can comment");
         summaryContains(Settings.HIDE_SUGGESTED_REPLIES.key, "suggested replies next to the comment box", "write and post your own comment", "next time you open comments");
         summaryContains(Settings.HIDE_COMMENT_PREVIEWS.key, "comment photos shown under a pin", "comment box and the way into all comments stay", "next time the screen updates");
@@ -1343,6 +1346,7 @@ public class SettingsNavigationTest {
         summaryContains(Settings.HIDE_PIN_DESCRIPTION.key, "title and description", "likes and comments bar stays", "posted date and image size");
         summaryContains(Settings.SHOW_IMAGE_SIZE.key, "width and height", "largest copy", "Videos show nothing");
         summaryContains(Settings.SWIPE_TO_CLOSE_PINS.key, "pulling it down", "Back and the back arrow", "next pin you open");
+        summaryContains(Settings.PIN_PAGE_ARROWS.key, "arrow buttons", "pins before and after it", "Swiping works either way", "next pin you open");
         summaryContains(Settings.FULL_SIZE_PROFILE_PHOTOS.key, "profile photo", "full size", "next profile you open");
         summaryContains(Settings.BEST_VIDEO_QUALITY.key, "largest size", "more data", "next video you open");
         summaryContains(Settings.BOARD_ORDER_WHEN_SAVING.key, "Save to sheet", "custom order", "A to Z");

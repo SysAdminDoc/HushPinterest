@@ -258,6 +258,11 @@ public final class UiHooksForTests {
         return PinPageSections.author(new CreatorModule(RuntimeEnvironment.getApplication()), 1) == 0;
     }
 
+    /** True when a pin page's pager would get its arrows. Nothing is added. */
+    public static boolean pinPageArrows() {
+        return PinPageArrows.on();
+    }
+
     /** True when a video view's ask to hold the screen on went through as off. */
     public static boolean letsScreenSleep() {
         View video = new View(RuntimeEnvironment.getApplication());

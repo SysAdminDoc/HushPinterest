@@ -480,6 +480,8 @@ public class SettingsBackupPreference extends Preference implements ImmediateAct
             case "hushpinterest_download_saved_pins": return L10n.t("Download pins you save");
             case "hushpinterest_long_press_download": return L10n.t("Long-press download");
             case "hushpinterest_long_press_view": return L10n.t("Long-press view");
+            case "hushpinterest_viewer_arrows": return L10n.t("Arrows in View");
+            case "hushpinterest_long_press_menu_stays": return L10n.t("Keep the long-press menu open");
             case "hushpinterest_long_press_hide_save": return L10n.t("Hide Save in the long-press menu");
             case "hushpinterest_long_press_hide_send": return L10n.t("Hide Send in the long-press menu");
             case "hushpinterest_long_press_hide_search": return L10n.t("Hide Search image in the long-press menu");
@@ -540,6 +542,7 @@ public class SettingsBackupPreference extends Preference implements ImmediateAct
             case "hushpinterest_hide_grid_menu_button": return L10n.t("Hide the menu button under grid pins");
             case "hushpinterest_show_image_size": return L10n.t("Show image size");
             case "hushpinterest_swipe_to_close_pins": return L10n.t("Swipe down to close pins");
+            case "hushpinterest_pin_page_arrows": return L10n.t("Arrows on pin pages");
             case "hushpinterest_full_size_profile_photos": return L10n.t("Full-size profile photos");
             case "hushpinterest_best_video_quality": return L10n.t("Best video quality");
             case "hushpinterest_hide_highlight_ring": return L10n.t("Hide blue highlight ring");

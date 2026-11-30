@@ -464,8 +464,16 @@ With nothing left in it, the menu keeps Pinterest's buttons.	Başka düğme kalm
 hiding Pinterest's long-press buttons	Pinterest'in uzun basma düğmelerini gizleme
 # context: Long-press view, a View button added after Download in the round menu a held grid pin opens (Pinterest's own word for it in that menu: Görüntüle), and its switch on the Pin actions page. It shows the pin's picture full screen. The toasts show when the picture can't be opened. The third line names this part of the patch in a coverage summary.
 Long-press view	Uzun basarak görüntüleme
-Adds View to a grid pin's long-press menu. It shows the picture full screen without opening the pin. Pinch or double-tap to zoom.	Izgaradaki bir pine uzun basınca açılan menüye Görüntüle ekler. Pini açmadan görseli tam ekran gösterir. Yakınlaştırmak için iki parmakla açın veya iki kez dokunun.
+Adds View to a grid pin's long-press menu. It shows the picture full screen without opening the pin. Pinch or double-tap to zoom. Swipe sideways for the next pin, or up or down to close.	Izgaradaki bir pine uzun basınca açılan menüye Görüntüle ekler. Pini açmadan görseli tam ekran gösterir. Yakınlaştırmak için iki parmakla açın veya iki kez dokunun. Sonraki pin için yana, kapatmak için yukarı veya aşağı kaydırın.
 View in the long-press menu	Uzun basma menüsünde Görüntüle
+# context: Arrows in View, a switch under Long-press view on the Pin actions page (View is Pinterest's own word for the button: Görüntüle). With it on, View's full-screen picture gets two round arrow buttons at its sides; Previous pin and Next pin are what a screen reader says for them.
+Arrows in View	Görüntüle'de oklar
+Adds arrow buttons to View's full-screen picture for the pins before and after it in the grid. Swiping sideways works either way.	Görüntüle'nin tam ekran görseline ızgarada önceki ve sonraki pinler için ok düğmeleri ekler. Yana kaydırmak da işe yarar.
+Previous pin	Önceki pin
+Next pin	Sonraki pin
+# context: Keep the long-press menu open, a switch on the Pin actions page. With it on, lifting the finger off the round menu a held grid pin opens, without landing on a button, leaves the menu open so a button can be tapped. Back is the phone's Back button or gesture.
+Keep the long-press menu open	Uzun basma menüsünü açık tut
+Lifting your finger off a grid pin's long-press menu without choosing leaves it open, so you can tap a button. Tap outside it or press Back to close it.	Izgaradaki bir pinin uzun basma menüsünden bir şey seçmeden parmağını kaldırırsan menü açık kalır, böylece bir düğmeye dokunabilirsin. Kapatmak için dışına dokun ya da Geri'ye bas.
 That image is too big to open.	Bu görsel açılamayacak kadar büyük.
 Couldn't open the image. Check your connection and try again.	Görsel açılamadı. Bağlantını kontrol edip tekrar dene.
 # context: Hide ads coverage in a partial build: each list holder or ad-only view the patch did or didn't hook, named in the Feed page summary. The last row adds how many of a target's hooks went in.
@@ -898,6 +906,9 @@ Hide suggested searches	Önerilen aramaları gizle
 The colored searches under the search bar on search results no longer show. The filter button stays. The change shows the next time you search.	Arama sonuçlarında arama çubuğunun altındaki renkli aramalar artık görünmez. Filtre düğmesi kalır. Değişiklik bir sonraki aramanda görünür.
 Swipe down to close pins	Pinleri kapatmak için aşağı kaydır
 Close a pin you opened by pulling it down. Pinterest built this gesture but only gives it to some accounts. Back and the back arrow work as before. The change shows on the next pin you open.	Açtığın bir pini aşağı çekerek kapat. Pinterest bu hareketi yaptı ama yalnızca bazı hesaplara veriyor. Geri ve geri oku eskisi gibi çalışır. Değişiklik açtığın bir sonraki pinde görünür.
+# context: Arrows on pin pages, a switch under Swipe down to close pins on the Interface page. With it on, a pin opened from a grid gets two round arrow buttons at its sides that move to the pin before or after it, the way a sideways swipe does. Previous pin and Next pin are what a screen reader says for them.
+Arrows on pin pages	Pin sayfalarında oklar
+Adds arrow buttons to a pin you opened for the pins before and after it, where a sideways swipe would take you. Swiping works either way. The change shows on the next pin you open.	Açtığın bir pine, yana kaydırmanın götüreceği önceki ve sonraki pinler için ok düğmeleri ekler. Kaydırmak da işe yarar. Değişiklik açtığın bir sonraki pinde görünür.
 Full-size profile photos	Tam boyutlu profil fotoğrafları
 Tap someone's profile photo on their profile to see it full size. Pinterest already does this for some accounts. The change shows on the next profile you open.	Birinin profilinde profil fotoğrafına dokunarak onu tam boyutta gör. Pinterest bunu bazı hesaplar için zaten yapıyor. Değişiklik açtığın bir sonraki profilde görünür.
 Best video quality	En iyi video kalitesi

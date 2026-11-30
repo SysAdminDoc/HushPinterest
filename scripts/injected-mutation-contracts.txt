@@ -47,7 +47,7 @@ family|gmsCoreSupport|GmsCore support|signInFailure
 family|changePackageName|Change package name|
 family|downloadPins|Download pins|pinDownloads,copyImage,shareImage,saveAndDownload
 family|downloadBoard|Download board|boardMenu,boardPins
-family|longPressDownload|Long-press download|longPressMenu,longPressChoices,longPressView
+family|longPressDownload|Long-press download|longPressMenu,longPressChoices,longPressView,longPressStays
 family|externalBrowser|Open links in your browser|visitLinks
 family|systemShare|System share sheet|pinShare
 family|hideScreenshotShare|No screenshot share menu|screenshotShare
@@ -69,7 +69,7 @@ family|hideCreatorName|Hide creator name on pins|creatorName
 family|hidePinAuthor|Hide pin author|pinAuthor
 family|hidePinDescription|Hide pin title and description|pinDescription
 family|showImageSize|Show image size|imageSize
-family|swipeToClosePins|Swipe down to close pins|pullToDismiss
+family|swipeToClosePins|Swipe down to close pins|pullToDismiss,pinPageArrows
 family|fullSizeProfilePhotos|Full-size profile photos|profilePhotoSheet
 family|bestVideoQuality|Best video quality|videoSizeCap
 family|hideHighlightRing|Hide blue highlight ring|highlightRing
@@ -112,6 +112,7 @@ mutation|boardMenu|boardMenu|Lapp/hushpinterest/extension/pinterest/actions/Boar
 mutation|longPressMenu|longPress|Lapp/hushpinterest/extension/pinterest/actions/LongPressDownload;->show(Ljava/lang/Object;Ljava/lang/Object;)V|Lcom/pinterest/ui/menu/ContextMenuView;|Lapp/hushpinterest/extension/pinterest/actions/LongPressDownload;->composeItems(Ljava/util/ArrayList;Ljava/lang/Object;)Ljava/util/ArrayList;|Lapp/hushpinterest/extension/pinterest/actions/LongPressDownload;->composeClick(Ljava/lang/Object;Ljava/lang/Object;)Z
 mutation|longPressChoices|longPressChoices|Lapp/hushpinterest/extension/pinterest/actions/LongPressDownload;->buttonKind(Ljava/lang/Object;)I
 mutation|longPressView|longPressView|Lapp/hushpinterest/extension/pinterest/actions/LongPressDownload;->viewItem(Landroid/content/Context;I)Landroid/view/View;|Lapp/hushpinterest/extension/pinterest/actions/LongPressDownload;->composeViewIconAndLabel(I)Ljava/lang/Object;
+mutation|longPressStays|longPressStays|Lapp/hushpinterest/extension/pinterest/actions/LongPressDownload;->menuTouch(Ljava/lang/Object;Landroid/view/MotionEvent;)I|Lcom/pinterest/ui/menu/ContextMenuView;
 mutation|visitLinks|guard|Lapp/hushpinterest/extension/pinterest/actions/ExternalBrowser;->open(Ljava/lang/String;Ljava/lang/Object;)Z|visit|Lapp/hushpinterest/extension/pinterest/actions/ExternalBrowser;->openProfile(Ljava/lang/String;)Z|profileWebsite
 mutation|pinShare|guard|Lapp/hushpinterest/extension/pinterest/actions/SystemShare;->open(Ljava/lang/Object;Ljava/lang/Object;)Z|share|Lapp/hushpinterest/extension/pinterest/actions/SystemShare;->openSendable(Ljava/lang/Object;Ljava/lang/Object;)Z|shareCloseup
 mutation|screenshotShare|guard|Lapp/hushpinterest/extension/pinterest/ui/UiHooks;->hideScreenshotShare()Z|screenshot|Lapp/hushpinterest/extension/pinterest/ui/UiHooks;->hideScreenshotShare()Z|screenshotCallback|Lapp/hushpinterest/extension/pinterest/ui/UiHooks;->hideScreenshotShare()Z|screenshotReceiver
@@ -183,6 +184,7 @@ mutation|blackSearchBubbles|blackSearchBubbles|Lapp/hushpinterest/extension/pint
 mutation|homeTabs|homeTabs|Lapp/hushpinterest/extension/pinterest/ui/InterfaceControls;->homeTabsHeight(Landroid/view/View;II)I
 mutation|searchLanding|searchLanding|Lapp/hushpinterest/extension/pinterest/ui/InterfaceControls;->searchLanding(Landroid/view/View;)V
 mutation|pullToDismiss,profilePhotoSheet,videoSizeCap,transparentGestureBar|experimentGroup|Lapp/hushpinterest/extension/pinterest/ui/Experiments;->group(Ljava/lang/String;)Ljava/lang/String;
+mutation|pinPageArrows|pinPageArrows|Lapp/hushpinterest/extension/pinterest/ui/PinPageArrows;->pager(Landroid/view/View;)V|Lcom/pinterest/closeup/screens/PinFeatureLocation$PIN_PAGER;
 mutation|searchSuggestions|searchSuggestions|Lapp/hushpinterest/extension/pinterest/ui/SearchSuggestions;->drop(Ljava/lang/Object;)Z
 mutation|searchKeyboard|searchKeyboard|Lapp/hushpinterest/extension/pinterest/ui/InterfaceControls;->searchTabPress(Landroid/view/View;Landroid/view/View;)I
 mutation|pinMenuRows|pinMenuRows|Lapp/hushpinterest/extension/pinterest/ui/InterfaceControls;->pinMenuRows(Landroid/view/View;)V|Lapp/hushpinterest/extension/pinterest/ui/InterfaceControls;->pinMenuSheet(Landroid/view/View;)V

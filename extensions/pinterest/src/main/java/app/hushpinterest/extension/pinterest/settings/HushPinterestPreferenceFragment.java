@@ -497,7 +497,17 @@ public final class HushPinterestPreferenceFragment extends AbstractPreferenceFra
             if (build.contains(PatchFamily.LONG_PRESS_DOWNLOAD) && PatchFamily.Capability.LONG_PRESS_VIEW.installed()) {
                 actions.addPreference(mark(toggle(context, Settings.LONG_PRESS_VIEW, L10n.t("Long-press view"),
                         L10n.t("Adds View to a grid pin's long-press menu. It shows the picture full screen without "
-                            + "opening the pin. Pinch or double-tap to zoom.")), SettingsIcons.SEARCH));
+                            + "opening the pin. Pinch or double-tap to zoom. Swipe sideways for the next pin, or up or "
+                            + "down to close.")), SettingsIcons.SEARCH));
+                actions.addPreference(mark(toggle(context, Settings.VIEWER_ARROWS, L10n.t("Arrows in View"),
+                        L10n.t("Adds arrow buttons to View's full-screen picture for the pins before and after it in the "
+                            + "grid. Swiping sideways works either way.")), SettingsIcons.SEARCH));
+            }
+            // Its own hook in the menu's touch handling: a build where that wasn't found has no row.
+            if (build.contains(PatchFamily.LONG_PRESS_DOWNLOAD) && PatchFamily.Capability.LONG_PRESS_STAYS.installed()) {
+                actions.addPreference(mark(toggle(context, Settings.LONG_PRESS_STAYS, L10n.t("Keep the long-press menu open"),
+                        L10n.t("Lifting your finger off a grid pin's long-press menu without choosing leaves it open, "
+                            + "so you can tap a button. Tap outside it or press Back to close it.")), SettingsIcons.DOWNLOADS));
             }
             // Their own hook: a build where the buttons' ids weren't found has no rows for them, and
             // Long-press download still works.
@@ -734,6 +744,13 @@ public final class HushPinterestPreferenceFragment extends AbstractPreferenceFra
                     L10n.t("Close a pin you opened by pulling it down. Pinterest built this gesture but only gives it to "
                         + "some accounts. Back and the back arrow work as before. The change shows on the next pin you "
                         + "open."), SettingsIcons.TOOLS);
+            // Its own hook in Pinterest's pin pages: a build where those weren't found has no row.
+            if (build.contains(PatchFamily.SWIPE_TO_CLOSE_PINS) && PatchFamily.Capability.PIN_PAGE_ARROWS.installed()) {
+                ui.addPreference(mark(toggle(context, Settings.PIN_PAGE_ARROWS, L10n.t("Arrows on pin pages"),
+                        L10n.t("Adds arrow buttons to a pin you opened for the pins before and after it, where a sideways "
+                            + "swipe would take you. Swiping works either way. The change shows on the next pin you "
+                            + "open.")), SettingsIcons.TOOLS));
+            }
             patchToggle(ui, context, build, PatchFamily.FULL_SIZE_PROFILE_PHOTOS, Settings.FULL_SIZE_PROFILE_PHOTOS,
                     L10n.t("Full-size profile photos"),
                     L10n.t("Tap someone's profile photo on their profile to see it full size. Pinterest already does this "

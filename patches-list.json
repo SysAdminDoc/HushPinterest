@@ -1661,7 +1661,7 @@
     },
     {
       "name": "Long-press download",
-      "description": "Adds a Download button to the menu you get when you long-press a pin in a grid, the round one and the newer list, so you can save a pin without opening it. Needs Download pins on too. Four more switches take Pinterest's Save, Send, Search image or Send with an app button out of that menu, and another adds View, which shows the pin's picture full screen. All start off. Turn them on in HushPinterest settings > Pin actions.",
+      "description": "Adds a Download button to the menu you get when you long-press a pin in a grid, the round one and the newer list, so you can save a pin without opening it. Needs Download pins on too. Four more switches take Pinterest's Save, Send, Search image or Send with an app button out of that menu, and another adds View, which shows the pin's picture full screen, with arrow buttons to the next pin on one more switch. With Keep the long-press menu open on, the round menu stays open when you lift your finger without choosing, so you can tap a button. All start off. Turn them on in HushPinterest settings > Pin actions.",
       "category": "Downloads",
       "use": true,
       "dependencies": [
@@ -1843,7 +1843,7 @@
     },
     {
       "name": "Pinch to zoom only",
-      "description": "Pinching a pin's picture opens it full screen to zoom and drag, instead of loading pins that look like it. Starts off. Turn it on in HushPinterest settings > Interface.",
+      "description": "Pinching a pin's picture opens it full screen to zoom and drag, at the size and place your fingers left it, instead of loading pins that look like it. Starts off. Turn it on in HushPinterest settings > Interface.",
       "category": "Navigation",
       "use": true,
       "dependencies": [
@@ -2097,7 +2097,7 @@
     },
     {
       "name": "Swipe down to close pins",
-      "description": "Lets you close a pin you opened by pulling it down, a gesture Pinterest has built but only gives some accounts. Back and the back arrow work as before. Starts off. Turn it on in HushPinterest settings > Interface.",
+      "description": "Lets you close a pin you opened by pulling it down, a gesture Pinterest has built but only gives some accounts, and can add arrows to a pin page for the pins before and after it. Back and the back arrow work as before. Both start off. Turn them on in HushPinterest settings > Interface.",
       "category": "Pin page",
       "use": true,
       "dependencies": [

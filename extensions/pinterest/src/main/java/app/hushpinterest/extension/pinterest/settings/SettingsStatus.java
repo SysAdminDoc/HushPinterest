@@ -86,6 +86,7 @@ public final class SettingsStatus {
     public static boolean longPressMenu() { return false; }
     public static boolean longPressChoices() { return false; }
     public static boolean longPressView() { return false; }
+    public static boolean longPressStays() { return false; }
     public static boolean externalBrowser() { return false; }
     public static boolean visitLinks() { return false; }
     public static boolean systemShare() { return false; }
@@ -159,6 +160,7 @@ public final class SettingsStatus {
     public static boolean imageSize() { return false; }
     public static boolean swipeToClosePins() { return false; }
     public static boolean pullToDismiss() { return false; }
+    public static boolean pinPageArrows() { return false; }
     public static boolean fullSizeProfilePhotos() { return false; }
     public static boolean profilePhotoSheet() { return false; }
     public static boolean bestVideoQuality() { return false; }

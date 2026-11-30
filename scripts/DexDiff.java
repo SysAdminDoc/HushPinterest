@@ -283,11 +283,11 @@ public class DexDiff {
             Map.entry("saveSheet", 1), Map.entry("suggestedBoard", 1), Map.entry("boardListHeight", 1), Map.entry("boardOrder", 2),
             Map.entry("pinVideoAutoplay", 1), Map.entry("pinVideoSound", 1), Map.entry("pinchZoom", 1),
             Map.entry("blackSheets", 3), Map.entry("blackBoards", 7),
-            Map.entry("longPressChoices", 1), Map.entry("longPressView", 2), Map.entry("savedElsewhere", 3), Map.entry("homeBack", 1), Map.entry("offlineBanner", 1), Map.entry("refreshPill", 1),
+            Map.entry("longPressChoices", 1), Map.entry("longPressView", 2), Map.entry("longPressStays", 2), Map.entry("savedElsewhere", 3), Map.entry("homeBack", 1), Map.entry("offlineBanner", 1), Map.entry("refreshPill", 1),
             Map.entry("downloadToasts", 1),
             Map.entry("blackToasts", 1), Map.entry("blackButtons", 1), Map.entry("blackSearchGuides", 1), Map.entry("blackSettingsCard", 1), Map.entry("blackSearchBubbles", 1),
             Map.entry("homeTabs", 1),
-            Map.entry("searchLanding", 1), Map.entry("searchSuggestions", 1), Map.entry("experimentGroup", 1),
+            Map.entry("searchLanding", 1), Map.entry("searchSuggestions", 1), Map.entry("experimentGroup", 1), Map.entry("pinPageArrows", 2),
             Map.entry("searchKeyboard", 1),
             Map.entry("pinMenuRows", 2),
             Map.entry("boardTabHeader", 1),
@@ -3750,6 +3750,35 @@ public class DexDiff {
             capability(c.callee, hooked);
         }
 
+        /**
+         * Arrows on pin pages (#48): every screen class the pin pager location's constructor names
+         * hands its view to the hook first thing in its own onViewCreated. A location that names no
+         * screen, or a screen without exactly one onViewCreated of its own, leaves the switch out.
+         */
+        void pinPageArrows(Contract c) {
+            String hook = c.strings.get(0);
+            ClassDef location = clean.classes.get(c.strings.get(1));
+            Set<String> screens = new TreeSet<>();
+            if (location != null) for (Method m : location.getMethods()) if (m.getName().equals("<init>"))
+                for (Instruction i : instructions(m)) if (i.getOpcode() == Opcode.CONST_CLASS) screens.add(String.valueOf(reference(i)));
+            List<Method> created = new ArrayList<>();
+            for (String screen : screens) {
+                ClassDef owner = clean.classes.get(screen);
+                List<Method> found = new ArrayList<>();
+                if (owner != null) for (Method m : owner.getMethods())
+                    if (m.getName().equals("onViewCreated") && descriptor(m).equals("(Landroid/view/View;Landroid/os/Bundle;)V")
+                            && m.getImplementation() != null && !AccessFlags.STATIC.isSet(m.getAccessFlags())) found.add(m);
+                if (found.size() != 1) { created = null; break; }
+                created.add(found.get(0));
+            }
+            if (screens.isEmpty() || created == null) { capability(c.callee, false); return; }
+            for (Method original : created) {
+                Method m = actual(original);
+                if (m != null) prefix(m, hook, List.of(parameter(m, 0)), false);
+            }
+            capability(c.callee, true);
+        }
+
         void searchLanding(Contract c) {
             String hook = c.strings.get(0);
             Set<String> pages = new TreeSet<>();
@@ -4463,6 +4492,109 @@ public class DexDiff {
                 }
             }
             capability(c.callee, built && paired);
+        }
+
+        /**
+         * Keep the long-press menu open (#48): right after the onTouch listener the round menu hands every
+         * touch to casts to the menu, a copy of the event into a free local and one call that makes the
+         * listener answer true when the extension took the touch, plus two stubs naming the menu's own
+         * pick of a button and its close. A menu without that touch shape leaves both stubs as the
+         * extension wrote them, no call (the unclaimed call check), and the switch out.
+         */
+        void longPressStays(Contract c) {
+            String hook = c.strings.get(0), menuType = c.strings.get(1), item = "Lcom/pinterest/ui/menu/ContextMenuItemView;";
+            String own = BASE + "actions/LongPressDownload;->", onTouch = "(Landroid/view/View;Landroid/view/MotionEvent;)Z";
+            String choiceKey = own + "menuChoice(Ljava/lang/Object;II)Ljava/lang/Object;", closeKey = own + "closeMenu(Ljava/lang/Object;Z)V";
+            ClassDef menu = clean.classes.get(menuType);
+            List<Method> closes = new ArrayList<>(), chooses = new ArrayList<>();
+            Method detach = null, intercept = null;
+            if (menu != null) for (Method method : menu.getMethods()) {
+                List<String> parameters = method.getParameterTypes().stream().map(Object::toString).toList();
+                boolean instance = !AccessFlags.STATIC.isSet(method.getAccessFlags()) && AccessFlags.PUBLIC.isSet(method.getAccessFlags())
+                        && method.getImplementation() != null;
+                if (instance && method.getReturnType().equals("V") && parameters.equals(List.of("Z"))) closes.add(method);
+                if (instance && method.getReturnType().equals(item) && parameters.equals(List.of("I", "I"))) chooses.add(method);
+                if (method.getName().equals("onDetachedFromWindow") && parameters.isEmpty() && method.getImplementation() != null) detach = method;
+                if (method.getName().equals("onInterceptTouchEvent") && parameters.equals(List.of("Landroid/view/MotionEvent;"))
+                        && method.getImplementation() != null) intercept = method;
+            }
+            String closeSig = closes.size() == 1 ? closes.get(0).toString() : null, chooseSig = chooses.size() == 1 ? chooses.get(0).toString() : null;
+            boolean closesOnDetach = detach != null && closeSig != null
+                    && instructions(detach).stream().anyMatch(i -> String.valueOf(reference(i)).equals(closeSig));
+            Set<String> listeners = new TreeSet<>();
+            if (intercept != null) for (Instruction i : instructions(intercept))
+                if (reference(i) instanceof MethodReference call && call.getName().equals("onTouch") && descriptor(call).equals(onTouch))
+                    listeners.add(call.getDefiningClass());
+            ClassDef listener = listeners.size() == 1 ? clean.classes.get(listeners.iterator().next()) : null;
+            List<Method> touches = new ArrayList<>();
+            if (listener != null) for (Method method : listener.getMethods())
+                if (method.getName().equals("onTouch") && descriptor(method).equals(onTouch) && method.getImplementation() != null) touches.add(method);
+            Method touch = touches.size() == 1 ? touches.get(0) : null;
+            int castAt = -1, menuRegister = -1;
+            if (touch != null && closesOnDetach && chooseSig != null) {
+                List<Instruction> body = instructions(touch);
+                List<Integer> casts = new ArrayList<>();
+                for (int at = 0; at < body.size(); at++)
+                    if (body.get(at).getOpcode() == Opcode.CHECK_CAST && String.valueOf(reference(body.get(at))).equals(menuType)) casts.add(at);
+                boolean both = body.stream().anyMatch(i -> String.valueOf(reference(i)).equals(chooseSig))
+                        && body.stream().anyMatch(i -> String.valueOf(reference(i)).equals(closeSig));
+                if (casts.size() == 1 && both && firstRegister(body.get(casts.get(0))) <= 15 && casts.get(0) + 1 < body.size()) {
+                    int cast = casts.get(0);
+                    // Only the cast leads on to the instruction after it, so the call runs for the menu's case alone.
+                    FeatureFlow into = new FeatureFlow(touch);
+                    boolean alone = true;
+                    for (int at = 0; at < into.normal.size(); at++)
+                        if (at != cast && (into.normal.get(at).contains(cast + 1) || into.handlers.get(at).contains(cast + 1))) alone = false;
+                    if (alone) { castAt = cast; menuRegister = firstRegister(body.get(cast)); }
+                }
+            }
+            if (castAt < 0) {
+                stub(choiceKey, List.of(Opcode.CONST_4, Opcode.RETURN_OBJECT), Arrays.asList(null, null));
+                // stub() looks for a cast in a stub's second instruction, and the extension's close has one instruction.
+                Method closing = actual(closeKey);
+                if (closing != null && !instructions(closing).stream().map(Instruction::getOpcode).toList().equals(List.of(Opcode.RETURN_VOID)))
+                    fail(closeKey + " is not the stub the patch writes");
+                capability(c.callee, false);
+                return;
+            }
+            Method m = actual(touch);
+            List<Integer> sites = calls(m, hook, 1);
+            if (m != null && sites.size() == 1) {
+                List<Instruction> body = instructions(m);
+                Layout layout = new Layout(m.getImplementation());
+                int at = sites.get(0);
+                Instruction copy = at > 0 ? body.get(at - 1) : null;
+                int scratch = copy == null ? -1 : firstRegister(copy);
+                boolean placed = at == castAt + 2 && at + 5 < body.size() && body.get(castAt).getOpcode() == Opcode.CHECK_CAST
+                        && String.valueOf(reference(body.get(castAt))).equals(menuType) && firstRegister(body.get(castAt)) == menuRegister
+                        && copy.getOpcode() == Opcode.MOVE_OBJECT_FROM16 && ((TwoRegisterInstruction) copy).getRegisterB() == parameter(m, 1)
+                        && scratch != menuRegister && arguments(body.get(at)).equals(List.of(menuRegister, scratch));
+                if (!placed) fail(hook + " is not the menu touch's first act after its cast, with the menu and the event, in " + m);
+                else {
+                    Instruction result = body.get(at + 1), branch = body.get(at + 2), constant = body.get(at + 3), done = body.get(at + 4);
+                    if (result.getOpcode() != Opcode.MOVE_RESULT || firstRegister(result) != scratch || branch.getOpcode() != Opcode.IF_EQZ
+                            || firstRegister(branch) != scratch || !(branch instanceof OffsetInstruction)
+                            || layout.addresses.get(at + 2) + ((OffsetInstruction) branch).getCodeOffset() != layout.addresses.get(at + 5))
+                        fail(hook + " has no false branch to the menu's own touch handling in " + m);
+                    if (constant.getOpcode() != Opcode.CONST_4 || firstRegister(constant) != scratch
+                            || ((NarrowLiteralInstruction) constant).getNarrowLiteral() != 1
+                            || done.getOpcode() != Opcode.RETURN || firstRegister(done) != scratch)
+                        fail(hook + " does not answer true only when the extension took the touch in " + m);
+                    remove(m, castAt + 1, castAt + 7);
+                }
+            }
+            Method choice = stub(choiceKey, List.of(Opcode.CHECK_CAST, Opcode.INVOKE_VIRTUAL, Opcode.MOVE_RESULT_OBJECT, Opcode.RETURN_OBJECT),
+                    Arrays.asList(menuType, chooseSig, null, null));
+            if (choice != null) {
+                List<Instruction> body = instructions(choice);
+                if (!arguments(body.get(1)).equals(List.of(parameter(choice, 0), parameter(choice, 1), parameter(choice, 2)))
+                        || firstRegister(body.get(2)) != firstRegister(body.get(3)))
+                    fail("long-press menu choice stub asks the menu with the wrong registers");
+            }
+            Method closing = stub(closeKey, List.of(Opcode.CHECK_CAST, Opcode.INVOKE_VIRTUAL, Opcode.RETURN_VOID), Arrays.asList(menuType, closeSig, null));
+            if (closing != null && !arguments(instructions(closing).get(1)).equals(List.of(parameter(closing, 0), parameter(closing, 1))))
+                fail("long-press menu close stub closes with the wrong registers");
+            capability(c.callee, true);
         }
 
         /**
@@ -10001,6 +10133,7 @@ public class DexDiff {
                     case "longPress": longPress(c); break;
                     case "longPressChoices": longPressChoices(c); break;
                     case "longPressView": longPressView(c); break;
+                    case "longPressStays": longPressStays(c); break;
                     case "savedElsewhere": savedElsewhere(c); break;
                     case "homeBack": homeBack(c); break;
                     case "comments": comments(c); break;
@@ -10068,6 +10201,7 @@ public class DexDiff {
                     case "searchLanding": searchLanding(c); break;
                     case "searchSuggestions": searchSuggestions(c); break;
                     case "experimentGroup": experimentGroup(c); break;
+                    case "pinPageArrows": pinPageArrows(c); break;
                     case "searchKeyboard": searchKeyboard(c); break;
                     case "pinMenuRows": pinMenuRows(c); break;
                     case "boardTabHeader": boardTabHeader(c); break;

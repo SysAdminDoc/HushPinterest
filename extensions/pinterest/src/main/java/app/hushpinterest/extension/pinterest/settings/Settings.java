@@ -172,6 +172,12 @@ public class Settings extends BaseSettings {
     /** View in the long-press menu (#37): the pin's picture full screen, without opening the pin. */
     public static final BooleanSetting LONG_PRESS_VIEW =
             new BooleanSetting("hushpinterest_long_press_view", FALSE);
+    /** Arrows in View's full-screen picture to the pins before and after it in the grid (#48). Starts off. */
+    public static final BooleanSetting VIEWER_ARROWS =
+            new BooleanSetting("hushpinterest_viewer_arrows", FALSE);
+    /** The round long-press menu stays open after a lift on no button, so a button can be tapped (#48). Starts off. */
+    public static final BooleanSetting LONG_PRESS_STAYS =
+            new BooleanSetting("hushpinterest_long_press_menu_stays", FALSE);
     /** Pinterest's own long-press buttons, each taken out of the menu by its switch. All start off. */
     public static final BooleanSetting LONG_PRESS_HIDE_SAVE =
             new BooleanSetting("hushpinterest_long_press_hide_save", FALSE);
@@ -305,6 +311,9 @@ public class Settings extends BaseSettings {
     /** #48: Pinterest's own pull-down that closes a pin, kept behind an experiment. */
     public static final BooleanSetting SWIPE_TO_CLOSE_PINS =
             new BooleanSetting("hushpinterest_swipe_to_close_pins", FALSE);
+    /** #48: arrow buttons on a pin page to the pin before and after it, the way a sideways swipe moves. Starts off. */
+    public static final BooleanSetting PIN_PAGE_ARROWS =
+            new BooleanSetting("hushpinterest_pin_page_arrows", FALSE);
     /** #48: someone else's profile photo opens full size when tapped, kept behind an experiment. */
     public static final BooleanSetting FULL_SIZE_PROFILE_PHOTOS =
             new BooleanSetting("hushpinterest_full_size_profile_photos", FALSE);
