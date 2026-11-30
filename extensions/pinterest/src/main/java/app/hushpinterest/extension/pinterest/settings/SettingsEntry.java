@@ -81,7 +81,7 @@ public final class SettingsEntry {
      * ways in arrive at the activity Pinterest itself starts from the icon.
      */
     static final String LAUNCHER_ACTIVITY = "com.pinterest.activity.PinterestActivity";
-    private static final String DIALOG_TAG = "hushpinterest_settings";
+    static final String DIALOG_TAG = "hushpinterest_settings";
 
     /** The Pinterest logo in the home feed's greeting header, by its resource name. */
     static final String LOGO_ID = "home_feed_greeting_header_logotype";
@@ -429,7 +429,7 @@ public final class SettingsEntry {
         return open(activity);
     }
 
-    private static Activity activityOf(Context context) {
+    static Activity activityOf(Context context) {
         while (context instanceof ContextWrapper) {
             if (context instanceof Activity) return (Activity) context;
             Context base = ((ContextWrapper) context).getBaseContext();
