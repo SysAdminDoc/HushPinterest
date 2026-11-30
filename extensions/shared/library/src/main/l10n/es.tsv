@@ -764,6 +764,19 @@ A day	Un día
 A week	Una semana
 A month	Un mes
 Forever	Para siempre
+# context: a Feed row under Hide pins you've already seen (#54). Tapping it opens a list of how many seen pins are kept before the oldest are forgotten: counts like 1,000 or 1,000,000, Unlimited, or a number the person types.
+Seen pins to remember	Pines vistos que se recuerdan
+# context: Seen pins to remember's row text when Unlimited is chosen. %1$d is 12, the bytes one pin takes; %2$s is a file size like 12 MB.
+No limit, up to about 2 billion pins. Each takes %1$d bytes on the phone, so a million take about %2$s.	Sin límite, hasta unos 2.000 millones de pines. Cada uno ocupa %1$d bytes en el teléfono, así que un millón ocupa unos %2$s.
+# context: Seen pins to remember's row text. %1$s is the chosen count, like 50,000; %2$s is the file size that many take, like 600 kB.
+Up to %1$s pins, about %2$s on the phone. Past that, the oldest you've seen go first.	Hasta %1$s pines, unos %2$s en el teléfono. Pasado ese número, los que viste hace más tiempo se van primero.
+# context: choices in Seen pins to remember after the counts: keep every seen pin, or type a number
+Unlimited	Sin límite
+Type a number	Escribir un número
+# context: the number box from Seen pins to remember, and its toast when what was typed is out of range. %1$s is 100 and %2$s is 100,000,000, written with the language's digit grouping.
+Type a number from %1$s to %2$s.	Escribe un número de %1$s a %2$s.
+# context: toast when the number box from Seen pins to remember can't open
+Couldn't open the number box. Try again.	No se pudo abrir el cuadro de número. Inténtalo de nuevo.
 # context: a Feed row under Hide pins you've already seen (#52). A tap forgets every pin the person has seen, so they can show again; the next tap brings them back. It acts at once and opens nothing.
 Forget pins you've seen	Olvidar los pines que ya viste
 # context: toast after a second tap on Forget pins you've seen puts back the pins the first tap forgot

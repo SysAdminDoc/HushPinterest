@@ -764,6 +764,19 @@ A day	Bir gün
 A week	Bir hafta
 A month	Bir ay
 Forever	Sonsuza dek
+# context: a Feed row under Hide pins you've already seen (#54). Tapping it opens a list of how many seen pins are kept before the oldest are forgotten: counts like 1,000 or 1,000,000, Unlimited, or a number the person types.
+Seen pins to remember	Hatırlanacak görülen pin sayısı
+# context: Seen pins to remember's row text when Unlimited is chosen. %1$d is 12, the bytes one pin takes; %2$s is a file size like 12 MB.
+No limit, up to about 2 billion pins. Each takes %1$d bytes on the phone, so a million take about %2$s.	Sınır yok, yaklaşık 2 milyar pine kadar. Her biri telefonda %1$d bayt yer kaplar, yani bir milyon pin yaklaşık %2$s tutar.
+# context: Seen pins to remember's row text. %1$s is the chosen count, like 50,000; %2$s is the file size that many take, like 600 kB.
+Up to %1$s pins, about %2$s on the phone. Past that, the oldest you've seen go first.	En fazla %1$s pin, telefonda yaklaşık %2$s. Bunu aşınca en eski gördüklerin önce silinir.
+# context: choices in Seen pins to remember after the counts: keep every seen pin, or type a number
+Unlimited	Sınırsız
+Type a number	Sayı yaz
+# context: the number box from Seen pins to remember, and its toast when what was typed is out of range. %1$s is 100 and %2$s is 100,000,000, written with the language's digit grouping.
+Type a number from %1$s to %2$s.	%1$s ile %2$s arasında bir sayı yaz.
+# context: toast when the number box from Seen pins to remember can't open
+Couldn't open the number box. Try again.	Sayı kutusu açılamadı. Tekrar dene.
 # context: a Feed row under Hide pins you've already seen (#52). A tap forgets every pin the person has seen, so they can show again; the next tap brings them back. It acts at once and opens nothing.
 Forget pins you've seen	Gördüğün pinleri unut
 # context: toast after a second tap on Forget pins you've seen puts back the pins the first tap forgot

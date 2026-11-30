@@ -345,6 +345,7 @@ public final class HushPinterestPreferenceFragment extends AbstractPreferenceFra
                             SettingsIcons.BLOCK));
                 }
                 feed.addPreference(mark(new SeenPinsForPreference(context), SettingsIcons.SETTINGS));
+                feed.addPreference(mark(new SeenPinsLimitPreference(context), SettingsIcons.SETTINGS));
                 feed.addPreference(mark(forgetSeenPinsRow(context), SettingsIcons.DELETE));
             }
             // Its own hooks, on the list hook and the pin's feedback bubble: no row where neither went in.
