@@ -2,6 +2,10 @@
 
 Every HushPinterest release, newest first.
 
+## Unreleased
+
+* The patches are now built on Morphe patcher 2.7.0, so you'll need Morphe Manager 2.9.0 or newer to apply them. Desktop patching needs morphe-desktop 2.5.0.
+
 ## 0.0.15 (2026-11-25)
 
 * New `Hide pins you've already seen` switch under Feed, part of Filter feed. Pins you scroll past or open on Home stay out of your home feed after that. `Hide seen pins for` picks how long they stay out: a day, a week, a month, or forever (the newest 50,000 pins). `Hide seen pins in search` does the same for search results, and `Forget pins you've seen` lets them all show again, with a second tap to undo it. Both switches start off. (#52)
