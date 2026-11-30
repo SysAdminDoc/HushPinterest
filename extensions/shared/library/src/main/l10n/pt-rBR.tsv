@@ -927,3 +927,12 @@ Takes the title off the pins in Home, search, boards and related pins, with no s
 # context: an Interface switch. The menu button is the three dots under each pin in the grids, which open the pin's menu.
 Hide the menu button under grid pins	Ocultar o botão de menu embaixo dos pins da grade
 Takes the three dots off the pins in Home, search, boards and related pins. Long-press a pin to open its menu. The change shows the next time a list loads.	Tira os três pontos dos pins no Início, na busca, nas pastas e nos pins relacionados. Mantenha um pin pressionado para abrir o menu dele. A mudança aparece na próxima vez que uma lista carregar.
+# context: a Feed row under Pinterest's own AI setting that opens a choice. It picks what the line Pinterest shows on a pin page for an AI-labeled pin says: Pinterest's own text, just the short word for AI, or nothing.
+AI label	Selo de IA
+%s. What a pin page shows for a pin Pinterest labels as made or changed with AI. The change shows on the next pin you open.	%s. O que a página de um pin mostra quando o Pinterest marca o pin como criado ou alterado com IA. A mudança aparece no próximo pin que você abrir.
+# context: a choice under AI label: keep the text Pinterest sends for the label.
+Pinterest's label	O selo do Pinterest
+# context: a choice under AI label, and the text the pin page then shows in place of Pinterest's label. Use the shortest common abbreviation for artificial intelligence in that language.
+AI	IA
+# context: a choice under AI label: the pin page shows no AI label at all.
+No label	Sem selo

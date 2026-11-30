@@ -930,3 +930,12 @@ Takes the title off the pins in Home, search, boards and related pins, with no s
 # context: an Interface switch. The menu button is the three dots under each pin in the grids, which open the pin's menu.
 Hide the menu button under grid pins	Sembunyikan tombol menu di bawah pin kisi
 Takes the three dots off the pins in Home, search, boards and related pins. Long-press a pin to open its menu. The change shows the next time a list loads.	Menghapus tiga titik dari pin di Beranda, pencarian, papan, dan pin terkait. Tekan lama pin untuk membuka menunya. Perubahan terlihat saat daftar dimuat berikutnya.
+# context: a Feed row under Pinterest's own AI setting that opens a choice. It picks what the line Pinterest shows on a pin page for an AI-labeled pin says: Pinterest's own text, just the short word for AI, or nothing.
+AI label	Label AI
+%s. What a pin page shows for a pin Pinterest labels as made or changed with AI. The change shows on the next pin you open.	%s. Yang ditampilkan halaman pin untuk pin yang diberi label oleh Pinterest sebagai dibuat atau diubah dengan AI. Perubahan terlihat pada pin berikutnya yang Anda buka.
+# context: a choice under AI label: keep the text Pinterest sends for the label.
+Pinterest's label	Label dari Pinterest
+# context: a choice under AI label, and the text the pin page then shows in place of Pinterest's label. Use the shortest common abbreviation for artificial intelligence in that language.
+AI	AI
+# context: a choice under AI label: the pin page shows no AI label at all.
+No label	Tanpa label

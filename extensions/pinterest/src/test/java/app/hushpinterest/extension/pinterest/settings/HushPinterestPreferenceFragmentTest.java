@@ -346,7 +346,7 @@ public class HushPinterestPreferenceFragmentTest {
                             + L10n.join(Arrays.asList("promoted pins in lists", "ad-only views", "Google ad SDK start", "Meta ad SDK",
                                     "full-screen ads when opening a pin")) + ".",
                     String.valueOf(page.findPreference(Settings.HIDE_ADS.key).getSummary()));
-            assertEquals("This build doesn't include the parts that handle AI-labeled pins in lists.",
+            assertEquals("This build doesn't include the parts that handle AI-labeled pins in lists and AI label.",
                     String.valueOf(page.findPreference(Settings.HIDE_AI_PINS.key).getSummary()));
         }
     }
@@ -533,8 +533,9 @@ public class HushPinterestPreferenceFragmentTest {
     }
 
     /**
-     * The two grid switches (#57) each have a hook of their own, so a build missing one keeps the
-     * other's row. They start off and sit under Hide pin title and description.
+     * The two grid switches (#57) and the AI label choice (#48) each have a hook of their own, so a
+     * build missing one keeps the others' rows. The grid switches start off and sit under Hide pin
+     * title and description, and the choice sits under the row it belongs to.
      */
     @Test
     public void eachNewRowShowsOnlyWhereItsHookWentIn() {
@@ -542,6 +543,7 @@ public class HushPinterestPreferenceFragmentTest {
         Map<PatchFamily.Capability, String> keyOf = new LinkedHashMap<>();
         keyOf.put(PatchFamily.Capability.GRID_TITLES, Settings.HIDE_GRID_TITLES.key);
         keyOf.put(PatchFamily.Capability.GRID_MENU_BUTTON, Settings.HIDE_GRID_MENU_BUTTON.key);
+        keyOf.put(PatchFamily.Capability.AI_LABEL, "action_ai_label");
         for (Map.Entry<PatchFamily.Capability, String> missing : keyOf.entrySet()) {
             Set<PatchFamily.Capability> withoutIt = EnumSet.allOf(PatchFamily.Capability.class);
             withoutIt.remove(missing.getKey());
@@ -562,6 +564,7 @@ public class HushPinterestPreferenceFragmentTest {
             int description = indexOfKey(rows, Settings.HIDE_PIN_DESCRIPTION.key);
             assertEquals(description + 1, indexOfKey(rows, Settings.HIDE_GRID_TITLES.key));
             assertEquals(description + 2, indexOfKey(rows, Settings.HIDE_GRID_MENU_BUTTON.key));
+            assertEquals(indexOfKey(rows, "action_pinterest_ai_setting") + 1, indexOfKey(rows, "action_ai_label"));
             SwitchPreference titles = (SwitchPreference) page.findPreference(Settings.HIDE_GRID_TITLES.key);
             assertEquals("Hide titles under grid pins", String.valueOf(titles.getTitle()));
             assertFalse("Hide titles under grid pins starts off", titles.isChecked());

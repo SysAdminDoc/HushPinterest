@@ -305,6 +305,10 @@ public final class HushPinterestPreferenceFragment extends AbstractPreferenceFra
                 }
                 // Pinterest's Gen AI interests cut AI pins where they're picked, before any list reaches the hook.
                 feed.addPreference(mark(pinterestAiSetting(context), SettingsIcons.OPENING));
+                // The pin's label getter has a hook of its own, so a build without it has no row for it (#48).
+                if (PatchFamily.Capability.AI_LABEL.installed()) {
+                    feed.addPreference(mark(new AiLabelPreference(context), SettingsIcons.SETTINGS));
+                }
             }
             patchToggle(feed, context, build, PatchFamily.HIDE_SHOPPING, Settings.HIDE_SHOPPING,
                     L10n.t("Hide shopping and product pins"), L10n.t("Hides product pins, shopping stories, featured "
