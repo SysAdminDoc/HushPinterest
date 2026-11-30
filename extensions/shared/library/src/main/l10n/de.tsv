@@ -843,7 +843,7 @@ Removes the creator's whole row, picture and name included, from under a pin you
 Hide pin title and description	Titel und Beschreibung von Pins ausblenden
 Removes the title and description under a pin you open. The likes and comments bar stays, and so do the posted date and image size when they're on. The change shows on the next pin you open.	Entfernt Titel und Beschreibung unter einem geöffneten Pin. Die Leiste mit Likes und Kommentaren bleibt, ebenso Veröffentlichungsdatum und Bildgröße, wenn sie eingeschaltet sind. Die Änderung zeigt sich beim nächsten Pin, den du öffnest.
 Show image size	Bildgröße anzeigen
-Shows a picture's width and height under it when you open a pin, beside the posted date when that's on. It reads the largest copy Pinterest sends the app, which can be smaller than the original upload. Videos show nothing. The change shows on the next pin you open.	Zeigt beim Öffnen eines Pins Breite und Höhe des Bildes darunter an, neben dem Veröffentlichungsdatum, wenn es eingeschaltet ist. Gelesen wird die größte Kopie, die Pinterest an die App schickt, und die kann kleiner sein als das hochgeladene Original. Bei Videos erscheint nichts. Die Änderung zeigt sich beim nächsten Pin, den du öffnest.
+Shows a picture's size under it when you open a pin, beside the posted date when that's on. Pick width and height, file size or both in the next row. It reads the largest copy Pinterest sends the app, which can be smaller than the original upload. Videos show nothing. The change shows on the next pin you open.	Zeigt beim Öffnen eines Pins die Größe des Bildes darunter an, neben dem Veröffentlichungsdatum, wenn es eingeschaltet ist. Wähle in der nächsten Zeile Breite und Höhe, Dateigröße oder beides. Gelesen wird die größte Kopie, die Pinterest an die App schickt, und die kann kleiner sein als das hochgeladene Original. Bei Videos erscheint nichts. Die Änderung zeigt sich beim nächsten Pin, den du öffnest.
 Hide blue highlight ring	Blauen Hinweisring ausblenden
 # context: Pin page switch. Save is Pinterest's own Save button, under its label in this language.
 Stops the thick blue ring Pinterest draws over buttons such as Save to point out a feature.	Verhindert den dicken blauen Ring, den Pinterest über Schaltflächen wie Merken legt, um auf eine Funktion hinzuweisen.
@@ -939,3 +939,12 @@ Pinterest's label	Pinterests Kennzeichnung
 AI	KI
 # context: a choice under AI label: the pin page shows no AI label at all.
 No label	Keine Kennzeichnung
+# context: an Interface row under Show image size that opens a choice of what that line shows: the picture's width and height, its file size, or both.
+Image size shows	Angezeigte Bildgröße
+%s. The file size is for the copy Pinterest sends the app, which can be smaller than the original upload. HushPinterest asks Pinterest's image server for it once per pin.	%s. Die Dateigröße gilt für die Kopie, die Pinterest an die App schickt, und die kann kleiner sein als das hochgeladene Original. HushPinterest fragt sie einmal pro Pin beim Bildserver von Pinterest ab.
+# context: a choice under Image size shows, the default.
+Width and height	Breite und Höhe
+# context: a choice under Image size shows: the size in kB or MB of the picture's file.
+File size	Dateigröße
+# context: a choice under Image size shows.
+Width, height and file size	Breite, Höhe und Dateigröße

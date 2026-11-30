@@ -533,9 +533,9 @@ public class HushPinterestPreferenceFragmentTest {
     }
 
     /**
-     * The two grid switches (#57) and the AI label choice (#48) each have a hook of their own, so a
-     * build missing one keeps the others' rows. The grid switches start off and sit under Hide pin
-     * title and description, and the choice sits under the row it belongs to.
+     * The two grid switches (#57), the AI label choice (#48) and Image size shows (#55) each have a
+     * hook of their own, so a build missing one keeps the others' rows. The grid switches start off
+     * and sit under Hide pin title and description, and each choice sits under the row it belongs to.
      */
     @Test
     public void eachNewRowShowsOnlyWhereItsHookWentIn() {
@@ -544,6 +544,7 @@ public class HushPinterestPreferenceFragmentTest {
         keyOf.put(PatchFamily.Capability.GRID_TITLES, Settings.HIDE_GRID_TITLES.key);
         keyOf.put(PatchFamily.Capability.GRID_MENU_BUTTON, Settings.HIDE_GRID_MENU_BUTTON.key);
         keyOf.put(PatchFamily.Capability.AI_LABEL, "action_ai_label");
+        keyOf.put(PatchFamily.Capability.IMAGE_SIZE, "action_image_size_shows");
         for (Map.Entry<PatchFamily.Capability, String> missing : keyOf.entrySet()) {
             Set<PatchFamily.Capability> withoutIt = EnumSet.allOf(PatchFamily.Capability.class);
             withoutIt.remove(missing.getKey());
@@ -564,6 +565,7 @@ public class HushPinterestPreferenceFragmentTest {
             int description = indexOfKey(rows, Settings.HIDE_PIN_DESCRIPTION.key);
             assertEquals(description + 1, indexOfKey(rows, Settings.HIDE_GRID_TITLES.key));
             assertEquals(description + 2, indexOfKey(rows, Settings.HIDE_GRID_MENU_BUTTON.key));
+            assertEquals(indexOfKey(rows, Settings.SHOW_IMAGE_SIZE.key) + 1, indexOfKey(rows, "action_image_size_shows"));
             assertEquals(indexOfKey(rows, "action_pinterest_ai_setting") + 1, indexOfKey(rows, "action_ai_label"));
             SwitchPreference titles = (SwitchPreference) page.findPreference(Settings.HIDE_GRID_TITLES.key);
             assertEquals("Hide titles under grid pins", String.valueOf(titles.getTitle()));

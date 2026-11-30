@@ -159,6 +159,7 @@
         "extensions/pinterest/src/main/java/app/hushpinterest/extension/pinterest/settings/FontFilePreference.java",
         "extensions/pinterest/src/main/java/app/hushpinterest/extension/pinterest/settings/SeenPinsForPreference.java",
         "extensions/pinterest/src/main/java/app/hushpinterest/extension/pinterest/settings/AiLabelPreference.java",
+        "extensions/pinterest/src/main/java/app/hushpinterest/extension/pinterest/settings/ImageSizeShowsPreference.java",
         "patches/src/main/kotlin/app/morphe/patches/pinterest/actions/**"
       ],
       "origin": "original",
