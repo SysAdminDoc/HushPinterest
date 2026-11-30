@@ -913,14 +913,23 @@ Black account card in settings	Kartu akun hitam di pengaturan
 Black Refine your search rows	Baris "Perbaiki pencarian Anda" hitam
 Font file	File font
 Copying the font file	Menyalin file font
-No font picked yet. Pick a .ttf or .otf file.	Belum ada font yang dipilih. Pilih file .ttf atau .otf.
+No font picked yet. Use the system font or pick a .ttf or .otf file.	Belum ada font yang dipilih. Gunakan font sistem atau pilih file .ttf atau .otf.
 A font file is picked. Tap to pick another.	File font sudah dipilih. Ketuk untuk memilih yang lain.
 %1$s is picked. Tap to pick another.	%1$s dipilih. Ketuk untuk memilih yang lain.
 Font file saved. Restart Pinterest to see it.	File font disimpan. Mulai ulang Pinterest untuk melihatnya.
+# context: Font file's row text for Custom font (#55) when the phone's own system font is picked in place of a font file. System font means the font the phone uses everywhere, as set in Android's display settings.
+The system font is picked. Tap to pick a font file instead.	Font sistem dipilih. Ketuk untuk memilih file font sebagai gantinya.
+# context: the two choices Font file offers for Custom font (#55): the phone's own system font, or a font file the person picks with Android's file picker
+System font	Font sistem
+Pick a font file	Pilih file font
+# context: toast after System font is chosen for Custom font (#55)
+System font picked. Restart Pinterest to see it.	Font sistem dipilih. Mulai ulang Pinterest untuk melihatnya.
+# context: toast when the choice of System font for Custom font couldn't be saved
+Couldn't pick the system font. Try again.	Font sistem tidak bisa dipilih. Coba lagi.
 That file is too large to be a font. Nothing was changed.	File itu terlalu besar untuk sebuah font. Tidak ada yang diubah.
 That isn't a font file Android can use. Nothing was changed.	Itu bukan file font yang dapat digunakan Android. Tidak ada yang diubah.
 Custom font	Font kustom
-Shows Pinterest's text in the font file you pick below. Icons keep their own font. Restart Pinterest to see the change.	Menampilkan teks Pinterest dengan file font yang Anda pilih di bawah. Ikon tetap memakai font-nya sendiri. Mulai ulang Pinterest untuk melihat perubahannya.
+Shows Pinterest's text in the font you pick below, the system font or a font file. Icons keep their own font. Restart Pinterest to see the change.	Menampilkan teks Pinterest dengan font yang Anda pilih di bawah, font sistem atau file font. Ikon tetap memakai font-nya sendiri. Mulai ulang Pinterest untuk melihat perubahannya.
 # context: a Pin page switch under Hide Remix button on pins. Pinterest's own chip on the picture of a pin made in its Shuffles app reads Made with Shuffles (Pinterest string shuffles_closeup_made_with_shuffles); use that language's label for it.
 Hide Made with Shuffles	Sembunyikan Dibuat dengan Shuffles
 Takes the Made with Shuffles label off the picture of a pin made in Pinterest's Shuffles app. The change shows on the next pin you open.	Menghapus label Dibuat dengan Shuffles dari gambar pin yang dibuat di aplikasi Shuffles milik Pinterest. Perubahan terlihat pada pin berikutnya yang Anda buka.

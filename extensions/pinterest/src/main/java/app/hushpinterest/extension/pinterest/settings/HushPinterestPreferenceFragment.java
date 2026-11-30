@@ -774,8 +774,8 @@ public final class HushPinterestPreferenceFragment extends AbstractPreferenceFra
                     SettingsIcons.OPENING);
             patchToggle(ui, context, build, PatchFamily.CUSTOM_FONT, Settings.CUSTOM_FONT,
                     L10n.t("Custom font"),
-                    L10n.t("Shows Pinterest's text in the font file you pick below. Icons keep their own font. "
-                        + "Restart Pinterest to see the change."), SettingsIcons.TOOLS);
+                    L10n.t("Shows Pinterest's text in the font you pick below, the system font or a font file. "
+                        + "Icons keep their own font. Restart Pinterest to see the change."), SettingsIcons.TOOLS);
             if (build.contains(PatchFamily.CUSTOM_FONT)) {
                 ui.addPreference(mark(new FontFilePreference(this, context), SettingsIcons.TOOLS));
             }

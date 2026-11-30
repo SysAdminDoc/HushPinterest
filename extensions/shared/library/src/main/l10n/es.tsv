@@ -913,14 +913,23 @@ Black account card in settings	Tarjeta de cuenta en negro en los ajustes
 Black Refine your search rows	Filas de «Refina tu búsqueda» en negro
 Font file	Archivo de fuente
 Copying the font file	Copiando el archivo de fuente
-No font picked yet. Pick a .ttf or .otf file.	Aún no se eligió ninguna fuente. Elige un archivo .ttf u .otf.
+No font picked yet. Use the system font or pick a .ttf or .otf file.	Aún no se eligió ninguna fuente. Usa la fuente del sistema o elige un archivo .ttf u .otf.
 A font file is picked. Tap to pick another.	Hay un archivo de fuente elegido. Toca para elegir otro.
 %1$s is picked. Tap to pick another.	%1$s está elegido. Toca para elegir otro.
 Font file saved. Restart Pinterest to see it.	Archivo de fuente guardado. Reinicia Pinterest para verlo.
+# context: Font file's row text for Custom font (#55) when the phone's own system font is picked in place of a font file. System font means the font the phone uses everywhere, as set in Android's display settings.
+The system font is picked. Tap to pick a font file instead.	La fuente del sistema está elegida. Toca para elegir un archivo de fuente en su lugar.
+# context: the two choices Font file offers for Custom font (#55): the phone's own system font, or a font file the person picks with Android's file picker
+System font	Fuente del sistema
+Pick a font file	Elegir un archivo de fuente
+# context: toast after System font is chosen for Custom font (#55)
+System font picked. Restart Pinterest to see it.	Fuente del sistema elegida. Reinicia Pinterest para verla.
+# context: toast when the choice of System font for Custom font couldn't be saved
+Couldn't pick the system font. Try again.	No se pudo elegir la fuente del sistema. Inténtalo de nuevo.
 That file is too large to be a font. Nothing was changed.	Ese archivo es demasiado grande para ser una fuente. No se cambió nada.
 That isn't a font file Android can use. Nothing was changed.	Ese no es un archivo de fuente que Android pueda usar. No se cambió nada.
 Custom font	Fuente personalizada
-Shows Pinterest's text in the font file you pick below. Icons keep their own font. Restart Pinterest to see the change.	Muestra el texto de Pinterest con el archivo de fuente que elijas abajo. Los iconos conservan su propia fuente. Reinicia Pinterest para ver el cambio.
+Shows Pinterest's text in the font you pick below, the system font or a font file. Icons keep their own font. Restart Pinterest to see the change.	Muestra el texto de Pinterest con la fuente que elijas abajo, la del sistema o un archivo de fuente. Los iconos conservan su propia fuente. Reinicia Pinterest para ver el cambio.
 # context: a Pin page switch under Hide Remix button on pins. Pinterest's own chip on the picture of a pin made in its Shuffles app reads Made with Shuffles (Pinterest string shuffles_closeup_made_with_shuffles); use that language's label for it.
 Hide Made with Shuffles	Ocultar Hecho con Shuffles
 Takes the Made with Shuffles label off the picture of a pin made in Pinterest's Shuffles app. The change shows on the next pin you open.	Quita la etiqueta Hecho con Shuffles de la imagen de un pin creado en la app Shuffles de Pinterest. El cambio se ve en el siguiente pin que abras.
