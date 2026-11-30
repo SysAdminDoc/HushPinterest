@@ -47,7 +47,9 @@ import app.hushpinterest.extension.shared.settings.BooleanSetting;
  * that doesn't blur it carries that wash as its own fill. Gradients stay, so the shadow strip above
  * the bar and the scrim behind a floating bar keep their look, and so do the icons, each tab's
  * outline and the selected-tab marker. The strip Pinterest draws behind the gesture handle keeps
- * its color under the bar, as it does stock, so only the tray of tabs turns black (#56).
+ * its color under the bar, as it does stock, so only the tray of tabs turns black (#56). Pinterest
+ * restyles a tab or the pill on its own, after a pin's menu closes or as search results come in,
+ * and only that view redraws, so a bar on show is looked at again before each frame (#48).
  *
  * <p>The comments sheet, a pin's menu and the Save to sheet carry the same gray, each behind its own switch. They are
  * painted as Pinterest finishes building them and again after their layout passes, on the views
@@ -80,7 +82,10 @@ public final class AmoledBlack {
     private static final Map<GradientDrawable, int[]> fades = new WeakHashMap<>();
     private static final Map<ColorDrawable, Integer> colors = new WeakHashMap<>();
     private static final Map<View, ColorStateList> tints = new WeakHashMap<>();
-    /** The bars drawn so far. Each one repaints after its layout passes, and glass under one washes black. */
+    /**
+     * The bars drawn so far, each with whether it was painted black last. Each one repaints after
+     * its layout passes and before its frames, and glass under one washes black.
+     */
     private static final Map<View, Boolean> bars = new WeakHashMap<>();
     /** The strips and window bands painted black at least once, each watched before every frame from then on. */
     private static final Map<View, Boolean> kept = new WeakHashMap<>();
@@ -127,11 +132,26 @@ public final class AmoledBlack {
     public static void bottomBar(View bar) {
         try {
             if (bar == null) return;
-            if (bars.put(bar, Boolean.TRUE) == null) bar.addOnLayoutChangeListener(REPAINT);
+            if (!bars.containsKey(bar)) {
+                bar.addOnLayoutChangeListener(REPAINT);
+                EveryFrame.watch(bar, "bottom bar frame", AmoledBlack::barFrame);
+            }
             paintBar(bar, UiHooks.enabled(FamilyNames.AMOLED_BLACK, Settings.BLACK_BOTTOM_BAR) && night(bar));
         } catch (Throwable failure) {
             HookStatus.threw(FamilyNames.AMOLED_BLACK, "bottom bar", failure);
         }
+    }
+
+    /**
+     * Before each frame of a bar on show. Pinterest tints a tab again after a pin's menu closes, and
+     * fills the search pill again as search results come in, with no layout pass and no draw of the
+     * bar itself, since only the view that changed redraws (#48, Galaxy S22, 14.45.0). A bar that
+     * isn't black and wasn't last time is left alone, so off costs one check of the switch.
+     */
+    private static void barFrame(View bar) {
+        if (!visible(bar)) return;
+        boolean black = wanted(bar);
+        if (black || Boolean.TRUE.equals(bars.get(bar))) paintBar(bar, black);
     }
 
     /**
@@ -292,7 +312,10 @@ public final class AmoledBlack {
             if (view == null) return;
             if (pieces.put(view, piece) == null) {
                 view.addOnLayoutChangeListener(REPAINT_PIECE);
-                if (piece == Piece.FILTERS) FilterKeeper.watch(view);
+                if (piece == Piece.FILTERS) {
+                    EveryFrame.watch(view, "profile filters frame",
+                            row -> tintButtons(row, Utils.settingsReady() && Settings.BLACK_BOARDS.get() && night(row)));
+                }
             }
             paintPiece(view, piece, UiHooks.enabled(FamilyNames.AMOLED_BLACK, Settings.BLACK_BOARDS) && night(view));
         } catch (Throwable failure) {
@@ -617,22 +640,32 @@ public final class AmoledBlack {
         }
     }
 
+    /** What runs on a watched view before each of its window's frames. */
+    private interface Frame {
+        void paint(View view);
+    }
+
     /**
-     * Before each frame while a profile filter row is on show, its buttons take the tint the switch
-     * wants. Pinterest tints a button again when it's picked, with no layout pass to catch it.
+     * Before each frame while a view is in a window, [frame] runs on it. Pinterest recolors some
+     * views with no layout pass to catch it, a profile filter button as it's picked for one, and a
+     * view that changes redraws on its own, so the draw of the view around it doesn't run either.
      */
-    private static final class FilterKeeper implements View.OnAttachStateChangeListener, ViewTreeObserver.OnPreDrawListener {
-        private final WeakReference<View> row;
+    private static final class EveryFrame implements View.OnAttachStateChangeListener, ViewTreeObserver.OnPreDrawListener {
+        private final WeakReference<View> watched;
+        private final String what;
+        private final Frame frame;
         private ViewTreeObserver observer;
 
-        private FilterKeeper(View row) {
-            this.row = new WeakReference<>(row);
+        private EveryFrame(View watched, String what, Frame frame) {
+            this.watched = new WeakReference<>(watched);
+            this.what = what;
+            this.frame = frame;
         }
 
-        static void watch(View row) {
-            FilterKeeper keeper = new FilterKeeper(row);
-            row.addOnAttachStateChangeListener(keeper);
-            if (row.isAttachedToWindow()) keeper.onViewAttachedToWindow(row);
+        static void watch(View view, String what, Frame frame) {
+            EveryFrame keeper = new EveryFrame(view, what, frame);
+            view.addOnAttachStateChangeListener(keeper);
+            if (view.isAttachedToWindow()) keeper.onViewAttachedToWindow(view);
         }
 
         @Override public void onViewAttachedToWindow(View view) {
@@ -652,10 +685,10 @@ public final class AmoledBlack {
 
         @Override public boolean onPreDraw() {
             try {
-                View view = row.get();
-                if (view != null) tintButtons(view, Utils.settingsReady() && Settings.BLACK_BOARDS.get() && night(view));
+                View view = watched.get();
+                if (view != null) frame.paint(view);
             } catch (Throwable failure) {
-                HookStatus.threw(FamilyNames.AMOLED_BLACK, "profile filters frame", failure);
+                HookStatus.threw(FamilyNames.AMOLED_BLACK, what, failure);
             }
             return true;
         }
@@ -1032,6 +1065,7 @@ public final class AmoledBlack {
 
     /** The bar, its tab row and its tabs. The strip behind the gesture handle is no part of it (#56). */
     private static void paintBar(View bar, boolean black) {
+        bars.put(bar, black);
         paint(bar, black);
         if (!(bar instanceof ViewGroup)) return;
         ViewGroup group = (ViewGroup) bar;

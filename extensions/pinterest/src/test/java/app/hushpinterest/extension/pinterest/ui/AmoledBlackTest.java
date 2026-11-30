@@ -384,6 +384,41 @@ public class AmoledBlackTest {
     }
 
     /**
+     * #48, Galaxy S22 on 14.45.0: after a pin's menu closed, the bar's tabs went back to Pinterest's
+     * gray, and on search results the search pill kept its #242421 beside a black Home. Pinterest
+     * tints a tab again and fills the pill again without the bar drawing or laying out, since only
+     * the view that changed redraws. The bar's next frame turns them black, and off or on while the
+     * bar is on show takes effect on the next frame too.
+     */
+    @Test public void aTabOrPillPinterestRestylesWithoutTheBarDrawingTurnsBlackOnTheNextFrame() {
+        Settings.BLACK_BOTTOM_BAR.save(true);
+        AmoledBlack.tabRoot = View.generateViewId();
+        AmoledBlack.searchText = View.generateViewId();
+        AmoledBlack.searchContainer = View.generateViewId();
+        LinearLayout bar = bar(true);
+        LinearLayout row = (LinearLayout) bar.getChildAt(0);
+        View profile = tab(row, ELEVATION);
+        GradientDrawable pill = searchTab(row, false);
+        FrameLayout window = window(bar);
+        AmoledBlack.bottomBar(bar);
+        assertEquals(Color.BLACK, profile.getBackgroundTintList().getDefaultColor());
+        assertEquals(Color.BLACK, pill.getColor().getDefaultColor());
+        profile.setBackgroundTintList(ColorStateList.valueOf(SUBTLE));
+        pill.setColor(SUBTLE);
+        window.getViewTreeObserver().dispatchOnPreDraw();
+        assertEquals("a tab Pinterest tinted again", Color.BLACK, profile.getBackgroundTintList().getDefaultColor());
+        assertEquals("a pill Pinterest filled again", Color.BLACK, pill.getColor().getDefaultColor());
+        Settings.BLACK_BOTTOM_BAR.save(false);
+        window.getViewTreeObserver().dispatchOnPreDraw();
+        assertEquals("off gives back the gray Pinterest gave last", SUBTLE, profile.getBackgroundTintList().getDefaultColor());
+        assertEquals(SUBTLE, pill.getColor().getDefaultColor());
+        Settings.BLACK_BOTTOM_BAR.save(true);
+        window.getViewTreeObserver().dispatchOnPreDraw();
+        assertEquals("on with the bar on show", Color.BLACK, profile.getBackgroundTintList().getDefaultColor());
+        assertEquals(Color.BLACK, pill.getColor().getDefaultColor());
+    }
+
+    /**
      * #56, OnePlus Nord CE4: with the bar black, the strip behind the gesture handle and the
      * window's own navigation band turned black with it, so after a relaunch the whole bottom of
      * the screen was black instead of only the tab tray. The bar's draws, its layout passes and the
