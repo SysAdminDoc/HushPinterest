@@ -21,6 +21,7 @@ import android.view.WindowManager;
 import android.content.Context;
 import android.content.ContextWrapper;
 import android.content.res.Resources;
+import android.media.AudioManager;
 import android.media.MediaPlayer;
 import android.net.Uri;
 import android.widget.LinearLayout;
@@ -105,6 +106,10 @@ public class UiHooksTest {
         for (BooleanSetting setting : switches()) setting.resetToDefault();
         SaveSound.PICKED.resetToDefault();
         SaveSound.NAME.resetToDefault();
+        SaveSound.BOARD.file.resetToDefault();
+        SaveSound.BOARD.name.resetToDefault();
+        SaveSound.VOLUME.resetToDefault();
+        SaveSound.stopForTests();
         BoardSheet.SIZE.resetToDefault();
         HookStatus.clear();
     }
@@ -457,38 +462,184 @@ public class UiHooksTest {
         PauseForTests.resume();
     }
 
-    @Test public void aPickedSaveSoundPlaysOnlyWhileTheSwitchIsOnAndTheFileOpens() {
+    /** A sound file the picker could hand over, which plays for {@code length} milliseconds. */
+    private static Uri soundFile(Context app, int id, int length) {
+        Uri sound = Uri.parse("content://com.android.providers.media.documents/document/audio%3A" + id);
+        ShadowMediaPlayer.addMediaInfo(DataSource.toDataSource(app, sound), new ShadowMediaPlayer.MediaInfo(length, 0));
+        return sound;
+    }
+
+    /** Pinterest's own chime, as MediaPlayer.create would open it from Pinterest's resources. */
+    private static final int CHIME = 0x7f130001;
+
+    private static void pinterestsChimeOpens(Context app) {
+        ShadowMediaPlayer.addMediaInfo(DataSource.toDataSource("android.resource://" + app.getPackageName() + "/" + CHIME),
+                new ShadowMediaPlayer.MediaInfo(300, 0));
+    }
+
+    /** The file the picked sound's own player is playing, or null when none is. */
+    private static DataSource playingFile() {
+        MediaPlayer playing = SaveSound.playingForTests();
+        return playing == null ? null : shadowOf(playing).getDataSource();
+    }
+
+    @Test public void aPickedSaveSoundPlaysOnItsOwnPlayerOnlyWhileTheSwitchIsOnAndTheFileOpens() {
         Context app = RuntimeEnvironment.getApplication();
-        Uri sound = Uri.parse("content://com.android.providers.media.documents/document/audio%3A41");
-        DataSource file = DataSource.toDataSource(app, sound);
-        ShadowMediaPlayer.addMediaInfo(file, new ShadowMediaPlayer.MediaInfo(800, 0));
+        pinterestsChimeOpens(app);
+        Uri sound = soundFile(app, 41, 800);
         SaveSound.PICKED.save(sound.toString());
-        assertNull("off by default, Pinterest's chime plays", UiHooks.pickedSaveSound(app));
+        MediaPlayer chime = UiHooks.saveSound(app, CHIME);
+        assertNotNull("off by default, Pinterest gets its chime", chime);
+        chime.release();
+        assertNull(SaveSound.playingForTests());
 
         Settings.CUSTOM_SAVE_SOUND.save(true);
-        MediaPlayer player = UiHooks.saveSound(app, 0x7f130001);
-        assertNotNull(player);
-        assertEquals("the picked file plays in place of the chime", file, shadowOf(player).getDataSource());
-        player.release();
+        assertNull("Pinterest gets no player of its own to free when its sheet closes", UiHooks.saveSound(app, 0x7f130001));
+        MediaPlayer playing = SaveSound.playingForTests();
+        assertNotNull(playing);
+        assertEquals("the picked file plays in place of the chime", DataSource.toDataSource(app, sound), playingFile());
+        assertTrue("it's started, not left for Pinterest to start", playing.isPlaying());
         String report = String.join("\n", HookStatus.report());
         assertTrue(report, report.contains("picked sound played"));
 
         PauseForTests.pause(HushPinterestPause.Reason.SWITCH);
-        assertNull("paused, Pinterest's chime plays", UiHooks.pickedSaveSound(app));
+        assertFalse("paused, Pinterest's chime plays", UiHooks.playPickedSaveSound(app, false));
         PauseForTests.resume();
-        assertNull("no context, nothing to open the file with", UiHooks.pickedSaveSound(null));
+        assertFalse("no context, nothing to open the file with", UiHooks.playPickedSaveSound(null, false));
 
         SaveSound.PICKED.save("");
-        assertNull("nothing picked, Pinterest's chime plays", UiHooks.pickedSaveSound(app));
+        assertFalse("nothing picked, Pinterest's chime plays", UiHooks.playPickedSaveSound(app, false));
 
         Uri gone = Uri.parse("content://com.android.providers.media.documents/document/audio%3A42");
         ShadowMediaPlayer.addException(DataSource.toDataSource(app, gone), new IOException("deleted"));
         SaveSound.PICKED.save(gone.toString());
-        assertNull("a file that won't open leaves Pinterest's chime", UiHooks.pickedSaveSound(app));
+        assertFalse("a file that won't open leaves Pinterest's chime", UiHooks.playPickedSaveSound(app, false));
+        MediaPlayer fallback = UiHooks.saveSound(app, 0x7f130001);
+        assertNotNull("and Pinterest gets its own player for it", fallback);
+        fallback.release();
         report = String.join("\n", HookStatus.report());
         assertTrue(report, report.contains("picked sound didn't open, Pinterest's played"));
     }
 
+    @Test public void aPickedSoundPlaysToItsEndAndOnlyTheNextSaveStopsIt() {
+        Context app = RuntimeEnvironment.getApplication();
+        Uri first = soundFile(app, 51, 3000);
+        Uri second = soundFile(app, 52, 3000);
+        Settings.CUSTOM_SAVE_SOUND.save(true);
+        SaveSound.PICKED.save(first.toString());
+        assertNull(UiHooks.saveSound(app, 0x7f130001));
+        MediaPlayer playing = SaveSound.playingForTests();
+        // What cut it short before: Pinterest freeing the player it was handed as its sheet stops.
+        // It holds none now, so nothing it frees reaches this one.
+        ShadowLooper.idleMainLooper(1000, java.util.concurrent.TimeUnit.MILLISECONDS);
+        assertSame(playing, SaveSound.playingForTests());
+        assertTrue("still playing a second in", playing.isPlaying());
+
+        SaveSound.PICKED.save(second.toString());
+        assertNull(UiHooks.saveSound(app, 0x7f130001));
+        assertEquals("the next save plays its sound", DataSource.toDataSource(app, second), playingFile());
+        assertEquals("and the last one stopped", "END", shadowOf(playing).getState().name());
+
+        MediaPlayer last = SaveSound.playingForTests();
+        ShadowLooper.idleMainLooper(4000, java.util.concurrent.TimeUnit.MILLISECONDS);
+        assertNull("a sound that played out lets its player go", SaveSound.playingForTests());
+        assertEquals("END", shadowOf(last).getState().name());
+    }
+
+    @Test public void aPickedSoundPlaysAtThePickedVolume() {
+        Context app = RuntimeEnvironment.getApplication();
+        Settings.CUSTOM_SAVE_SOUND.save(true);
+        SaveSound.PICKED.save(soundFile(app, 61, 800).toString());
+        assertEquals("full to start", 100, SaveSound.volume());
+        UiHooks.saveSound(app, 0x7f130001);
+        assertEquals(1f, shadowOf(SaveSound.playingForTests()).getLeftVolume(), 0f);
+        SaveSound.VOLUME.save("25");
+        UiHooks.saveSound(app, 0x7f130001);
+        assertEquals(0.25f, shadowOf(SaveSound.playingForTests()).getLeftVolume(), 0f);
+        assertEquals(0.25f, shadowOf(SaveSound.playingForTests()).getRightVolume(), 0f);
+        SaveSound.VOLUME.save("loud");
+        assertEquals("anything else is full", 100, SaveSound.volume());
+    }
+
+    @Test public void aSaveIntoABoardPlaysTheBoardSoundOrTheSaveSoundInPlaceOfPinterestsChime() {
+        Context app = RuntimeEnvironment.getApplication();
+        Uri main = soundFile(app, 71, 800);
+        Uri board = soundFile(app, 72, 800);
+        SaveSound.PICKED.save(main.toString());
+        assertEquals("off by default, Pinterest's chime plays", 1, UiHooks.boardSaveSound(1, app));
+        assertNull(SaveSound.playingForTests());
+
+        Settings.CUSTOM_SAVE_SOUND.save(true);
+        assertEquals("Pinterest said no sound: nothing plays", 0, UiHooks.boardSaveSound(0, app));
+        assertNull(SaveSound.playingForTests());
+        assertEquals("no board sound: the save sound plays and the chime doesn't", 0, UiHooks.boardSaveSound(1, app));
+        assertEquals(DataSource.toDataSource(app, main), playingFile());
+
+        SaveSound.BOARD.file.save(board.toString());
+        assertEquals(0, UiHooks.boardSaveSound(1, app));
+        assertEquals("the board sound plays for a board", DataSource.toDataSource(app, board), playingFile());
+        String report = String.join("\n", HookStatus.report());
+        assertTrue(report, report.contains("board sound played"));
+        assertNull("a quick save still plays the save sound", UiHooks.saveSound(app, 0x7f130001));
+        assertEquals(DataSource.toDataSource(app, main), playingFile());
+
+        PauseForTests.pause(HushPinterestPause.Reason.SWITCH);
+        assertEquals("paused, Pinterest's chime", 1, UiHooks.boardSaveSound(1, app));
+        PauseForTests.resume();
+        SaveSound.PICKED.save("");
+        SaveSound.BOARD.file.save("");
+        assertEquals("nothing picked, Pinterest's chime", 1, UiHooks.boardSaveSound(1, app));
+        assertEquals("no context, Pinterest's chime", 1, UiHooks.boardSaveSound(1, null));
+    }
+
+    /** #48: a pin saved with one tap on its Save button, as on a board tab, where Pinterest plays nothing. */
+    @Test public void aOneTapSavePlaysTheBoardSoundOnlyWhenPinterestWouldPlayASound() {
+        Context app = RuntimeEnvironment.getApplication();
+        AudioManager audio = (AudioManager) app.getSystemService(Context.AUDIO_SERVICE);
+        audio.setRingerMode(AudioManager.RINGER_MODE_NORMAL);
+        audio.setStreamVolume(AudioManager.STREAM_MUSIC, 5, 0);
+        Uri main = soundFile(app, 81, 800);
+        Uri board = soundFile(app, 82, 800);
+        SaveSound.PICKED.save(main.toString());
+        UiHooks.quickSaveSound(1);
+        assertNull("off by default, a one-tap save stays quiet like Pinterest's", SaveSound.playingForTests());
+
+        Settings.CUSTOM_SAVE_SOUND.save(true);
+        UiHooks.quickSaveSound(0);
+        assertNull("Pinterest's sound setting is off: nothing plays", SaveSound.playingForTests());
+        UiHooks.quickSaveSound(1);
+        assertEquals("no board sound: the save sound plays", DataSource.toDataSource(app, main), playingFile());
+        SaveSound.stopForTests();
+        SaveSound.BOARD.file.save(board.toString());
+        UiHooks.quickSaveSound(1);
+        assertEquals("the board sound plays for a pin saved into a board tab's board", DataSource.toDataSource(app, board), playingFile());
+        String report = String.join("\n", HookStatus.report());
+        assertTrue(report, report.contains("one-tap save sound played"));
+        assertTrue(report, report.contains("board sound played"));
+        SaveSound.stopForTests();
+
+        audio.setRingerMode(AudioManager.RINGER_MODE_VIBRATE);
+        UiHooks.quickSaveSound(1);
+        assertNotNull("on vibrate Pinterest still plays its sounds, so this one plays", SaveSound.playingForTests());
+        SaveSound.stopForTests();
+        audio.setRingerMode(AudioManager.RINGER_MODE_SILENT);
+        UiHooks.quickSaveSound(1);
+        assertNull("silent: nothing plays", SaveSound.playingForTests());
+        audio.setRingerMode(AudioManager.RINGER_MODE_NORMAL);
+        audio.setStreamVolume(AudioManager.STREAM_MUSIC, 0, 0);
+        UiHooks.quickSaveSound(1);
+        assertNull("media volume down: nothing plays", SaveSound.playingForTests());
+        audio.setStreamVolume(AudioManager.STREAM_MUSIC, 5, 0);
+
+        PauseForTests.pause(HushPinterestPause.Reason.SWITCH);
+        UiHooks.quickSaveSound(1);
+        assertNull("paused: nothing plays", SaveSound.playingForTests());
+        PauseForTests.resume();
+        SettingsContextRule.withContext(null, () -> UiHooks.quickSaveSound(1));
+        assertNull("no context: nothing plays and nothing throws", SaveSound.playingForTests());
+        UiHooks.quickSaveSound(1);
+        assertNotNull("and it plays again once all of that is back", SaveSound.playingForTests());
+    }
 
     @Test public void aBoardTapSavesWithoutPinterestsPauseOnlyWhileSaveRightAwayIsOn() {
         assertEquals("off by default, Pinterest's pause", 800L, UiHooks.boardSavePause(800L));

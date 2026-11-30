@@ -7,6 +7,7 @@
 package app.hushpinterest.extension.pinterest.ui;
 
 import android.content.Context;
+import android.media.AudioManager;
 import android.media.MediaPlayer;
 import android.net.Uri;
 import android.view.View;
@@ -279,32 +280,78 @@ public final class UiHooks {
 
     /**
      * Pinterest is making the player for the chime it plays when a pin is saved, and {@code sound}
-     * is that chime. With Custom save sound on and a file picked, the player plays the file instead.
-     * Off, paused, with nothing picked, or with a file that no longer opens, Pinterest gets the
-     * player for its own chime, made the way it makes it.
+     * is that chime. With Custom save sound on and a file picked, the file plays on a player of its
+     * own and Pinterest gets none, which it checks for before playing. Its own player would be
+     * freed as the Save to sheet or the pin page stops, cutting the sound off. Off, paused, with
+     * nothing picked, or with a file that no longer opens, Pinterest gets the player for its own
+     * chime, made the way it makes it.
      */
+    @Nullable
     public static MediaPlayer saveSound(Context context, int sound) {
-        MediaPlayer picked = pickedSaveSound(context);
-        return picked != null ? picked : MediaPlayer.create(context, sound);
+        return playPickedSaveSound(context, false) ? null : MediaPlayer.create(context, sound);
     }
 
-    /** A player for the picked sound while Custom save sound is on, or null for Pinterest's own. */
-    @Nullable
-    static MediaPlayer pickedSaveSound(Context context) {
-        if (context == null || !enabled(FamilyNames.CUSTOM_SAVE_SOUND, Settings.CUSTOM_SAVE_SOUND)) return null;
-        Uri picked = SaveSound.picked();
-        if (picked == null) return null;
+    /**
+     * Pinterest is about to play its chime for a pin saved into a board you picked on the Save to
+     * sheet, and {@code allowed} is its own answer to whether sound may play: its sound setting, the
+     * ringer and the media volume. Non-zero lets Pinterest's chime play. With Custom save sound on,
+     * the board save sound plays instead, or the save sound when no board one is picked, and the
+     * answer is zero so the chime doesn't play over it.
+     */
+    public static int boardSaveSound(int allowed, Context context) {
+        if (allowed == 0) return 0;
+        return playPickedSaveSound(context, true) ? 0 : allowed;
+    }
+
+    /**
+     * A pin is being saved with one tap on the Save button under it, the way pins on a board tab
+     * save into that board, and Pinterest plays nothing for it (#48). {@code soundOn} is Pinterest's
+     * own sound setting. With Custom save sound on, that setting on, the ringer not silent and the
+     * media volume up, which is what Pinterest asks before any of its sounds, the board save sound
+     * plays, or the save sound when no board one is picked.
+     */
+    public static void quickSaveSound(int soundOn) {
         try {
-            MediaPlayer player = MediaPlayer.create(context, picked);
-            if (player != null) {
-                HookStatus.counted(FamilyNames.CUSTOM_SAVE_SOUND, "picked sound played");
-                return player;
+            if (soundOn == 0) return;
+            Context context = Utils.getContext();
+            if (context == null || !soundAllowed(context)) return;
+            if (playPickedSaveSound(context, true)) HookStatus.counted(FamilyNames.CUSTOM_SAVE_SOUND, "one-tap save sound played");
+        } catch (RuntimeException failure) {
+            HookStatus.threw(FamilyNames.CUSTOM_SAVE_SOUND, "one-tap save sound", failure);
+        }
+    }
+
+    /** Pinterest's own check before a sound, past its setting: the ringer on or on vibrate, and media volume above zero. */
+    static boolean soundAllowed(Context context) {
+        AudioManager audio = (AudioManager) context.getSystemService(Context.AUDIO_SERVICE);
+        if (audio == null) return false;
+        int ringer = audio.getRingerMode();
+        if (ringer != AudioManager.RINGER_MODE_NORMAL && ringer != AudioManager.RINGER_MODE_VIBRATE) return false;
+        return audio.getStreamVolume(AudioManager.STREAM_MUSIC) > 0;
+    }
+
+    /**
+     * Plays the picked sound while Custom save sound is on: for a save into a board, the board
+     * sound when one is picked, and the save sound otherwise.
+     *
+     * @return true when it plays, false for Pinterest's own.
+     */
+    static boolean playPickedSaveSound(@Nullable Context context, boolean board) {
+        if (context == null || !enabled(FamilyNames.CUSTOM_SAVE_SOUND, Settings.CUSTOM_SAVE_SOUND)) return false;
+        Uri picked = board ? SaveSound.BOARD.picked() : null;
+        boolean boardSound = picked != null;
+        if (picked == null) picked = SaveSound.MAIN.picked();
+        if (picked == null) return false;
+        try {
+            if (SaveSound.play(context, picked)) {
+                HookStatus.counted(FamilyNames.CUSTOM_SAVE_SOUND, boardSound ? "board sound played" : "picked sound played");
+                return true;
             }
             HookStatus.counted(FamilyNames.CUSTOM_SAVE_SOUND, "picked sound didn't open, Pinterest's played");
         } catch (RuntimeException failure) {
             HookStatus.threw(FamilyNames.CUSTOM_SAVE_SOUND, "picked sound", failure);
         }
-        return null;
+        return false;
     }
 
     /** The toast class a test stands in for the save toasts patching names. */

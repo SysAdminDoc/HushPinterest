@@ -240,6 +240,21 @@ That app can't share the sound. Pick one saved on the phone.	Aplikasi itu tidak 
 Saving a pin will play the sound you picked.	Menyimpan pin akan memutar suara yang kamu pilih.
 Saving a pin will play %s.	Menyimpan pin akan memutar %s.
 Saving a pin will play Pinterest's sound again.	Menyimpan pin akan memutar suara Pinterest lagi.
+Pick a board save sound	Pilih suara simpan ke papan
+Board save sound	Suara simpan ke papan
+Plays when you save a pin into a board you choose, instead of the sound above. With none picked, the sound above plays there.	Diputar saat kamu menyimpan pin ke papan yang kamu pilih, bukan suara di atas. Jika belum ada yang dipilih, suara di atas yang diputar.
+Saving a pin into a board plays the sound you picked. Tap to pick another sound or use the sound above again.	Menyimpan pin ke papan memutar suara yang kamu pilih. Ketuk untuk memilih suara lain atau kembali ke suara di atas.
+Saving a pin into a board plays %s. Tap to pick another sound or use the sound above again.	Menyimpan pin ke papan memutar %s. Ketuk untuk memilih suara lain atau kembali ke suara di atas.
+Use the sound above again	Gunakan suara di atas lagi
+Saving into a board will play the sound you picked.	Menyimpan ke papan akan memutar suara yang kamu pilih.
+Saving into a board will play %s.	Menyimpan ke papan akan memutar %s.
+Board saves will play the sound above again.	Menyimpan ke papan akan memutar suara di atas lagi.
+Save sound volume	Volume suara simpan
+%s. How loud the sounds you pick play, as a share of your phone's media volume.	%s. Seberapa keras suara pilihanmu diputar, sebagai bagian dari volume media ponselmu.
+Full	Penuh
+Three quarters	Tiga perempat
+Half	Setengah
+A quarter	Seperempat
 Custom splash logo	Logo pembuka khusus
 Shows the logo picked when patching on the screen you see while Pinterest starts, instead of Pinterest's. Android 13 and newer. It shows from the next start.	Menampilkan logo yang dipilih saat menambal di layar yang kamu lihat saat Pinterest dimulai, bukan logo Pinterest. Android 13 dan yang lebih baru. Tampil mulai dari pembukaan berikutnya.
 Disable update nag	Sembunyikan pemberitahuan pembaruan

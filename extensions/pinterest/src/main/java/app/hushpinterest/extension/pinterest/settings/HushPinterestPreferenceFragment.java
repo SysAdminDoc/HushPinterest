@@ -767,6 +767,11 @@ public final class HushPinterestPreferenceFragment extends AbstractPreferenceFra
                         + "picked, Pinterest's plays."), SettingsIcons.BELL);
             if (build.contains(PatchFamily.CUSTOM_SAVE_SOUND)) {
                 ui.addPreference(mark(new SaveSoundPreference(this, context), SettingsIcons.BELL));
+                // Its own hook, on Pinterest's chime for a save into a board: no row where that wasn't found.
+                if (PatchFamily.Capability.BOARD_SAVE_SOUND.installed()) {
+                    ui.addPreference(mark(new SaveSoundPreference(this, context, true), SettingsIcons.BELL));
+                }
+                ui.addPreference(mark(new SaveSoundVolumePreference(context), SettingsIcons.BELL));
             }
             patchToggle(ui, context, build, PatchFamily.CUSTOM_SPLASH_LOGO, Settings.CUSTOM_SPLASH_LOGO,
                     L10n.t("Custom splash logo"),

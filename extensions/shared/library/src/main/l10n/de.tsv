@@ -240,6 +240,21 @@ That app can't share the sound. Pick one saved on the phone.	Diese App gibt den 
 Saving a pin will play the sound you picked.	Beim Merken eines Pins spielt jetzt der ausgewählte Ton.
 Saving a pin will play %s.	Beim Merken eines Pins spielt jetzt %s.
 Saving a pin will play Pinterest's sound again.	Beim Merken eines Pins spielt wieder der Ton von Pinterest.
+Pick a board save sound	Pinnwand-Merken-Ton auswählen
+Board save sound	Pinnwand-Merken-Ton
+Plays when you save a pin into a board you choose, instead of the sound above. With none picked, the sound above plays there.	Spielt, wenn du einen Pin auf einer ausgewählten Pinnwand merkst, statt dem Ton oben. Ohne ausgewählten Ton spielt dort der Ton oben.
+Saving a pin into a board plays the sound you picked. Tap to pick another sound or use the sound above again.	Beim Merken auf einer Pinnwand spielt der ausgewählte Ton. Tippe, um einen anderen Ton zu wählen oder wieder den Ton oben zu nutzen.
+Saving a pin into a board plays %s. Tap to pick another sound or use the sound above again.	Beim Merken auf einer Pinnwand spielt %s. Tippe, um einen anderen Ton zu wählen oder wieder den Ton oben zu nutzen.
+Use the sound above again	Wieder den Ton oben nutzen
+Saving into a board will play the sound you picked.	Beim Merken auf einer Pinnwand spielt jetzt der ausgewählte Ton.
+Saving into a board will play %s.	Beim Merken auf einer Pinnwand spielt jetzt %s.
+Board saves will play the sound above again.	Beim Merken auf einer Pinnwand spielt wieder der Ton oben.
+Save sound volume	Lautstärke des Merken-Tons
+%s. How loud the sounds you pick play, as a share of your phone's media volume.	%s. Wie laut die ausgewählten Töne spielen, als Anteil an der Medienlautstärke deines Handys.
+Full	Voll
+Three quarters	Drei Viertel
+Half	Halb
+A quarter	Ein Viertel
 Custom splash logo	Eigenes Startlogo
 Shows the logo picked when patching on the screen you see while Pinterest starts, instead of Pinterest's. Android 13 and newer. It shows from the next start.	Zeigt das beim Patchen gewählte Logo auf dem Bildschirm, den du beim Start von Pinterest siehst, statt dem von Pinterest. Ab Android 13. Es erscheint ab dem nächsten Start.
 Disable update nag	Update-Aufforderung ausblenden

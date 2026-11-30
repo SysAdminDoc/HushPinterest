@@ -237,6 +237,21 @@ That app can't share the sound. Pick one saved on the phone.	Esse app não compa
 Saving a pin will play the sound you picked.	Salvar um pin vai tocar o som que você escolheu.
 Saving a pin will play %s.	Salvar um pin vai tocar %s.
 Saving a pin will play Pinterest's sound again.	Salvar um pin vai tocar o som do Pinterest de novo.
+Pick a board save sound	Escolher um som ao salvar em pastas
+Board save sound	Som ao salvar em pastas
+Plays when you save a pin into a board you choose, instead of the sound above. With none picked, the sound above plays there.	Toca quando você salva um pin numa pasta que escolher, em vez do som acima. Sem nenhum escolhido, o som acima toca ali.
+Saving a pin into a board plays the sound you picked. Tap to pick another sound or use the sound above again.	Salvar um pin numa pasta toca o som que você escolheu. Toque para escolher outro som ou voltar ao som acima.
+Saving a pin into a board plays %s. Tap to pick another sound or use the sound above again.	Salvar um pin numa pasta toca %s. Toque para escolher outro som ou voltar ao som acima.
+Use the sound above again	Voltar a usar o som acima
+Saving into a board will play the sound you picked.	Salvar numa pasta vai tocar o som que você escolheu.
+Saving into a board will play %s.	Salvar numa pasta vai tocar %s.
+Board saves will play the sound above again.	Salvar numa pasta vai tocar o som acima de novo.
+Save sound volume	Volume do som ao salvar
+%s. How loud the sounds you pick play, as a share of your phone's media volume.	%s. O quão alto tocam os sons que você escolhe, como parte do volume de mídia do celular.
+Full	Total
+Three quarters	Três quartos
+Half	Metade
+A quarter	Um quarto
 Custom splash logo	Logo de abertura personalizado
 Shows the logo picked when patching on the screen you see while Pinterest starts, instead of Pinterest's. Android 13 and newer. It shows from the next start.	Mostra o logo escolhido ao aplicar o patch na tela que você vê enquanto o Pinterest abre, no lugar do logo do Pinterest. Android 13 ou mais recente. Aparece a partir da próxima abertura.
 Disable update nag	Ocultar aviso de atualização

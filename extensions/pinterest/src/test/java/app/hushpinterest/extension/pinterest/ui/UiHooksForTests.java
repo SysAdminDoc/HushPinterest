@@ -187,22 +187,28 @@ public final class UiHooksForTests {
     public static final int LIKE = 0, COMMENTS = 1, SHARE = 2, MORE = 3;
 
     /**
-     * A sound file picked for Custom save sound, and Pinterest making the player for its save
-     * chime: true when the picked file got the player.
+     * A sound file picked for Custom save sound, and Pinterest about to play a save sound (its
+     * chime, or its sound for a save into a board when {@code board}): true when the picked file
+     * played in its place.
      */
-    public static boolean playsPickedSaveSound() {
+    public static boolean playsPickedSaveSound(boolean board) {
         Context context = RuntimeEnvironment.getApplication();
         Uri sound = Uri.parse("content://com.android.providers.media.documents/document/audio%3A7");
         ShadowMediaPlayer.addMediaInfo(DataSource.toDataSource(context, sound), new ShadowMediaPlayer.MediaInfo(500, 0));
         String before = SaveSound.PICKED.get();
         SaveSound.PICKED.save(sound.toString());
         try {
-            MediaPlayer player = UiHooks.pickedSaveSound(context);
-            if (player == null) return false;
-            player.release();
-            return true;
+            if (board) return UiHooks.boardSaveSound(1, context) == 0;
+            int resource = 0x7f130001;
+            ShadowMediaPlayer.addMediaInfo(DataSource.toDataSource("android.resource://" + context.getPackageName() + "/" + resource),
+                    new ShadowMediaPlayer.MediaInfo(300, 0));
+            MediaPlayer chime = UiHooks.saveSound(context, resource);
+            if (chime == null) return true;
+            chime.release();
+            return false;
         } finally {
             SaveSound.PICKED.save(before);
+            SaveSound.stopForTests();
         }
     }
 

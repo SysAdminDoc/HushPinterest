@@ -240,6 +240,21 @@ That app can't share the sound. Pick one saved on the phone.	Esa app no comparte
 Saving a pin will play the sound you picked.	Al guardar un pin sonará el sonido que elegiste.
 Saving a pin will play %s.	Al guardar un pin sonará %s.
 Saving a pin will play Pinterest's sound again.	Al guardar un pin volverá a sonar el sonido de Pinterest.
+Pick a board save sound	Elegir un sonido al guardar en tableros
+Board save sound	Sonido al guardar en tableros
+Plays when you save a pin into a board you choose, instead of the sound above. With none picked, the sound above plays there.	Suena cuando guardas un pin en un tablero que eliges, en lugar del sonido de arriba. Si no eliges ninguno, ahí suena el de arriba.
+Saving a pin into a board plays the sound you picked. Tap to pick another sound or use the sound above again.	Al guardar un pin en un tablero suena el sonido que elegiste. Toca para elegir otro sonido o volver al de arriba.
+Saving a pin into a board plays %s. Tap to pick another sound or use the sound above again.	Al guardar un pin en un tablero suena %s. Toca para elegir otro sonido o volver al de arriba.
+Use the sound above again	Volver al sonido de arriba
+Saving into a board will play the sound you picked.	Al guardar en un tablero sonará el sonido que elegiste.
+Saving into a board will play %s.	Al guardar en un tablero sonará %s.
+Board saves will play the sound above again.	Al guardar en un tablero volverá a sonar el de arriba.
+Save sound volume	Volumen del sonido al guardar
+%s. How loud the sounds you pick play, as a share of your phone's media volume.	%s. Qué tan alto suenan los sonidos que eliges, como parte del volumen multimedia del teléfono.
+Full	Completo
+Three quarters	Tres cuartos
+Half	La mitad
+A quarter	Un cuarto
 Custom splash logo	Logo de inicio personalizado
 Shows the logo picked when patching on the screen you see while Pinterest starts, instead of Pinterest's. Android 13 and newer. It shows from the next start.	Muestra el logo elegido al parchear en la pantalla que ves mientras Pinterest se inicia, en lugar del de Pinterest. Android 13 y posteriores. Se ve desde el próximo inicio.
 Disable update nag	Ocultar aviso de actualización

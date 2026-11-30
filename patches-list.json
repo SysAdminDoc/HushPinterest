@@ -206,7 +206,7 @@
     },
     {
       "name": "Custom save sound",
-      "description": "Plays a sound file you pick on your phone when you save a pin, in place of Pinterest's chime. Pinterest's other sounds stay. Starts off. Pick the sound with Pick a save sound in HushPinterest settings > Interface, which turns the switch on for you.",
+      "description": "Plays a sound file you pick on your phone when you save a pin, in place of Pinterest's chime, and for a one-tap save on a board tab, where Pinterest plays nothing. A second sound for saves into a board and the volume are optional. Pinterest's other sounds stay. Starts off. Pick the sound with Pick a save sound in HushPinterest settings > Interface, which turns the switch on for you.",
       "category": "Theme",
       "use": true,
       "dependencies": [

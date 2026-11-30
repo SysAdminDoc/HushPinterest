@@ -294,6 +294,7 @@ public enum PatchFamily {
         RELATED_PINS_FOLD(FOLD_RELATED_PINS, "relatedPinsFold", "Fold related pins"),
         SCREEN_SLEEP(LET_SCREEN_SLEEP, "screenSleep", "Let the screen sleep"),
         SAVE_SOUND(CUSTOM_SAVE_SOUND, "saveSound", "Custom save sound"),
+        BOARD_SAVE_SOUND(CUSTOM_SAVE_SOUND, "boardSaveSound", "Board save sound"),
         BOARD_TAB_HEADER(BOARD_TABS, "boardTabHeader", "Board tab header"),
         BOARD_TAB_COVERS(BOARD_TABS, "boardTabCovers", "Board tab covers"),
         SAVE_TOASTS(HIDE_SAVE_TOASTS, "saveToasts", "Hide save toasts"),

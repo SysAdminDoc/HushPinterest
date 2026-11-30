@@ -240,6 +240,21 @@ That app can't share the sound. Pick one saved on the phone.	Bu uygulama sesi pa
 Saving a pin will play the sound you picked.	Bir pini kaydetmek artık seçtiğin sesi çalacak.
 Saving a pin will play %s.	Bir pini kaydetmek artık %s sesini çalacak.
 Saving a pin will play Pinterest's sound again.	Bir pini kaydetmek yeniden Pinterest'in sesini çalacak.
+Pick a board save sound	Pano kaydetme sesi seç
+Board save sound	Pano kaydetme sesi
+Plays when you save a pin into a board you choose, instead of the sound above. With none picked, the sound above plays there.	Seçtiğin bir panoya pin kaydettiğinde yukarıdaki ses yerine çalar. Seçilmemişse orada yukarıdaki ses çalar.
+Saving a pin into a board plays the sound you picked. Tap to pick another sound or use the sound above again.	Bir pini panoya kaydetmek seçtiğin sesi çalar. Başka bir ses seçmek ya da yukarıdaki sese dönmek için dokun.
+Saving a pin into a board plays %s. Tap to pick another sound or use the sound above again.	Bir pini panoya kaydetmek %s sesini çalar. Başka bir ses seçmek ya da yukarıdaki sese dönmek için dokun.
+Use the sound above again	Yeniden yukarıdaki sesi kullan
+Saving into a board will play the sound you picked.	Panoya kaydetmek artık seçtiğin sesi çalacak.
+Saving into a board will play %s.	Panoya kaydetmek artık %s sesini çalacak.
+Board saves will play the sound above again.	Panoya kaydetmek yeniden yukarıdaki sesi çalacak.
+Save sound volume	Kaydetme sesi düzeyi
+%s. How loud the sounds you pick play, as a share of your phone's media volume.	%s. Seçtiğin seslerin, telefonunun medya ses düzeyinin ne kadarıyla çalacağı.
+Full	Tam
+Three quarters	Dörtte üç
+Half	Yarım
+A quarter	Dörtte bir
 Custom splash logo	Özel açılış logosu
 Shows the logo picked when patching on the screen you see while Pinterest starts, instead of Pinterest's. Android 13 and newer. It shows from the next start.	Yamalama sırasında seçilen logoyu, Pinterest açılırken gördüğün ekranda Pinterest'inkinin yerine gösterir. Android 13 ve sonrası. Bir sonraki açılıştan itibaren görünür.
 Disable update nag	Güncelleme uyarısını kapat
