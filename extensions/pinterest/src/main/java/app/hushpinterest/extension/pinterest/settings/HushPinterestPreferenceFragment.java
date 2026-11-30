@@ -685,6 +685,17 @@ public final class HushPinterestPreferenceFragment extends AbstractPreferenceFra
                     L10n.t("Removes the title and description under a pin you open. The likes and comments bar stays, "
                         + "and so do the posted date and image size when they're on. The change shows on the next pin "
                         + "you open."), SettingsIcons.BLOCK);
+            // The grid's title and its "..." button each have a hook of their own (#57).
+            if (build.contains(PatchFamily.HIDE_PIN_DESCRIPTION) && PatchFamily.Capability.GRID_TITLES.installed()) {
+                ui.addPreference(mark(toggle(context, Settings.HIDE_GRID_TITLES, L10n.t("Hide titles under grid pins"),
+                        L10n.t("Takes the title off the pins in Home, search, boards and related pins, with no space "
+                            + "left behind. The change shows the next time a list loads.")), SettingsIcons.BLOCK));
+            }
+            if (build.contains(PatchFamily.HIDE_PIN_DESCRIPTION) && PatchFamily.Capability.GRID_MENU_BUTTON.installed()) {
+                ui.addPreference(mark(toggle(context, Settings.HIDE_GRID_MENU_BUTTON, L10n.t("Hide the menu button under grid pins"),
+                        L10n.t("Takes the three dots off the pins in Home, search, boards and related pins. Long-press "
+                            + "a pin to open its menu. The change shows the next time a list loads.")), SettingsIcons.BLOCK));
+            }
             patchToggle(ui, context, build, PatchFamily.SHOW_IMAGE_SIZE, Settings.SHOW_IMAGE_SIZE,
                     L10n.t("Show image size"),
                     L10n.t("Shows a picture's width and height under it when you open a pin, beside the posted date "

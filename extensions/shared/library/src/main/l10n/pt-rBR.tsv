@@ -918,3 +918,9 @@ That file is too large to be a font. Nothing was changed.	Esse arquivo é grande
 That isn't a font file Android can use. Nothing was changed.	Esse não é um arquivo de fonte que o Android consiga usar. Nada foi alterado.
 Custom font	Fonte personalizada
 Shows Pinterest's text in the font file you pick below. Icons keep their own font. Restart Pinterest to see the change.	Mostra o texto do Pinterest com o arquivo de fonte que você escolher abaixo. Os ícones mantêm a própria fonte. Reinicie o Pinterest para ver a mudança.
+# context: an Interface switch under Hide pin title and description. It takes the title off every pin in the grids (Home, search results, boards, related pins), not the pin page.
+Hide titles under grid pins	Ocultar títulos embaixo dos pins da grade
+Takes the title off the pins in Home, search, boards and related pins, with no space left behind. The change shows the next time a list loads.	Tira o título dos pins no Início, na busca, nas pastas e nos pins relacionados, sem deixar espaço vazio. A mudança aparece na próxima vez que uma lista carregar.
+# context: an Interface switch. The menu button is the three dots under each pin in the grids, which open the pin's menu.
+Hide the menu button under grid pins	Ocultar o botão de menu embaixo dos pins da grade
+Takes the three dots off the pins in Home, search, boards and related pins. Long-press a pin to open its menu. The change shows the next time a list loads.	Tira os três pontos dos pins no Início, na busca, nas pastas e nos pins relacionados. Mantenha um pin pressionado para abrir o menu dele. A mudança aparece na próxima vez que uma lista carregar.

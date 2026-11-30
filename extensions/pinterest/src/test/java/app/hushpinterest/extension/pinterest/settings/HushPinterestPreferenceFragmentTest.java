@@ -533,6 +533,46 @@ public class HushPinterestPreferenceFragmentTest {
     }
 
     /**
+     * The two grid switches (#57) each have a hook of their own, so a build missing one keeps the
+     * other's row. They start off and sit under Hide pin title and description.
+     */
+    @Test
+    public void eachNewRowShowsOnlyWhereItsHookWentIn() {
+        PatchFamily.inBuildForTests = EnumSet.allOf(PatchFamily.class);
+        Map<PatchFamily.Capability, String> keyOf = new LinkedHashMap<>();
+        keyOf.put(PatchFamily.Capability.GRID_TITLES, Settings.HIDE_GRID_TITLES.key);
+        keyOf.put(PatchFamily.Capability.GRID_MENU_BUTTON, Settings.HIDE_GRID_MENU_BUTTON.key);
+        for (Map.Entry<PatchFamily.Capability, String> missing : keyOf.entrySet()) {
+            Set<PatchFamily.Capability> withoutIt = EnumSet.allOf(PatchFamily.Capability.class);
+            withoutIt.remove(missing.getKey());
+            PatchFamily.capabilitiesForTests = withoutIt;
+            try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+                HushPinterestPreferenceFragment page = pageOf(controller);
+                for (Map.Entry<PatchFamily.Capability, String> each : keyOf.entrySet()) {
+                    if (each == missing) assertNull(each.getValue(), page.findPreference(each.getValue()));
+                    else assertNotNull(each.getValue(), page.findPreference(each.getValue()));
+                }
+            }
+        }
+        PatchFamily.capabilitiesForTests = EnumSet.allOf(PatchFamily.Capability.class);
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            HushPinterestPreferenceFragment page = pageOf(controller);
+            List<Preference> rows = new ArrayList<>();
+            collect(page.getPreferenceScreen(), rows);
+            int description = indexOfKey(rows, Settings.HIDE_PIN_DESCRIPTION.key);
+            assertEquals(description + 1, indexOfKey(rows, Settings.HIDE_GRID_TITLES.key));
+            assertEquals(description + 2, indexOfKey(rows, Settings.HIDE_GRID_MENU_BUTTON.key));
+            SwitchPreference titles = (SwitchPreference) page.findPreference(Settings.HIDE_GRID_TITLES.key);
+            assertEquals("Hide titles under grid pins", String.valueOf(titles.getTitle()));
+            assertFalse("Hide titles under grid pins starts off", titles.isChecked());
+            SwitchPreference menu = (SwitchPreference) page.findPreference(Settings.HIDE_GRID_MENU_BUTTON.key);
+            assertEquals("Hide the menu button under grid pins", String.valueOf(menu.getTitle()));
+            assertTrue(String.valueOf(menu.getSummary()), String.valueOf(menu.getSummary()).contains("Long-press"));
+            assertFalse("Hide the menu button under grid pins starts off", menu.isChecked());
+        }
+    }
+
+    /**
      * The row under the picture, Remix and Visit site each have a hand-over of their own, so a build
      * missing one keeps the others' rows. Each row starts off, and they follow the label row in the
      * order the pin shows them.

@@ -1157,7 +1157,7 @@
     },
     {
       "name": "Hide pin title and description",
-      "description": "Removes the title and description under a pin you open. The likes and comments bar stays, and so do the posted date and image size when they're on. Starts off. Turn it on in HushPinterest settings > Interface.",
+      "description": "Removes the title and description under a pin you open. The likes and comments bar stays, and so do the posted date and image size when they're on. Two more switches take the title and the \"...\" button off the pins in Home, search, boards and related pins. Long-pressing a pin still opens its menu. They all start off. Turn them on in HushPinterest settings > Interface.",
       "category": "Pin page",
       "use": true,
       "dependencies": [

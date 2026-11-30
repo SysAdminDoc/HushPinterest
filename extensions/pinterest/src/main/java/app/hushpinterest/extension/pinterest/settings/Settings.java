@@ -287,6 +287,12 @@ public class Settings extends BaseSettings {
             new BooleanSetting("hushpinterest_hide_pin_creator", FALSE);
     public static final BooleanSetting HIDE_PIN_DESCRIPTION =
             new BooleanSetting("hushpinterest_hide_pin_description", FALSE);
+    /** #57: the title under each pin in Home, search, boards and related pins. */
+    public static final BooleanSetting HIDE_GRID_TITLES =
+            new BooleanSetting("hushpinterest_hide_grid_titles", FALSE);
+    /** #57: the "..." button beside it. Long-pressing a pin still opens its menu. */
+    public static final BooleanSetting HIDE_GRID_MENU_BUTTON =
+            new BooleanSetting("hushpinterest_hide_grid_menu_button", FALSE);
     public static final BooleanSetting SHOW_IMAGE_SIZE =
             new BooleanSetting("hushpinterest_show_image_size", FALSE);
     /** #48: Pinterest's own pull-down that closes a pin, kept behind an experiment. */

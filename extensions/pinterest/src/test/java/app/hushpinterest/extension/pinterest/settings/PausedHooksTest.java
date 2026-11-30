@@ -651,6 +651,9 @@ public class PausedHooksTest {
         probes.put(Settings.HIDE_CREATOR_NAME, Collections.singletonList(PausedHooksTest::hidesCreatorName));
         probes.put(Settings.HIDE_PIN_AUTHOR, Collections.singletonList(UiHooksForTests::hidesPinAuthor));
         probes.put(Settings.HIDE_PIN_DESCRIPTION, Collections.singletonList(UiHooksForTests::hidesPinDescription));
+        // #57: a grid pin's title comes back blank, and its "..." button isn't picked.
+        probes.put(Settings.HIDE_GRID_TITLES, Collections.singletonList(UiHooks::hideGridTitles));
+        probes.put(Settings.HIDE_GRID_MENU_BUTTON, Collections.singletonList(() -> UiHooks.gridMenuButton(1) == 0));
         probes.put(Settings.SHOW_IMAGE_SIZE, Collections.singletonList(PausedHooksTest::addsImageSize));
         probes.put(Settings.SWIPE_TO_CLOSE_PINS, Collections.singletonList(
                 () -> Experiments.group("android_closeup_pull_to_dismiss") != null));

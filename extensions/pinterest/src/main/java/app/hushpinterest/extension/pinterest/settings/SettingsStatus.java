@@ -150,6 +150,8 @@ public final class SettingsStatus {
     public static boolean pinAuthor() { return false; }
     public static boolean hidePinDescription() { return false; }
     public static boolean pinDescription() { return false; }
+    public static boolean gridTitles() { return false; }
+    public static boolean gridMenuButton() { return false; }
     public static boolean showImageSize() { return false; }
     public static boolean imageSize() { return false; }
     public static boolean swipeToClosePins() { return false; }
