@@ -21,6 +21,8 @@ import android.content.res.Resources;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.ColorMatrix;
+import android.graphics.ColorMatrixColorFilter;
 import android.graphics.Paint;
 import android.graphics.Rect;
 import android.graphics.drawable.BitmapDrawable;
@@ -32,6 +34,7 @@ import android.graphics.drawable.RippleDrawable;
 import android.graphics.drawable.TransitionDrawable;
 import android.view.View;
 import android.widget.FrameLayout;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 
 import org.junit.After;
@@ -43,6 +46,7 @@ import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
 import org.robolectric.annotation.GraphicsMode;
+import org.robolectric.util.ReflectionHelpers;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -416,6 +420,133 @@ public class AmoledBlackTest {
         window.getViewTreeObserver().dispatchOnPreDraw();
         assertEquals("on with the bar on show", Color.BLACK, profile.getBackgroundTintList().getDefaultColor());
         assertEquals(Color.BLACK, pill.getColor().getDefaultColor());
+    }
+
+    /**
+     * #31 and #48, Galaxy S22 on 14.45.0: with Black Save to sheet on, a board with fewer than three
+     * pins kept Pinterest's #494943 in its tile's empty cover slots, and the Profile tile kept it
+     * too. Pinterest binds a tile as the list scrolls, with no layout pass of the sheet, and its
+     * rounded image view turns the gray it's given into a small bitmap. The Profile tile is drawn
+     * by Compose with no fill on a view.
+     */
+    @Test @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    public void theSaveSheetsEmptySlotsAndProfileTileTurnBlackOnTheNextFrameAndOffGivesTheGrayBack() {
+        Settings.BLACK_SAVE_SHEET.save(true);
+        FrameLayout root = sheet(true, "draggable_sheet");
+        FrameLayout list = new FrameLayout(root.getContext());
+        root.addView(list);
+        BoardRep tile = new BoardRep(root.getContext());
+        FrameLayout cover = new FrameLayout(root.getContext());
+        tile.addView(cover);
+        List<WebImageView> slots = new ArrayList<>();
+        for (int index = 0; index < 3; index++) {
+            WebImageView slot = new WebImageView(root.getContext());
+            slot.setBackgroundColor(SECONDARY);
+            cover.addView(slot);
+            slots.add(slot);
+        }
+        Drawable picture = new ColorDrawable(0xFF3366AA);
+        slots.get(0).setImageDrawable(picture);
+        View badge = new View(root.getContext());
+        badge.setBackgroundColor(SECONDARY);
+        tile.addView(badge);
+        list.addView(tile);
+        BoardPickerProfileSaveRowView profile = new BoardPickerProfileSaveRowView(root.getContext());
+        list.addView(profile);
+        Robolectric.buildActivity(Activity.class).setup().get().setContentView(root);
+        AmoledBlack.saveSheet(root);
+        root.getViewTreeObserver().dispatchOnPreDraw();
+        for (WebImageView slot : slots) assertEquals("an empty slot turns black", Color.BLACK, shown(slot));
+        assertSame("a slot's picture stays", picture, slots.get(0).getDrawable());
+        assertEquals("a gray outside the cover stays", SECONDARY, color(badge));
+        assertEquals(View.LAYER_TYPE_HARDWARE, profile.getLayerType());
+        ColorMatrix levels = levelsOf(profile);
+        assertEquals("the Profile tile's gray goes black", Color.BLACK, throughLevels(levels, SECONDARY));
+        assertEquals("its icon, label and check box stay white", Color.WHITE, throughLevels(levels, Color.WHITE));
+        // Pinterest binds the tile to another board as the list scrolls.
+        slots.get(1).setBackgroundColor(SECONDARY);
+        assertEquals(SECONDARY, shown(slots.get(1)));
+        root.getViewTreeObserver().dispatchOnPreDraw();
+        assertEquals("a slot bound again turns black on the next frame", Color.BLACK, shown(slots.get(1)));
+        Drawable settled = slots.get(1).getBackground();
+        root.getViewTreeObserver().dispatchOnPreDraw();
+        assertSame("a black slot isn't swapped again on every frame", settled, slots.get(1).getBackground());
+        Settings.BLACK_SAVE_SHEET.save(false);
+        root.getViewTreeObserver().dispatchOnPreDraw();
+        for (WebImageView slot : slots) assertEquals("off gives the gray back", SECONDARY, shown(slot));
+        assertEquals(View.LAYER_TYPE_NONE, profile.getLayerType());
+
+        Settings.BLACK_SAVE_SHEET.save(true);
+        FrameLayout light = sheet(false, "draggable_sheet");
+        BoardRep lightTile = new BoardRep(light.getContext());
+        WebImageView lightSlot = new WebImageView(light.getContext());
+        lightSlot.setBackgroundColor(0xFFE9E9E9);
+        lightTile.addView(lightSlot);
+        light.addView(lightTile);
+        Robolectric.buildActivity(Activity.class).setup().get().setContentView(light);
+        AmoledBlack.saveSheet(light);
+        light.getViewTreeObserver().dispatchOnPreDraw();
+        assertEquals("light mode is left alone", 0xFFE9E9E9, shown(lightSlot));
+    }
+
+    /** Stands in for Pinterest's board tile, which is known by its name. */
+    private static final class BoardRep extends FrameLayout {
+        BoardRep(Context context) {
+            super(context);
+        }
+    }
+
+    /**
+     * Stands in for Pinterest's rounded image view as a board tile's cover makes it (14.45.0): any
+     * plain color it's given as a background becomes a small rounded bitmap of that color.
+     */
+    private static final class WebImageView extends ImageView {
+        WebImageView(Context context) {
+            super(context);
+        }
+
+        @Override public void setBackground(Drawable background) {
+            if (!(background instanceof ColorDrawable)) {
+                super.setBackground(background);
+                return;
+            }
+            Bitmap small = Bitmap.createBitmap(2, 2, Bitmap.Config.ARGB_8888);
+            small.eraseColor(((ColorDrawable) background).getColor());
+            super.setBackground(new BitmapDrawable(getResources(), small));
+        }
+    }
+
+    /** Stands in for the Save to sheet's Profile tile, a Compose view known by its name. */
+    private static final class BoardPickerProfileSaveRowView extends FrameLayout {
+        BoardPickerProfileSaveRowView(Context context) {
+            super(context);
+        }
+    }
+
+    /** The color a cover slot shows where no picture covers it. */
+    private static int shown(View slot) {
+        return ((BitmapDrawable) slot.getBackground()).getBitmap().getPixel(0, 0);
+    }
+
+    /** The levels the view's layer is drawn through. */
+    private static ColorMatrix levelsOf(View view) {
+        Paint paint = ReflectionHelpers.getField(view, "mLayerPaint");
+        ColorMatrix levels = new ColorMatrix();
+        ((ColorMatrixColorFilter) paint.getColorFilter()).getColorMatrix(levels);
+        return levels;
+    }
+
+    /** [color] as the levels draw it. */
+    private static int throughLevels(ColorMatrix levels, int color) {
+        float[] matrix = levels.getArray();
+        int[] in = {Color.red(color), Color.green(color), Color.blue(color), Color.alpha(color)};
+        int[] out = new int[4];
+        for (int channel = 0; channel < 4; channel++) {
+            float sum = matrix[channel * 5 + 4];
+            for (int from = 0; from < 4; from++) sum += matrix[channel * 5 + from] * in[from];
+            out[channel] = Math.max(0, Math.min(255, Math.round(sum)));
+        }
+        return Color.argb(out[3], out[0], out[1], out[2]);
     }
 
     /**

@@ -9,6 +9,9 @@ package app.hushpinterest.extension.pinterest.ui;
 import android.content.res.ColorStateList;
 import android.content.res.Configuration;
 import android.graphics.Color;
+import android.graphics.ColorMatrix;
+import android.graphics.ColorMatrixColorFilter;
+import android.graphics.Paint;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
@@ -56,7 +59,9 @@ import app.hushpinterest.extension.shared.settings.BooleanSetting;
  * that hold the fill and nothing else, so their text, icons and dividers stay as they are. A pin's
  * menu also shows See more and See less on rounded cards of their own, built before the sheet holds
  * them, so each card is painted as it's built and follows the pin menu's switch. Where Pinterest's
- * theme makes their gray see-through, they still turn black. The
+ * theme makes their gray see-through, they still turn black. The Save to sheet's board tiles and
+ * its Profile tile are looked at before each of its frames, since Pinterest fills a tile's empty
+ * slots as it binds the tile with no layout pass to catch it (#31). The
  * strip behind the gesture handle draws over a sheet's last rows, so it is black while a black
  * sheet is open and gets its page's color back when the sheet leaves. The window's own navigation
  * bar band, drawn over the strip, goes with it. Pinterest colors both again whenever it likes, so
@@ -89,6 +94,10 @@ public final class AmoledBlack {
     private static final Map<View, Boolean> bars = new WeakHashMap<>();
     /** The strips and window bands painted black at least once, each watched before every frame from then on. */
     private static final Map<View, Boolean> kept = new WeakHashMap<>();
+    /** Each Save to sheet tile slot turned black: the background Pinterest gave it, then the one it shows now. */
+    private static final Map<View, Drawable[]> slots = new WeakHashMap<>();
+    /** The layer type each Profile tile had before it was drawn through the levels. */
+    private static final Map<View, Integer> layered = new WeakHashMap<>();
     /** The sheets handed over so far. Each one repaints after its layout passes. */
     private static final Map<View, Sheet> sheets = new WeakHashMap<>();
     /** The board and profile pieces handed over so far, each repainted after its layout passes. */
@@ -213,12 +222,120 @@ public final class AmoledBlack {
      * while it's part way up and a square one all the way up (14.44.0), and its header can take a
      * gray of its own. Both arrive after this call, so they turn black on the sheet's layout passes.
      * The footer row holding the red Create new board button has a gray of its own (#222226 on a
-     * Galaxy S25, 14.44.0), set as a plain color when the footer is built.
+     * Galaxy S25, 14.44.0), set as a plain color when the footer is built. Its board tiles and its
+     * Profile tile follow before each of its frames.
      */
     public static void saveSheet(View sheet) {
         built(sheet, Settings.BLACK_SAVE_SHEET, false, false, false, null, null, "Save to sheet", "draggable_sheet",
                 "gestalt_sheet_header", "gestalt_sheet_container", "sheet_overlay_container", "sheet_scroll_view",
                 "sheet_scroll_inner_layout", "footer_container");
+        try {
+            if (sheet != null && tiled.put(sheet, Boolean.TRUE) == null) {
+                EveryFrame.watch(sheet, "Save to sheet tiles", AmoledBlack::tilesFrame);
+            }
+        } catch (Throwable failure) {
+            HookStatus.threw(FamilyNames.AMOLED_BLACK, "Save to sheet tiles", failure);
+        }
+    }
+
+    /** The Save to sheets watched before each frame for their tiles. */
+    private static final Map<View, Boolean> tiled = new WeakHashMap<>();
+
+    /**
+     * Before each frame of an open Save to sheet (#31, #48). Pinterest binds a board tile as the
+     * list scrolls, with no layout pass of the sheet, and fills each empty slot of its cover with
+     * its secondary gray (#494943 on a Galaxy S22, 14.45.0). The Profile tile shows that gray too.
+     * Pinterest's names for both are looked for, so a build that renames them keeps its gray.
+     * Off with nothing black left costs one check of the switch.
+     */
+    private static void tilesFrame(View sheet) {
+        boolean black = Utils.settingsReady() && Settings.BLACK_SAVE_SHEET.get() && night(sheet);
+        if (black || !slots.isEmpty() || !layered.isEmpty()) paintTiles(sheet, black);
+    }
+
+    private static void paintTiles(View view, boolean black) {
+        String name = view.getClass().getSimpleName();
+        if ("BoardRep".equals(name)) {
+            paintSlots(view, black);
+            return;
+        }
+        if ("BoardPickerProfileSaveRowView".equals(name)) {
+            paintLevels(view, black);
+            return;
+        }
+        if (!(view instanceof ViewGroup)) return;
+        ViewGroup group = (ViewGroup) view;
+        for (int index = 0; index < group.getChildCount(); index++) {
+            View child = group.getChildAt(index);
+            if (child != null) paintTiles(child, black);
+        }
+    }
+
+    /** A board tile's cover slots, Pinterest's rounded image views, wherever they sit in the tile. */
+    private static void paintSlots(View view, boolean black) {
+        if (!(view instanceof ViewGroup)) return;
+        ViewGroup group = (ViewGroup) view;
+        for (int index = 0; index < group.getChildCount(); index++) {
+            View child = group.getChildAt(index);
+            if (child == null) continue;
+            if ("WebImageView".equals(child.getClass().getSimpleName())) paintSlot(child, black);
+            else paintSlots(child, black);
+        }
+    }
+
+    /**
+     * Pinterest gives a cover slot its gray as a plain color each time it binds the tile, and its
+     * rounded image view turns any background into a small rounded bitmap with no color to change,
+     * so the whole background is swapped for black. A picture loaded into the slot draws over it.
+     * The black one is known by the background the view shows right after the swap, so a gray
+     * Pinterest binds in again turns black on the next frame, and off gives back its latest gray.
+     */
+    private static void paintSlot(View image, boolean black) {
+        Drawable shown = image.getBackground();
+        Drawable[] known = slots.get(image);
+        boolean ours = known != null && known[1] == shown;
+        if (!black) {
+            if (known == null) return;
+            slots.remove(image);
+            if (ours) image.setBackground(known[0]);
+            return;
+        }
+        if (ours || shown == null) return;
+        image.setBackground(new ColorDrawable(Color.BLACK));
+        slots.put(image, new Drawable[] {shown, image.getBackground()});
+    }
+
+    /** The lightest gray the Profile tile's levels send to black, above its #494943. */
+    static final int TILE_BLACK = 0x50;
+
+    /**
+     * The Profile tile is drawn by Compose with no fill on a view, so the whole tile is drawn through
+     * a layer whose levels send Pinterest's dark grays to black and keep white white: its icon, its
+     * label and its check box keep their look. Off gives the tile its own layer back.
+     */
+    private static void paintLevels(View tile, boolean black) {
+        Integer was = layered.get(tile);
+        if (!black) {
+            if (was == null) return;
+            layered.remove(tile);
+            tile.setLayerType(was, null);
+            return;
+        }
+        if (was != null) return;
+        layered.put(tile, tile.getLayerType());
+        Paint levels = new Paint();
+        levels.setColorFilter(new ColorMatrixColorFilter(tileLevels()));
+        tile.setLayerType(View.LAYER_TYPE_HARDWARE, levels);
+    }
+
+    /** Each color channel stretched so [TILE_BLACK] and below land on black and white stays white. */
+    static ColorMatrix tileLevels() {
+        float scale = 255f / (255 - TILE_BLACK), shift = -TILE_BLACK * scale;
+        return new ColorMatrix(new float[] {
+                scale, 0, 0, 0, shift,
+                0, scale, 0, 0, shift,
+                0, 0, scale, 0, shift,
+                0, 0, 0, 1, 0});
     }
 
     /**
