@@ -118,6 +118,7 @@ public final class SettingsStatus {
     public static boolean blackSearchGuides() { return false; }
     public static boolean blackSettingsCard() { return false; }
     public static boolean blackSearchBubbles() { return false; }
+    public static boolean transparentGestureBar() { return false; }
     public static boolean hideCloseupButtons() { return false; }
     public static boolean closeupButtons() { return false; }
     public static boolean closeupSearchLabel() { return false; }

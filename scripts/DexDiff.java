@@ -3716,7 +3716,8 @@ public class DexDiff {
         static final String EXPERIMENT_ACTIVATED = "_activated";
 
         /**
-         * Swipe down to close pins and Full-size profile photos (#48): Pinterest's one experiment
+         * Swipe down to close pins, Full-size profile photos, Best video quality (#48) and Transparent
+         * gesture bar (#56): Pinterest's one experiment
          * group lookup, the only method naming "_activated", asks the extension first with the
          * experiment's name. A group it answers is returned; null runs the lookup as it was.
          */

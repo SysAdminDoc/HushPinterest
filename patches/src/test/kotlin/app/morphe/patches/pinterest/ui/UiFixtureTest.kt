@@ -74,6 +74,7 @@ class UiFixtureTest {
         "amoledBlack" to "blackSheets", "amoledBlack" to "blackBoards", "amoledBlack" to "blackToasts",
         "amoledBlack" to "blackButtons", "amoledBlack" to "blackSearchGuides",
         "amoledBlack" to "blackSettingsCard", "amoledBlack" to "blackSearchBubbles",
+        "amoledBlack" to "transparentGestureBar",
         "hideSearchHistory" to "recentSearchRows", "hideSearchHistory" to "recentSearchHeading",
         "hideComments" to "suggestedReplies", "hideComments" to "commentPreviews",
         "hideNavigationButtons" to "homeTabs", "hideSearchHistory" to "searchLanding",
@@ -540,6 +541,50 @@ class UiFixtureTest {
             assertTrue(warnings.single(), warnings.single().contains(surface))
             assertFlag(context, capability, false)
             assertFlag(context, "blackButtons", true)
+            assertFlag(context, "amoledBlack", true)
+        }
+    }
+
+    @Test fun `the gesture bar puts the one experiment ask in, shared with the experiment patches`() {
+        for (build in Fixtures.declaredBuilds()) {
+            val classes = read(build)
+            val lookup = classes.flatMap { it.methods }.single { EXPERIMENT_ACTIVATED in it.strings() }
+            val context = PatchContexts.of(ExtensionDex.classes() + classes)
+            amoledBlackPatch.execute(context)
+            assertFlag(context, "transparentGestureBar", true)
+            val asked = PinPageKit.patched(context, lookup)
+            assertEquals(build.name, EXPERIMENT_HOOK, PinPageKit.target(asked[0]))
+            assertEquals("${build.name}: Pinterest's lookup follows", PinPageKit.kinds(lookup.instructions()), PinPageKit.kinds(asked.drop(4)))
+            // The shared hook runs too when an experiment patch is picked, before or after AMOLED black.
+            experimentHookPatch.execute(context)
+            val first = PatchContexts.of(ExtensionDex.classes() + classes)
+            experimentHookPatch.execute(first)
+            amoledBlackPatch.execute(first)
+            assertFlag(first, "transparentGestureBar", true)
+            for ((order, patched) in listOf("AMOLED black first" to context, "the shared hook first" to first)) {
+                assertEquals("${build.name}, $order: one ask, however many patches use it", 1,
+                    PinPageKit.patched(patched, lookup).count { PinPageKit.target(it) == EXPERIMENT_HOOK })
+                assertEquals("${build.name}, $order", PinPageKit.kinds(lookup.instructions()),
+                    PinPageKit.kinds(PinPageKit.patched(patched, lookup).drop(4)))
+            }
+        }
+    }
+
+    @Test fun `a build that no longer checks the see-through navigation keeps AMOLED black and says the gesture bar stays`() {
+        val build = Fixtures.declaredBuilds().last()
+        val classes = read(build)
+        val readers = classes.filter { owner -> owner.methods.any { TRANSPARENT_NAV_EXPERIMENT in it.strings() } }
+        val lookup = classes.filter { owner -> owner.methods.any { EXPERIMENT_ACTIVATED in it.strings() } }
+        assertTrue("Pinterest reads the experiment in ${build.name}", readers.isNotEmpty())
+        assertEquals("the lookup's own class", 1, lookup.size)
+        // Without a reader the switch would do nothing; without the lookup there's nowhere to answer.
+        for ((reason, left) in listOf("no reader" to readers, "no lookup" to lookup)) {
+            val context = PatchContexts.of(ExtensionDex.classes() + (classes - left.toSet()))
+            val warnings = PatchLogCapture.warnings { amoledBlackPatch.execute(context) }
+            assertEquals("$reason: $warnings", 1, warnings.size)
+            assertTrue("$reason: ${warnings.single()}", warnings.single().contains("gesture bar"))
+            assertFlag(context, "transparentGestureBar", false)
+            assertFlag(context, "blackBottomBar", true)
             assertFlag(context, "amoledBlack", true)
         }
     }
@@ -1023,7 +1068,8 @@ class UiFixtureTest {
     private fun read(build: File): List<ClassDef> {
         val anchors = setOf("sg_android_new_screenshot_api_14", "ai_fwd_android_assistant_ask_mode", "BottomNavTabModel(type=",
             "BottomNavBar tab insertion out of range", "confirmEmailButton", "inAppUpdateManager", PLAY_CORE_UPDATE_CHECK,
-            "unifiedCommentsModulePresenterFactory", "CommentsZone(isVisible=", INBOX_UPDATES_FEED, ONE_BAR_MODULES)
+            "unifiedCommentsModulePresenterFactory", "CommentsZone(isVisible=", INBOX_UPDATES_FEED, ONE_BAR_MODULES,
+            TRANSPARENT_NAV_EXPERIMENT, EXPERIMENT_ACTIVATED)
         val required = (SEARCH_HISTORY_VIEWS + TYPEAHEAD_ROW + COMMENT_PREVIEW + COMMENTS_IMAGES + COMMENTS_QUICK_REPLIES + HEADER_BAR + BOTTOM_BAR +
             BLUR_VIEW + PIN_MENU + "Lcom/pinterest/activity/pin/view/modules/PinCloseupVideoModule;" +
             BOARD_TOOL_BAR + PROFILE_PILL + PROFILE_FILTER_BAR + BOARD_HEADER_IMAGE + TOAST_CONTAINER + TAB_LAYOUT +

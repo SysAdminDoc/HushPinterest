@@ -212,6 +212,8 @@ public class Settings extends BaseSettings {
             new BooleanSetting("hushpinterest_hide_assistant", FALSE);
     public static final BooleanSetting BLACK_BOTTOM_BAR =
             new BooleanSetting("hushpinterest_black_bottom_bar", FALSE);
+    public static final BooleanSetting BLACK_GESTURE_STRIP =
+            new BooleanSetting("hushpinterest_black_gesture_strip", FALSE);
     public static final BooleanSetting BLACK_COMMENTS =
             new BooleanSetting("hushpinterest_black_comments", FALSE);
     public static final BooleanSetting BLACK_PIN_MENU =
@@ -226,6 +228,8 @@ public class Settings extends BaseSettings {
             new BooleanSetting("hushpinterest_black_toasts", FALSE);
     public static final BooleanSetting BLACK_BUTTONS =
             new BooleanSetting("hushpinterest_black_buttons", FALSE);
+    public static final BooleanSetting TRANSPARENT_GESTURE_BAR =
+            new BooleanSetting("hushpinterest_transparent_gesture_bar", FALSE);
     public static final BooleanSetting HIDE_CLOSEUP_BACK =
             new BooleanSetting("hushpinterest_hide_closeup_back", FALSE);
     public static final BooleanSetting HIDE_CLOSEUP_LENS =

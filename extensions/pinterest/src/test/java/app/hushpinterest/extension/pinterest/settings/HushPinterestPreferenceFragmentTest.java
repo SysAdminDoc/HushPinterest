@@ -318,7 +318,8 @@ public class HushPinterestPreferenceFragmentTest {
                         Preference row = page.findPreference(other.getValue().key);
                         assertTrue(other.getKey().label + " was disabled", row.isEnabled());
                         String kept = String.valueOf(row.getSummary());
-                        assertTrue(kept, kept.startsWith("In dark mode, paints "));
+                        assertTrue(kept, kept.startsWith(other.getValue() == Settings.TRANSPARENT_GESTURE_BAR
+                                ? "Lets the page show through " : "In dark mode, paints "));
                         assertFalse(kept, kept.contains("This build"));
                     }
                     continue;
@@ -843,6 +844,7 @@ public class HushPinterestPreferenceFragmentTest {
         barOnly.remove(PatchFamily.Capability.BLACK_SEARCH_GUIDES);
         barOnly.remove(PatchFamily.Capability.BLACK_SETTINGS_CARD);
         barOnly.remove(PatchFamily.Capability.BLACK_SEARCH_BUBBLES);
+        barOnly.remove(PatchFamily.Capability.TRANSPARENT_GESTURE_BAR);
         PatchFamily.capabilitiesForTests = barOnly;
         try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
             HushPinterestPreferenceFragment page = pageOf(controller);
@@ -853,7 +855,9 @@ public class HushPinterestPreferenceFragmentTest {
             assertNull(page.findPreference(Settings.BLACK_BOARDS.key));
             assertNull(page.findPreference(Settings.BLACK_TOASTS.key));
             assertNull(page.findPreference(Settings.BLACK_BUTTONS.key));
+            assertNull("no see-through navigation check in Pinterest", page.findPreference(Settings.TRANSPARENT_GESTURE_BAR.key));
             assertNotNull(page.findPreference(Settings.BLACK_BOTTOM_BAR.key));
+            assertNotNull("the strip rides on the bar's hook", page.findPreference(Settings.BLACK_GESTURE_STRIP.key));
         }
         // Black buttons paints the buttons, the chips over search results, the settings account card
         // and the Refine your search rows, each with its own hook, and any one of them keeps the row.
@@ -873,34 +877,42 @@ public class HushPinterestPreferenceFragmentTest {
             List<Preference> rows = new ArrayList<>();
             collect(page.getPreferenceScreen(), rows);
             int bar = indexOfKey(rows, Settings.BLACK_BOTTOM_BAR.key);
+            SwitchPreference strip = (SwitchPreference) page.findPreference(Settings.BLACK_GESTURE_STRIP.key);
+            assertEquals("Black gesture strip", String.valueOf(strip.getTitle()));
+            assertFalse("Black gesture strip starts off", strip.isChecked());
+            assertEquals("right under Black bottom bar", bar + 1, indexOfKey(rows, Settings.BLACK_GESTURE_STRIP.key));
             SwitchPreference comments = (SwitchPreference) page.findPreference(Settings.BLACK_COMMENTS.key);
             SwitchPreference menu = (SwitchPreference) page.findPreference(Settings.BLACK_PIN_MENU.key);
             assertEquals("Black comments", String.valueOf(comments.getTitle()));
             assertEquals("Black pin menu", String.valueOf(menu.getTitle()));
             assertFalse("Black comments starts off", comments.isChecked());
             assertFalse("Black pin menu starts off", menu.isChecked());
-            assertEquals(bar + 1, indexOfKey(rows, Settings.BLACK_COMMENTS.key));
-            assertEquals(bar + 2, indexOfKey(rows, Settings.BLACK_PIN_MENU.key));
+            assertEquals(bar + 2, indexOfKey(rows, Settings.BLACK_COMMENTS.key));
+            assertEquals(bar + 3, indexOfKey(rows, Settings.BLACK_PIN_MENU.key));
             SwitchPreference save = (SwitchPreference) page.findPreference(Settings.BLACK_SAVE_SHEET.key);
             assertEquals("Black Save to sheet", String.valueOf(save.getTitle()));
             assertFalse("Black Save to sheet starts off", save.isChecked());
-            assertEquals(bar + 3, indexOfKey(rows, Settings.BLACK_SAVE_SHEET.key));
+            assertEquals(bar + 4, indexOfKey(rows, Settings.BLACK_SAVE_SHEET.key));
             SwitchPreference sheets = (SwitchPreference) page.findPreference(Settings.BLACK_SHEETS.key);
             SwitchPreference boards = (SwitchPreference) page.findPreference(Settings.BLACK_BOARDS.key);
             assertEquals("Black menus and sheets", String.valueOf(sheets.getTitle()));
             assertEquals("Black board and profile buttons", String.valueOf(boards.getTitle()));
             assertFalse("Black menus and sheets starts off", sheets.isChecked());
             assertFalse("Black board and profile buttons starts off", boards.isChecked());
-            assertEquals(bar + 4, indexOfKey(rows, Settings.BLACK_SHEETS.key));
-            assertEquals(bar + 5, indexOfKey(rows, Settings.BLACK_BOARDS.key));
+            assertEquals(bar + 5, indexOfKey(rows, Settings.BLACK_SHEETS.key));
+            assertEquals(bar + 6, indexOfKey(rows, Settings.BLACK_BOARDS.key));
             SwitchPreference toasts = (SwitchPreference) page.findPreference(Settings.BLACK_TOASTS.key);
             assertEquals("Black toasts", String.valueOf(toasts.getTitle()));
             assertFalse("Black toasts starts off", toasts.isChecked());
-            assertEquals(bar + 6, indexOfKey(rows, Settings.BLACK_TOASTS.key));
+            assertEquals(bar + 7, indexOfKey(rows, Settings.BLACK_TOASTS.key));
             SwitchPreference buttons = (SwitchPreference) page.findPreference(Settings.BLACK_BUTTONS.key);
             assertEquals("Black buttons", String.valueOf(buttons.getTitle()));
             assertFalse("Black buttons starts off", buttons.isChecked());
-            assertEquals(bar + 7, indexOfKey(rows, Settings.BLACK_BUTTONS.key));
+            assertEquals(bar + 8, indexOfKey(rows, Settings.BLACK_BUTTONS.key));
+            SwitchPreference gestureBar = (SwitchPreference) page.findPreference(Settings.TRANSPARENT_GESTURE_BAR.key);
+            assertEquals("Transparent gesture bar", String.valueOf(gestureBar.getTitle()));
+            assertFalse("Transparent gesture bar starts off", gestureBar.isChecked());
+            assertEquals(bar + 9, indexOfKey(rows, Settings.TRANSPARENT_GESTURE_BAR.key));
         }
     }
 
@@ -918,6 +930,7 @@ public class HushPinterestPreferenceFragmentTest {
         try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
             HushPinterestPreferenceFragment page = pageOf(controller);
             assertNull("a switch with no hook behind it", page.findPreference(Settings.BLACK_BOTTOM_BAR.key));
+            assertNull("the strip's switch goes with the bar's hook", page.findPreference(Settings.BLACK_GESTURE_STRIP.key));
             List<Preference> rows = new ArrayList<>();
             collect(page.getPreferenceScreen(), rows);
             int comments = indexOfKey(rows, Settings.BLACK_COMMENTS.key);
@@ -940,6 +953,7 @@ public class HushPinterestPreferenceFragmentTest {
         // Search's other words for the bar name the two sheets as well, so a build without the bar still finds them.
         Map<String, String> words = SettingsNavigation.localizedSearchAliases();
         assertNotNull(words.get(Settings.BLACK_BOTTOM_BAR.key));
+        assertEquals(words.get(Settings.BLACK_BOTTOM_BAR.key), words.get(Settings.BLACK_GESTURE_STRIP.key));
         assertEquals(words.get(Settings.BLACK_BOTTOM_BAR.key), words.get(Settings.BLACK_COMMENTS.key));
         assertEquals(words.get(Settings.BLACK_BOTTOM_BAR.key), words.get(Settings.BLACK_PIN_MENU.key));
         assertEquals(words.get(Settings.BLACK_BOTTOM_BAR.key), words.get(Settings.BLACK_SAVE_SHEET.key));
@@ -963,6 +977,7 @@ public class HushPinterestPreferenceFragmentTest {
         rows.put(PatchFamily.Capability.BLACK_SEARCH_GUIDES, Settings.BLACK_BUTTONS);
         rows.put(PatchFamily.Capability.BLACK_SETTINGS_CARD, Settings.BLACK_BUTTONS);
         rows.put(PatchFamily.Capability.BLACK_SEARCH_BUBBLES, Settings.BLACK_BUTTONS);
+        rows.put(PatchFamily.Capability.TRANSPARENT_GESTURE_BAR, Settings.TRANSPARENT_GESTURE_BAR);
         return rows;
     }
 

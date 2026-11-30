@@ -26,6 +26,8 @@ import org.robolectric.shadows.ShadowMediaPlayer;
 import org.robolectric.shadows.ShadowToast;
 import org.robolectric.shadows.util.DataSource;
 
+import app.hushpinterest.extension.pinterest.settings.Settings;
+
 /**
  * Lets tests in other packages name the class the save toast hook treats as a save toast, and hand
  * over closeup rows wearing ids Pinterest's resources would give them.
@@ -373,6 +375,43 @@ public final class UiHooksForTests {
         button.setBackgroundTintList(ColorStateList.valueOf(0x4D72727E));
         AmoledBlack.gestaltButton(button);
         return button.getBackgroundTintList().getDefaultColor() == 0xFF000000;
+    }
+
+    /**
+     * A dark-mode window holding the bottom bar and the strip behind the gesture handle in a pin
+     * page's gray: true when the bar's draw turned the strip black. Transparent gesture bar wins
+     * over the strip's switch, so when a test has it on, the probe turns it off for its own run and
+     * puts it back.
+     */
+    public static boolean paintsGestureStripBlack() {
+        boolean seeThrough = Settings.TRANSPARENT_GESTURE_BAR.savedValue();
+        if (seeThrough) Settings.TRANSPARENT_GESTURE_BAR.save(false);
+        try {
+            return stripTurnsBlack();
+        } finally {
+            if (seeThrough) Settings.TRANSPARENT_GESTURE_BAR.save(true);
+        }
+    }
+
+    private static boolean stripTurnsBlack() {
+        Context context = RuntimeEnvironment.getApplication();
+        Configuration night = new Configuration(context.getResources().getConfiguration());
+        night.uiMode = Configuration.UI_MODE_NIGHT_YES | (night.uiMode & ~Configuration.UI_MODE_NIGHT_MASK);
+        Context dark = context.createConfigurationContext(night);
+        FrameLayout window = new FrameLayout(dark);
+        LinearLayout bar = new LinearLayout(dark);
+        window.addView(bar);
+        View strip = new View(dark);
+        strip.setId(View.generateViewId());
+        strip.setBackgroundColor(0xFF18181B);
+        window.addView(strip);
+        try {
+            AmoledBlack.gestureStrip = strip.getId();
+            AmoledBlack.bottomBar(bar);
+            return ((android.graphics.drawable.ColorDrawable) strip.getBackground()).getColor() == 0xFF000000;
+        } finally {
+            AmoledBlack.gestureStrip = -1;
+        }
     }
 
     private static boolean hidden(View view, boolean held) {

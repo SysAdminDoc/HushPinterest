@@ -46,11 +46,13 @@ import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
 import org.robolectric.annotation.GraphicsMode;
+import org.robolectric.shadows.ShadowSystemClock;
 import org.robolectric.util.ReflectionHelpers;
 
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 
 import app.hushpinterest.extension.pinterest.settings.Settings;
 import app.hushpinterest.extension.shared.SettingsContextRule;
@@ -79,6 +81,8 @@ public class AmoledBlackTest {
     @After public void restore() {
         PauseForTests.resume();
         Settings.BLACK_BOTTOM_BAR.resetToDefault();
+        Settings.BLACK_GESTURE_STRIP.resetToDefault();
+        Settings.TRANSPARENT_GESTURE_BAR.resetToDefault();
         Settings.BLACK_COMMENTS.resetToDefault();
         Settings.BLACK_PIN_MENU.resetToDefault();
         Settings.BLACK_SAVE_SHEET.resetToDefault();
@@ -582,6 +586,199 @@ public class AmoledBlackTest {
         AmoledBlack.bottomBar(bar);
         window.getViewTreeObserver().dispatchOnPreDraw();
         assertEquals("a strip added after the bar's first draw turned black", PAGE, color(late));
+    }
+
+    /**
+     * #48 asked for no gray strip at the bottom at all, and #56 for only the tray of tabs. The strip
+     * has a switch of its own: on, the strip and the window's band over it turn black with the
+     * bar's draws and stay black when Pinterest colors them again; off gives their color back.
+     */
+    @Test @Config(qualifiers = "night")
+    public void theStripSwitchTurnsTheStripAndTheWindowsBandBlackAndOffGivesThemBack() {
+        Settings.BLACK_GESTURE_STRIP.save(true);
+        AmoledBlack.gestureStrip = STRIP;
+        LinearLayout bar = bar(true);
+        GradientDrawable row = rowFill(bar);
+        FrameLayout window = window(bar);
+        View strip = window.findViewById(STRIP);
+        View band = new View(bar.getContext());
+        band.setId(android.R.id.navigationBarBackground);
+        band.setBackgroundColor(0xFF222226);
+        window.addView(band);
+        AmoledBlack.bottomBar(bar);
+        assertEquals("the bar's own switch is off", ELEVATION, row.getColor().getDefaultColor());
+        assertEquals(Color.BLACK, color(strip));
+        assertEquals(Color.BLACK, color(band));
+        // Pinterest colors both again as pages change.
+        strip.setBackgroundColor(PAGE);
+        band.setBackgroundColor(0xFF222226);
+        window.getViewTreeObserver().dispatchOnPreDraw();
+        assertEquals(Color.BLACK, color(strip));
+        assertEquals(Color.BLACK, color(band));
+        Settings.BLACK_GESTURE_STRIP.save(false);
+        AmoledBlack.bottomBar(bar);
+        assertEquals(PAGE, color(strip));
+        assertEquals(0xFF222226, color(band));
+        window.getViewTreeObserver().dispatchOnPreDraw();
+        assertEquals("the switch is off and the strip turned black anyway", PAGE, color(strip));
+        assertEquals("the switch is off and the band turned black anyway", 0xFF222226, color(band));
+    }
+
+    @Test @Config(qualifiers = "night")
+    public void aStripAddedAfterTheBarsFirstDrawStillTurnsBlackWithTheStripSwitch() {
+        Settings.BLACK_GESTURE_STRIP.save(true);
+        Settings.BLACK_BOTTOM_BAR.save(true);
+        AmoledBlack.gestureStrip = STRIP;
+        LinearLayout bar = bar(true);
+        FrameLayout window = window(bar);
+        window.removeView(window.findViewById(STRIP));
+        AmoledBlack.bottomBar(bar);
+        View late = new View(bar.getContext());
+        late.setId(STRIP);
+        late.setBackgroundColor(PAGE);
+        window.addView(late);
+        AmoledBlack.bottomBar(bar);
+        assertEquals(Color.BLACK, color(late));
+    }
+
+    /** With both on, the page showing through behind the gesture handle wins. */
+    @Test @Config(qualifiers = "night")
+    public void transparentGestureBarWinsOverTheStripSwitch() {
+        Settings.BLACK_GESTURE_STRIP.save(true);
+        Settings.TRANSPARENT_GESTURE_BAR.save(true);
+        AmoledBlack.gestureStrip = STRIP;
+        LinearLayout bar = bar(true);
+        View strip = window(bar).findViewById(STRIP);
+        AmoledBlack.bottomBar(bar);
+        assertEquals(PAGE, color(strip));
+    }
+
+    @Test public void theStripSwitchLeavesTheStripInLightMode() {
+        Settings.BLACK_GESTURE_STRIP.save(true);
+        AmoledBlack.gestureStrip = STRIP;
+        LinearLayout bar = bar(false);
+        View strip = window(bar).findViewById(STRIP);
+        AmoledBlack.bottomBar(bar);
+        assertEquals(PAGE, color(strip));
+    }
+
+    /** Pinterest's main screen, which the extension tells apart by its simple name. */
+    public static final class MainActivity extends Activity {}
+
+    /** The gray the window gives its own navigation bar band as Pinterest starts. */
+    private static final int STARTING_BAND = 0xFF222226;
+
+    /** A screen just started, its window holding the strip behind the gesture handle and its own band, both gray, and no bar yet. */
+    private static <T extends Activity> T starting(Class<T> screen) {
+        T activity = Robolectric.buildActivity(screen).setup().get();
+        FrameLayout content = new FrameLayout(activity);
+        View strip = new View(activity);
+        strip.setId(STRIP);
+        strip.setBackgroundColor(PAGE);
+        content.addView(strip);
+        View band = new View(activity);
+        band.setId(android.R.id.navigationBarBackground);
+        band.setBackgroundColor(STARTING_BAND);
+        content.addView(band);
+        activity.setContentView(content);
+        return activity;
+    }
+
+    private static View root(Activity activity) {
+        return activity.getWindow().getDecorView();
+    }
+
+    private static void nextFrame(Activity activity) {
+        root(activity).getViewTreeObserver().dispatchOnPreDraw();
+    }
+
+    /**
+     * #48, Galaxy S25: the bar's first frame takes about a second on a cold start, and until then
+     * the bottom of the screen was Pinterest's gray. With Black gesture strip on, the main screen's
+     * bands are black from its first frame and stay black once the bar draws.
+     */
+    @Test @Config(qualifiers = "night")
+    public void theMainScreensBandsAreBlackFromItsFirstFrameWithTheStripSwitch() {
+        Settings.BLACK_GESTURE_STRIP.save(true);
+        AmoledBlack.gestureStrip = STRIP;
+        MainActivity main = starting(MainActivity.class);
+        View strip = root(main).findViewById(STRIP), band = root(main).findViewById(android.R.id.navigationBarBackground);
+        AmoledBlack.mainScreenStarting(main);
+        nextFrame(main);
+        assertEquals(Color.BLACK, color(band));
+        assertEquals(Color.BLACK, color(strip));
+        // Pinterest colors the window again before its bar draws.
+        band.setBackgroundColor(STARTING_BAND);
+        nextFrame(main);
+        assertEquals("gray again before the bar drew", Color.BLACK, color(band));
+        LinearLayout bar = bar(true);
+        ((FrameLayout) strip.getParent()).addView(bar);
+        AmoledBlack.bottomBar(bar);
+        nextFrame(main);
+        assertEquals(Color.BLACK, color(band));
+        assertEquals(Color.BLACK, color(strip));
+        Settings.BLACK_GESTURE_STRIP.save(false);
+        AmoledBlack.bottomBar(bar);
+        nextFrame(main);
+        assertEquals(PAGE, color(strip));
+        assertEquals(STARTING_BAND, color(band));
+    }
+
+    /** A main screen that never shows a bar, like signing in, stops being watched once the hold runs out. */
+    @Test @Config(qualifiers = "night")
+    public void theStartHoldEndsAndTheBandsKeepersCarryOn() {
+        Settings.BLACK_GESTURE_STRIP.save(true);
+        AmoledBlack.gestureStrip = STRIP;
+        MainActivity main = starting(MainActivity.class);
+        View band = root(main).findViewById(android.R.id.navigationBarBackground);
+        AmoledBlack.mainScreenStarting(main);
+        nextFrame(main);
+        ShadowSystemClock.advanceBy(AmoledBlack.START_HOLD_MS + 1, TimeUnit.MILLISECONDS);
+        nextFrame(main);
+        band.setBackgroundColor(STARTING_BAND);
+        nextFrame(main);
+        assertEquals("the switch is still on", Color.BLACK, color(band));
+        Settings.BLACK_GESTURE_STRIP.save(false);
+        band.setBackgroundColor(STARTING_BAND);
+        nextFrame(main);
+        assertEquals("off, and the band turned black anyway", STARTING_BAND, color(band));
+    }
+
+    @Test @Config(qualifiers = "night")
+    public void anotherScreenTheSwitchOffOrAPauseKeepsTheStartingGray() {
+        AmoledBlack.gestureStrip = STRIP;
+        Settings.BLACK_BOTTOM_BAR.save(true);
+        MainActivity off = starting(MainActivity.class);
+        AmoledBlack.mainScreenStarting(off);
+        nextFrame(off);
+        assertEquals("Black bottom bar alone", STARTING_BAND, color(root(off).findViewById(android.R.id.navigationBarBackground)));
+        assertEquals(PAGE, color(root(off).findViewById(STRIP)));
+
+        Settings.BLACK_GESTURE_STRIP.save(true);
+        Activity other = starting(Activity.class);
+        AmoledBlack.mainScreenStarting(other);
+        nextFrame(other);
+        assertEquals(STARTING_BAND, color(root(other).findViewById(android.R.id.navigationBarBackground)));
+        Settings.TRANSPARENT_GESTURE_BAR.save(true);
+        MainActivity seeThrough = starting(MainActivity.class);
+        AmoledBlack.mainScreenStarting(seeThrough);
+        nextFrame(seeThrough);
+        assertEquals("Transparent gesture bar", STARTING_BAND, color(root(seeThrough).findViewById(android.R.id.navigationBarBackground)));
+        Settings.TRANSPARENT_GESTURE_BAR.save(false);
+        PauseForTests.pause(HushPinterestPause.Reason.SWITCH);
+        MainActivity paused = starting(MainActivity.class);
+        AmoledBlack.mainScreenStarting(paused);
+        nextFrame(paused);
+        assertEquals("paused", STARTING_BAND, color(root(paused).findViewById(android.R.id.navigationBarBackground)));
+    }
+
+    @Test public void aMainScreenInLightModeKeepsItsBands() {
+        Settings.BLACK_GESTURE_STRIP.save(true);
+        AmoledBlack.gestureStrip = STRIP;
+        MainActivity light = starting(MainActivity.class);
+        AmoledBlack.mainScreenStarting(light);
+        nextFrame(light);
+        assertEquals(STARTING_BAND, color(root(light).findViewById(android.R.id.navigationBarBackground)));
     }
 
     @Test public void offByDefaultTheBarKeepsPinterestsGray() {

@@ -991,3 +991,9 @@ Width and height	Breite und Höhe
 File size	Dateigröße
 # context: a choice under Image size shows.
 Width, height and file size	Breite, Höhe und Dateigröße
+# context: Transparent gesture bar is a switch under Interface, part of AMOLED black. The gesture bar is Android's own strip at the very bottom of the screen (the swipe handle, or the Back, Home and Recents buttons). Use the word Android uses for it in this language.
+Transparent gesture bar	Transparente Gestenleiste
+Lets the page show through behind the gesture bar or navigation buttons at the bottom of the screen. Pinterest already does this for some accounts. Its bottom bar moves up to stay clear of the gesture bar. A change applies the next time Pinterest starts.	Lässt die Seite hinter der Gestenleiste oder den Navigationstasten unten auf dem Bildschirm durchscheinen. Pinterest macht das schon für manche Konten. Die untere Leiste rückt nach oben, damit die Gestenleiste frei bleibt. Eine Änderung gilt beim nächsten Start von Pinterest.
+# context: Black gesture strip is a switch under Interface, part of AMOLED black, right under Black bottom bar. The strip is the band Pinterest draws behind Android's gesture bar (the swipe handle, or the Back, Home and Recents buttons). Use the same word for gesture bar as Transparent gesture bar does, and the translated name of Black bottom bar.
+Black gesture strip	Schwarzer Gestenstreifen
+In dark mode, paints the strip behind the gesture bar or navigation buttons pure black, from the moment Pinterest opens. Black bottom bar alone leaves that strip in Pinterest's color. Light mode stays as it is.	Färbt im dunklen Modus den Streifen hinter der Gestenleiste oder den Navigationstasten tiefschwarz, und zwar ab dem Öffnen von Pinterest. Schwarze untere Leiste allein lässt diesen Streifen in der Farbe von Pinterest. Der helle Modus bleibt, wie er ist.

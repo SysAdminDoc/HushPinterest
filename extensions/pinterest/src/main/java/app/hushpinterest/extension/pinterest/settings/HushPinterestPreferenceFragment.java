@@ -575,6 +575,12 @@ public final class HushPinterestPreferenceFragment extends AbstractPreferenceFra
                         L10n.t("In dark mode, paints the bottom bar pure black to match the page, which also saves a "
                             + "little battery on OLED screens. Light mode stays as it is. The change shows the next time "
                             + "the bar redraws.")), SettingsIcons.DARK_MODE));
+                // The strip under the bar keeps Pinterest's color unless asked for (#56, #48).
+                ui.addPreference(mark(toggle(context, Settings.BLACK_GESTURE_STRIP, L10n.t("Black gesture strip"),
+                        L10n.t("In dark mode, paints the strip behind the gesture bar or navigation buttons pure black, "
+                            + "from the moment Pinterest opens. Black bottom bar alone leaves that strip in Pinterest's "
+                            + "color. Light mode stays as it is.")),
+                        SettingsIcons.DARK_MODE));
             }
             if (build.contains(PatchFamily.AMOLED_BLACK) && PatchFamily.Capability.BLACK_COMMENTS.installed()) {
                 ui.addPreference(mark(toggle(context, Settings.BLACK_COMMENTS, L10n.t("Black comments"),
@@ -622,6 +628,14 @@ public final class HushPinterestPreferenceFragment extends AbstractPreferenceFra
                             + "search rows go black too, and so does your account card in settings. Light mode stays as it "
                             + "is. The change shows the "
                             + "next time Pinterest draws a button.")),
+                        SettingsIcons.DARK_MODE));
+            }
+            // Pinterest's own see-through navigation, which it shows only to some accounts (#56).
+            if (build.contains(PatchFamily.AMOLED_BLACK) && PatchFamily.Capability.TRANSPARENT_GESTURE_BAR.installed()) {
+                ui.addPreference(mark(toggle(context, Settings.TRANSPARENT_GESTURE_BAR, L10n.t("Transparent gesture bar"),
+                        L10n.t("Lets the page show through behind the gesture bar or navigation buttons at the bottom of "
+                            + "the screen. Pinterest already does this for some accounts. Its bottom bar moves up to stay "
+                            + "clear of the gesture bar. A change applies the next time Pinterest starts.")),
                         SettingsIcons.DARK_MODE));
             }
             patchToggle(ui, context, build, PatchFamily.HIDE_CLOSEUP_BUTTONS, Settings.HIDE_CLOSEUP_BACK,

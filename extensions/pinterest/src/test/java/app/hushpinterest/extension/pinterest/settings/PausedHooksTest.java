@@ -600,6 +600,7 @@ public class PausedHooksTest {
             return header.getVisibility() != View.INVISIBLE;
         }));
         probes.put(Settings.BLACK_BOTTOM_BAR, Collections.singletonList(PausedHooksTest::paintsBottomBarBlack));
+        probes.put(Settings.BLACK_GESTURE_STRIP, Collections.singletonList(UiHooksForTests::paintsGestureStripBlack));
         probes.put(Settings.BLACK_COMMENTS, Collections.singletonList(() -> paintsSheetBlack("comment_bottom_bar")));
         probes.put(Settings.BLACK_PIN_MENU, Arrays.asList(() -> paintsSheetBlack("modal_container"), PausedHooksTest::paintsMenuCardBlack));
         probes.put(Settings.BLACK_SAVE_SHEET, Collections.singletonList(() -> paintsSheetBlack("draggable_sheet")));
@@ -663,6 +664,8 @@ public class PausedHooksTest {
                 () -> Experiments.group("ce_android_enlarge_other_user_profile_pic") != null));
         probes.put(Settings.BEST_VIDEO_QUALITY, Collections.singletonList(
                 () -> Experiments.group("android_video_remove_track_selector_max_video_size") != null));
+        probes.put(Settings.TRANSPARENT_GESTURE_BAR, Collections.singletonList(
+                () -> Experiments.group("hfp_global_nav_transparent_navbar_android") != null));
         probes.put(Settings.HIDE_HIGHLIGHT_RING, Collections.singletonList(UiHooks::hideHighlightRing));
         probes.put(Settings.HIDE_VISUAL_SEARCH_THUMBNAILS, Collections.singletonList(PausedHooksTest::withholdsVisualSearchCrops));
         probes.put(Settings.FOLD_RELATED_PINS, Collections.singletonList(UiHooksForTests::foldSwitchedOn));

@@ -6,6 +6,9 @@
  */
 package app.hushpinterest.extension.pinterest.ui;
 
+import android.app.Activity;
+import android.app.Application;
+import android.content.Context;
 import android.content.res.ColorStateList;
 import android.content.res.Configuration;
 import android.graphics.Color;
@@ -16,6 +19,8 @@ import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.LayerDrawable;
+import android.os.Bundle;
+import android.os.SystemClock;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewParent;
@@ -34,6 +39,7 @@ import java.util.WeakHashMap;
 
 import app.hushpinterest.extension.pinterest.settings.FamilyNames;
 import app.hushpinterest.extension.pinterest.settings.Settings;
+import app.hushpinterest.extension.pinterest.settings.SettingsStatus;
 import app.hushpinterest.extension.shared.Logger;
 import app.hushpinterest.extension.shared.Utils;
 import app.hushpinterest.extension.shared.diagnostics.HookStatus;
@@ -53,6 +59,10 @@ import app.hushpinterest.extension.shared.settings.BooleanSetting;
  * its color under the bar, as it does stock, so only the tray of tabs turns black (#56). Pinterest
  * restyles a tab or the pill on its own, after a pin's menu closes or as search results come in,
  * and only that view redraws, so a bar on show is looked at again before each frame (#48).
+ *
+ * <p>The strip and the window's navigation bar band over it have a switch of their own, Black
+ * gesture strip. With it on in dark mode both are black from the main screen's first frame (#48),
+ * and the bar's draws find a strip Pinterest adds late. Transparent gesture bar wins over it.
  *
  * <p>The comments sheet, a pin's menu and the Save to sheet carry the same gray, each behind its own switch. They are
  * painted as Pinterest finishes building them and again after their layout passes, on the views
@@ -94,6 +104,12 @@ public final class AmoledBlack {
     private static final Map<View, Boolean> bars = new WeakHashMap<>();
     /** The strips and window bands painted black at least once, each watched before every frame from then on. */
     private static final Map<View, Boolean> kept = new WeakHashMap<>();
+    /** The gesture strip found under each window's root view. */
+    private static final Map<View, WeakReference<View>> strips = new WeakHashMap<>();
+    /** How many bar draws found no strip under each root view so far. */
+    private static final Map<View, Integer> misses = new WeakHashMap<>();
+    /** Bar draws that look for a strip Pinterest may add after the bar's first draw, before a window counts as having none. */
+    private static final int SEARCHES = 8;
     /** Each Save to sheet tile slot turned black: the background Pinterest gave it, then the one it shows now. */
     private static final Map<View, Drawable[]> slots = new WeakHashMap<>();
     /** The layer type each Profile tile had before it was drawn through the levels. */
@@ -146,9 +162,109 @@ public final class AmoledBlack {
                 EveryFrame.watch(bar, "bottom bar frame", AmoledBlack::barFrame);
             }
             paintBar(bar, UiHooks.enabled(FamilyNames.AMOLED_BLACK, Settings.BLACK_BOTTOM_BAR) && night(bar));
+            View strip = gestureStrip(bar);
+            if (strip != null) paintStrip(strip, stripWanted(bar.getRootView(), null));
         } catch (Throwable failure) {
             HookStatus.threw(FamilyNames.AMOLED_BLACK, "bottom bar", failure);
         }
+    }
+
+    /**
+     * How long after Pinterest's main screen starts its window bands are watched while no bottom
+     * bar has drawn. The bar's first frame takes about a second on a Galaxy S25 (#48); a screen
+     * that never shows one, like signing in, is left to the bands' own keepers after this.
+     */
+    static final long START_HOLD_MS = 5000;
+    private static boolean startWatched;
+    /** Main screens whose bands are watched until their bar draws, so each gets one listener. */
+    private static final Map<View, Boolean> starting = new WeakHashMap<>();
+
+    /**
+     * Called as Pinterest starts. On a cold start the window's navigation bar band and the strip
+     * behind the gesture handle show Pinterest's gray until the bottom bar's first frame, so with
+     * Black gesture strip on the main screen is watched from its start (#48).
+     */
+    public static void install(Context context) {
+        try {
+            if (startWatched || !(context instanceof Application) || !SettingsStatus.amoledBlack()) return;
+            ((Application) context).registerActivityLifecycleCallbacks(new StartWatcher());
+            startWatched = true;
+        } catch (Throwable failure) {
+            HookStatus.threw(FamilyNames.AMOLED_BLACK, "main screen start", failure);
+        }
+    }
+
+    /**
+     * Pinterest's main screen is starting. In dark mode with Black gesture strip on and no bar in
+     * its window yet, its bands turn black before each frame until the bar draws or the hold runs out.
+     */
+    static void mainScreenStarting(Activity activity) {
+        try {
+            if (activity == null || !"MainActivity".equals(activity.getClass().getSimpleName())) return;
+            View root = activity.getWindow() == null ? null : activity.getWindow().peekDecorView();
+            if (root == null || starting.containsKey(root) || barIn(root)) return;
+            if (!UiHooks.enabled(FamilyNames.AMOLED_BLACK, Settings.BLACK_GESTURE_STRIP) || !blackStrip() || !night(root)) return;
+            starting.put(root, Boolean.TRUE);
+            root.getViewTreeObserver().addOnPreDrawListener(new StartBand(root));
+        } catch (Throwable failure) {
+            HookStatus.threw(FamilyNames.AMOLED_BLACK, "main screen start", failure);
+        }
+    }
+
+    /** Whether a bottom bar has drawn in this window. */
+    private static boolean barIn(View root) {
+        for (View bar : bars.keySet()) if (bar != null && bar.getRootView() == root) return true;
+        return false;
+    }
+
+    /**
+     * Before each frame of a starting main screen: its bands black until the bar's draws take them
+     * over. Each band painted here is kept black by its own keeper from then on, as the bar's are.
+     */
+    private static final class StartBand implements ViewTreeObserver.OnPreDrawListener {
+        private final WeakReference<View> root;
+        private final long until = SystemClock.uptimeMillis() + START_HOLD_MS;
+
+        StartBand(View root) {
+            this.root = new WeakReference<>(root);
+        }
+
+        @Override public boolean onPreDraw() {
+            View window = root.get();
+            try {
+                if (window == null) return true;
+                if (barIn(window) || SystemClock.uptimeMillis() > until
+                        || !UiHooks.enabled(FamilyNames.AMOLED_BLACK, Settings.BLACK_GESTURE_STRIP) || !blackStrip()) {
+                    done(window);
+                    return true;
+                }
+                paintBand(window.findViewById(android.R.id.navigationBarBackground), true, "Window navigation bar");
+                paintBand(stripIn(window), true, "Gesture strip");
+            } catch (Throwable failure) {
+                HookStatus.threw(FamilyNames.AMOLED_BLACK, "main screen start", failure);
+                if (window != null) done(window);
+            }
+            return true;
+        }
+
+        private void done(View window) {
+            window.getViewTreeObserver().removeOnPreDrawListener(this);
+            starting.remove(window);
+        }
+    }
+
+    /** Hands Pinterest's main screen to [mainScreenStarting] as it starts. */
+    private static final class StartWatcher implements Application.ActivityLifecycleCallbacks {
+        @Override public void onActivityStarted(Activity activity) {
+            mainScreenStarting(activity);
+        }
+
+        @Override public void onActivityCreated(Activity activity, Bundle saved) {}
+        @Override public void onActivityResumed(Activity activity) {}
+        @Override public void onActivityPaused(Activity activity) {}
+        @Override public void onActivityStopped(Activity activity) {}
+        @Override public void onActivitySaveInstanceState(Activity activity, Bundle state) {}
+        @Override public void onActivityDestroyed(Activity activity) {}
     }
 
     /**
@@ -919,7 +1035,7 @@ public final class AmoledBlack {
         View strip = stripIn(root);
         if (strip == null) return;
         known.strip = new WeakReference<>(strip);
-        paintStrip(strip, black || blackElsewhere(root, sheet));
+        paintStrip(strip, black || stripWanted(root, sheet));
     }
 
     /**
@@ -947,7 +1063,7 @@ public final class AmoledBlack {
      * The strip behind the gesture handle draws over the bottom of whatever is open, in the page's
      * gray, so a black sheet ended in a gray band. A black sheet's layout pass paints it, and the
      * sheet leaving the window gives its color back, unless another black sheet in that window
-     * still wants it. A sheet that leaves at the end of an animation has no
+     * or Black gesture strip still wants it. A sheet that leaves at the end of an animation has no
      * parent by then, so the strip is the one its last layout pass found.
      */
     private static final View.OnAttachStateChangeListener LEAVING = new View.OnAttachStateChangeListener() {
@@ -957,7 +1073,7 @@ public final class AmoledBlack {
             try {
                 Sheet known = sheets.get(sheet);
                 View strip = known == null || known.strip == null ? null : known.strip.get();
-                if (strip != null) paintStrip(strip, blackElsewhere(strip.getRootView(), sheet));
+                if (strip != null) paintStrip(strip, stripWanted(strip.getRootView(), sheet));
             } catch (Throwable failure) {
                 HookStatus.threw(FamilyNames.AMOLED_BLACK, "sheet leaving", failure);
             }
@@ -979,14 +1095,18 @@ public final class AmoledBlack {
 
     private static void paintBand(View band, boolean black, String what) {
         if (band == null) return;
+        if (!black) {
+            paint(band, false);
+            return;
+        }
         String was = colorOf(band);
-        paint(band, black);
-        if (!black || kept.put(band, Boolean.TRUE) != null) return;
+        paint(band, true);
+        if (kept.put(band, Boolean.TRUE) != null) return;
         Logger.printDebug(() -> what + " " + was + " painted black");
         band.getViewTreeObserver().addOnPreDrawListener(new Keeper(band, what));
     }
 
-    /** Before each frame: a band Pinterest colored again turns black while a black sheet still wants it. */
+    /** Before each frame: a band Pinterest colored again turns black while Black gesture strip or a black sheet still wants it. */
     private static final class Keeper implements ViewTreeObserver.OnPreDrawListener {
         private final WeakReference<View> band;
         private final String what;
@@ -1000,7 +1120,7 @@ public final class AmoledBlack {
         @Override public boolean onPreDraw() {
             try {
                 View view = band.get();
-                if (view == null || showsBlack(view) || !blackElsewhere(view.getRootView(), null)) return true;
+                if (view == null || showsBlack(view) || !stripWanted(view.getRootView(), null)) return true;
                 if (!noted) {
                     noted = true;
                     String was = colorOf(view);
@@ -1033,9 +1153,45 @@ public final class AmoledBlack {
     }
 
     /**
-     * Whether a black sheet other than this one, on show, shares the window. A black bar doesn't
-     * count: the strip keeps Pinterest's color under it (#56).
+     * The strip Pinterest draws behind the gesture handle in the bar's window, kept once found. A
+     * window that shows none on the bar's first draws is searched again on its next few, then counts
+     * as having none.
      */
+    private static View gestureStrip(View bar) {
+        View root = bar.getRootView();
+        WeakReference<View> found = strips.get(root);
+        View known = found == null ? null : found.get();
+        if (known != null) return known;
+        Integer missed = misses.get(root);
+        if (missed != null && missed >= SEARCHES) return null;
+        View strip = stripIn(root);
+        if (strip != null) {
+            strips.put(root, new WeakReference<>(strip));
+            misses.remove(root);
+        } else {
+            misses.put(root, missed == null ? 1 : missed + 1);
+        }
+        return strip;
+    }
+
+    /**
+     * Whether the strip in this window is wanted black: Black gesture strip in dark mode, or a black
+     * sheet other than [except] on show. A black bar alone doesn't count, so with only Black bottom
+     * bar on the strip keeps Pinterest's color under the black tabs (#56).
+     */
+    private static boolean stripWanted(View root, View except) {
+        return (Utils.settingsReady() && blackStrip() && night(root)) || blackElsewhere(root, except);
+    }
+
+    /**
+     * Black gesture strip on, and Transparent gesture bar off: with both on, the page showing
+     * through behind the gesture handle wins and nothing is painted over it.
+     */
+    private static boolean blackStrip() {
+        return Settings.BLACK_GESTURE_STRIP.get() && !Settings.TRANSPARENT_GESTURE_BAR.get();
+    }
+
+    /** Whether a black sheet other than this one, on show, shares the window. */
     private static boolean blackElsewhere(View root, View except) {
         for (Map.Entry<View, Sheet> open : sheets.entrySet()) {
             View sheet = open.getKey();
