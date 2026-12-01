@@ -1274,6 +1274,75 @@ public class UiHooksTest {
         }
     }
 
+    /** Issue #59: a profile whose top bar has Options and Share but no gear lost its way to Settings. */
+    @Test public void profileOptionsSurvivesHeaderFilteringAndShareStillFolds() {
+        for (String[] titles : new String[][] {{"Options", "Settings"}, {"Optionen", "Einstellungen"}}) {
+            Context application = RuntimeEnvironment.getApplication();
+            Resources original = application.getResources();
+            Resources nativeResources = new Resources(application.getAssets(), original.getDisplayMetrics(),
+                    original.getConfiguration()) {
+                @Override public int getIdentifier(String name, String type, String pkg) {
+                    if (!"string".equals(type)) return 0;
+                    return "options".equals(name) ? 101 : "settings".equals(name) ? 100 : 0;
+                }
+                @Override public CharSequence getText(int id) {
+                    return id == 101 ? titles[0] : id == 100 ? titles[1] : original.getText(id);
+                }
+                @Override public String getResourceEntryName(int id) {
+                    if (id == 1) return "end_container_icon_buttons";
+                    if (id == 5) return "profile_actions_header_bar";
+                    if (id == 6) return "board_header_bar";
+                    return original.getResourceEntryName(id);
+                }
+            };
+            Context nativeContext = new ContextWrapper(application) {
+                @Override public Resources getResources() { return nativeResources; }
+            };
+            LinearLayout profile = new LinearLayout(nativeContext);
+            profile.setId(5);
+            LinearLayout trailing = new LinearLayout(nativeContext);
+            trailing.setId(1);
+            View options = new View(nativeContext);
+            options.setContentDescription(titles[0]);
+            View share = new View(nativeContext);
+            share.setContentDescription("Share");
+            trailing.addView(options);
+            trailing.addView(share);
+            profile.addView(trailing);
+            // Another screen's top bar with the same buttons: Options there is no way to Settings.
+            LinearLayout board = new LinearLayout(nativeContext);
+            board.setId(6);
+            LinearLayout boardTrailing = new LinearLayout(nativeContext);
+            boardTrailing.setId(1);
+            View boardOptions = new View(nativeContext);
+            boardOptions.setContentDescription(titles[0]);
+            boardTrailing.addView(boardOptions);
+            board.addView(boardTrailing);
+
+            Settings.HIDE_HEADER_BUTTONS.save(true);
+            InterfaceControls.headerButtons(profile);
+            InterfaceControls.headerButtons(board);
+            assertEquals(titles[0], View.VISIBLE, trailing.getVisibility());
+            assertEquals(titles[0], View.VISIBLE, options.getVisibility());
+            assertEquals(titles[0], View.GONE, share.getVisibility());
+            assertEquals(titles[0], View.GONE, boardTrailing.getVisibility());
+            // A second pass, as the next measure makes, changes nothing.
+            InterfaceControls.headerButtons(profile);
+            assertEquals(View.VISIBLE, options.getVisibility());
+            assertEquals(View.GONE, share.getVisibility());
+            String report = String.join("\n", HookStatus.report());
+            assertTrue(report, report.contains("profile Options kept"));
+
+            Settings.HIDE_HEADER_BUTTONS.save(false);
+            InterfaceControls.headerButtons(profile);
+            InterfaceControls.headerButtons(board);
+            assertEquals(View.VISIBLE, trailing.getVisibility());
+            assertEquals(View.VISIBLE, share.getVisibility());
+            assertEquals(View.VISIBLE, boardTrailing.getVisibility());
+            HookStatus.clear();
+        }
+    }
+
     @Test public void menuChoicesAreIndependentAndKeepDownloadShareCopyReportAndSave() {
         Settings.HIDE_PIN_MENU_COLLAGE.save(true);
         assertTrue(InterfaceControls.hidePinMenuItem("overflow_menu_add_to_collage"));

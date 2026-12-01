@@ -369,32 +369,65 @@ public final class InterfaceControls {
         }
     }
 
-    /** Only the trailing icon action containers. Back, leading actions, text and avatars remain. */
+    /**
+     * Only the trailing icon action containers. Back, leading actions, text and avatars remain. A
+     * trailing group stays when it holds Pinterest's own Settings button, and on a profile's top bar
+     * when it holds the Options (three-dot) button, which is the way to Settings on accounts whose
+     * profile has no gear. The other buttons in a kept group still fold.
+     */
     public static void headerButtons(View root) {
         try {
             if (root == null) return;
             boolean hide = UiHooks.enabled(FamilyNames.HIDE_HEADER_BUTTONS, Settings.HIDE_HEADER_BUTTONS);
             // The native Saved header builds its COG action with R.string.settings (14.39.0,
-            // profile/n0.y3). Read through the host view, never Hush's language context.
-            int titleId = ResourceUtils.getIdentifier(root.getContext(), ResourceType.STRING, "settings");
-            String settingsTitle = titleId == 0 ? null : root.getResources().getText(titleId).toString();
+            // profile/n0.y3) and the profile header its ELLIPSIS with R.string.options (14.45.0,
+            // profile/v0.C4). Read through the host view, never Hush's language context.
+            String settingsTitle = hide ? hostText(root, "settings") : null;
+            String optionsTitle = hide && PROFILE_HEADER.equals(resourceName(root)) ? hostText(root, "options") : null;
             visit(root, view -> {
-                if (!headerAction(resourceName(view))) return;
-                boolean[] containsSettings = {false};
-                if (hide && settingsTitle != null) visit(view, child -> {
-                    CharSequence label = child.getContentDescription();
-                    if (label != null && settingsTitle.contentEquals(label)) containsSettings[0] = true;
-                });
+                String name = resourceName(view);
+                if (!headerAction(name)) return;
+                boolean options = labeled(view, optionsTitle);
+                boolean keep = options || labeled(view, settingsTitle);
+                if (hide && options) HookStatus.counted(FamilyNames.HIDE_HEADER_BUTTONS, "profile Options kept");
                 // Keep the ancestor group as well. Optional siblings still get their own visit.
-                collapse(view, hide && !containsSettings[0]);
+                collapse(view, hide && !keep);
+                if (!HEADER_ACTIONS.equals(name) || !(view instanceof ViewGroup)) return;
+                ViewGroup group = (ViewGroup) view;
+                for (int index = 0; index < group.getChildCount(); index++) {
+                    View child = group.getChildAt(index);
+                    // A button with an action id of its own is decided on its own visit.
+                    if (headerAction(resourceName(child))) continue;
+                    collapse(child, hide && keep && !labeled(child, settingsTitle) && !labeled(child, optionsTitle));
+                }
             });
         } catch (Throwable failure) {
             HookStatus.threw(FamilyNames.HIDE_HEADER_BUTTONS, "header layout", failure);
         }
     }
 
+    private static final String PROFILE_HEADER = "profile_actions_header_bar";
+    private static final String HEADER_ACTIONS = "end_container_icon_buttons";
+
     static boolean headerAction(String name) {
-        return "end_container_icon_bt".equals(name) || "end_container_icon_buttons".equals(name);
+        return "end_container_icon_bt".equals(name) || HEADER_ACTIONS.equals(name);
+    }
+
+    /** The host's own text for its string [name], in the host's language, or null if it has none. */
+    private static String hostText(View root, String name) {
+        int id = ResourceUtils.getIdentifier(root.getContext(), ResourceType.STRING, name);
+        return id == 0 ? null : root.getResources().getText(id).toString();
+    }
+
+    /** True when [view] or a view inside it is labeled [title] for accessibility. */
+    private static boolean labeled(View view, String title) {
+        if (title == null) return false;
+        boolean[] found = {false};
+        visit(view, child -> {
+            CharSequence label = child.getContentDescription();
+            if (label != null && title.contentEquals(label)) found[0] = true;
+        });
+        return found[0];
     }
 
     /** The key comes from a matched native title resource, independently of the display language. */
