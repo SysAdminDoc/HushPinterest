@@ -6,6 +6,8 @@
  */
 package app.hushpinterest.extension.pinterest.ui;
 
+import android.os.Handler;
+import android.os.Looper;
 import android.os.SystemClock;
 import android.view.InputDevice;
 import android.view.MotionEvent;
@@ -296,27 +298,44 @@ public final class InterfaceControls {
     /**
      * Called first in the bottom bar's click handler. Answers 1 when it has taken the press: Search
      * pressed again while the Search page is showing, with the page's search bar on screen. The bar
-     * opens Pinterest's typing screen through its header's touch handling rather than a listener of
-     * its own, so it gets a real tap at its center, and Pinterest puts the cursor in the field and
-     * brings up the keyboard the way it does for a finger. Any other press carries on as usual, and
-     * so does this one if nothing takes the tap.
+     * gets the click its own text answers, or a real tap at its center when the text has no click of
+     * its own, and Pinterest puts the cursor in the field and brings up the keyboard the way it does
+     * for a finger. Any other press carries on as usual, and so does this one if nothing takes it.
+     *
+     * <p>A quick double tap from another screen lands its second press before the Search page is
+     * up (#59). That press goes on to Pinterest too, and the search bar gets its tap once the page
+     * shows it, if it does so within {@link #SEARCH_WAIT_MS}. The floating bottom bar turns Search
+     * into a search bar of its own on the Search page, and Pinterest opens typing from that itself.
+     * Each outcome is counted, so a support report says which way a press went.
      */
     public static int searchTabPress(View bar, View tab) {
         try {
             if (bar == null || tab == null) return 0;
             String name;
             synchronized (navigation) { name = navigation.get(tab); }
-            if (!"SEARCH".equals(name)) return 0;
+            if (!"SEARCH".equals(name)) {
+                // Another tab drops a press still waiting for the Search page.
+                if (name != null) forgetSearchPress(bar);
+                return 0;
+            }
             if (!UiHooks.enabled(FamilyNames.HIDE_NAVIGATION_BUTTONS, Settings.SEARCH_TAB_KEYBOARD)) return 0;
-            Object forced = searchLocationForTests;
-            Object location = forced != null ? forced : currentLocation(bar);
-            if (!(location instanceof Enum<?>) || !SEARCH_LOCATION.equals(((Enum<?>) location).name())) return 0;
-            View[] field = new View[1];
-            visit(bar.getRootView(), view -> {
-                if (field[0] == null && SEARCH_BAR.equals(resourceName(view)) && searchHeader(view) != null
-                        && onScreen(view)) field[0] = view;
-            });
-            return field[0] != null && tap(searchHeader(field[0]), field[0]) ? 1 : 0;
+            long now = SystemClock.uptimeMillis();
+            Long last;
+            synchronized (searchPresses) { last = searchPresses.put(bar, now); }
+            boolean quick = last != null && now - last <= SECOND_PRESS_MS;
+            if (!quick && !onSearchLanding(bar)) return 0;
+            if (searchPill(bar)) {
+                forgetSearchPress(bar);
+                HookStatus.counted(FamilyNames.HIDE_NAVIGATION_BUTTONS, SEARCH_IN_BAR);
+                return 0;
+            }
+            View field = onSearchLanding(bar) ? searchField(bar) : null;
+            if (field == null) {
+                waitForSearchBar(bar, now);
+                return 0;
+            }
+            forgetSearchPress(bar);
+            return openSearch(field, SEARCH_TAPPED) ? 1 : 0;
         } catch (Throwable failure) {
             HookStatus.threw(FamilyNames.HIDE_NAVIGATION_BUTTONS, "search tab", failure);
             return 0;
@@ -326,6 +345,131 @@ public final class InterfaceControls {
     /** Answers null here. Patching writes the read of the screen the bottom bar's navigation is on. */
     public static Object currentLocation(Object bar) {
         return null;
+    }
+
+    /** A second press of Search this soon after the first is taken even before the page shows. */
+    static final long SECOND_PRESS_MS = 700;
+    /** How long such a press waits for the Search page's search bar, and how often it looks. */
+    static final long SEARCH_WAIT_MS = 1500;
+    private static final long SEARCH_LOOK_MS = 50;
+
+    private static final String SEARCH_TEXT = "static_search_text";
+    private static final String SEARCH_PILL = "menu_search_bar";
+    private static final String SEARCH_TAPPED = "search bar tapped";
+    private static final String SEARCH_TAPPED_LATER = "search bar tapped once the page showed";
+    private static final String SEARCH_NO_TAP = "search bar took no tap";
+    private static final String SEARCH_IN_BAR = "search bar is in the bottom bar";
+    private static final String SEARCH_WAITING = "waiting for the search bar";
+    private static final String SEARCH_NEVER = "search bar never showed";
+
+    private static final Map<View, Long> searchPresses = new WeakHashMap<>();
+    private static final Map<View, SearchWait> searchWaits = new WeakHashMap<>();
+
+    private static boolean onSearchLanding(View bar) {
+        Object forced = searchLocationForTests;
+        Object location = forced != null ? forced : currentLocation(bar);
+        return location instanceof Enum<?> && SEARCH_LOCATION.equals(((Enum<?>) location).name());
+    }
+
+    /** The search bar in the Search page's header, on screen, or null. */
+    private static View searchField(View bar) {
+        View[] field = new View[1];
+        visit(bar.getRootView(), view -> {
+            if (field[0] == null && SEARCH_BAR.equals(resourceName(view)) && searchHeader(view) != null
+                    && onScreen(view)) field[0] = view;
+        });
+        return field[0];
+    }
+
+    /** True when the bottom bar shows its own search bar, the one the floating bar puts in Search's place. */
+    private static boolean searchPill(View bar) {
+        boolean[] found = {false};
+        visit(bar, view -> {
+            if (!found[0] && SEARCH_PILL.equals(resourceName(view)) && onScreen(view)) found[0] = true;
+        });
+        return found[0];
+    }
+
+    /**
+     * Opens typing from the header's search bar. Its text carries the click Pinterest's header
+     * gives it; a bar without one gets a tap at its center through the header's touch handling.
+     */
+    private static boolean openSearch(View field, String outcome) {
+        View[] text = new View[1];
+        visit(field, view -> {
+            if (text[0] == null && SEARCH_TEXT.equals(resourceName(view)) && view.hasOnClickListeners()) text[0] = view;
+        });
+        boolean opened = text[0] != null ? text[0].performClick() : tap(searchHeader(field), field);
+        HookStatus.counted(FamilyNames.HIDE_NAVIGATION_BUTTONS, opened ? outcome : SEARCH_NO_TAP);
+        return opened;
+    }
+
+    private static void forgetSearchPress(View bar) {
+        synchronized (searchPresses) { searchPresses.remove(bar); }
+        SearchWait wait;
+        synchronized (searchWaits) { wait = searchWaits.remove(bar); }
+        if (wait != null) wait.stop();
+    }
+
+    private static void waitForSearchBar(View bar, long now) {
+        HookStatus.counted(FamilyNames.HIDE_NAVIGATION_BUTTONS, SEARCH_WAITING);
+        // The next press starts a fresh pair rather than counting as a third quick one.
+        synchronized (searchPresses) { searchPresses.remove(bar); }
+        SearchWait wait = new SearchWait(bar, now + SEARCH_WAIT_MS);
+        SearchWait old;
+        synchronized (searchWaits) { old = searchWaits.put(bar, wait); }
+        if (old != null) old.stop();
+        wait.handler.postDelayed(wait, SEARCH_LOOK_MS);
+    }
+
+    /** A quick second press of Search, looking for the Search page's search bar until it shows or time runs out. */
+    private static final class SearchWait implements Runnable {
+        final Handler handler = new Handler(Looper.getMainLooper());
+        private final View bar;
+        private final long until;
+
+        SearchWait(View bar, long until) {
+            this.bar = bar;
+            this.until = until;
+        }
+
+        void stop() {
+            handler.removeCallbacks(this);
+        }
+
+        private boolean current() {
+            synchronized (searchWaits) { return searchWaits.get(bar) == this; }
+        }
+
+        private void finish() {
+            synchronized (searchWaits) { if (searchWaits.get(bar) == this) searchWaits.remove(bar); }
+        }
+
+        @Override public void run() {
+            try {
+                if (!current()) return;
+                if (searchPill(bar)) {
+                    finish();
+                    HookStatus.counted(FamilyNames.HIDE_NAVIGATION_BUTTONS, SEARCH_IN_BAR);
+                    return;
+                }
+                View field = onSearchLanding(bar) ? searchField(bar) : null;
+                if (field != null) {
+                    finish();
+                    openSearch(field, SEARCH_TAPPED_LATER);
+                    return;
+                }
+                if (SystemClock.uptimeMillis() >= until) {
+                    finish();
+                    HookStatus.counted(FamilyNames.HIDE_NAVIGATION_BUTTONS, SEARCH_NEVER);
+                    return;
+                }
+                handler.postDelayed(this, SEARCH_LOOK_MS);
+            } catch (Throwable failure) {
+                finish();
+                HookStatus.threw(FamilyNames.HIDE_NAVIGATION_BUTTONS, "search tab", failure);
+            }
+        }
     }
 
     private static ViewGroup searchHeader(View field) {

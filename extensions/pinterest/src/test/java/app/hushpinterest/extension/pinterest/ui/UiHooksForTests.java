@@ -12,6 +12,7 @@ import android.content.res.Configuration;
 import android.content.res.Resources;
 import android.media.MediaPlayer;
 import android.net.Uri;
+import android.os.Looper;
 import android.view.MotionEvent;
 import android.view.View;
 import android.widget.Button;
@@ -19,9 +20,11 @@ import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.Toast;
 
+import java.time.Duration;
 import java.util.Locale;
 
 import org.robolectric.RuntimeEnvironment;
+import org.robolectric.Shadows;
 import org.robolectric.shadows.ShadowMediaPlayer;
 import org.robolectric.shadows.ShadowToast;
 import org.robolectric.shadows.util.DataSource;
@@ -69,13 +72,17 @@ public final class UiHooksForTests {
 
     private enum NavigationTab { SEARCH, HOME }
 
-    /** A window with the bottom bar's tabs and the Search page's header holding its search bar. */
+    /**
+     * A window with the bottom bar's tabs and the Search page's header holding its search bar, whose
+     * text has no click of its own until a test gives it one.
+     */
     public static final class SearchWindow {
         public final FrameLayout root = namedFrame("content");
-        public final View bar = named("bottom_bar");
+        public final FrameLayout bar = namedFrame("bottom_bar");
         public final View searchTab = named("search_tab");
         public final View homeTab = named("home_tab");
-        public final View field = named("header_static_search_bar");
+        public final FrameLayout field = namedFrame("header_static_search_bar");
+        public final View text = named("static_search_text");
         public final FrameLayout holder = namedFrame("header_content");
         public final FrameLayout header;
         public boolean takesTouches = true;
@@ -98,16 +105,19 @@ public final class UiHooksForTests {
                 }
             };
             header.setId(View.generateViewId());
+            field.addView(text);
             holder.addView(field);
             header.addView(holder);
             root.addView(header);
+            bar.addView(searchTab);
+            bar.addView(homeTab);
             root.addView(bar);
-            root.addView(searchTab);
-            root.addView(homeTab);
             InterfaceControls.bindNavigation(searchTab, NavigationTab.SEARCH);
             InterfaceControls.bindNavigation(homeTab, NavigationTab.HOME);
             holder.layout(10, 20, 410, 120);
             field.layout(30, 40, 230, 80);
+            text.layout(0, 0, 200, 40);
+            bar.layout(0, 500, 400, 560);
         }
 
         /** Presses [tab] while the bottom bar's navigation reports [screen]. */
@@ -118,6 +128,24 @@ public final class UiHooksForTests {
             } finally {
                 InterfaceControls.searchLocationForTests = null;
             }
+        }
+
+        /** Lets [millis] pass on the main thread while the bottom bar's navigation reports [screen]. */
+        public void later(long millis, Object screen) {
+            InterfaceControls.searchLocationForTests = screen;
+            try {
+                Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(millis));
+            } finally {
+                InterfaceControls.searchLocationForTests = null;
+            }
+        }
+
+        /** Gives the bottom bar the search bar the floating bar puts in Search's place. */
+        public View pill() {
+            View pill = named("menu_search_bar");
+            bar.addView(pill);
+            pill.layout(100, 0, 300, 60);
+            return pill;
         }
     }
 
