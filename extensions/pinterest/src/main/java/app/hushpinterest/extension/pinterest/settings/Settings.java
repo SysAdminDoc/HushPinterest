@@ -255,6 +255,9 @@ public class Settings extends BaseSettings {
     /** #48: the Made with Shuffles chip on a pin made with Pinterest's Shuffles app. */
     public static final BooleanSetting HIDE_CLOSEUP_SHUFFLES =
             new BooleanSetting("hushpinterest_hide_closeup_shuffles", FALSE);
+    /** #48: the Remixed from line under a remixed pin's picture. */
+    public static final BooleanSetting HIDE_CLOSEUP_REMIXED_FROM =
+            new BooleanSetting("hushpinterest_hide_closeup_remixed_from", FALSE);
     public static final BooleanSetting HIDE_CLOSEUP_VISIT_SITE =
             new BooleanSetting("hushpinterest_hide_closeup_visit_site", FALSE);
     public static final BooleanSetting SMALLER_SAVE_BUTTON =

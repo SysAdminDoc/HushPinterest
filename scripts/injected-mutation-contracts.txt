@@ -56,7 +56,7 @@ family|hideSearchHistory|Hide search history|searchHistory,recentSearchRows,rece
 family|hideNavigationButtons|Hide navigation buttons|navigationButtons,homeTabs,searchKeyboard
 family|hideHeaderButtons|Hide header buttons|headerButtons
 family|amoledBlack|AMOLED black|blackBottomBar,blackComments,blackPinMenu,blackSaveSheet,blackSheets,blackBoards,blackToasts,blackButtons,blackSearchGuides,blackSettingsCard,blackSearchBubbles,transparentGestureBar
-family|hideCloseupButtons|Hide closeup buttons|closeupButtons,closeupSearchLabel,closeupActionBar,closeupRemix,closeupVisitSite,closeupSaveButton
+family|hideCloseupButtons|Hide closeup buttons|closeupButtons,closeupSearchLabel,closeupActionBar,closeupRemix,closeupShuffles,closeupRemixedFrom,closeupVisitSite,closeupSaveButton
 family|hidePinMenuItems|Filter pin menu|pinMenuItems,pinMenuRows
 family|hideComments|Hide comments|comments,suggestedReplies,commentPreviews
 family|hideTopicSuggestions|Hide topic suggestions|topicSuggestions
@@ -126,6 +126,8 @@ mutation|blackPinMenu|builtView|Lapp/hushpinterest/extension/pinterest/ui/Amoled
 mutation|closeupButtons|closeupButtons|Lapp/hushpinterest/extension/pinterest/ui/CloseupButtons;->backArrow(Landroid/view/View;)V|Lapp/hushpinterest/extension/pinterest/ui/CloseupButtons;->lens(Landroid/view/View;)V|Lapp/hushpinterest/extension/pinterest/ui/CloseupButtons;->visibility(Landroid/view/View;I)I
 mutation|closeupSearchLabel|closeupSearchLabel|Lapp/hushpinterest/extension/pinterest/ui/CloseupButtons;->searchLabel(Z)Z
 mutation|closeupRemix|closeupRemix|Lapp/hushpinterest/extension/pinterest/ui/CloseupButtons;->remix(Landroid/view/View;)V|Lapp/hushpinterest/extension/pinterest/ui/CloseupButtons;->visibility(Landroid/view/View;I)I
+mutation|closeupShuffles|closeupShuffles|Lapp/hushpinterest/extension/pinterest/ui/CloseupButtons;->shuffles(I)I
+mutation|closeupRemixedFrom|closeupRemixedFrom|Lapp/hushpinterest/extension/pinterest/ui/CloseupButtons;->remixedFrom(I)I
 mutation|closeupActionBar|closeupActionBar|Lapp/hushpinterest/extension/pinterest/ui/CloseupButtons;->actionBar(Landroid/view/View;)V|Lapp/hushpinterest/extension/pinterest/ui/CloseupButtons;->visibility(Landroid/view/View;I)I
 mutation|closeupVisitSite|closeupVisitSite|Lapp/hushpinterest/extension/pinterest/ui/CloseupButtons;->visitSite(Landroid/view/View;)V|Lapp/hushpinterest/extension/pinterest/ui/CloseupButtons;->visibility(Landroid/view/View;I)I
 mutation|closeupSaveButton|closeupSaveButton|Lapp/hushpinterest/extension/pinterest/ui/CloseupButtons;->saveButton(Landroid/view/View;)V

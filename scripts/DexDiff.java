@@ -279,7 +279,7 @@ public class DexDiff {
             Map.entry("links", 6), Map.entry("analytics", 5), Map.entry("answers", 4), Map.entry("imageOrder", 1), Map.entry("closeupImage", 2), Map.entry("pageImage", 1), Map.entry("originalRetry", 1), Map.entry("topicSuggestions", 2), Map.entry("inboxUpdates", 3), Map.entry("feedbackFlyout", 2), Map.entry("recentSearchRows", 2), Map.entry("recentSearchHeading", 2), Map.entry("boardMenu", 1), Map.entry("settings", 4),
             Map.entry("longPress", 4), Map.entry("surveyPrompts", 2), Map.entry("popupBanners", 1), Map.entry("relatedPins", 3), Map.entry("creatorName", 1), Map.entry("saveSound", 1), Map.entry("pinInvites", 2), Map.entry("browserId", 2), Map.entry("likeHistory", 2), Map.entry("commentHistory", 2), Map.entry("signInFailure", 3), Map.entry("saveAndDownload", 3), Map.entry("homePage", 3), Map.entry("seenPins", 4),
             Map.entry("firebaseCertificate", 1), Map.entry("closeupButtons", 3), Map.entry("closeupSearchLabel", 1),
-            Map.entry("closeupRemix", 2), Map.entry("closeupActionBar", 2), Map.entry("closeupVisitSite", 2), Map.entry("closeupSaveButton", 1), Map.entry("postedDate", 1),
+            Map.entry("closeupRemix", 2), Map.entry("closeupShuffles", 1), Map.entry("closeupRemixedFrom", 1), Map.entry("closeupActionBar", 2), Map.entry("closeupVisitSite", 2), Map.entry("closeupSaveButton", 1), Map.entry("postedDate", 1),
             Map.entry("saveSheet", 1), Map.entry("suggestedBoard", 1), Map.entry("boardListHeight", 1), Map.entry("boardOrder", 2),
             Map.entry("pinVideoAutoplay", 1), Map.entry("pinVideoSound", 1), Map.entry("pinchZoom", 1),
             Map.entry("blackSheets", 3), Map.entry("blackBoards", 7),
@@ -6377,6 +6377,84 @@ public class DexDiff {
 
         static final String CLOSEUP_REMIX_ID = "collages_remix_closeup_button", CLOSEUP_COMMENTS_ID = "action_module_comments_icon",
                 CLOSEUP_VISIT_SITE_ID = "clickthrough_button", BUTTON_GROUP = "/GestaltButtonGroup;";
+        static final String CLOSEUP_SHUFFLES_LABEL = "shuffles_closeup_made_with_shuffles",
+                CLOSEUP_REMIXED_FROM_ID = "collages_remix_attribution_button";
+
+        /**
+         * The Made with Shuffles chip: every step reading its label asks a static ()Z-returning
+         * check about the pin and adds the chip on a yes. The last such move-result before the label
+         * hands its register to the hook, which answers into the same register right after.
+         */
+        void closeupShuffles(Contract c) {
+            String hook = c.strings.get(0);
+            boolean placed = false, all = true;
+            for (Method old : clean.methods.values()) {
+                if (old.getDefiningClass().startsWith(OWN) || old.getImplementation() == null) continue;
+                List<Instruction> was = instructions(old);
+                int label = -1;
+                for (int k = 0; k < was.size() && label < 0; k++) if (readsId(was.get(k), CLOSEUP_SHUFFLES_LABEL)) label = k;
+                if (label < 0) continue;
+                int answer = -1;
+                for (int k = label - 1; k >= 1 && answer < 0; k--) {
+                    Opcode call = was.get(k - 1).getOpcode();
+                    if (was.get(k).getOpcode() == Opcode.MOVE_RESULT && (call == Opcode.INVOKE_STATIC || call == Opcode.INVOKE_STATIC_RANGE)
+                            && reference(was.get(k - 1)) instanceof MethodReference r && r.getReturnType().equals("Z")) answer = k;
+                }
+                if (answer < 0) continue;
+                Method m = actual(old);
+                calls(m, hook, 1);
+                List<Instruction> body = m == null ? List.of() : instructions(m);
+                int at = m == null ? -1 : sameCall(was, answer - 1, body);
+                int register = firstRegister(was.get(answer));
+                boolean ok = at >= 0 && at + 3 < body.size() && body.get(at + 1).getOpcode() == Opcode.MOVE_RESULT
+                        && firstRegister(body.get(at + 1)) == register
+                        && hook.equals(String.valueOf(reference(body.get(at + 2)))) && arguments(body.get(at + 2)).equals(List.of(register))
+                        && body.get(at + 3).getOpcode() == Opcode.MOVE_RESULT && firstRegister(body.get(at + 3)) == register
+                        && onlyFrom(m, at + 2, at + 1) && onlyFrom(m, at + 3, at + 2);
+                if (!ok) { fail(hook + " doesn't take the pin's Made with Shuffles answer right after it's read in " + m); all = false; }
+                else { remove(m, at + 2, at + 4); placed = true; }
+            }
+            capability(c.callee, placed && all);
+        }
+
+        /**
+         * The Remixed from row under a remixed pin's picture: every step reading its id puts a
+         * literal yes or no in a register first, and the first if-eqz above the id that jumps past it
+         * tests that. The hook sits on the test's label, so every path that reached the test goes
+         * through it, and answers into the tested register.
+         */
+        void closeupRemixedFrom(Contract c) {
+            String hook = c.strings.get(0);
+            boolean placed = false, all = true;
+            for (Method old : clean.methods.values()) {
+                if (old.getDefiningClass().startsWith(OWN) || old.getImplementation() == null) continue;
+                List<Instruction> was = instructions(old);
+                int id = -1;
+                for (int k = 0; k < was.size() && id < 0; k++) if (readsId(was.get(k), CLOSEUP_REMIXED_FROM_ID)) id = k;
+                if (id < 0) continue;
+                Layout layout = new Layout(old.getImplementation());
+                int test = -1;
+                for (int k = 0; k < id && test < 0; k++)
+                    if (was.get(k).getOpcode() == Opcode.IF_EQZ
+                            && layout.addresses.get(k) + ((OffsetInstruction) was.get(k)).getCodeOffset() > layout.addresses.get(id)) test = k;
+                if (test < 0) continue;
+                int register = firstRegister(was.get(test)), answer = -1;
+                for (int k = test - 1; k >= 0 && answer < 0; k--)
+                    if (was.get(k).getOpcode().setsRegister() && was.get(k) instanceof OneRegisterInstruction w && w.getRegisterA() == register) answer = k;
+                if (answer < 0 || was.get(answer).getOpcode() != Opcode.CONST_4) continue;
+                Method m = actual(old);
+                List<Integer> sites = calls(m, hook, 1);
+                List<Instruction> body = m == null ? List.of() : instructions(m);
+                int at = sites.size() == 1 ? sites.get(0) : -1;
+                boolean ok = at >= 0 && at + 2 < body.size() && arguments(body.get(at)).equals(List.of(register))
+                        && body.get(at + 1).getOpcode() == Opcode.MOVE_RESULT && firstRegister(body.get(at + 1)) == register
+                        && body.get(at + 2).getOpcode() == Opcode.IF_EQZ && firstRegister(body.get(at + 2)) == register
+                        && onlyFrom(m, at + 1, at) && onlyFrom(m, at + 2, at + 1);
+                if (!ok) { fail(hook + " doesn't answer for the Remixed from test, on its label, in " + m); all = false; }
+                else { remove(m, at, at + 2); placed = true; }
+            }
+            capability(c.callee, placed && all);
+        }
 
         /**
          * The Remix button, made by a call (see madeButtons). Right after the call's move-result-object
@@ -10162,6 +10240,8 @@ public class DexDiff {
                     case "closeupButtons": closeupButtons(c); break;
                     case "closeupSearchLabel": closeupSearchLabel(c); break;
                     case "closeupRemix": closeupRemix(c); break;
+                    case "closeupShuffles": closeupShuffles(c); break;
+                    case "closeupRemixedFrom": closeupRemixedFrom(c); break;
                     case "closeupActionBar": closeupRows(c, false); break;
                     case "closeupVisitSite": closeupRows(c, true); break;
                     case "closeupSaveButton": closeupSaveButton(c); break;

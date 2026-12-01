@@ -518,6 +518,7 @@ public class SettingsBackupPreference extends Preference implements ImmediateAct
             case "hushpinterest_hide_closeup_more": return L10n.t("Hide more button on pins");
             case "hushpinterest_hide_closeup_remix": return L10n.t("Hide Remix button on pins");
             case "hushpinterest_hide_closeup_shuffles": return L10n.t("Hide Made with Shuffles");
+            case "hushpinterest_hide_closeup_remixed_from": return L10n.t("Hide Remixed from");
             case "hushpinterest_hide_closeup_visit_site": return L10n.t("Hide Visit site button on pins");
             case "hushpinterest_smaller_save_button": return L10n.t("Smaller Save button on pins");
             case "hushpinterest_save_color_on_red_buttons": return L10n.t("Save color on other red buttons");

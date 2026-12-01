@@ -579,7 +579,7 @@ public class HushPinterestPreferenceFragmentTest {
     }
 
     /**
-     * The row under the picture, Remix, Made with Shuffles and Visit site each have a hand-over of
+     * The row under the picture, Remix, Made with Shuffles, Remixed from and Visit site each have a hand-over of
      * their own, so a build missing one keeps the others' rows. Each row starts off, and they follow
      * the label row in the order the pin shows them.
      */
@@ -591,6 +591,7 @@ public class HushPinterestPreferenceFragmentTest {
                 Settings.HIDE_CLOSEUP_COMMENTS, Settings.HIDE_CLOSEUP_SHARE, Settings.HIDE_CLOSEUP_MORE));
         rowsOf.put(PatchFamily.Capability.CLOSEUP_REMIX, Collections.singletonList(Settings.HIDE_CLOSEUP_REMIX));
         rowsOf.put(PatchFamily.Capability.CLOSEUP_SHUFFLES, Collections.singletonList(Settings.HIDE_CLOSEUP_SHUFFLES));
+        rowsOf.put(PatchFamily.Capability.CLOSEUP_REMIXED_FROM, Collections.singletonList(Settings.HIDE_CLOSEUP_REMIXED_FROM));
         rowsOf.put(PatchFamily.Capability.CLOSEUP_VISIT_SITE, Collections.singletonList(Settings.HIDE_CLOSEUP_VISIT_SITE));
         rowsOf.put(PatchFamily.Capability.CLOSEUP_SAVE_BUTTON, Arrays.asList(Settings.SMALLER_SAVE_BUTTON,
                 Settings.SAVE_COLOR_ON_RED_BUTTONS));
@@ -619,10 +620,10 @@ public class HushPinterestPreferenceFragmentTest {
             int at = indexOfKey(rows, Settings.HIDE_CLOSEUP_SEARCH_LABEL.key);
             String[] titles = {"Hide like button on pins", "Hide comment button on pins", "Hide share button on pins",
                     "Hide more button on pins", "Hide Remix button on pins", "Hide Made with Shuffles",
-                    "Hide Visit site button on pins", "Smaller Save button on pins"};
+                    "Hide Remixed from", "Hide Visit site button on pins", "Smaller Save button on pins"};
             BooleanSetting[] settings = {Settings.HIDE_CLOSEUP_LIKE, Settings.HIDE_CLOSEUP_COMMENTS, Settings.HIDE_CLOSEUP_SHARE,
                     Settings.HIDE_CLOSEUP_MORE, Settings.HIDE_CLOSEUP_REMIX, Settings.HIDE_CLOSEUP_SHUFFLES,
-                    Settings.HIDE_CLOSEUP_VISIT_SITE, Settings.SMALLER_SAVE_BUTTON};
+                    Settings.HIDE_CLOSEUP_REMIXED_FROM, Settings.HIDE_CLOSEUP_VISIT_SITE, Settings.SMALLER_SAVE_BUTTON};
             for (int i = 0; i < settings.length; i++) {
                 SwitchPreference row = (SwitchPreference) page.findPreference(settings[i].key);
                 assertNotNull(settings[i].key, row);

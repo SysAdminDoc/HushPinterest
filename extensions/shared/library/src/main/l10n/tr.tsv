@@ -978,6 +978,9 @@ Shows Pinterest's text in the font you pick below, the system font or a font fil
 # context: a Pin page switch under Hide Remix button on pins. Pinterest's own chip on the picture of a pin made in its Shuffles app reads Made with Shuffles (Pinterest string shuffles_closeup_made_with_shuffles); use that language's label for it.
 Hide Made with Shuffles	Shuffles ile yapıldı etiketini gizle
 Takes the Made with Shuffles label off the picture of a pin made in Pinterest's Shuffles app. The change shows on the next pin you open.	Pinterest'in Shuffles uygulamasında yapılan bir pinin görselinden Shuffles ile yapıldı etiketini kaldırır. Değişiklik açtığın bir sonraki pinde görünür.
+# context: a Pin page switch under Hide Made with Shuffles. Pinterest's own line under a remixed pin's picture reads Remixed from <name> (Pinterest string collage_closeup_remix_attribution); use that language's wording for it.
+Hide Remixed from	Yeniden karıştırıldı satırını gizle
+Takes the Remixed from line, with the name of the pin it came from, off a remixed pin you open. The change shows on the next pin you open.	Açtığın yeniden karıştırılmış bir pinden, kaynak pinin adını taşıyan yeniden karıştırıldı satırını kaldırır. Değişiklik açtığın bir sonraki pinde görünür.
 # context: an Interface switch under Hide pin title and description. It takes the title off every pin in the grids (Home, search results, boards, related pins), not the pin page.
 Hide titles under grid pins	Izgaradaki pinlerin altındaki başlıkları gizle
 Takes the title off the pins in Home, search, boards and related pins, with no space left behind. The change shows the next time a list loads.	Ana sayfa, arama, panolar ve ilgili pinlerdeki pinlerin başlığını boşluk bırakmadan kaldırır. Değişiklik bir liste bir sonraki yüklendiğinde görünür.

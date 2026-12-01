@@ -625,6 +625,8 @@ public class PausedHooksTest {
         }));
         // #48: a pin made with Shuffles answers that it wasn't, so the chip is never added.
         probes.put(Settings.HIDE_CLOSEUP_SHUFFLES, Collections.singletonList(() -> CloseupButtons.shuffles(1) == 0));
+        // #48: a remixed pin answers that it wasn't, so the Remixed from line is never added.
+        probes.put(Settings.HIDE_CLOSEUP_REMIXED_FROM, Collections.singletonList(() -> CloseupButtons.remixedFrom(1) == 0));
         probes.put(Settings.HIDE_CLOSEUP_VISIT_SITE, Arrays.asList(
                 () -> UiHooksForTests.hidesVisitSite(false), () -> UiHooksForTests.hidesVisitSite(true)));
         probes.put(Settings.SMALLER_SAVE_BUTTON, Collections.singletonList(UiHooksForTests::shrinksSaveButton));
