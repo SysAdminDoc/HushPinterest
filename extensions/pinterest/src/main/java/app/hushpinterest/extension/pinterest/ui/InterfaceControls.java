@@ -472,6 +472,26 @@ public final class InterfaceControls {
         }
     }
 
+    /**
+     * Called with Pinterest's answer to whether the Search page's search bar sits in the bottom
+     * bar, as the page sets up its header. On a yes Pinterest leaves the header empty and the bottom
+     * bar's Search button turns into the search bar. Blank Search page folds everything on the page
+     * but that header, and Hide Search button folds the bottom bar's one, so with either switch on
+     * the answer is no and Pinterest puts its own search bar back at the top of the page (#43).
+     */
+    public static int searchBarBelow(int pinterest) {
+        try {
+            if (pinterest == 0) return 0;
+            if (!UiHooks.enabled(FamilyNames.HIDE_SEARCH_HISTORY, Settings.BLANK_SEARCH_PAGE)
+                    && !UiHooks.enabled(FamilyNames.HIDE_NAVIGATION_BUTTONS, Settings.HIDE_NAV_SEARCH)) return pinterest;
+            HookStatus.counted(FamilyNames.HIDE_SEARCH_HISTORY, "search bar kept at the top");
+            return 0;
+        } catch (Throwable failure) {
+            HookStatus.threw(FamilyNames.HIDE_SEARCH_HISTORY, "search bar", failure);
+            return pinterest;
+        }
+    }
+
     private static ViewGroup searchHeader(View field) {
         for (ViewParent parent = field.getParent(); parent instanceof ViewGroup; parent = parent.getParent()) {
             if (SEARCH_HEADER.equals(resourceName((View) parent))) return (ViewGroup) parent;

@@ -586,12 +586,14 @@ public class PausedHooksTest {
                 () -> hidesGreetingButton("home_feed_greeting_header_create_icon")));
         probes.put(Settings.HIDE_NAV_NOTIFICATIONS, Arrays.asList(() -> hidesNavigation(Tab.NOTIFICATIONS),
                 () -> hidesGreetingButton("home_feed_greeting_header_newshub_icon")));
-        probes.put(Settings.HIDE_NAV_SEARCH, Collections.singletonList(() -> hidesNavigation(Tab.SEARCH)));
+        probes.put(Settings.HIDE_NAV_SEARCH, Arrays.asList(() -> hidesNavigation(Tab.SEARCH),
+                () -> InterfaceControls.searchBarBelow(1) == 0));
         probes.put(Settings.SEARCH_TAB_KEYBOARD, Collections.singletonList(() -> {
             UiHooksForTests.SearchWindow window = new UiHooksForTests.SearchWindow();
             return window.press(window.searchTab, UiHooksForTests.Screen.SEARCH_LANDING) != 0;
         }));
-        probes.put(Settings.BLANK_SEARCH_PAGE, Collections.singletonList(PausedHooksTest::blanksSearchPage));
+        probes.put(Settings.BLANK_SEARCH_PAGE, Arrays.asList(PausedHooksTest::blanksSearchPage,
+                () -> InterfaceControls.searchBarBelow(1) == 0));
         probes.put(Settings.HIDE_SEARCH_SUGGESTIONS, Collections.singletonList(() -> SearchSuggestions.drop(
                 "{\"action\":{\"search_query\":\"x\"},\"display\":{\"background_color_hex\":\"#E8DCCB\"}}")));
         probes.put(Settings.HIDE_HOME_TABS, Collections.singletonList(() -> InterfaceControls.homeTabsHeight(

@@ -287,7 +287,7 @@ public class DexDiff {
             Map.entry("downloadToasts", 1),
             Map.entry("blackToasts", 1), Map.entry("blackButtons", 1), Map.entry("blackSearchGuides", 1), Map.entry("blackSettingsCard", 1), Map.entry("blackSearchBubbles", 1),
             Map.entry("homeTabs", 1),
-            Map.entry("searchLanding", 1), Map.entry("searchSuggestions", 1), Map.entry("experimentGroup", 1), Map.entry("pinPageArrows", 2),
+            Map.entry("searchLanding", 2), Map.entry("searchSuggestions", 1), Map.entry("experimentGroup", 1), Map.entry("pinPageArrows", 2),
             Map.entry("searchKeyboard", 1),
             Map.entry("pinMenuRows", 2),
             Map.entry("boardTabHeader", 1),
@@ -3797,7 +3797,39 @@ public class DexDiff {
                 if (!placed) fail(hook + " isn't the first call, on the root view, in " + m);
                 else remove(m, 0, 1);
             }
-            capability(c.callee, placed);
+            capability(c.callee, placed && searchBarKept(pages.iterator().next(), c.strings.get(1)));
+        }
+
+        static final String HEADER_BAR = "Lcom/pinterest/gestalt/headerBar/GestaltHeaderBar;";
+
+        /**
+         * The Search page's one (GestaltHeaderBar)V setup hands its ()Z answer, whether the search
+         * bar sits in the bottom bar, to the extension right after reading it, and tests what comes
+         * back. Blank Search page and Hide Search button turn it to no, which keeps Pinterest's own
+         * search bar at the top of the page (#43).
+         */
+        boolean searchBarKept(String page, String hook) {
+            List<Method> setups = new ArrayList<>();
+            ClassDef owner = clean.classes.get(page);
+            if (owner != null) for (Method s : owner.getMethods())
+                if (s.getReturnType().equals("V") && s.getParameterTypes().size() == 1
+                        && s.getParameterTypes().get(0).toString().equals(HEADER_BAR)) setups.add(s);
+            Method m = setups.size() == 1 ? actual(setups.get(0)) : null;
+            if (m == null) { fail("the Search page has no single header setup to take " + hook); return false; }
+            List<Integer> sites = calls(m, hook, 1);
+            if (sites.size() != 1) return false;
+            List<Instruction> body = instructions(m);
+            int at = sites.get(0);
+            int answer = at + 1 < body.size() ? firstRegister(body.get(at + 1)) : -1;
+            boolean placed = at >= 2 && answer >= 0
+                    && body.get(at - 1).getOpcode() == Opcode.MOVE_RESULT && firstRegister(body.get(at - 1)) == answer
+                    && reference(body.get(at - 2)) instanceof MethodReference q && q.getReturnType().equals("Z")
+                    && q.getParameterTypes().isEmpty()
+                    && arguments(body.get(at)).equals(List.of(answer))
+                    && body.get(at + 1).getOpcode() == Opcode.MOVE_RESULT;
+            if (!placed) fail(hook + " doesn't take the page's bottom search bar answer right after it's read in " + m);
+            else remove(m, at, at + 2);
+            return placed;
         }
 
         /** The bottom bar's click handler lets the extension take a press before it reads anything. */

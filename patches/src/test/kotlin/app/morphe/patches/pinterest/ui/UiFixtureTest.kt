@@ -16,6 +16,7 @@ import app.morphe.patcher.patch.PatchException
 import app.morphe.patches.pinterest.actions.PIN_SHEET_LOCATION
 import app.morphe.patches.pinterest.misc.extension.PatchLogCapture
 import app.morphe.patches.pinterest.misc.extension.SETTINGS_STATUS
+import app.morphe.util.writesRegister
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.builder.BuilderInstruction
@@ -29,6 +30,7 @@ import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.RegisterRangeInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.VariableRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import com.android.tools.smali.dexlib2.iface.reference.StringReference
@@ -39,6 +41,7 @@ import com.android.tools.smali.dexlib2.immutable.ImmutableMethod
 import com.android.tools.smali.dexlib2.immutable.ImmutableMethodImplementation
 import com.android.tools.smali.dexlib2.immutable.ImmutableMethodParameter
 import com.android.tools.smali.dexlib2.immutable.instruction.ImmutableInstruction10x
+import com.android.tools.smali.dexlib2.immutable.instruction.ImmutableInstruction11n
 import com.android.tools.smali.dexlib2.immutable.instruction.ImmutableInstruction21c
 import com.android.tools.smali.dexlib2.immutable.instruction.ImmutableInstruction22c
 import com.android.tools.smali.dexlib2.immutable.instruction.ImmutableInstruction35c
@@ -622,6 +625,85 @@ class UiFixtureTest {
         assertFlag(context, "searchLanding", false)
         assertFlag(context, "searchHistory", true)
         assertFlag(context, "hideSearchHistory", true)
+    }
+
+    private fun Method.setsUpSearchHeader() = returnType == "V" && parameters() == listOf(HEADER_BAR)
+
+    private fun Instruction.putsSearchBarInHeader() =
+        (opcode == Opcode.INVOKE_STATIC || opcode == Opcode.INVOKE_STATIC_RANGE) &&
+            ((this as ReferenceInstruction).reference as MethodReference).parameterTypes.take(2)
+                .map { it.toString() } == listOf(HEADER_BAR, "Landroid/content/Context;")
+
+    @Test fun `the Search page asks the extension where its search bar goes right after Pinterest answers, and nothing else changes`() {
+        for (build in Fixtures.declaredBuilds()) {
+            val classes = read(build)
+            val stock = classes.searchPage().methods.single { it.setsUpSearchHeader() }
+            val context = PatchContexts.of(ExtensionDex.classes() + classes)
+            hideSearchHistoryPatch.execute(context)
+            assertFlag(context, "searchLanding", true)
+            val body = context.mutable(stock).implementation!!.instructions.toList()
+            val at = body.indices.single { ((body[it] as? ReferenceInstruction)?.reference as? MethodReference)?.toString() == SEARCH_BAR_BELOW_HOOK }
+            val question = (body[at - 2] as ReferenceInstruction).reference as MethodReference
+            assertEquals("${build.name}: Pinterest's question", "Z", question.returnType)
+            assertTrue("${build.name}: Pinterest's question takes nothing", question.parameterTypes.isEmpty())
+            assertEquals(build.name, Opcode.MOVE_RESULT, body[at - 1].opcode)
+            val answer = (body[at - 1] as OneRegisterInstruction).registerA
+            val hook = body[at]
+            val argument = when (hook) {
+                is RegisterRangeInstruction -> hook.startRegister
+                is FiveRegisterInstruction -> hook.registerC
+                else -> error("${build.name}: ${hook.opcode} is no call")
+            }
+            assertEquals("${build.name}: the hook reads Pinterest's answer", answer, argument)
+            assertEquals(build.name, 1, (hook as VariableRegisterInstruction).registerCount)
+            assertEquals(build.name, Opcode.MOVE_RESULT, body[at + 1].opcode)
+            assertEquals("${build.name}: the hook's answer replaces Pinterest's", answer, (body[at + 1] as OneRegisterInstruction).registerA)
+            // The answer goes on, untouched, to the test that skips the header's own search bar when it's yes.
+            val test = (at + 2 until body.size).first { body[it].opcode == Opcode.IF_NEZ }
+            assertEquals("${build.name}: the test reads the hook's answer", answer, (body[test] as OneRegisterInstruction).registerA)
+            assertTrue("${build.name}: nothing writes the answer before its test", (at + 2 until test).none { writesRegister(body[it], answer) })
+            val bar = body.indexOfFirst { it.putsSearchBarInHeader() }
+            assertTrue("${build.name}: the header's search bar comes after the test", bar > test)
+            assertTrue("${build.name}: a yes skips the header's search bar",
+                (body[test] as BuilderOffsetInstruction).target.location.index > bar)
+            assertEquals(build.name, stock.instructions().map { it.opcode }.filter { it != Opcode.NOP },
+                (body.take(at) + body.drop(at + 2)).map { it.opcode }.filter { it != Opcode.NOP })
+        }
+    }
+
+    @Test fun `a Search page that places its search bar some other way leaves Blank out before any change`() {
+        val build = Fixtures.declaredBuilds().last()
+        val classes = read(build)
+        val page = classes.searchPage()
+        val found = searchBarAnswer(page)
+        val stock = found.method.instructions().toList()
+        val test = (found.index until stock.size).first { stock[it].opcode == Opcode.IF_NEZ }
+        val bar = stock.indexOfFirst { it.putsSearchBarInHeader() }
+        fun nops(count: Int) = List(count) { ImmutableInstruction10x(Opcode.NOP) }
+        fun changed(change: (List<Instruction>) -> List<Instruction>) = replace(page, { it.setsUpSearchHeader() }, change = change)
+        fun swap(at: Int, with: List<Instruction>): (List<Instruction>) -> List<Instruction> = { body -> body.take(at) + with + body.drop(at + 1) }
+        val cases = linkedMapOf(
+            "no header setup" to (ImmutableClassDef(page.type, page.accessFlags, page.superclass, page.interfaces, page.sourceFile,
+                page.annotations, page.fields, page.methods.filter { !it.setsUpSearchHeader() }) to
+                "The Search page's header setup: expected one exact target, found 0"),
+            "a fixed answer" to (changed(swap(found.index - 1, listOf(ImmutableInstruction11n(Opcode.CONST_4, found.register, 0)))) to
+                "decides on its search bar some other way"),
+            "no test on the answer" to (changed(swap(test, nops(stock[test].codeUnits))) to "the Search page's header always gets its search bar"),
+            "no search bar in the header" to (changed(swap(bar, nops(stock[bar].codeUnits))) to "no longer puts a search bar in the header"),
+        )
+        for ((reason, case) in cases) {
+            val (swapped, message) = case
+            val context = PatchContexts.of(ExtensionDex.classes() + classes.map { if (it.type == page.type) swapped else it })
+            val warnings = PatchLogCapture.warnings { hideSearchHistoryPatch.execute(context) }
+            assertEquals("$reason: $warnings", 1, warnings.size)
+            assertTrue("$reason: ${warnings.single()}", warnings.single().contains("Blank Search page left out"))
+            assertTrue("$reason left out for another reason: ${warnings.single()}", warnings.single().contains(message))
+            assertTrue("$reason left a hook on the page", context.mutableClassDefBy(page.type).methods.none { method ->
+                method.calls().any { it.definingClass == INTERFACE_CONTROLS }
+            })
+            assertFlag(context, "searchLanding", false)
+            assertFlag(context, "searchHistory", true)
+        }
     }
 
     @Test fun `the bottom bar offers every press to the extension and returns only when it was taken`() {
