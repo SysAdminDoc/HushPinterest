@@ -13,6 +13,7 @@ import app.morphe.patcher.patch.bytecodePatch
 import app.morphe.patches.pinterest.misc.extension.EXTENSION_PACKAGE
 import app.morphe.patches.pinterest.misc.extension.enableCapability
 import app.morphe.patches.pinterest.misc.extension.enableStatus
+import app.morphe.patches.pinterest.misc.extension.isAppClass
 import app.morphe.patches.pinterest.misc.extension.pinterestExtensionPatch
 import app.morphe.patches.pinterest.misc.extension.requireParameterIntact
 import app.morphe.patches.pinterest.misc.extension.requireStatusMethod
@@ -240,7 +241,7 @@ internal fun BytecodePatchContext.longPressMenu(): LongPressMenu {
     }
     val event = show.parameterNames()[0]
     val pinMenu = classDefByOrNull(PIN_MENU) ?: throw PatchException("$PATCH: this build has no pin overflow menu")
-    val pin = pinMenu.fields.singleOrNull { it.name == "pin" && it.type.startsWith("Lcom/pinterest/api/model/") }?.type
+    val pin = pinMenu.fields.singleOrNull { it.name == "pin" && isAppClass(it.type) }?.type
         ?: throw PatchException("$PATCH: the overflow menu has no unique pin model field")
     val pinClass = classDefByOrNull(pin) ?: throw PatchException("$PATCH: no pin model class $pin")
     val eventClass = classDefByOrNull(event) ?: throw PatchException("$PATCH: no show event class $event")
