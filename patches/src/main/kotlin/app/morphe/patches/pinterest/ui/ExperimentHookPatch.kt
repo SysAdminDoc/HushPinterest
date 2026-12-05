@@ -34,17 +34,18 @@ internal const val PROFILE_PHOTO_EXPERIMENT = "ce_android_enlarge_other_user_pro
 internal const val VIDEO_SIZE_EXPERIMENT = "android_video_remove_track_selector_max_video_size"
 
 /**
- * Pinterest's one lookup of an experiment's group, an instance `(String, mode, Z)String` and the
- * only method naming [EXPERIMENT_ACTIVATED]. Every experiment check reaches it with the
+ * Pinterest's one lookup of an experiment's group, the only method naming [EXPERIMENT_ACTIVATED]:
+ * an instance `(String, mode, Z)String` through 14.45.0 (`du0/z.f`), `(String, mode)String` on
+ * 14.46.0 (`jng.f`), which dropped the flag. Every experiment check reaches it with the
  * experiment's name first. Nothing is changed here.
  */
 internal fun BytecodePatchContext.experimentGroupLookup(): Method {
     val lookup = methodsWithString(EXPERIMENT_ACTIVATED).toList().one("the experiment group lookup")
     val parameters = lookup.parameters()
     if (AccessFlags.STATIC.isSet(lookup.accessFlags) || lookup.returnType != "Ljava/lang/String;" ||
-        parameters.size != 3 || parameters[0] != "Ljava/lang/String;" || parameters[2] != "Z"
+        parameters.size !in 2..3 || parameters[0] != "Ljava/lang/String;" || parameters.getOrNull(2).let { it != null && it != "Z" }
     ) {
-        throw PatchException("The experiment group lookup is no longer an instance (String, mode, Z)String: $lookup")
+        throw PatchException("The experiment group lookup is no longer an instance (String, mode)String or (String, mode, Z)String: $lookup")
     }
     return lookup
 }
