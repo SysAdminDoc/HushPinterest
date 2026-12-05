@@ -15,7 +15,7 @@
       ],
       "compatiblePackages": {
         "com.pinterest": [
-          "14.45.0"
+          "14.46.0"
         ]
       },
       "compatibility": [
@@ -29,10 +29,10 @@
           ],
           "targets": [
             {
-              "version": "14.45.0",
+              "version": "14.46.0",
               "experimental": false,
               "versionCodes": {
-                "ARM64_V8A": 14458020
+                "ARM64_V8A": 14468010
               }
             }
           ]
@@ -51,7 +51,7 @@
       ],
       "compatiblePackages": {
         "com.pinterest": [
-          "14.45.0"
+          "14.46.0"
         ]
       },
       "compatibility": [
@@ -65,10 +65,10 @@
           ],
           "targets": [
             {
-              "version": "14.45.0",
+              "version": "14.46.0",
               "experimental": false,
               "versionCodes": {
-                "ARM64_V8A": 14458020
+                "ARM64_V8A": 14468010
               }
             }
           ]
@@ -87,7 +87,7 @@
       ],
       "compatiblePackages": {
         "com.pinterest": [
-          "14.45.0"
+          "14.46.0"
         ]
       },
       "compatibility": [
@@ -101,10 +101,10 @@
           ],
           "targets": [
             {
-              "version": "14.45.0",
+              "version": "14.46.0",
               "experimental": false,
               "versionCodes": {
-                "ARM64_V8A": 14458020
+                "ARM64_V8A": 14468010
               }
             }
           ]
@@ -124,7 +124,7 @@
       ],
       "compatiblePackages": {
         "com.pinterest": [
-          "14.45.0"
+          "14.46.0"
         ]
       },
       "compatibility": [
@@ -138,10 +138,10 @@
           ],
           "targets": [
             {
-              "version": "14.45.0",
+              "version": "14.46.0",
               "experimental": false,
               "versionCodes": {
-                "ARM64_V8A": 14458020
+                "ARM64_V8A": 14468010
               }
             }
           ]
@@ -179,7 +179,7 @@
       ],
       "compatiblePackages": {
         "com.pinterest": [
-          "14.45.0"
+          "14.46.0"
         ]
       },
       "compatibility": [
@@ -193,10 +193,10 @@
           ],
           "targets": [
             {
-              "version": "14.45.0",
+              "version": "14.46.0",
               "experimental": false,
               "versionCodes": {
-                "ARM64_V8A": 14458020
+                "ARM64_V8A": 14468010
               }
             }
           ]
@@ -215,7 +215,7 @@
       ],
       "compatiblePackages": {
         "com.pinterest": [
-          "14.45.0"
+          "14.46.0"
         ]
       },
       "compatibility": [
@@ -229,10 +229,10 @@
           ],
           "targets": [
             {
-              "version": "14.45.0",
+              "version": "14.46.0",
               "experimental": false,
               "versionCodes": {
-                "ARM64_V8A": 14458020
+                "ARM64_V8A": 14468010
               }
             }
           ]
@@ -252,7 +252,7 @@
       ],
       "compatiblePackages": {
         "com.pinterest": [
-          "14.45.0"
+          "14.46.0"
         ]
       },
       "compatibility": [
@@ -266,10 +266,10 @@
           ],
           "targets": [
             {
-              "version": "14.45.0",
+              "version": "14.46.0",
               "experimental": false,
               "versionCodes": {
-                "ARM64_V8A": 14458020
+                "ARM64_V8A": 14468010
               }
             }
           ]
@@ -298,7 +298,7 @@
       ],
       "compatiblePackages": {
         "com.pinterest": [
-          "14.45.0"
+          "14.46.0"
         ]
       },
       "compatibility": [
@@ -312,10 +312,10 @@
           ],
           "targets": [
             {
-              "version": "14.45.0",
+              "version": "14.46.0",
               "experimental": false,
               "versionCodes": {
-                "ARM64_V8A": 14458020
+                "ARM64_V8A": 14468010
               }
             }
           ]
@@ -335,7 +335,7 @@
       ],
       "compatiblePackages": {
         "com.pinterest": [
-          "14.45.0"
+          "14.46.0"
         ]
       },
       "compatibility": [
@@ -349,10 +349,10 @@
           ],
           "targets": [
             {
-              "version": "14.45.0",
+              "version": "14.46.0",
               "experimental": false,
               "versionCodes": {
-                "ARM64_V8A": 14458020
+                "ARM64_V8A": 14468010
               }
             }
           ]
@@ -371,7 +371,7 @@
       ],
       "compatiblePackages": {
         "com.pinterest": [
-          "14.45.0"
+          "14.46.0"
         ]
       },
       "compatibility": [
@@ -385,10 +385,10 @@
           ],
           "targets": [
             {
-              "version": "14.45.0",
+              "version": "14.46.0",
               "experimental": false,
               "versionCodes": {
-                "ARM64_V8A": 14458020
+                "ARM64_V8A": 14468010
               }
             }
           ]
@@ -407,7 +407,7 @@
       ],
       "compatiblePackages": {
         "com.pinterest": [
-          "14.45.0"
+          "14.46.0"
         ]
       },
       "compatibility": [
@@ -421,10 +421,10 @@
           ],
           "targets": [
             {
-              "version": "14.45.0",
+              "version": "14.46.0",
               "experimental": false,
               "versionCodes": {
-                "ARM64_V8A": 14458020
+                "ARM64_V8A": 14468010
               }
             }
           ]
@@ -444,7 +444,7 @@
       ],
       "compatiblePackages": {
         "com.pinterest": [
-          "14.45.0"
+          "14.46.0"
         ]
       },
       "compatibility": [
@@ -458,10 +458,10 @@
           ],
           "targets": [
             {
-              "version": "14.45.0",
+              "version": "14.46.0",
               "experimental": false,
               "versionCodes": {
-                "ARM64_V8A": 14458020
+                "ARM64_V8A": 14468010
               }
             }
           ]
@@ -480,7 +480,7 @@
       ],
       "compatiblePackages": {
         "com.pinterest": [
-          "14.45.0"
+          "14.46.0"
         ]
       },
       "compatibility": [
@@ -494,10 +494,10 @@
           ],
           "targets": [
             {
-              "version": "14.45.0",
+              "version": "14.46.0",
               "experimental": false,
               "versionCodes": {
-                "ARM64_V8A": 14458020
+                "ARM64_V8A": 14468010
               }
             }
           ]
@@ -516,7 +516,7 @@
       ],
       "compatiblePackages": {
         "com.pinterest": [
-          "14.45.0"
+          "14.46.0"
         ]
       },
       "compatibility": [
@@ -530,10 +530,10 @@
           ],
           "targets": [
             {
-              "version": "14.45.0",
+              "version": "14.46.0",
               "experimental": false,
               "versionCodes": {
-                "ARM64_V8A": 14458020
+                "ARM64_V8A": 14468010
               }
             }
           ]
@@ -552,7 +552,7 @@
       ],
       "compatiblePackages": {
         "com.pinterest": [
-          "14.45.0"
+          "14.46.0"
         ]
       },
       "compatibility": [
@@ -566,10 +566,10 @@
           ],
           "targets": [
             {
-              "version": "14.45.0",
+              "version": "14.46.0",
               "experimental": false,
               "versionCodes": {
-                "ARM64_V8A": 14458020
+                "ARM64_V8A": 14468010
               }
             }
           ]
@@ -588,7 +588,7 @@
       ],
       "compatiblePackages": {
         "com.pinterest": [
-          "14.45.0"
+          "14.46.0"
         ]
       },
       "compatibility": [
@@ -602,10 +602,10 @@
           ],
           "targets": [
             {
-              "version": "14.45.0",
+              "version": "14.46.0",
               "experimental": false,
               "versionCodes": {
-                "ARM64_V8A": 14458020
+                "ARM64_V8A": 14468010
               }
             }
           ]
@@ -625,7 +625,7 @@
       ],
       "compatiblePackages": {
         "com.pinterest": [
-          "14.45.0"
+          "14.46.0"
         ]
       },
       "compatibility": [
@@ -639,10 +639,10 @@
           ],
           "targets": [
             {
-              "version": "14.45.0",
+              "version": "14.46.0",
               "experimental": false,
               "versionCodes": {
-                "ARM64_V8A": 14458020
+                "ARM64_V8A": 14468010
               }
             }
           ]
@@ -661,7 +661,7 @@
       ],
       "compatiblePackages": {
         "com.pinterest": [
-          "14.45.0"
+          "14.46.0"
         ]
       },
       "compatibility": [
@@ -675,10 +675,10 @@
           ],
           "targets": [
             {
-              "version": "14.45.0",
+              "version": "14.46.0",
               "experimental": false,
               "versionCodes": {
-                "ARM64_V8A": 14458020
+                "ARM64_V8A": 14468010
               }
             }
           ]
@@ -698,7 +698,7 @@
       ],
       "compatiblePackages": {
         "com.pinterest": [
-          "14.45.0"
+          "14.46.0"
         ]
       },
       "compatibility": [
@@ -712,10 +712,10 @@
           ],
           "targets": [
             {
-              "version": "14.45.0",
+              "version": "14.46.0",
               "experimental": false,
               "versionCodes": {
-                "ARM64_V8A": 14458020
+                "ARM64_V8A": 14468010
               }
             }
           ]
@@ -734,7 +734,7 @@
       ],
       "compatiblePackages": {
         "com.pinterest": [
-          "14.45.0"
+          "14.46.0"
         ]
       },
       "compatibility": [
@@ -748,10 +748,10 @@
           ],
           "targets": [
             {
-              "version": "14.45.0",
+              "version": "14.46.0",
               "experimental": false,
               "versionCodes": {
-                "ARM64_V8A": 14458020
+                "ARM64_V8A": 14468010
               }
             }
           ]
@@ -770,7 +770,7 @@
       ],
       "compatiblePackages": {
         "com.pinterest": [
-          "14.45.0"
+          "14.46.0"
         ]
       },
       "compatibility": [
@@ -784,10 +784,10 @@
           ],
           "targets": [
             {
-              "version": "14.45.0",
+              "version": "14.46.0",
               "experimental": false,
               "versionCodes": {
-                "ARM64_V8A": 14458020
+                "ARM64_V8A": 14468010
               }
             }
           ]
@@ -806,7 +806,7 @@
       ],
       "compatiblePackages": {
         "com.pinterest": [
-          "14.45.0"
+          "14.46.0"
         ]
       },
       "compatibility": [
@@ -820,10 +820,10 @@
           ],
           "targets": [
             {
-              "version": "14.45.0",
+              "version": "14.46.0",
               "experimental": false,
               "versionCodes": {
-                "ARM64_V8A": 14458020
+                "ARM64_V8A": 14468010
               }
             }
           ]
@@ -842,7 +842,7 @@
       ],
       "compatiblePackages": {
         "com.pinterest": [
-          "14.45.0"
+          "14.46.0"
         ]
       },
       "compatibility": [
@@ -856,10 +856,10 @@
           ],
           "targets": [
             {
-              "version": "14.45.0",
+              "version": "14.46.0",
               "experimental": false,
               "versionCodes": {
-                "ARM64_V8A": 14458020
+                "ARM64_V8A": 14468010
               }
             }
           ]
@@ -878,7 +878,7 @@
       ],
       "compatiblePackages": {
         "com.pinterest": [
-          "14.45.0"
+          "14.46.0"
         ]
       },
       "compatibility": [
@@ -892,10 +892,10 @@
           ],
           "targets": [
             {
-              "version": "14.45.0",
+              "version": "14.46.0",
               "experimental": false,
               "versionCodes": {
-                "ARM64_V8A": 14458020
+                "ARM64_V8A": 14468010
               }
             }
           ]
@@ -914,7 +914,7 @@
       ],
       "compatiblePackages": {
         "com.pinterest": [
-          "14.45.0"
+          "14.46.0"
         ]
       },
       "compatibility": [
@@ -928,10 +928,10 @@
           ],
           "targets": [
             {
-              "version": "14.45.0",
+              "version": "14.46.0",
               "experimental": false,
               "versionCodes": {
-                "ARM64_V8A": 14458020
+                "ARM64_V8A": 14468010
               }
             }
           ]
@@ -950,7 +950,7 @@
       ],
       "compatiblePackages": {
         "com.pinterest": [
-          "14.45.0"
+          "14.46.0"
         ]
       },
       "compatibility": [
@@ -964,10 +964,10 @@
           ],
           "targets": [
             {
-              "version": "14.45.0",
+              "version": "14.46.0",
               "experimental": false,
               "versionCodes": {
-                "ARM64_V8A": 14458020
+                "ARM64_V8A": 14468010
               }
             }
           ]
@@ -986,7 +986,7 @@
       ],
       "compatiblePackages": {
         "com.pinterest": [
-          "14.45.0"
+          "14.46.0"
         ]
       },
       "compatibility": [
@@ -1000,10 +1000,10 @@
           ],
           "targets": [
             {
-              "version": "14.45.0",
+              "version": "14.46.0",
               "experimental": false,
               "versionCodes": {
-                "ARM64_V8A": 14458020
+                "ARM64_V8A": 14468010
               }
             }
           ]
@@ -1022,7 +1022,7 @@
       ],
       "compatiblePackages": {
         "com.pinterest": [
-          "14.45.0"
+          "14.46.0"
         ]
       },
       "compatibility": [
@@ -1036,10 +1036,10 @@
           ],
           "targets": [
             {
-              "version": "14.45.0",
+              "version": "14.46.0",
               "experimental": false,
               "versionCodes": {
-                "ARM64_V8A": 14458020
+                "ARM64_V8A": 14468010
               }
             }
           ]
@@ -1058,7 +1058,7 @@
       ],
       "compatiblePackages": {
         "com.pinterest": [
-          "14.45.0"
+          "14.46.0"
         ]
       },
       "compatibility": [
@@ -1072,10 +1072,10 @@
           ],
           "targets": [
             {
-              "version": "14.45.0",
+              "version": "14.46.0",
               "experimental": false,
               "versionCodes": {
-                "ARM64_V8A": 14458020
+                "ARM64_V8A": 14468010
               }
             }
           ]
@@ -1094,7 +1094,7 @@
       ],
       "compatiblePackages": {
         "com.pinterest": [
-          "14.45.0"
+          "14.46.0"
         ]
       },
       "compatibility": [
@@ -1108,10 +1108,10 @@
           ],
           "targets": [
             {
-              "version": "14.45.0",
+              "version": "14.46.0",
               "experimental": false,
               "versionCodes": {
-                "ARM64_V8A": 14458020
+                "ARM64_V8A": 14468010
               }
             }
           ]
@@ -1130,7 +1130,7 @@
       ],
       "compatiblePackages": {
         "com.pinterest": [
-          "14.45.0"
+          "14.46.0"
         ]
       },
       "compatibility": [
@@ -1144,10 +1144,10 @@
           ],
           "targets": [
             {
-              "version": "14.45.0",
+              "version": "14.46.0",
               "experimental": false,
               "versionCodes": {
-                "ARM64_V8A": 14458020
+                "ARM64_V8A": 14468010
               }
             }
           ]
@@ -1166,7 +1166,7 @@
       ],
       "compatiblePackages": {
         "com.pinterest": [
-          "14.45.0"
+          "14.46.0"
         ]
       },
       "compatibility": [
@@ -1180,10 +1180,10 @@
           ],
           "targets": [
             {
-              "version": "14.45.0",
+              "version": "14.46.0",
               "experimental": false,
               "versionCodes": {
-                "ARM64_V8A": 14458020
+                "ARM64_V8A": 14468010
               }
             }
           ]
@@ -1202,7 +1202,7 @@
       ],
       "compatiblePackages": {
         "com.pinterest": [
-          "14.45.0"
+          "14.46.0"
         ]
       },
       "compatibility": [
@@ -1216,10 +1216,10 @@
           ],
           "targets": [
             {
-              "version": "14.45.0",
+              "version": "14.46.0",
               "experimental": false,
               "versionCodes": {
-                "ARM64_V8A": 14458020
+                "ARM64_V8A": 14468010
               }
             }
           ]
@@ -1238,7 +1238,7 @@
       ],
       "compatiblePackages": {
         "com.pinterest": [
-          "14.45.0"
+          "14.46.0"
         ]
       },
       "compatibility": [
@@ -1252,10 +1252,10 @@
           ],
           "targets": [
             {
-              "version": "14.45.0",
+              "version": "14.46.0",
               "experimental": false,
               "versionCodes": {
-                "ARM64_V8A": 14458020
+                "ARM64_V8A": 14468010
               }
             }
           ]
@@ -1274,7 +1274,7 @@
       ],
       "compatiblePackages": {
         "com.pinterest": [
-          "14.45.0"
+          "14.46.0"
         ]
       },
       "compatibility": [
@@ -1288,10 +1288,10 @@
           ],
           "targets": [
             {
-              "version": "14.45.0",
+              "version": "14.46.0",
               "experimental": false,
               "versionCodes": {
-                "ARM64_V8A": 14458020
+                "ARM64_V8A": 14468010
               }
             }
           ]
@@ -1310,7 +1310,7 @@
       ],
       "compatiblePackages": {
         "com.pinterest": [
-          "14.45.0"
+          "14.46.0"
         ]
       },
       "compatibility": [
@@ -1324,10 +1324,10 @@
           ],
           "targets": [
             {
-              "version": "14.45.0",
+              "version": "14.46.0",
               "experimental": false,
               "versionCodes": {
-                "ARM64_V8A": 14458020
+                "ARM64_V8A": 14468010
               }
             }
           ]
@@ -1346,7 +1346,7 @@
       ],
       "compatiblePackages": {
         "com.pinterest": [
-          "14.45.0"
+          "14.46.0"
         ]
       },
       "compatibility": [
@@ -1360,10 +1360,10 @@
           ],
           "targets": [
             {
-              "version": "14.45.0",
+              "version": "14.46.0",
               "experimental": false,
               "versionCodes": {
-                "ARM64_V8A": 14458020
+                "ARM64_V8A": 14468010
               }
             }
           ]
@@ -1382,7 +1382,7 @@
       ],
       "compatiblePackages": {
         "com.pinterest": [
-          "14.45.0"
+          "14.46.0"
         ]
       },
       "compatibility": [
@@ -1396,10 +1396,10 @@
           ],
           "targets": [
             {
-              "version": "14.45.0",
+              "version": "14.46.0",
               "experimental": false,
               "versionCodes": {
-                "ARM64_V8A": 14458020
+                "ARM64_V8A": 14468010
               }
             }
           ]
@@ -1418,7 +1418,7 @@
       ],
       "compatiblePackages": {
         "com.pinterest": [
-          "14.45.0"
+          "14.46.0"
         ]
       },
       "compatibility": [
@@ -1432,10 +1432,10 @@
           ],
           "targets": [
             {
-              "version": "14.45.0",
+              "version": "14.46.0",
               "experimental": false,
               "versionCodes": {
-                "ARM64_V8A": 14458020
+                "ARM64_V8A": 14468010
               }
             }
           ]
@@ -1454,7 +1454,7 @@
       ],
       "compatiblePackages": {
         "com.pinterest": [
-          "14.45.0"
+          "14.46.0"
         ]
       },
       "compatibility": [
@@ -1468,10 +1468,10 @@
           ],
           "targets": [
             {
-              "version": "14.45.0",
+              "version": "14.46.0",
               "experimental": false,
               "versionCodes": {
-                "ARM64_V8A": 14458020
+                "ARM64_V8A": 14468010
               }
             }
           ]
@@ -1490,7 +1490,7 @@
       ],
       "compatiblePackages": {
         "com.pinterest": [
-          "14.45.0"
+          "14.46.0"
         ]
       },
       "compatibility": [
@@ -1504,10 +1504,10 @@
           ],
           "targets": [
             {
-              "version": "14.45.0",
+              "version": "14.46.0",
               "experimental": false,
               "versionCodes": {
-                "ARM64_V8A": 14458020
+                "ARM64_V8A": 14468010
               }
             }
           ]
@@ -1526,7 +1526,7 @@
       ],
       "compatiblePackages": {
         "com.pinterest": [
-          "14.45.0"
+          "14.46.0"
         ]
       },
       "compatibility": [
@@ -1540,10 +1540,10 @@
           ],
           "targets": [
             {
-              "version": "14.45.0",
+              "version": "14.46.0",
               "experimental": false,
               "versionCodes": {
-                "ARM64_V8A": 14458020
+                "ARM64_V8A": 14468010
               }
             }
           ]
@@ -1562,7 +1562,7 @@
       ],
       "compatiblePackages": {
         "com.pinterest": [
-          "14.45.0"
+          "14.46.0"
         ]
       },
       "compatibility": [
@@ -1576,10 +1576,10 @@
           ],
           "targets": [
             {
-              "version": "14.45.0",
+              "version": "14.46.0",
               "experimental": false,
               "versionCodes": {
-                "ARM64_V8A": 14458020
+                "ARM64_V8A": 14468010
               }
             }
           ]
@@ -1598,7 +1598,7 @@
       ],
       "compatiblePackages": {
         "com.pinterest": [
-          "14.45.0"
+          "14.46.0"
         ]
       },
       "compatibility": [
@@ -1612,10 +1612,10 @@
           ],
           "targets": [
             {
-              "version": "14.45.0",
+              "version": "14.46.0",
               "experimental": false,
               "versionCodes": {
-                "ARM64_V8A": 14458020
+                "ARM64_V8A": 14468010
               }
             }
           ]
@@ -1634,7 +1634,7 @@
       ],
       "compatiblePackages": {
         "com.pinterest": [
-          "14.45.0"
+          "14.46.0"
         ]
       },
       "compatibility": [
@@ -1648,10 +1648,10 @@
           ],
           "targets": [
             {
-              "version": "14.45.0",
+              "version": "14.46.0",
               "experimental": false,
               "versionCodes": {
-                "ARM64_V8A": 14458020
+                "ARM64_V8A": 14468010
               }
             }
           ]
@@ -1671,7 +1671,7 @@
       ],
       "compatiblePackages": {
         "com.pinterest": [
-          "14.45.0"
+          "14.46.0"
         ]
       },
       "compatibility": [
@@ -1685,10 +1685,10 @@
           ],
           "targets": [
             {
-              "version": "14.45.0",
+              "version": "14.46.0",
               "experimental": false,
               "versionCodes": {
-                "ARM64_V8A": 14458020
+                "ARM64_V8A": 14468010
               }
             }
           ]
@@ -1707,7 +1707,7 @@
       ],
       "compatiblePackages": {
         "com.pinterest": [
-          "14.45.0"
+          "14.46.0"
         ]
       },
       "compatibility": [
@@ -1721,10 +1721,10 @@
           ],
           "targets": [
             {
-              "version": "14.45.0",
+              "version": "14.46.0",
               "experimental": false,
               "versionCodes": {
-                "ARM64_V8A": 14458020
+                "ARM64_V8A": 14468010
               }
             }
           ]
@@ -1744,7 +1744,7 @@
       ],
       "compatiblePackages": {
         "com.pinterest": [
-          "14.45.0"
+          "14.46.0"
         ]
       },
       "compatibility": [
@@ -1758,10 +1758,10 @@
           ],
           "targets": [
             {
-              "version": "14.45.0",
+              "version": "14.46.0",
               "experimental": false,
               "versionCodes": {
-                "ARM64_V8A": 14458020
+                "ARM64_V8A": 14468010
               }
             }
           ]
@@ -1780,7 +1780,7 @@
       ],
       "compatiblePackages": {
         "com.pinterest": [
-          "14.45.0"
+          "14.46.0"
         ]
       },
       "compatibility": [
@@ -1794,10 +1794,10 @@
           ],
           "targets": [
             {
-              "version": "14.45.0",
+              "version": "14.46.0",
               "experimental": false,
               "versionCodes": {
-                "ARM64_V8A": 14458020
+                "ARM64_V8A": 14468010
               }
             }
           ]
@@ -1816,7 +1816,7 @@
       ],
       "compatiblePackages": {
         "com.pinterest": [
-          "14.45.0"
+          "14.46.0"
         ]
       },
       "compatibility": [
@@ -1830,10 +1830,10 @@
           ],
           "targets": [
             {
-              "version": "14.45.0",
+              "version": "14.46.0",
               "experimental": false,
               "versionCodes": {
-                "ARM64_V8A": 14458020
+                "ARM64_V8A": 14468010
               }
             }
           ]
@@ -1852,7 +1852,7 @@
       ],
       "compatiblePackages": {
         "com.pinterest": [
-          "14.45.0"
+          "14.46.0"
         ]
       },
       "compatibility": [
@@ -1866,10 +1866,10 @@
           ],
           "targets": [
             {
-              "version": "14.45.0",
+              "version": "14.46.0",
               "experimental": false,
               "versionCodes": {
-                "ARM64_V8A": 14458020
+                "ARM64_V8A": 14468010
               }
             }
           ]
@@ -1888,7 +1888,7 @@
       ],
       "compatiblePackages": {
         "com.pinterest": [
-          "14.45.0"
+          "14.46.0"
         ]
       },
       "compatibility": [
@@ -1902,10 +1902,10 @@
           ],
           "targets": [
             {
-              "version": "14.45.0",
+              "version": "14.46.0",
               "experimental": false,
               "versionCodes": {
-                "ARM64_V8A": 14458020
+                "ARM64_V8A": 14468010
               }
             }
           ]
@@ -1925,7 +1925,7 @@
       ],
       "compatiblePackages": {
         "com.pinterest": [
-          "14.45.0"
+          "14.46.0"
         ]
       },
       "compatibility": [
@@ -1939,10 +1939,10 @@
           ],
           "targets": [
             {
-              "version": "14.45.0",
+              "version": "14.46.0",
               "experimental": false,
               "versionCodes": {
-                "ARM64_V8A": 14458020
+                "ARM64_V8A": 14468010
               }
             }
           ]
@@ -1961,7 +1961,7 @@
       ],
       "compatiblePackages": {
         "com.pinterest": [
-          "14.45.0"
+          "14.46.0"
         ]
       },
       "compatibility": [
@@ -1975,10 +1975,10 @@
           ],
           "targets": [
             {
-              "version": "14.45.0",
+              "version": "14.46.0",
               "experimental": false,
               "versionCodes": {
-                "ARM64_V8A": 14458020
+                "ARM64_V8A": 14468010
               }
             }
           ]
@@ -1997,7 +1997,7 @@
       ],
       "compatiblePackages": {
         "com.pinterest": [
-          "14.45.0"
+          "14.46.0"
         ]
       },
       "compatibility": [
@@ -2011,10 +2011,10 @@
           ],
           "targets": [
             {
-              "version": "14.45.0",
+              "version": "14.46.0",
               "experimental": false,
               "versionCodes": {
-                "ARM64_V8A": 14458020
+                "ARM64_V8A": 14468010
               }
             }
           ]
@@ -2034,7 +2034,7 @@
       ],
       "compatiblePackages": {
         "com.pinterest": [
-          "14.45.0"
+          "14.46.0"
         ]
       },
       "compatibility": [
@@ -2048,10 +2048,10 @@
           ],
           "targets": [
             {
-              "version": "14.45.0",
+              "version": "14.46.0",
               "experimental": false,
               "versionCodes": {
-                "ARM64_V8A": 14458020
+                "ARM64_V8A": 14468010
               }
             }
           ]
@@ -2070,7 +2070,7 @@
       ],
       "compatiblePackages": {
         "com.pinterest": [
-          "14.45.0"
+          "14.46.0"
         ]
       },
       "compatibility": [
@@ -2084,10 +2084,10 @@
           ],
           "targets": [
             {
-              "version": "14.45.0",
+              "version": "14.46.0",
               "experimental": false,
               "versionCodes": {
-                "ARM64_V8A": 14458020
+                "ARM64_V8A": 14468010
               }
             }
           ]
@@ -2106,7 +2106,7 @@
       ],
       "compatiblePackages": {
         "com.pinterest": [
-          "14.45.0"
+          "14.46.0"
         ]
       },
       "compatibility": [
@@ -2120,10 +2120,10 @@
           ],
           "targets": [
             {
-              "version": "14.45.0",
+              "version": "14.46.0",
               "experimental": false,
               "versionCodes": {
-                "ARM64_V8A": 14458020
+                "ARM64_V8A": 14468010
               }
             }
           ]
@@ -2142,7 +2142,7 @@
       ],
       "compatiblePackages": {
         "com.pinterest": [
-          "14.45.0"
+          "14.46.0"
         ]
       },
       "compatibility": [
@@ -2156,10 +2156,10 @@
           ],
           "targets": [
             {
-              "version": "14.45.0",
+              "version": "14.46.0",
               "experimental": false,
               "versionCodes": {
-                "ARM64_V8A": 14458020
+                "ARM64_V8A": 14468010
               }
             }
           ]

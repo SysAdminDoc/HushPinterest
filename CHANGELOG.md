@@ -4,6 +4,7 @@ Every HushPinterest release, newest first.
 
 ## Unreleased
 
+* The patches now target Pinterest 14.46.0, version code 14468010. APKMirror has it as a plain APK for Android 10 or newer. Older Pinterest versions are refused.
 * The patches are now built on Morphe patcher 2.8.2, so you'll need Morphe Manager 2.10.2 or newer to apply them. Desktop patching needs morphe-desktop 2.6.3.
 * `Pick pin menu rows` now lists the rows Pinterest 14.45.0 added, so Follow and Unfollow can be hidden like the rest. The new hide-reason and ad rows are there too. (#43)
 * `Hide ads` and `Hide shopping and product pins` now catch the ad and product blocks in search results, so a wall of products can't fill a search page. No gap is left where they were. (#48)
