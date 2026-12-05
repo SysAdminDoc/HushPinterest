@@ -22,11 +22,13 @@ import app.morphe.patches.pinterest.misc.extension.pinterestExtensionPatch
 import app.morphe.patches.pinterest.misc.extension.requireLocals
 import app.morphe.patches.pinterest.misc.extension.requireParameterIntact
 import app.morphe.patches.pinterest.misc.extension.requireStatusMethod
+import app.morphe.patches.pinterest.misc.extension.requireThisIntact
 import app.morphe.patches.pinterest.misc.settings.settingsPatch
 import app.morphe.patches.shared.compat.AppCompatibilities
 import app.morphe.util.addInstructionsAtControlFlowLabel
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
+import com.android.tools.smali.dexlib2.iface.Method
 
 private const val PATCH = "Hide pop-up banners"
 
@@ -55,6 +57,10 @@ internal const val OFFLINE_BANNER_HOOK = "$UI_HOOKS->hideOfflineBanner(I)Z"
  * field whose class is a FrameLayout built from the activity and a view. Every name but the
  * activity's is made up per build, so they're found by shape.
  */
+/** An instance method of the container, or a static one taking the container first. */
+internal fun Method.isOnContainer() = implementation != null &&
+    (!AccessFlags.STATIC.isSet(accessFlags) || parameterTypes.firstOrNull()?.toString() == EDUCATION_CONTAINER)
+
 internal fun BytecodePatchContext.offlineHandler(): MutableMethod {
     val activity = classDefByOrNull(MAIN_ACTIVITY) ?: throw PatchException("$PATCH: $MAIN_ACTIVITY is missing")
     val bar = activity.fields.map { it.type }.distinct().filter { type ->
@@ -101,18 +107,25 @@ val hidePopupBannersPatch = bytecodePatch(
             ?: throw PatchException("$PATCH: $EDUCATION_CONTAINER is missing")
         val field = container.fields.filter { it.type == BANNER_OVERLAY }
             .one("$PATCH: the education container's banner field")
+        // The container's method that sets the banner's four click listeners: a static one taking the
+        // container first through 14.45.0, an instance one on 14.46.0 (`k(itd, Rect, rlg)`).
         val show = container.methods.filter { method ->
-            AccessFlags.STATIC.isSet(method.accessFlags) && method.returnType == "V" &&
-                method.parameterTypes.firstOrNull()?.toString() == EDUCATION_CONTAINER &&
+            method.returnType == "V" && method.isOnContainer() &&
                 method.calls().any { it.definingClass == BANNER_OVERLAY && it.returnType == "V" && it.parameters() == BANNER_LISTENERS }
         }.one("$PATCH: the method that shows the banner")
         val body = show.instructions()
         val returnAt = body.indices.filter { body[it].opcode == Opcode.RETURN_VOID }
             .one("$PATCH: the show method's return")
-        show.requireParameterIntact(PATCH, 0, listOf(returnAt))
+        val self = if (AccessFlags.STATIC.isSet(show.accessFlags)) {
+            show.requireParameterIntact(PATCH, 0, listOf(returnAt))
+            show.parameterRegister(0)
+        } else {
+            show.requireThisIntact(PATCH, listOf(returnAt))
+            "p0"
+        }
         val register = show.freeLocalsAt(PATCH, returnAt, 1).single()
         mutable(show).addInstructionsAtControlFlowLabel(returnAt, """
-            move-object/from16 v$register, ${show.parameterRegister(0)}
+            move-object/from16 v$register, $self
             iget-object v$register, v$register, $EDUCATION_CONTAINER->${field.name}:$BANNER_OVERLAY
             invoke-static { v$register }, $POPUP_BANNER_HOOK
         """)
