@@ -4,7 +4,7 @@ Every HushPinterest release, newest first.
 
 ## Unreleased
 
-* The patches are now built on Morphe patcher 2.7.0, so you'll need Morphe Manager 2.9.0 or newer to apply them. Desktop patching needs morphe-desktop 2.5.0.
+* The patches are now built on Morphe patcher 2.8.2, so you'll need Morphe Manager 2.10.2 or newer to apply them. Desktop patching needs morphe-desktop 2.6.3.
 * `Pick pin menu rows` now lists the rows Pinterest 14.45.0 added, so Follow and Unfollow can be hidden like the rest. The new hide-reason and ad rows are there too. (#43)
 * `Hide ads` and `Hide shopping and product pins` now catch the ad and product blocks in search results, so a wall of products can't fill a search page. No gap is left where they were. (#48)
 * Two new switches under Interface for the pin grids: `Hide titles under grid pins` and `Hide the menu button under grid pins`. They cover Home, search, boards and related pins, and a long press still opens a pin's menu. Both start off. (#57)
