@@ -381,7 +381,9 @@ class UiFixtureTest {
             assertEquals(1, modified.calls().count { it.definingClass == UI_HOOKS && it.name == "disableUpdateNag" })
             val called = modified.instructions().map { ((it as? ReferenceInstruction)?.reference as? MethodReference) }
             val guard = called.indexOfFirst { it?.definingClass == UI_HOOKS && it.name == "disableUpdateNag" }
-            val prompt = called.indexOfFirst { it?.definingClass?.startsWith(PLAY_CORE_UPDATES) == true }
+            val playCore = playCoreUpdateClasses(classes)
+            assertTrue("${build.name}: Play Core's update manager and service ($playCore)", playCore.size == 2)
+            val prompt = called.indexOfFirst { it?.definingClass in playCore }
             assertTrue("${build.name}: the update hook runs before Play Core's update call ($guard, $prompt)",
                 guard >= 0 && prompt > guard)
         }
@@ -818,8 +820,12 @@ class UiFixtureTest {
         val classes = read(Fixtures.declaredBuilds().last())
         val owner = classes.single { type -> type.methods.any { "inAppUpdateManager" in it.strings() } }
         val coroutine: (Method) -> Boolean = { "inAppUpdateManager" in it.strings() }
+        val playCore = playCoreUpdateClasses(classes)
         val isPrompt: (Instruction) -> Boolean = {
-            ((it as? ReferenceInstruction)?.reference as? MethodReference)?.definingClass?.startsWith(PLAY_CORE_UPDATES) == true
+            ((it as? ReferenceInstruction)?.reference as? MethodReference)?.definingClass in playCore
+        }
+        val manager = owner.methods.single(coroutine).implementation!!.instructions.firstNotNullOf { instruction ->
+            ((instruction as? ReferenceInstruction)?.reference as? MethodReference)?.definingClass?.takeIf { it in playCore }
         }
         // Retargeting a call keeps its size, so every branch offset still holds.
         fun retarget(instruction: Instruction, owner: String): Instruction {
@@ -838,7 +844,7 @@ class UiFixtureTest {
         // they survive the shift; the try ranges don't, and the patch must refuse before reading them.
         val earlyPrompt = replace(owner, coroutine, keepTries = false) { body ->
             listOf(ImmutableInstruction35c(Opcode.INVOKE_STATIC, 0, 0, 0, 0, 0, 0,
-                ImmutableMethodReference("${PLAY_CORE_UPDATES}Moved;", "prompt", emptyList(), "V"))) + body
+                ImmutableMethodReference(manager, "prompt", emptyList(), "V"))) + body
         }
         val noPrompt = replace(owner, coroutine) { body ->
             body.map { if (isPrompt(it)) retarget(it, "Lhush/test/NotPlayCore;") else it }
@@ -1010,9 +1016,13 @@ class UiFixtureTest {
                         if (keepTries) implementation.tryBlocks else null, null))
             })
 
+    /** The classes naming Play Core's update check line, as the patch finds them. */
+    private fun playCoreUpdateClasses(classes: List<ClassDef>): Set<String> =
+        classes.filter { owner -> owner.methods.any { PLAY_CORE_UPDATE_CHECK in it.strings() } }.mapTo(mutableSetOf()) { it.type }
+
     private fun read(build: File): List<ClassDef> {
         val anchors = setOf("sg_android_new_screenshot_api_14", "ai_fwd_android_assistant_ask_mode", "BottomNavTabModel(type=",
-            "BottomNavBar tab insertion out of range", "confirmEmailButton", "inAppUpdateManager",
+            "BottomNavBar tab insertion out of range", "confirmEmailButton", "inAppUpdateManager", PLAY_CORE_UPDATE_CHECK,
             "unifiedCommentsModulePresenterFactory", "CommentsZone(isVisible=", INBOX_UPDATES_FEED, ONE_BAR_MODULES)
         val required = (SEARCH_HISTORY_VIEWS + TYPEAHEAD_ROW + COMMENT_PREVIEW + COMMENTS_IMAGES + COMMENTS_QUICK_REPLIES + HEADER_BAR + BOTTOM_BAR +
             BLUR_VIEW + PIN_MENU + "Lcom/pinterest/activity/pin/view/modules/PinCloseupVideoModule;" +
