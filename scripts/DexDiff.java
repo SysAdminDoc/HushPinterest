@@ -7604,7 +7604,8 @@ public class DexDiff {
             List<Instruction> body = instructions(m);
             int text = -1;
             for (int k = 0; k < body.size() && text < 0; k++) if (readsId(body.get(k), CREATOR_HUB_TEXT)) text = k;
-            int label = DexDiff.firstRegister(body.get(text)), init = -1;
+            // The label is an sget, which only FeatureCheck's firstRegister reads (DexDiff's answers -1 for it).
+            int label = firstRegister(body.get(text)), init = -1;
             for (int k = text + 1; k < body.size() && init < 0; k++)
                 if (reference(body.get(k)) instanceof MethodReference r && r.getName().equals("<init>") && arguments(body.get(k)).contains(label)) init = k;
             if (init < 0 || init + 1 >= body.size()) return -1;
