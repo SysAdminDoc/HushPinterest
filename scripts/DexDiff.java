@@ -48,6 +48,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
+import java.util.function.Predicate;
 
 /**
  * Names every method a patched APK does not share with the clean one it was built from, and prints
@@ -108,6 +109,19 @@ public class DexDiff {
 
     /** Anything under here is the bundle's own code rather than the host's. */
     private static final String OWN = "Lapp/hushpinterest/extension/";
+
+    private static final List<String> PLATFORM_PACKAGES =
+        List.of("Ljava/", "Ljavax/", "Landroid/", "Landroidx/", "Lkotlin/", "Lkotlinx/", "Ldalvik/");
+
+    /**
+     * A class type that isn't the platform's or a runtime library's, the patches' isAppClass. R8 moves
+     * Pinterest's obfuscated classes between packages (14.46.0 flattened the pin model from
+     * com/pinterest/api/model into the root package), so a model is never told by its package.
+     */
+    private static boolean appClass(CharSequence type) {
+        String name = type.toString();
+        return name.startsWith("L") && name.endsWith(";") && PLATFORM_PACKAGES.stream().noneMatch(name::startsWith);
+    }
 
     private static final class RemovalAllowlist {
         final Set<String> methods = new TreeSet<>();
@@ -277,7 +291,7 @@ public class DexDiff {
             Map.entry("feed", 4), Map.entry("views", 3), Map.entry("guard", 2), Map.entry("refresh", 2), Map.entry("draw", 2), Map.entry("drawWash", 4), Map.entry("builtView", 3),
             Map.entry("navigation", 2), Map.entry("menu", 2), Map.entry("downloads", 2), Map.entry("comments", 7), Map.entry("closeupModule", 4),
             Map.entry("links", 6), Map.entry("analytics", 5), Map.entry("answers", 4), Map.entry("imageOrder", 1), Map.entry("closeupImage", 2), Map.entry("pageImage", 1), Map.entry("originalRetry", 1), Map.entry("topicSuggestions", 2), Map.entry("inboxUpdates", 3), Map.entry("feedbackFlyout", 2), Map.entry("recentSearchRows", 2), Map.entry("recentSearchHeading", 2), Map.entry("boardMenu", 1), Map.entry("settings", 4),
-            Map.entry("longPress", 4), Map.entry("surveyPrompts", 2), Map.entry("popupBanners", 1), Map.entry("relatedPins", 3), Map.entry("creatorName", 1), Map.entry("saveSound", 1), Map.entry("pinInvites", 2), Map.entry("browserId", 2), Map.entry("likeHistory", 2), Map.entry("commentHistory", 2), Map.entry("signInFailure", 3), Map.entry("saveAndDownload", 3), Map.entry("homePage", 3), Map.entry("seenPins", 4),
+            Map.entry("longPress", 4), Map.entry("surveyPrompts", 2), Map.entry("popupBanners", 1), Map.entry("relatedPins", 3), Map.entry("creatorName", 1), Map.entry("saveSound", 1), Map.entry("pinInvites", 2), Map.entry("browserId", 2), Map.entry("likeHistory", 2), Map.entry("commentHistory", 2), Map.entry("signInFailure", 3), Map.entry("saveAndDownload", 3), Map.entry("homePage", 2), Map.entry("seenPins", 3),
             Map.entry("firebaseCertificate", 1), Map.entry("closeupButtons", 3), Map.entry("closeupSearchLabel", 1),
             Map.entry("closeupRemix", 2), Map.entry("closeupShuffles", 1), Map.entry("closeupRemixedFrom", 1), Map.entry("closeupActionBar", 2), Map.entry("closeupVisitSite", 2), Map.entry("closeupSaveButton", 1), Map.entry("postedDate", 1),
             Map.entry("saveSheet", 1), Map.entry("suggestedBoard", 1), Map.entry("creatorHub", 3), Map.entry("boardListHeight", 1), Map.entry("boardOrder", 2),
@@ -2903,7 +2917,7 @@ public class DexDiff {
                     MethodReference r = (MethodReference) reference(i);
                     if (r.getDefiningClass().equals("Lcom/pinterest/navigation/Navigation;") && descriptor(r).equals(
                             "(Lcom/pinterest/framework/screens/ScreenLocation;Ljava/lang/String;)Lcom/pinterest/navigation/NavigationImpl;")) navigation.add(r.toString());
-                    if (r.getDefiningClass().startsWith("Lcom/pinterest/api/model/") && descriptor(r).equals("()Ljava/lang/String;")) getters.add(r.toString());
+                    if (appClass(r.getDefiningClass()) && descriptor(r).equals("()Ljava/lang/String;")) getters.add(r.toString());
                 }
                 if (navigation.size() != 1 || getters.size() != 1) { fail("profile website anchors changed"); return false; }
                 String nav = navigation.iterator().next(), getter = getters.iterator().next();
@@ -2976,7 +2990,7 @@ public class DexDiff {
                 String pin = "";
                 ClassDef menu = clean.classes.get(PIN_MENU);
                 List<String> pins = new ArrayList<>();
-                if (menu != null) for (Field field : menu.getFields()) if (field.getName().equals("pin") && field.getType().startsWith("Lcom/pinterest/api/model/")) pins.add(field.getType());
+                if (menu != null) for (Field field : menu.getFields()) if (field.getName().equals("pin") && appClass(field.getType())) pins.add(field.getType());
                 if (pins.size() != 1) fail("Visit has no unique native pin model field"); else pin = pins.get(0);
                 for (Method m : clean.holding("com.pinterest.EXTRA_URL")) if (clean.texts.get(m.toString()).contains("_url")
                         && m.getReturnType().equals("V") && m.getParameterTypes().size() >= 2
@@ -2991,8 +3005,7 @@ public class DexDiff {
             } else if (selector.equals("update")) {
                 targets.addAll(updateTargets());
                 if (targets.isEmpty()) {
-                    boolean play = clean.classes.keySet().stream().anyMatch(t -> t.startsWith("Lcom/google/android/play/core/appupdate/"));
-                    if (play || flag(owners.get(c.callee))) fail("update prompt is absent but its family is installed or Play Core remains");
+                    if (playCoreUpdates() || flag(owners.get(c.callee))) fail("update prompt is absent but its family is installed or Play Core remains");
                     return false;
                 }
             } else if (selector.equals("email")) {
@@ -3034,12 +3047,12 @@ public class DexDiff {
                 List<Method> reads = new ArrayList<>();
                 for (Method m : clean.holding("android_ad_interstitial_killswitch")) if (!m.getDefiningClass().startsWith(OWN)
                         && !AccessFlags.STATIC.isSet(m.getAccessFlags()) && descriptor(m).equals("()Z")) reads.add(m);
-                // The experiment check: an instance (kind, Z)Z naming both the house and the Google interstitial.
+                // The experiment check: an instance (kind, Z)Z naming the house interstitial. Through 14.45.0
+                // it named the Google one too; 14.46.0's answers yes for the Google kinds without asking.
                 List<Method> checks = new ArrayList<>();
                 for (Method m : clean.holding("android_ad_house_interstitial")) if (!m.getDefiningClass().startsWith(OWN)
                         && !AccessFlags.STATIC.isSet(m.getAccessFlags()) && m.getReturnType().equals("Z")
-                        && m.getParameterTypes().size() == 2 && m.getParameterTypes().get(1).toString().equals("Z")
-                        && clean.texts.get(m.toString()).contains("android_ad_gma_interstitial")) checks.add(m);
+                        && m.getParameterTypes().size() == 2 && m.getParameterTypes().get(1).toString().equals("Z")) checks.add(m);
                 // The patch answers both questions or neither. Without exactly one of each in one class it
                 // only warns, so the capability stays off and none of these methods carries either hook.
                 if (reads.size() != 1 || checks.size() != 1 || !reads.get(0).getDefiningClass().equals(checks.get(0).getDefiningClass())) {
@@ -3551,6 +3564,14 @@ public class DexDiff {
             for (Method m : clean.holding("inAppUpdateManager")) if (m.getName().equals("invokeSuspend")
                     && descriptor(m).equals("(Ljava/lang/Object;)Ljava/lang/Object;")) out.add(m);
             return out;
+        }
+
+        /**
+         * Whether Play Core's in-app update client is in the build. 14.46.0 flattened its classes out of
+         * com/google/android/play/core/appupdate, so it's told by the call it logs, as the patch does.
+         */
+        boolean playCoreUpdates() {
+            return !clean.classesHolding("requestUpdateInfo(%s)").isEmpty();
         }
 
         static Set<String> fieldNames(Method m) {
@@ -9282,8 +9303,9 @@ public class DexDiff {
          * with the result reaching, within ten instructions and before a write over it or a jump,
          * a two-argument put inside the SDK (the token's signals) or a one-String setter of an SDK
          * class (request fields, the init request's among them; R8 moves those builders anywhere).
+         * Whether a class is the SDK's is the patch's rule, which recaptchaClasses gives.
          */
-        static boolean reportsPackage(List<Instruction> body, int at, String owner) {
+        static boolean reportsPackage(List<Instruction> body, int at, String owner, Predicate<String> sdk) {
             if (at + 2 >= body.size()) return false;
             Instruction call = body.get(at);
             if (call.getOpcode() != Opcode.INVOKE_VIRTUAL || !(reference(call) instanceof MethodReference asked)
@@ -9298,10 +9320,11 @@ public class DexDiff {
                     List<Integer> args = arguments(next);
                     boolean put = (next.getOpcode() == Opcode.INVOKE_VIRTUAL || next.getOpcode() == Opcode.INVOKE_INTERFACE)
                             && to.getName().equals("put") && to.getParameterTypes().size() == 2 && args.size() == 3
-                            && args.get(2) == value && owner.startsWith(RECAPTCHA_SDK);
-                    boolean setter = next.getOpcode() == Opcode.INVOKE_VIRTUAL && to.getDefiningClass().startsWith(RECAPTCHA_SDK)
+                            && args.get(2) == value && sdk.test(owner);
+                    boolean setter = next.getOpcode() == Opcode.INVOKE_VIRTUAL
                             && args.size() == 2 && args.get(1) == value && to.getParameterTypes().size() == 1
-                            && to.getParameterTypes().get(0).toString().equals("Ljava/lang/String;") && to.getReturnType().equals("V");
+                            && to.getParameterTypes().get(0).toString().equals("Ljava/lang/String;") && to.getReturnType().equals("V")
+                            && sdk.test(to.getDefiningClass());
                     if (put || setter) return true;
                 }
                 Opcode op = next.getOpcode();
@@ -9309,6 +9332,38 @@ public class DexDiff {
                 if (op.setsRegister() && next instanceof OneRegisterInstruction w
                         && (w.getRegisterA() == value || (op.setsWideRegister() && w.getRegisterA() + 1 == value))) return false;
             }
+            return false;
+        }
+
+        /**
+         * Whether a class is reCAPTCHA's, the patch's rule: in RECAPTCHA_SDK, naming anything in it, or
+         * extending a class that is. 14.46.0 moved the request classes and the signals holder out of the
+         * SDK's package; the requests extend a class naming it, and the holder names it. Remembered per
+         * class.
+         */
+        Predicate<String> recaptchaClasses() {
+            Map<String, Boolean> known = new HashMap<>();
+            return new Predicate<>() {
+                @Override
+                public boolean test(String type) {
+                    Boolean was = known.get(type);
+                    if (was != null) return was;
+                    known.put(type, false);
+                    boolean answer = type.startsWith(RECAPTCHA_SDK);
+                    if (!answer) {
+                        ClassDef owner = clean.classes.get(type);
+                        answer = owner != null && (namesSdk(owner) || owner.getSuperclass() != null && test(owner.getSuperclass()));
+                    }
+                    known.put(type, answer);
+                    return answer;
+                }
+            };
+        }
+
+        static boolean namesSdk(ClassDef owner) {
+            for (Method m : owner.getMethods()) if (m.getImplementation() != null)
+                for (Instruction i : m.getImplementation().getInstructions())
+                    if (reference(i) != null && reference(i).toString().contains(RECAPTCHA_SDK)) return true;
             return false;
         }
 
@@ -9321,11 +9376,12 @@ public class DexDiff {
         void reportedPackage(Contract c) {
             String hook = c.strings.get(0);
             int sites = 0;
+            Predicate<String> sdk = recaptchaClasses();
             for (Method original : clean.methods.values()) {
                 if (original.getImplementation() == null) continue;
                 List<Instruction> was = instructions(original);
                 List<Integer> at = new ArrayList<>();
-                for (int k = 0; k < was.size(); k++) if (reportsPackage(was, k, original.getDefiningClass())) at.add(k);
+                for (int k = 0; k < was.size(); k++) if (reportsPackage(was, k, original.getDefiningClass(), sdk)) at.add(k);
                 if (at.isEmpty()) continue;
                 Method m = actual(original);
                 List<Integer> found = calls(m, hook, at.size());
@@ -9630,8 +9686,9 @@ public class DexDiff {
         /** Home's request, or nothing in a build without one. */
         List<Method> homeRequests() {
             List<Method> requests = new ArrayList<>();
-            for (Method m : clean.holding("android_hf_api_request_get_to_post")) if (m.getDefiningClass().startsWith("Lcom/pinterest/feature/home/model/")
-                    && clean.texts.get(m.toString()).contains("compressed_fields")) requests.add(m);
+            // 14.46.0 moved it out of com/pinterest/feature/home/model; the two strings still name it.
+            for (Method m : clean.holding("android_hf_api_request_get_to_post"))
+                if (clean.texts.get(m.toString()).contains("compressed_fields")) requests.add(m);
             return requests;
         }
 
@@ -9671,8 +9728,8 @@ public class DexDiff {
          * 14.43.0 merged it into a shared lambda class elsewhere, so the call picks it, not the package.
          */
         void homePage(Contract c) {
-            String feed = c.strings.get(2), home = c.strings.get(1);
-            List<Method> callbacks = homeCallbacks(home, feed);
+            String feed = c.strings.get(1);
+            List<Method> callbacks = homeCallbacks(feed);
             if (callbacks.isEmpty() || homeRequests().isEmpty()) { capability(c.callee, false); return; }
             boolean asked = homeFields();
             Method after = actual(unique(callbacks, "Home's page callback"));
@@ -9698,12 +9755,19 @@ public class DexDiff {
             capability(c.callee, asked && hooked && read != null);
         }
 
-        /** Home's page callbacks: an invoke that casts the page, hands it back and passes it to Home's own model first. */
-        List<Method> homeCallbacks(String home, String feed) {
+        /**
+         * Home's page callbacks: an invoke that casts the page, hands it back and passes it to the class
+         * holding Home's request (14.46.0: h5m.invoke calls j5m.e(DynamicFeed, Integer)). 14.46.0 moved
+         * Home's model out of its package, so the request's class is the anchor, as in the patch.
+         */
+        List<Method> homeCallbacks(String feed) {
             List<Method> callbacks = new ArrayList<>();
+            Set<String> home = new HashSet<>();
+            for (Method request : homeRequests()) home.add(request.getDefiningClass());
+            if (home.isEmpty()) return callbacks;
             for (ClassDef owner : clean.classes.values()) if (!owner.getType().startsWith(OWN))
                 for (Method m : owner.getMethods()) if (m.getName().equals("invoke") && m.getImplementation() != null && handsBack(m, feed)
-                        && instructions(m).stream().anyMatch(i -> reference(i) instanceof MethodReference call && call.getDefiningClass().startsWith(home)
+                        && instructions(m).stream().anyMatch(i -> reference(i) instanceof MethodReference call && home.contains(call.getDefiningClass())
                         && call.getParameterTypes().stream().anyMatch(p -> p.toString().equals(feed)))) callbacks.add(m);
             return callbacks;
         }
@@ -9716,7 +9780,7 @@ public class DexDiff {
          * without such a cell, claims nothing. A cell that isn't public is skipped, as the patch skips it.
          */
         void seenPins(Contract c) {
-            String hook = c.strings.get(0), pinOf = c.strings.get(1), home = c.strings.get(2), feed = c.strings.get(3);
+            String hook = c.strings.get(0), pinOf = c.strings.get(1), feed = c.strings.get(2);
             TreeMap<String, Method[]> cells = new TreeMap<>();
             for (ClassDef owner : clean.classes.values()) {
                 if (owner.getType().startsWith(OWN) || AccessFlags.INTERFACE.isSet(owner.getAccessFlags())) continue;
@@ -9724,14 +9788,14 @@ public class DexDiff {
                 for (Method m : owner.getMethods()) {
                     if (m.getImplementation() == null || !m.getParameterTypes().isEmpty() || AccessFlags.STATIC.isSet(m.getAccessFlags())
                             || AccessFlags.ABSTRACT.isSet(m.getAccessFlags())) continue;
-                    if (m.getName().equals("getPin") && m.getReturnType().startsWith("Lcom/pinterest/api/model/")) pins.add(m);
+                    if (m.getName().equals("getPin") && appClass(m.getReturnType())) pins.add(m);
                     if (m.getName().equals("markImpressionStart") && !m.getReturnType().equals("Ljava/lang/Object;")) starts.add(m);
                 }
                 if (pins.size() != 1 || starts.size() != 1) continue;
                 if (!AccessFlags.PUBLIC.isSet(owner.getAccessFlags()) || !AccessFlags.PUBLIC.isSet(pins.get(0).getAccessFlags())) continue;
                 cells.put(owner.getType(), new Method[]{pins.get(0), starts.get(0)});
             }
-            if (cells.isEmpty() || homeCallbacks(home, feed).isEmpty() || homeRequests().isEmpty()) { capability(c.callee, false); return; }
+            if (cells.isEmpty() || homeCallbacks(feed).isEmpty() || homeRequests().isEmpty()) { capability(c.callee, false); return; }
             boolean hooked = true;
             List<Opcode> opcodes = new ArrayList<>();
             List<String> references = new ArrayList<>();
@@ -9975,9 +10039,14 @@ public class DexDiff {
 
         /** Whether [m] casts something to [type] and returns that register, unlike a callback that only logs it. */
         private boolean handsBack(Method m, String type) {
+            // Handed the page as its one argument, cast in that register and returned. 14.46.0's merged
+            // dxg.invoke() also casts a page and returns, but reads it from its own field.
+            if (m.getImplementation() == null || m.getParameterTypes().size() != 1 || !m.getParameterTypes().get(0).toString().startsWith("L")) return false;
+            int argument = m.getImplementation().getRegisterCount() - 1;
             Set<Integer> returned = new HashSet<>();
             for (Instruction i : instructions(m)) if (i.getOpcode() == Opcode.RETURN_OBJECT) returned.add(firstRegister(i));
-            for (Instruction i : instructions(m)) if (i.getOpcode() == Opcode.CHECK_CAST && type.equals(String.valueOf(reference(i))) && returned.contains(firstRegister(i))) return true;
+            if (!returned.contains(argument)) return false;
+            for (Instruction i : instructions(m)) if (i.getOpcode() == Opcode.CHECK_CAST && type.equals(String.valueOf(reference(i))) && firstRegister(i) == argument) return true;
             return false;
         }
 
@@ -10436,7 +10505,7 @@ public class DexDiff {
                 if (selected != null) {
                     boolean selectedFamily = selected.contains(c.target);
                     boolean optionalAbsent = c.callee.equals("disableUpdateNag") && updateTargets().isEmpty()
-                            && clean.classes.keySet().stream().noneMatch(t -> t.startsWith("Lcom/google/android/play/core/appupdate/"));
+                            && !playCoreUpdates();
                     if (flag(c.callee) != (selectedFamily && !optionalAbsent)) fail(c.target + " installed flag disagrees with selected patches and clean capability");
                 }
             }
