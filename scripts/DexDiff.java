@@ -3752,9 +3752,11 @@ public class DexDiff {
                 if (clean.texts.getOrDefault(m.toString(), Set.of()).contains(EXPERIMENT_ACTIVATED)) lookups.add(m);
             }
             Method original = lookups.size() == 1 ? lookups.get(0) : null;
+            // (String, mode, Z)String through 14.45.0; 14.46.0 dropped the flag, (String, mode)String.
+            int arity = original == null ? 0 : original.getParameterTypes().size();
             if (original == null || AccessFlags.STATIC.isSet(original.getAccessFlags()) || !original.getReturnType().equals("Ljava/lang/String;")
-                    || original.getParameterTypes().size() != 3 || !original.getParameterTypes().get(0).toString().equals("Ljava/lang/String;")
-                    || !original.getParameterTypes().get(2).toString().equals("Z")) { capability(c.callee, false); return; }
+                    || arity < 2 || arity > 3 || !original.getParameterTypes().get(0).toString().equals("Ljava/lang/String;")
+                    || arity == 3 && !original.getParameterTypes().get(2).toString().equals("Z")) { capability(c.callee, false); return; }
             Method m = actual(original);
             List<Integer> sites = calls(m, hook, 1);
             boolean hooked = m != null && sites.size() == 1;
@@ -5769,7 +5771,7 @@ public class DexDiff {
          * the invite link to an instance call of the invite logger's shape. Nothing between the start
          * and that call is entered from elsewhere or writes either value, nothing between the builder
          * and the start writes the intent, and the start itself is reached only by falling through.
-         * The three registers are distinct and at most v15.
+         * The three registers are distinct, and the intent's is at most v15.
          */
         List<DirectShare> directShares() {
             List<DirectShare> out = new ArrayList<>();
@@ -5786,7 +5788,10 @@ public class DexDiff {
                     List<Integer> logged = arguments(body.get(log));
                     if (logged.size() != 7) continue;
                     int shared = logged.get(1), url = logged.get(6), intent = started.get(1);
-                    if (shared > 15 || url > 15 || intent > 15 || new HashSet<>(List.of(shared, url, intent)).size() != 3) continue;
+                    // The intent is an app start's argument, so within v0 to v15. The shared object and
+                    // the link may sit higher (14.46.0's hx3.invoke keeps the link in v17); the patch
+                    // copies those into free locals first.
+                    if (intent > 15 || new HashSet<>(List.of(shared, url, intent)).size() != 3) continue;
                     if (!enteredOnlyFrom(graph, start - 1, start) || !enteredOnlyFrom(graph, start, log)) continue;
                     boolean written = false;
                     for (int k = start + 1; k < log; k++) if (writes(body.get(k), shared) || writes(body.get(k), url)) written = true;
@@ -5918,16 +5923,35 @@ public class DexDiff {
             List<Integer> shareSites = calls(sharer, direct, 1);
             boolean shared = false;
             if (sharer != null && shareSites.size() == 1) {
-                int at = shareSites.get(0);
+                int at = shareSites.get(0), first = share.at();
                 List<Instruction> body = instructions(sharer);
-                Instruction start = instructions(share.method()).get(share.at());
-                shared = at == share.at() && at + 1 < body.size()
-                        && arguments(body.get(at)).equals(List.of(share.shared(), share.url(), share.intent()))
+                List<Instruction> stock = instructions(share.method());
+                Instruction start = stock.get(share.at());
+                // A shared object or link above v15 is first copied into a local nothing reads from the
+                // app start on, one move-object/from16 each, in that order; the hook names the copies.
+                List<Integer> named = new ArrayList<>();
+                boolean copied = true;
+                int k = first;
+                FeatureFlow shareGraph = new FeatureFlow(share.method());
+                for (int from : new int[]{share.shared(), share.url()}) {
+                    if (from <= 15) { named.add(from); continue; }
+                    Instruction move = k < body.size() ? body.get(k) : null;
+                    int to = move != null && move.getOpcode() == Opcode.MOVE_OBJECT_FROM16 ? firstRegister(move) : -1;
+                    copied &= to >= 0 && ((TwoRegisterInstruction) move).getRegisterB() == from && to <= 15 && to < parameter(sharer, -1)
+                            && to != share.intent() && to != share.shared() && to != share.url() && !named.contains(to)
+                            && unread(shareGraph, stock, first, to);
+                    named.add(to);
+                    k++;
+                }
+                named.add(share.intent());
+                shared = copied && at == k && at + 1 < body.size()
+                        && arguments(body.get(at)).equals(named)
                         && START_ACTIVITY.equals(String.valueOf(reference(body.get(at + 1))))
                         && arguments(body.get(at + 1)).equals(arguments(start))
-                        && onlyFrom(sharer, at + 1, at) && (at == 0 || onlyFrom(sharer, at, at - 1));
+                        && onlyFrom(sharer, at + 1, at) && (first == 0 || onlyFrom(sharer, first, first - 1));
+                for (int n = first + 1; shared && n <= at; n++) shared = onlyFrom(sharer, n, n - 1);
                 if (!shared) fail(direct + " is not the shared object, invite link and intent passed right in front of the app start in " + sharer);
-                remove(sharer, at, at + 1);
+                remove(sharer, first, at + 1);
             }
 
             boolean stubs = false;
@@ -6046,7 +6070,7 @@ public class DexDiff {
          * The pin's "See more like this?" answer. The pin model is the outer class of the classes that
          * load the JSON name, the one holding a Boolean field annotated with it, and the getter is its
          * one instance method taking nothing and answering a Boolean that reads the field. The hook takes
-         * the register the getter's one return hands back, right before that return, and its answer
+         * the register each of the getter's returns hands back, right before that return, and its answer
          * replaces it, and the return is reached only through the hook. Found in the clean target, never
          * from the hook.
          */
@@ -6080,18 +6104,24 @@ public class DexDiff {
                 List<Integer> returns = new ArrayList<>();
                 List<Instruction> was = getter == null ? List.of() : instructions(getter);
                 for (int at = 0; at < was.size(); at++) if (was.get(at).getOpcode() == Opcode.RETURN_OBJECT) returns.add(at);
-                if (getter != null && returns.size() != 1) fail(getter + " has " + returns.size() + " returns, expected 1");
-                Method m = returns.size() == 1 ? actual(getter) : null;
-                List<Integer> sites = calls(m, hook, 1);
-                if (m != null && sites.size() == 1) {
-                    int handed = firstRegister(was.get(returns.get(0))), at = sites.get(0);
+                // 14.45.0's getter had one return; 14.46.0's answers FALSE early when the field is
+                // unset, so every return carries the answer out through the hook.
+                if (getter != null && returns.isEmpty()) fail(getter + " never returns");
+                Method m = returns.isEmpty() ? null : actual(getter);
+                List<Integer> sites = calls(m, hook, returns.size());
+                if (m != null && sites.size() == returns.size()) {
                     List<Instruction> body = instructions(m);
-                    found = at == returns.get(0) && at + 2 < body.size() && arguments(body.get(at)).equals(List.of(handed))
-                            && body.get(at + 1).getOpcode() == Opcode.MOVE_RESULT_OBJECT && firstRegister(body.get(at + 1)) == handed
-                            && body.get(at + 2).getOpcode() == Opcode.RETURN_OBJECT && firstRegister(body.get(at + 2)) == handed
-                            && onlyFrom(m, at + 1, at) && onlyFrom(m, at + 2, at + 1);
-                    if (!found) fail(hook + " does not stand between every path and the return in " + m);
-                    else remove(m, at, at + 2);
+                    found = true;
+                    for (int n = 0; n < returns.size(); n++) {
+                        int handed = firstRegister(was.get(returns.get(n))), at = sites.get(n);
+                        boolean here = at == returns.get(n) + 2 * n && at + 2 < body.size() && arguments(body.get(at)).equals(List.of(handed))
+                                && body.get(at + 1).getOpcode() == Opcode.MOVE_RESULT_OBJECT && firstRegister(body.get(at + 1)) == handed
+                                && body.get(at + 2).getOpcode() == Opcode.RETURN_OBJECT && firstRegister(body.get(at + 2)) == handed
+                                && onlyFrom(m, at + 1, at) && onlyFrom(m, at + 2, at + 1);
+                        if (here) remove(m, at, at + 2);
+                        found &= here;
+                    }
+                    if (!found) fail(hook + " does not stand between every path and each return in " + m);
                 }
             }
             capability(c.callee, found);
@@ -6108,7 +6138,7 @@ public class DexDiff {
 
         /**
          * Pinterest's topic suggestion row. The binder that logs the row's presenter error reads an
-         * int field of its own class from this and packed-switches on it. Every arm the switch starts,
+         * int field (a byte tag on 14.46.0) of its own class from this and packed-switches on it. Every arm the switch starts,
          * the fall-through or a case, begins by casting the binder's view parameter to an interface, and
          * the row's arm is the one whose code reaches that log line (the fall-through in 14.39.0 and
          * 14.43.0, a case in 14.40.0). The row hook goes right after that arm's cast with the view
@@ -6132,7 +6162,9 @@ public class DexDiff {
                 }
                 String face = null;
                 int arm = -1;
-                if (arms.size() != 1 || writes(was.get(0), view) || writes(was.get(1), view)) {
+                boolean viewWritten = false;
+                for (int k = 0; k <= topicSwitchAt(was); k++) viewWritten |= writes(was.get(k), view);
+                if (arms.size() != 1 || viewWritten) {
                     fail("the topic row binder " + binder + " has no one arm reaching its log line that casts its untouched view parameter");
                 } else {
                     arm = arms.get(0);
@@ -6161,9 +6193,10 @@ public class DexDiff {
         /** Where the binder's switch starts an arm: right after the switch, then at each of its cases. */
         List<Integer> topicArms(Method m) {
             Layout layout = new Layout(m.getImplementation());
-            List<Integer> starts = new ArrayList<>(List.of(2));
-            int switchAt = layout.addresses.get(1);
-            Instruction payload = layout.byAddress.get(switchAt + ((OffsetInstruction) layout.instructions.get(1)).getCodeOffset());
+            int at = topicSwitchAt(layout.instructions);
+            List<Integer> starts = new ArrayList<>(List.of(at + 1));
+            int switchAt = layout.addresses.get(at);
+            Instruction payload = layout.byAddress.get(switchAt + ((OffsetInstruction) layout.instructions.get(at)).getCodeOffset());
             if (payload instanceof SwitchPayload) for (SwitchElement element : ((SwitchPayload) payload).getSwitchElements()) {
                 int index = layout.addresses.indexOf(switchAt + element.getOffset());
                 if (index >= 0 && !starts.contains(index)) starts.add(index);
@@ -6209,15 +6242,36 @@ public class DexDiff {
             return opcodes.subList(size - 4, size).equals(List.of(Opcode.INVOKE_DIRECT, Opcode.IGET_OBJECT, Opcode.INVOKE_VIRTUAL, Opcode.RETURN_VOID));
         }
 
-        /** The topic row binder's shape, as the patch finds it. */
+        /**
+         * The topic row binder's shape, as the patch finds it: its discriminator read from this first,
+         * an int field through 14.45.0 or R8's byte tag on 14.46.0, then the switch topicSwitchAt finds.
+         */
         boolean topicBinder(Method m) {
             if (m.getImplementation() == null || AccessFlags.STATIC.isSet(m.getAccessFlags()) || !m.getReturnType().equals("V")
                     || m.getParameterTypes().isEmpty() || !m.getParameterTypes().get(0).toString().startsWith("L")) return false;
             List<Instruction> body = instructions(m);
-            if (body.size() <= 2 || body.get(0).getOpcode() != Opcode.IGET || !(reference(body.get(0)) instanceof FieldReference f)
-                    || !f.getDefiningClass().equals(m.getDefiningClass()) || !f.getType().equals("I")
+            if (body.isEmpty() || !(reference(body.get(0)) instanceof FieldReference f)
+                    || !(body.get(0).getOpcode() == Opcode.IGET && f.getType().equals("I") || body.get(0).getOpcode() == Opcode.IGET_BYTE && f.getType().equals("B"))
+                    || !f.getDefiningClass().equals(m.getDefiningClass())
                     || ((TwoRegisterInstruction) body.get(0)).getRegisterB() != parameter(m, -1)) return false;
-            return body.get(1).getOpcode() == Opcode.PACKED_SWITCH && firstRegister(body.get(1)) == firstRegister(body.get(0));
+            int switchAt = topicSwitchAt(body);
+            return switchAt > 0 && switchAt + 1 < body.size();
+        }
+
+        /**
+         * Where the binder's packed-switch sits: the first one after the discriminator's read at 0, on
+         * the register that read wrote, with only constant loads into other registers between (none
+         * through 14.45.0, a const/4 on 14.46.0). -1 when there's none.
+         */
+        static int topicSwitchAt(List<Instruction> body) {
+            if (body.isEmpty() || !(body.get(0) instanceof TwoRegisterInstruction read)) return -1;
+            for (int at = 1; at < body.size(); at++) {
+                Instruction i = body.get(at);
+                if (i.getOpcode() == Opcode.PACKED_SWITCH) return firstRegister(i) == read.getRegisterA() ? at : -1;
+                if (!List.of(Opcode.CONST_4, Opcode.CONST_16, Opcode.CONST, Opcode.CONST_HIGH16).contains(i.getOpcode())
+                        || firstRegister(i) == read.getRegisterA()) return -1;
+            }
+            return -1;
         }
 
         /**
@@ -7643,9 +7697,11 @@ public class DexDiff {
         }
 
         /**
-         * Hide pop-up banners: the education container's one static show method, the one that wires the
-         * banner's four click listeners, loads the container from its first parameter, reads the banner
-         * field and hands it to the hook right in front of its only return, which nothing else reaches.
+         * Hide pop-up banners: the education container's one show method, the one that wires the
+         * banner's four click listeners, loads the container, reads the banner field and hands it to
+         * the hook right in front of its only return, which nothing else reaches. Through 14.45.0 it
+         * was static and took the container first; 14.46.0 made it an instance method, so the
+         * container comes from this.
          */
         void popupBanners(Contract c) {
             String hook = c.strings.get(0);
@@ -7654,9 +7710,9 @@ public class DexDiff {
             List<Field> fields = new ArrayList<>();
             for (Field f : container.getFields()) if (f.getType().equals(BANNER_OVERLAY)) fields.add(f);
             List<Method> shows = new ArrayList<>();
-            for (Method m : container.getMethods()) if (AccessFlags.STATIC.isSet(m.getAccessFlags()) && m.getImplementation() != null
-                    && m.getReturnType().equals("V") && !m.getParameterTypes().isEmpty()
-                    && m.getParameterTypes().get(0).toString().equals(EDUCATION_CONTAINER)
+            for (Method m : container.getMethods()) if (m.getImplementation() != null && m.getReturnType().equals("V")
+                    && (!AccessFlags.STATIC.isSet(m.getAccessFlags())
+                        || !m.getParameterTypes().isEmpty() && m.getParameterTypes().get(0).toString().equals(EDUCATION_CONTAINER))
                     && instructions(m).stream().anyMatch(i -> reference(i) instanceof MethodReference r && r.getDefiningClass().equals(BANNER_OVERLAY)
                     && r.getReturnType().equals("V") && r.getParameterTypes().size() == 4
                     && r.getParameterTypes().stream().allMatch(p -> p.toString().equals("Landroid/view/View$OnClickListener;")))) shows.add(m);
@@ -7671,7 +7727,7 @@ public class DexDiff {
                 int view = at >= 2 ? firstRegister(body.get(at - 2)) : -1;
                 handed = at >= 2 && at + 1 < body.size()
                         && body.get(at - 2).getOpcode() == Opcode.MOVE_OBJECT_FROM16
-                        && ((TwoRegisterInstruction) body.get(at - 2)).getRegisterB() == parameter(m, 0)
+                        && ((TwoRegisterInstruction) body.get(at - 2)).getRegisterB() == parameter(m, AccessFlags.STATIC.isSet(m.getAccessFlags()) ? 0 : -1)
                         && body.get(at - 1).getOpcode() == Opcode.IGET_OBJECT && firstRegister(body.get(at - 1)) == view
                         && ((TwoRegisterInstruction) body.get(at - 1)).getRegisterB() == view
                         && String.valueOf(reference(body.get(at - 1))).equals(banner)
@@ -7679,7 +7735,7 @@ public class DexDiff {
                         && body.get(at + 1).getOpcode() == Opcode.RETURN_VOID
                         && body.stream().filter(i -> i.getOpcode() == Opcode.RETURN_VOID).count() == 1
                         && onlyFrom(m, at + 1, at) && onlyFrom(m, at, at - 1) && onlyFrom(m, at - 1, at - 2);
-                if (!handed) fail(hook + " doesn't take the banner " + m + " shows, from its first parameter, right in front of its only return");
+                if (!handed) fail(hook + " doesn't take the banner " + m + " shows, from its container, right in front of its only return");
                 else remove(m, at - 2, at + 1);
             }
             capability(c.callee, handed);
@@ -8028,7 +8084,10 @@ public class DexDiff {
                         && ((TwoRegisterInstruction) body.get(at - 1)).getRegisterB() == view
                         && scratch != view && scratch >= 0 && scratch <= 15 && scratch < parameter(m, -1)
                         && arguments(body.get(at)).equals(List.of(scratch))
-                        && padsCreatorRow(body, at + 1)
+                        && at + 1 < body.size() && body.get(at + 1).getOpcode() == Opcode.IGET_OBJECT
+                        && String.valueOf(reference(body.get(at + 1))).equals(String.valueOf(reference(was.get(pad))))
+                        && firstRegister(body.get(at + 1)) == firstRegister(was.get(pad))
+                        && ((TwoRegisterInstruction) body.get(at + 1)).getRegisterB() == view
                         && onlyFrom(m, at, at - 1) && onlyFrom(m, at + 1, at);
                 if (!handed) fail(hook + " doesn't take the creator row's avatar where every branch meets before its padding in " + m);
                 else if (!unread(new FeatureFlow(collector), was, pad, scratch)) {
@@ -8041,18 +8100,29 @@ public class DexDiff {
         }
 
         /**
-         * True when [at] starts the creator row's padding: its outer layout and top padding read from
-         * the same register, a zero, then setPaddingRelative on the layout with that top and the zero
-         * as its bottom. 14.45.0 works out the start and end sizes earlier.
+         * True when [at] is the layout read that starts the creator row's padding: its outer layout and
+         * top padding read from the same register, a zero, then setPaddingRelative on the layout with
+         * that top and the zero as its bottom. The start and end sizes are worked out earlier. 14.45.0
+         * reads the layout, then the top; 14.46.0 reads the top first, into another register, with a
+         * branch for a zero top jumping straight to the layout read, so the layout read is where both
+         * meet.
          */
         static boolean padsCreatorRow(List<Instruction> body, int at) {
-            if (at < 0 || at + 3 >= body.size()) return false;
-            Instruction layout = body.get(at), top = body.get(at + 1), zero = body.get(at + 2), pad = body.get(at + 3);
-            if (layout.getOpcode() != Opcode.IGET_OBJECT || top.getOpcode() != Opcode.IGET) return false;
-            if (!(reference(layout) instanceof FieldReference outer) || !(reference(top) instanceof FieldReference topSize)) return false;
-            if (!outer.getDefiningClass().equals(CREATOR_ATTRIBUTION) || !topSize.getDefiningClass().equals(CREATOR_ATTRIBUTION)
-                    || !outer.getType().equals("Landroid/widget/LinearLayout;") || !topSize.getType().equals("I")) return false;
-            if (((TwoRegisterInstruction) layout).getRegisterB() != ((TwoRegisterInstruction) top).getRegisterB()) return false;
+            if (at < 0 || at >= body.size()) return false;
+            Instruction layout = body.get(at);
+            if (layout.getOpcode() != Opcode.IGET_OBJECT || !(reference(layout) instanceof FieldReference outer)
+                    || !outer.getDefiningClass().equals(CREATOR_ATTRIBUTION) || !outer.getType().equals("Landroid/widget/LinearLayout;")) return false;
+            int row = ((TwoRegisterInstruction) layout).getRegisterB();
+            java.util.function.IntPredicate readsTop = k -> k >= 0 && k < body.size() && body.get(k).getOpcode() == Opcode.IGET
+                    && ((TwoRegisterInstruction) body.get(k)).getRegisterB() == row
+                    && reference(body.get(k)) instanceof FieldReference size && size.getDefiningClass().equals(CREATOR_ATTRIBUTION) && size.getType().equals("I");
+            int topAt;
+            if (readsTop.test(at + 1)) topAt = at + 1;
+            else if (readsTop.test(at - 1) && firstRegister(body.get(at - 1)) != firstRegister(layout)) topAt = at - 1;
+            else return false;
+            int last = Math.max(at, topAt);
+            if (last + 2 >= body.size()) return false;
+            Instruction top = body.get(topAt), zero = body.get(last + 1), pad = body.get(last + 2);
             if (zero.getOpcode() != Opcode.CONST_4 || ((NarrowLiteralInstruction) zero).getNarrowLiteral() != 0) return false;
             if (pad.getOpcode() != Opcode.INVOKE_VIRTUAL || !String.valueOf(reference(pad)).equals("Landroid/view/View;->setPaddingRelative(IIII)V")) return false;
             List<Integer> padding = arguments(pad);
@@ -8120,6 +8190,11 @@ public class DexDiff {
          * register DEFAULT_BOARD_SORT went into. -1 when [m] has none, like the board section picker,
          * which sets its sort as a query value.
          */
+        static boolean loadsDefaultSort(Instruction load, int register) {
+            return load.getOpcode() == Opcode.CONST_STRING && firstRegister(load) == register
+                    && reference(load) instanceof StringReference s && s.getString().equals(DEFAULT_BOARD_SORT);
+        }
+
         static int boardRequestCall(Method m) {
             List<Instruction> body = instructions(m);
             int fields = -1;
@@ -8133,10 +8208,16 @@ public class DexDiff {
                 List<Integer> passed = arguments(i);
                 int sort = passed.size() > (i.getOpcode().name().startsWith("INVOKE_STATIC") ? 1 : 2)
                         ? passed.get(i.getOpcode().name().startsWith("INVOKE_STATIC") ? 1 : 2) : -1;
+                // 14.45.0 loaded the default into the sort's register. 14.46.0 loads it into another and
+                // moves it over the sort when the caller gave none, so that move counts too.
                 for (int k = 0; k < at; k++) {
                     Instruction load = body.get(k);
-                    if (load.getOpcode() == Opcode.CONST_STRING && firstRegister(load) == sort
-                            && reference(load) instanceof StringReference s && s.getString().equals(DEFAULT_BOARD_SORT)) return at;
+                    if (loadsDefaultSort(load, sort)) return at;
+                    if ((load.getOpcode() == Opcode.MOVE_OBJECT || load.getOpcode() == Opcode.MOVE_OBJECT_FROM16 || load.getOpcode() == Opcode.MOVE_OBJECT_16)
+                            && firstRegister(load) == sort) {
+                        int from = ((TwoRegisterInstruction) load).getRegisterB();
+                        for (int j = 0; j < k; j++) if (loadsDefaultSort(body.get(j), from)) return at;
+                    }
                 }
                 return -1;
             }
@@ -10155,8 +10236,11 @@ public class DexDiff {
 
         /** The index of the null test that follows an instance read and precedes Engage's unavailable exception, or -1. */
         int engageTest(Method m) {
+            // A Play services Task: the class itself through 14.45.0, R8's direct subclass on 14.46.0.
+            String task = "Lcom/google/android/gms/tasks/Task;";
+            ClassDef answer = clean.classes.get(m.getReturnType());
             if (AccessFlags.STATIC.isSet(m.getAccessFlags()) || m.getImplementation() == null
-                    || !m.getReturnType().equals("Lcom/google/android/gms/tasks/Task;")) return -1;
+                    || !m.getReturnType().equals(task) && (answer == null || !task.equals(answer.getSuperclass()))) return -1;
             List<Instruction> body = instructions(m);
             int found = -1;
             for (int at = 1; at + 1 < body.size(); at++) {
