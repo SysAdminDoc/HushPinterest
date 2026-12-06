@@ -50,6 +50,33 @@ public final class Shopping {
         }
     }
 
+    /** What the list filter names a pin tagged Paid link, which Hide shopping counts apart (#6). */
+    static final String PAID_LINK = "Paid link pin";
+
+    /** Whether Hide Paid link pins is on and the settings can be read; never throws. */
+    static boolean paidLinksActive() {
+        try {
+            return Utils.settingsReady() && Settings.HIDE_PAID_LINKS.get();
+        } catch (Throwable t) {
+            HookStatus.threw(FamilyNames.HIDE_SHOPPING, "switch read", t);
+            return false;
+        }
+    }
+
+    /**
+     * True when [item] is a pin Pinterest tags Paid link (#6): one with an affiliate link, or one whose
+     * story data says it holds affiliate products. Pinterest draws the tag from exactly these two
+     * (PaidLinkFixtureTest), and a creator's own disclosure text only changes what the tag says.
+     */
+    static boolean hasPaidLink(Object item) {
+        if (item == null) return false;
+        Map<String, Field> fields = ModelFields.of(item.getClass());
+        if (!PinWords.isPin(fields)) return false;
+        if (ModelFields.hasText(fields, item, "affiliate_link")) return true;
+        Object story = ModelFields.read(fields, item, "story_pin_data");
+        return story != null && ModelFields.isTrue(ModelFields.of(story.getClass()), story, "has_affiliate_products");
+    }
+
     static boolean isShopping(Object item) {
         if (item == null) return false;
         Map<String, Field> fields = ModelFields.of(item.getClass());

@@ -1280,6 +1280,7 @@ public class SettingsNavigationTest {
         summaryContains(Settings.HIDE_SEARCH_SUGGESTIONS.key, "colored searches under the search bar", "filter button stays", "next time you search");
         summaryContains(Settings.HIDE_HOME_TABS.key, "row of tabs", "top of Home", "next time Home updates");
         summaryContains(Settings.HIDE_HEADER_BUTTONS.key, "icon buttons at the end of the top bar", "next time the bar updates", "account controls stay");
+        summaryContains(Settings.HIDE_PAID_LINKS.key, "pins tagged Paid link", "pay their creator", "Your own pins stay");
         summaryContains(Settings.HIDE_CREATOR_HUB.key, "Creator Hub button", "Keep track of what inspires you",
                 "still in Pinterest's settings", "next time your profile loads");
         summaryContains(Settings.BLACK_BOTTOM_BAR.key, "In dark mode", "bottom bar pure black", "Light mode stays", "next time the bar redraws");

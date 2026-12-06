@@ -56,13 +56,15 @@ public final class FeedFilter {
         // Hide pins that say they're AI rides the same hook as Hide AI-labeled pins, on its own switch.
         boolean aiWords = ai && AiPins.wordsActive();
         ai = ai && AiPins.active();
+        // Hide Paid link pins rides Hide shopping's hook on its own switch (#6).
+        boolean paidLinks = shopping && Shopping.paidLinksActive();
         shopping = shopping && Shopping.active();
         videos = videos && VideoPins.active();
         // Hide Refine your search reads story types on the same capability as Home suggestions, on its own switch.
         boolean refine = suggestions && RefineSearch.active();
         suggestions = suggestions && HomeSuggestions.active();
         List<String> muted = muting ? MutedWords.phrases() : Collections.emptyList();
-        if (!ads && !ai && !aiWords && !shopping && !videos && !suggestions && !refine && muted.isEmpty()) {
+        if (!ads && !ai && !aiWords && !shopping && !paidLinks && !videos && !suggestions && !refine && muted.isEmpty()) {
             BoardDownloads.record(items);
             return items;
         }
@@ -78,8 +80,8 @@ public final class FeedFilter {
         // boards keep theirs on your profile (#60). Ads still go.
         String viewer = YourPins.viewer();
         ModuleItems.Verdict verdict = model -> {
-            String family = family(model, hideAds, hideAi, hideAiWords, hideShopping, hideVideos, muted, hideSuggestions,
-                    hideRefine);
+            String family = family(model, hideAds, hideAi, hideAiWords, hideShopping, paidLinks, hideVideos, muted,
+                    hideSuggestions, hideRefine);
             if (family == null || FamilyNames.HIDE_ADS.equals(family)) return family;
             String yours = YourPins.why(model, viewer);
             if (yours == null) {
@@ -92,7 +94,7 @@ public final class FeedFilter {
             return null;
         };
         String owner = ads ? FamilyNames.HIDE_ADS : ai || aiWords ? FamilyNames.HIDE_AI_PINS
-                : shopping ? FamilyNames.HIDE_SHOPPING : FamilyNames.FILTER_FEED;
+                : shopping || paidLinks ? FamilyNames.HIDE_SHOPPING : FamilyNames.FILTER_FEED;
         List<?> shown;
         try {
             List<Object> kept = null;
@@ -160,17 +162,20 @@ public final class FeedFilter {
 
     /**
      * The first switch on that takes [item] out, in the order ads, AI label, AI words, shopping,
-     * video, muted words, Home suggestions, Refine your search, or null to keep it. A pin that says
-     * it's AI is named {@link AiPins#SELF_DESCRIBED}, a muted one {@link MutedWords#MUTED}, a
+     * Paid link, video, muted words, Home suggestions, Refine your search, or null to keep it. A pin
+     * that says it's AI is named {@link AiPins#SELF_DESCRIBED}, a Paid link one
+     * {@link Shopping#PAID_LINK}, a muted one {@link MutedWords#MUTED}, a
      * suggestion row {@link HomeSuggestions#SUGGESTION} and a Refine your search list
      * {@link RefineSearch#REFINE}, each counted apart.
      */
-    private static String family(Object item, boolean ads, boolean ai, boolean aiWords, boolean shopping, boolean videos,
-                                 List<String> muted, boolean suggestions, boolean refine) {
+    private static String family(Object item, boolean ads, boolean ai, boolean aiWords, boolean shopping,
+                                 boolean paidLinks, boolean videos, List<String> muted, boolean suggestions,
+                                 boolean refine) {
         return ads && Ads.isAd(item) ? FamilyNames.HIDE_ADS
                 : ai && AiPins.isLabeled(item) ? FamilyNames.HIDE_AI_PINS
                 : aiWords && AiPins.saysItIsAi(item) ? AiPins.SELF_DESCRIBED
                 : shopping && Shopping.isShopping(item) ? FamilyNames.HIDE_SHOPPING
+                : paidLinks && Shopping.hasPaidLink(item) ? Shopping.PAID_LINK
                 : videos && VideoPins.isVideo(item) ? FamilyNames.FILTER_FEED
                 : MutedWords.isMuted(item, muted) ? MutedWords.MUTED
                 : suggestions && HomeSuggestions.isSuggestion(item) ? HomeSuggestions.SUGGESTION
@@ -180,6 +185,7 @@ public final class FeedFilter {
     /** The family whose report counts a removal [family] names. */
     static String owner(String family) {
         return AiPins.SELF_DESCRIBED.equals(family) ? FamilyNames.HIDE_AI_PINS
+                : Shopping.PAID_LINK.equals(family) ? FamilyNames.HIDE_SHOPPING
                 : MutedWords.MUTED.equals(family) || SavedPins.SAVED.equals(family) || SeenPins.SEEN.equals(family)
                     || HomeSuggestions.SUGGESTION.equals(family) || RefineSearch.REFINE.equals(family)
                     ? FamilyNames.FILTER_FEED : family;
@@ -190,6 +196,7 @@ public final class FeedFilter {
         return family.equals(FamilyNames.HIDE_ADS) ? "promoted pin removed"
                 : family.equals(FamilyNames.HIDE_AI_PINS) ? "AI-labeled pin removed"
                 : family.equals(AiPins.SELF_DESCRIBED) ? "self-described AI pin removed"
+                : family.equals(Shopping.PAID_LINK) ? "Paid link pin removed"
                 : family.equals(FamilyNames.FILTER_FEED) ? "video pin removed"
                 : family.equals(MutedWords.MUTED) ? "muted word pin removed"
                 : family.equals(SavedPins.SAVED) ? "saved pin removed"

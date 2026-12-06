@@ -168,7 +168,11 @@ Privacy	Gizlilik
 Pin actions	Pin işlemleri
 Interface	Arayüz
 Hide shopping and product pins	Alışveriş ve ürün Pinlerini gizle
+# context: a Feed switch right under Hide shopping and product pins. "Paid link" is the tag Pinterest puts under pins whose links earn their creator money; use the tag Pinterest shows in your language.
+Hide Paid link pins	"Ücretli bağlantı" pinlerini gizle
 Hides product pins, shopping stories, other people's shop boards and Shop the look under pins. Your own boards and a pin's Visit button stay.	Ürün pinlerini, alışveriş hikayelerini, başkalarının mağaza panolarını ve pinlerin altındaki Shop the look bölümünü gizler. Kendi panoların ve bir pinin ziyaret bağlantısı kalır.
+# context: the summary under Hide Paid link pins. Use Pinterest's own word for the Paid link tag.
+Removes pins tagged Paid link, whose links pay their creator, from your home feed, search, related pins and other people's boards. Your own pins stay.	"Ücretli bağlantı" etiketli, bağlantıları içerik üreticisine para kazandıran pinleri ana akışından, aramadan, ilgili pinlerden ve başkalarının panolarından kaldırır. Kendi pinlerin kalır.
 # context: a Feed switch under Hide shopping and product pins, from the Filter feed patch. It removes pins that play a video (video pins and idea pins with video) from the lists Pinterest shows. Photos and animated GIFs stay. The title is also the name of that part of the patch in the build report.
 Hide video pins	Video pinlerini gizle
 Removes pins that play a video from your home feed, search, related pins and other people's boards. Photos and GIFs stay.	Video oynatan pinleri ana akışından, aramadan, ilgili pinlerden ve başkalarının panolarından kaldırır. Fotoğraflar ve GIF'ler kalır.

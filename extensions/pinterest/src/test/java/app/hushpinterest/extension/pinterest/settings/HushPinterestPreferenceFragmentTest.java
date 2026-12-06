@@ -437,6 +437,35 @@ public class HushPinterestPreferenceFragmentTest {
     }
 
     /**
+     * Hide Paid link pins (#6) rides Hide shopping's list hook, so its row shows only when that hook
+     * went in, right under Hide shopping. Both start off.
+     */
+    @Test
+    public void paidLinksShowsOnlyWhereTheShoppingListHookWentIn() {
+        PatchFamily.inBuildForTests = EnumSet.allOf(PatchFamily.class);
+        Set<PatchFamily.Capability> withoutIt = EnumSet.allOf(PatchFamily.Capability.class);
+        withoutIt.remove(PatchFamily.Capability.FEED_SHOPPING);
+        PatchFamily.capabilitiesForTests = withoutIt;
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            HushPinterestPreferenceFragment page = pageOf(controller);
+            assertNull(page.findPreference(Settings.HIDE_PAID_LINKS.key));
+            assertNotNull(page.findPreference(Settings.HIDE_SHOPPING.key));
+        }
+        PatchFamily.capabilitiesForTests = EnumSet.allOf(PatchFamily.Capability.class);
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            HushPinterestPreferenceFragment page = pageOf(controller);
+            SwitchPreference row = (SwitchPreference) page.findPreference(Settings.HIDE_PAID_LINKS.key);
+            assertNotNull(row);
+            assertEquals("Hide Paid link pins", String.valueOf(row.getTitle()));
+            assertFalse("Hide Paid link pins starts off", row.isChecked());
+            assertFalse("Hide shopping starts off", ((SwitchPreference) page.findPreference(Settings.HIDE_SHOPPING.key)).isChecked());
+            List<Preference> rows = new ArrayList<>();
+            collect(page.getPreferenceScreen(), rows);
+            assertEquals(indexOfKey(rows, Settings.HIDE_SHOPPING.key) + 1, indexOfKey(rows, Settings.HIDE_PAID_LINKS.key));
+        }
+    }
+
+    /**
      * Hide suggested replies has its own hook, so its row shows only when that hook went in, right
      * under Hide comments. Both start off.
      */

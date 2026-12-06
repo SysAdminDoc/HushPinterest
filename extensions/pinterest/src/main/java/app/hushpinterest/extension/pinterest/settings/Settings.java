@@ -61,6 +61,12 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting HIDE_SHOPPING =
             new BooleanSetting("hushpinterest_hide_shopping", FALSE);
     /**
+     * Pins Pinterest tags Paid link, whose links earn their creator a commission, leave the same lists
+     * on Hide shopping's hook but their own switch (#6). Off to start.
+     */
+    public static final BooleanSetting HIDE_PAID_LINKS =
+            new BooleanSetting("hushpinterest_hide_paid_links", FALSE);
+    /**
      * Video pins leave the same lists, on Filter feed's switch: a pin Pinterest marks as video, gives
      * a video list or calls an idea pin with running time. GIFs and photos stay. Off to start.
      */

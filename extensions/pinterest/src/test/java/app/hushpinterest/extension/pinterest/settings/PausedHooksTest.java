@@ -154,6 +154,7 @@ public class PausedHooksTest {
         @Json("is_promoted") Boolean promoted;
         @Json("ai_disclosures") List<Integer> aiDisclosures;
         @Json("is_shoppable") Boolean shoppable;
+        @Json("affiliate_link") String affiliateLink;
         @Json("grid_title") String gridTitle;
         @Json("is_video") Boolean video;
         @Json("created_at") Date createdAt;
@@ -432,6 +433,12 @@ public class PausedHooksTest {
             return filtersOut(product);
         }, () -> UiHooks.closeupShoppingVisibility(View.INVISIBLE) != View.INVISIBLE,
                 () -> UiHooks.closeupShoppingMeasureSpec(MEASURE_SPEC) != MEASURE_SPEC));
+        // A pin tagged Paid link leaves the page.
+        probes.put(Settings.HIDE_PAID_LINKS, Collections.singletonList(() -> {
+            ProbePin paid = new ProbePin();
+            paid.affiliateLink = "https://shop.example/desk";
+            return filtersOut(paid);
+        }));
         // A pin Pinterest marks as a video leaves the page.
         probes.put(Settings.HIDE_VIDEO_PINS, Collections.singletonList(() -> {
             ProbePin video = new ProbePin();

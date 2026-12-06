@@ -168,7 +168,11 @@ Privacy	Datenschutz
 Pin actions	Pin-Aktionen
 Interface	Oberfläche
 Hide shopping and product pins	Shopping und Produkt-Pins ausblenden
+# context: a Feed switch right under Hide shopping and product pins. "Paid link" is the tag Pinterest puts under pins whose links earn their creator money; use the tag Pinterest shows in your language.
+Hide Paid link pins	Pins mit „Bezahlter Link“ ausblenden
 Hides product pins, shopping stories, other people's shop boards and Shop the look under pins. Your own boards and a pin's Visit button stay.	Blendet Produkt-Pins, Shopping-Stories, Shop-Pinnwände anderer und Shop the look unter Pins aus. Deine eigenen Pinnwände und der Besuchslink eines Pins bleiben.
+# context: the summary under Hide Paid link pins. Use Pinterest's own word for the Paid link tag.
+Removes pins tagged Paid link, whose links pay their creator, from your home feed, search, related pins and other people's boards. Your own pins stay.	Entfernt Pins mit der Kennzeichnung „Bezahlter Link“, deren Links ihren Erstellern Geld einbringen, aus deinem Home-Feed, der Suche, ähnlichen Pins und den Pinnwänden anderer. Deine eigenen Pins bleiben.
 # context: a Feed switch under Hide shopping and product pins, from the Filter feed patch. It removes pins that play a video (video pins and idea pins with video) from the lists Pinterest shows. Photos and animated GIFs stay. The title is also the name of that part of the patch in the build report.
 Hide video pins	Video-Pins ausblenden
 Removes pins that play a video from your home feed, search, related pins and other people's boards. Photos and GIFs stay.	Entfernt Pins, die ein Video abspielen, aus deinem Startfeed, der Suche, den ähnlichen Pins und den Pinnwänden anderer. Fotos und GIFs bleiben.

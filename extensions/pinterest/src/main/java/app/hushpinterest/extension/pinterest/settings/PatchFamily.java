@@ -49,7 +49,7 @@ public enum PatchFamily {
             Settings.HIDE_ADS),
     HIDE_AI_PINS(FamilyNames.HIDE_AI_PINS, "hideAiPins", null,
             Settings.HIDE_AI_PINS, Settings.HIDE_AI_SELF_DESCRIBED),
-    HIDE_SHOPPING(FamilyNames.HIDE_SHOPPING, "hideShopping", null, Settings.HIDE_SHOPPING),
+    HIDE_SHOPPING(FamilyNames.HIDE_SHOPPING, "hideShopping", null, Settings.HIDE_SHOPPING, Settings.HIDE_PAID_LINKS),
     FILTER_FEED(FamilyNames.FILTER_FEED, "filterFeed", null, Settings.HIDE_VIDEO_PINS, Settings.HIDE_SAVED_PINS,
             Settings.HIDE_SAVED_PINS_ELSEWHERE, Settings.HIDE_SEEN_PINS, Settings.HIDE_SEEN_PINS_SEARCH,
             Settings.HIDE_HOME_SUGGESTIONS, Settings.HIDE_REFINE_SEARCH),

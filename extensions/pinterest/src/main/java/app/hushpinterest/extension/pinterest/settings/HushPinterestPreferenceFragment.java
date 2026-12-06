@@ -314,6 +314,12 @@ public final class HushPinterestPreferenceFragment extends AbstractPreferenceFra
                     L10n.t("Hide shopping and product pins"), L10n.t("Hides product pins, shopping stories, other "
                         + "people's shop boards and Shop the look under pins. Your own boards and a pin's Visit "
                         + "button stay."), SettingsIcons.BLOCK);
+            // Its own switch on Hide shopping's list hook, so a build where that hook didn't go in has no row for it (#6).
+            if (build.contains(PatchFamily.HIDE_SHOPPING) && PatchFamily.Capability.FEED_SHOPPING.installed()) {
+                feed.addPreference(mark(toggle(context, Settings.HIDE_PAID_LINKS, L10n.t("Hide Paid link pins"),
+                        L10n.t("Removes pins tagged Paid link, whose links pay their creator, from your home feed, "
+                            + "search, related pins and other people's boards. Your own pins stay.")), SettingsIcons.BLOCK));
+            }
             patchToggle(feed, context, build, PatchFamily.FILTER_FEED, Settings.HIDE_VIDEO_PINS,
                     L10n.t("Hide video pins"), L10n.t("Removes pins that play a video from your home feed, search, "
                         + "related pins and other people's boards. Photos and GIFs stay."), SettingsIcons.BLOCK);
