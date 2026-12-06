@@ -133,6 +133,8 @@ public final class AmoledBlack {
     static int searchText = -1;
     static int searchContainer = -1;
     static int gestureStrip = -1;
+    static int launchLogo = -1;
+    static int launchIcon = -1;
 
     /**
      * Pinterest fills the row again, styles its tabs and builds new ones whenever the screen above
@@ -175,6 +177,15 @@ public final class AmoledBlack {
      * that never shows one, like signing in, is left to the bands' own keepers after this.
      */
     static final long START_HOLD_MS = 5000;
+    /**
+     * How long Pinterest's launch logo holds a window's bands at Pinterest's color once it shows, and
+     * how long after a window's first band paint a logo can still turn up. Pinterest animates the logo
+     * away in about half a second; these keep one it never hides from holding the bands for good.
+     */
+    static final long LAUNCH_HOLD_MS = 3000;
+    static final long LAUNCH_WATCH_MS = 10000;
+    /** Each window's launch logo, looked for until it has come and gone or the watch runs out. */
+    private static final Map<View, Launch> launches = new WeakHashMap<>();
     private static boolean startWatched;
     /** Main screens whose bands are watched until their bar draws, so each gets one listener. */
     private static final Map<View, Boolean> starting = new WeakHashMap<>();
@@ -1100,9 +1111,11 @@ public final class AmoledBlack {
             return;
         }
         String was = colorOf(band);
-        paint(band, true);
+        // Under the launch logo the band keeps Pinterest's color, and its keeper paints it once the logo leaves.
+        boolean waits = launchScreenUp(band);
+        paint(band, !waits);
         if (kept.put(band, Boolean.TRUE) != null) return;
-        Logger.printDebug(() -> what + " " + was + " painted black");
+        Logger.printDebug(() -> what + " " + was + (waits ? " waits for the launch logo to leave" : " painted black"));
         band.getViewTreeObserver().addOnPreDrawListener(new Keeper(band, what));
     }
 
@@ -1120,7 +1133,12 @@ public final class AmoledBlack {
         @Override public boolean onPreDraw() {
             try {
                 View view = band.get();
-                if (view == null || showsBlack(view) || !stripWanted(view.getRootView(), null)) return true;
+                if (view == null) return true;
+                if (launchScreenUp(view)) {
+                    paint(view, false);
+                    return true;
+                }
+                if (showsBlack(view) || !stripWanted(view.getRootView(), null)) return true;
                 if (!noted) {
                     noted = true;
                     String was = colorOf(view);
@@ -1132,6 +1150,69 @@ public final class AmoledBlack {
             }
             return true;
         }
+    }
+
+    /**
+     * Whether Pinterest's launch logo still covers this band's window. On a cold start Android hands
+     * its launch screen to the main screen, then Pinterest animates its logo away in a frame of the
+     * page's color. The strip and the window's band draw over that frame, so a black band showed as
+     * a black line across the bottom of the launch screen (#48, 14.45.0 and 14.46.0).
+     */
+    static boolean launchScreenUp(View band) {
+        View root = band.getRootView();
+        Launch launch = launches.get(root);
+        if (launch == null) {
+            launch = new Launch(root);
+            launches.put(root, launch);
+        }
+        return launch.up(root);
+    }
+
+    /** One window's launch logo: up while it shows, then over for good once it leaves or the hold runs out. */
+    private static final class Launch {
+        private final WeakReference<View> logo;
+        private final long watchUntil = SystemClock.uptimeMillis() + LAUNCH_WATCH_MS;
+        private long holdUntil;
+        private boolean over;
+
+        Launch(View root) {
+            if (launchLogo < 0) launchLogo = id(root, "splash_screen_animation_container");
+            logo = new WeakReference<>(launchLogo == 0 ? null : root.findViewById(launchLogo));
+        }
+
+        boolean up(View root) {
+            if (over) return false;
+            long now = SystemClock.uptimeMillis();
+            if (!shows(root)) {
+                // A window that showed its logo, or never did in time, is past its launch.
+                if (holdUntil != 0 || now > watchUntil) over = true;
+                return false;
+            }
+            if (holdUntil == 0) holdUntil = now + LAUNCH_HOLD_MS;
+            if (now > holdUntil) over = true;
+            return !over;
+        }
+
+        private boolean shows(View root) {
+            View own = logo.get();
+            if (own != null && own.isAttachedToWindow() && visible(own)) return true;
+            if (!(root instanceof ViewGroup)) return false;
+            ViewGroup decor = (ViewGroup) root;
+            for (int i = 0; i < decor.getChildCount(); i++) {
+                View child = decor.getChildAt(i);
+                if (child != null && child.getVisibility() == View.VISIBLE && launchScreen(child)) return true;
+            }
+            return false;
+        }
+    }
+
+    /** Android's launch screen in the window: its own view on Android 12 and up, androidx's on older versions. */
+    private static boolean launchScreen(View view) {
+        if ("SplashScreenView".equals(view.getClass().getSimpleName())) return true;
+        if (!(view instanceof ViewGroup) || ((ViewGroup) view).getChildCount() != 1) return false;
+        if (launchIcon < 0) launchIcon = id(view, "splashscreen_icon_view");
+        View only = ((ViewGroup) view).getChildAt(0);
+        return launchIcon != 0 && only != null && only.getId() == launchIcon;
     }
 
     /** Whether the strip shows black now, or carries a background this class never paints. */

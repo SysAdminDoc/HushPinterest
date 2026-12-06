@@ -95,6 +95,7 @@ public class AmoledBlackTest {
         AmoledBlack.searchText = -1;
         AmoledBlack.searchContainer = -1;
         AmoledBlack.gestureStrip = -1;
+        AmoledBlack.launchLogo = -1;
         AmoledBlack.headerImage = -1;
         AmoledBlack.headerBlur = -1;
     }
@@ -770,6 +771,97 @@ public class AmoledBlackTest {
         AmoledBlack.mainScreenStarting(paused);
         nextFrame(paused);
         assertEquals("paused", STARTING_BAND, color(root(paused).findViewById(android.R.id.navigationBarBackground)));
+    }
+
+    /** splash_screen_animation_container's id in 14.46.0, the frame Pinterest animates its launch logo away in. */
+    private static final int LAUNCH_LOGO = 0x7f0a14cd;
+
+    /** A main screen just started, with Pinterest's launch logo frame in its layout, hidden for now. */
+    private static FrameLayout launchLogo(MainActivity main) {
+        FrameLayout logo = new FrameLayout(main);
+        logo.setId(LAUNCH_LOGO);
+        logo.setBackgroundColor(PAGE);
+        logo.setVisibility(View.GONE);
+        ((FrameLayout) root(main).findViewById(STRIP).getParent()).addView(logo, 0);
+        return logo;
+    }
+
+    /**
+     * #48, item 5: on a cold start Pinterest animates its logo away in a frame of the page's gray,
+     * and the bands painted black from the main screen's first frame showed as a black line across
+     * the bottom of that launch screen. They keep Pinterest's color while the logo shows, the bar's
+     * first draws included, and turn black as it leaves.
+     */
+    @Test @Config(qualifiers = "night")
+    public void theBandsWaitForTheLaunchLogoToLeave() {
+        Settings.BLACK_GESTURE_STRIP.save(true);
+        AmoledBlack.gestureStrip = STRIP;
+        AmoledBlack.launchLogo = LAUNCH_LOGO;
+        MainActivity main = starting(MainActivity.class);
+        View strip = root(main).findViewById(STRIP), band = root(main).findViewById(android.R.id.navigationBarBackground);
+        FrameLayout logo = launchLogo(main);
+        AmoledBlack.mainScreenStarting(main);
+        nextFrame(main);
+        assertEquals("under Android's launch window, before the logo shows", Color.BLACK, color(band));
+        logo.setVisibility(View.VISIBLE);
+        nextFrame(main);
+        assertEquals("under the launch logo", STARTING_BAND, color(band));
+        assertEquals("under the launch logo", PAGE, color(strip));
+        LinearLayout bar = bar(true);
+        ((FrameLayout) strip.getParent()).addView(bar);
+        AmoledBlack.bottomBar(bar);
+        nextFrame(main);
+        assertEquals("the bar drew under the launch logo", PAGE, color(strip));
+        assertEquals("the bar drew under the launch logo", STARTING_BAND, color(band));
+        logo.setVisibility(View.GONE);
+        nextFrame(main);
+        assertEquals(Color.BLACK, color(band));
+        assertEquals(Color.BLACK, color(strip));
+        logo.setVisibility(View.VISIBLE);
+        nextFrame(main);
+        assertEquals("the launch is over, so the frame showing again holds nothing", Color.BLACK, color(strip));
+    }
+
+    /** A launch logo Pinterest never hides holds the bands only so long. */
+    @Test @Config(qualifiers = "night")
+    public void aLaunchLogoLeftShowingHoldsTheBandsOnlySoLong() {
+        Settings.BLACK_GESTURE_STRIP.save(true);
+        AmoledBlack.gestureStrip = STRIP;
+        AmoledBlack.launchLogo = LAUNCH_LOGO;
+        MainActivity main = starting(MainActivity.class);
+        View band = root(main).findViewById(android.R.id.navigationBarBackground);
+        launchLogo(main).setVisibility(View.VISIBLE);
+        AmoledBlack.mainScreenStarting(main);
+        nextFrame(main);
+        assertEquals(STARTING_BAND, color(band));
+        ShadowSystemClock.advanceBy(AmoledBlack.LAUNCH_HOLD_MS + 1, TimeUnit.MILLISECONDS);
+        nextFrame(main);
+        assertEquals(Color.BLACK, color(band));
+    }
+
+    /** Android's launch screen, which Android 12 and up hands to the main screen's window as Pinterest starts. */
+    public static final class SplashScreenView extends FrameLayout {
+        public SplashScreenView(Context context) {
+            super(context);
+        }
+    }
+
+    @Test @Config(qualifiers = "night")
+    public void theBandsWaitForAndroidsLaunchScreenHandedToTheWindow() {
+        Settings.BLACK_GESTURE_STRIP.save(true);
+        AmoledBlack.gestureStrip = STRIP;
+        MainActivity main = starting(MainActivity.class);
+        View strip = root(main).findViewById(STRIP), band = root(main).findViewById(android.R.id.navigationBarBackground);
+        SplashScreenView launch = new SplashScreenView(main);
+        ((FrameLayout) root(main)).addView(launch);
+        AmoledBlack.mainScreenStarting(main);
+        nextFrame(main);
+        assertEquals(STARTING_BAND, color(band));
+        assertEquals(PAGE, color(strip));
+        ((FrameLayout) root(main)).removeView(launch);
+        nextFrame(main);
+        assertEquals(Color.BLACK, color(band));
+        assertEquals(Color.BLACK, color(strip));
     }
 
     @Test public void aMainScreenInLightModeKeepsItsBands() {
