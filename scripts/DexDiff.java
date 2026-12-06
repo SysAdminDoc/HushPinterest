@@ -289,7 +289,7 @@ public class DexDiff {
             Map.entry("homeTabs", 1),
             Map.entry("searchLanding", 2), Map.entry("searchSuggestions", 1), Map.entry("experimentGroup", 1), Map.entry("pinPageArrows", 2),
             Map.entry("searchKeyboard", 1),
-            Map.entry("navBadge", 1),
+            Map.entry("navBadge", 1), Map.entry("tips", 2),
             Map.entry("pinMenuRows", 2),
             Map.entry("boardTabHeader", 1),
             Map.entry("boardTabCovers", 1),
@@ -7729,6 +7729,99 @@ public class DexDiff {
         }
 
         /**
+         * Hide tips and tooltips (#48). The code that shows an experience is the one host method that
+         * calls inflateEducationContainer() and takes a String, the model and the spot first; it
+         * compares two int fields of the model with two enums, one of which names TOOLTIP, GUIDE and
+         * NUX. The store's lookup and take are the only methods from the spot to the model whose one
+         * HashMap call is get, or remove. Each of those hands what it returns to the first hook and
+         * casts the answer back, right in front of its only return; the code that shows one asks the
+         * second hook first, about the model, and returns null on a yes. The two name stubs read the
+         * model's fields through the enums' findByValue.
+         */
+        void tips(Contract c) {
+            String kept = c.strings.get(0), decline = c.strings.get(1);
+            List<Method> routers = new ArrayList<>();
+            for (Method m : clean.methods.values()) if (!m.getDefiningClass().startsWith(OWN) && m.getImplementation() != null
+                    && !AccessFlags.STATIC.isSet(m.getAccessFlags()) && m.getReturnType().startsWith("L")
+                    && m.getParameterTypes().size() >= 3 && m.getParameterTypes().get(0).toString().equals("Ljava/lang/String;")
+                    && instructions(m).stream().anyMatch(i -> reference(i) instanceof MethodReference r
+                    && r.getName().equals("inflateEducationContainer") && descriptor(r).equals("()V"))) routers.add(m);
+            if (routers.size() != 1) { capability(c.callee, false); return; }
+            Method router = routers.get(0);
+            String model = router.getParameterTypes().get(1).toString(), placement = router.getParameterTypes().get(2).toString();
+            Set<List<String>> reads = new HashSet<>();
+            List<Instruction> was = instructions(router);
+            for (int k = 0; k + 1 < was.size(); k++) if (was.get(k).getOpcode() == Opcode.IGET && reference(was.get(k)) instanceof FieldReference f
+                    && f.getDefiningClass().equals(model) && f.getType().equals("I") && was.get(k + 1).getOpcode() == Opcode.SGET_OBJECT
+                    && reference(was.get(k + 1)) instanceof FieldReference e && e.getType().equals(e.getDefiningClass()))
+                reads.add(List.of(f.toString(), e.getType()));
+            List<List<String>> shown = new ArrayList<>(), named = new ArrayList<>();
+            for (List<String> read : reads) {
+                ClassDef type = clean.classes.get(read.get(1));
+                Set<String> names = new HashSet<>();
+                if (type != null) for (Field f : type.getFields()) names.add(f.getName());
+                (names.containsAll(List.of("TOOLTIP", "GUIDE", "NUX")) ? shown : named).add(read);
+            }
+            List<Method> getters = new ArrayList<>(), removers = new ArrayList<>();
+            for (Method m : clean.methods.values()) {
+                if (m.getDefiningClass().startsWith(OWN) || m.getImplementation() == null || AccessFlags.STATIC.isSet(m.getAccessFlags())
+                        || !m.getReturnType().equals(model) || m.getParameterTypes().size() != 1
+                        || !m.getParameterTypes().get(0).toString().equals(placement)) continue;
+                List<String> maps = instructions(m).stream().filter(i -> reference(i) instanceof MethodReference r
+                        && r.getDefiningClass().equals("Ljava/util/HashMap;")).map(i -> ((MethodReference) reference(i)).getName()).toList();
+                if (maps.equals(List.of("get"))) getters.add(m);
+                if (maps.equals(List.of("remove"))) removers.add(m);
+            }
+            if (reads.size() != 2 || shown.size() != 1 || named.size() != 1 || getters.size() != 1 || removers.size() != 1) {
+                capability(c.callee, false); return;
+            }
+            boolean ok = true;
+            for (Method store : List.of(getters.get(0), removers.get(0))) {
+                Method m = actual(store);
+                List<Integer> sites = calls(m, kept, 1);
+                if (m == null || sites.size() != 1) { ok = false; continue; }
+                List<Instruction> body = instructions(m);
+                int at = sites.get(0), answer = arguments(body.get(at)).size() == 1 ? arguments(body.get(at)).get(0) : -1;
+                boolean handed = at + 3 < body.size() && answer >= 0
+                        && body.get(at + 1).getOpcode() == Opcode.MOVE_RESULT_OBJECT && firstRegister(body.get(at + 1)) == answer
+                        && body.get(at + 2).getOpcode() == Opcode.CHECK_CAST && firstRegister(body.get(at + 2)) == answer
+                        && String.valueOf(reference(body.get(at + 2))).equals(model)
+                        && body.get(at + 3).getOpcode() == Opcode.RETURN_OBJECT && firstRegister(body.get(at + 3)) == answer
+                        && body.stream().filter(i -> i.getOpcode() == Opcode.RETURN_OBJECT).count() == 1
+                        && m.getImplementation().getTryBlocks().isEmpty()
+                        && onlyFrom(m, at + 1, at) && onlyFrom(m, at + 2, at + 1) && onlyFrom(m, at + 3, at + 2);
+                if (!handed) { fail(kept + " doesn't take what " + m + " returns, right in front of its only return"); ok = false; }
+                else remove(m, at, at + 3);
+            }
+            Method m = actual(router);
+            List<Integer> sites = calls(m, decline, 1);
+            if (m != null && sites.size() == 1) {
+                List<Instruction> body = instructions(m);
+                Layout layout = new Layout(m.getImplementation());
+                int answer = body.size() > 4 ? firstRegister(body.get(1)) : -1;
+                boolean asked = sites.get(0) == 0 && body.size() > 5 && arguments(body.get(0)).equals(List.of(parameter(m, 1)))
+                        && body.get(1).getOpcode() == Opcode.MOVE_RESULT && body.get(2).getOpcode() == Opcode.IF_EQZ
+                        && firstRegister(body.get(2)) == answer
+                        && layout.addresses.get(2) + ((OffsetInstruction) body.get(2)).getCodeOffset() == layout.addresses.get(5)
+                        && body.get(3).getOpcode() == Opcode.CONST_4 && ((NarrowLiteralInstruction) body.get(3)).getNarrowLiteral() == 0
+                        && body.get(4).getOpcode() == Opcode.RETURN_OBJECT && firstRegister(body.get(4)) == firstRegister(body.get(3));
+                if (!asked) { fail(decline + " doesn't turn the model down first thing in " + m); ok = false; }
+                else remove(m, 0, 5);
+            } else ok = false;
+            String names = BASE + "ui/EducationTips;->";
+            for (List<String> read : List.of(named.get(0), shown.get(0))) {
+                String enumType = read.get(1);
+                Method stub = stub(names + (read == named.get(0) ? "experienceName" : "displayName") + "(Ljava/lang/Object;)Ljava/lang/String;",
+                        List.of(Opcode.INSTANCE_OF, Opcode.IF_EQZ, Opcode.CHECK_CAST, Opcode.IGET, Opcode.INVOKE_STATIC, Opcode.MOVE_RESULT_OBJECT,
+                                Opcode.IF_EQZ, Opcode.INVOKE_VIRTUAL, Opcode.MOVE_RESULT_OBJECT, Opcode.RETURN_OBJECT, Opcode.CONST_4, Opcode.RETURN_OBJECT),
+                        Arrays.asList(model, null, model, read.get(0), enumType + "->findByValue(I)" + enumType, null, null,
+                                "Ljava/lang/Enum;->name()Ljava/lang/String;", null, null, null, null));
+                if (stub == null) ok = false;
+            }
+            capability(c.callee, ok);
+        }
+
+        /**
          * Hide related pins (#41): every pin page presenter's addDataSources asks the hook right in
          * front of each call that adds a related pins list (the grid, its filtered form, or the
          * refinement delegate's list), and a yes jumps right past that one call. The answer's local
@@ -10446,6 +10539,7 @@ public class DexDiff {
                     case "pinPageArrows": pinPageArrows(c); break;
                     case "searchKeyboard": searchKeyboard(c); break;
                     case "navBadge": navBadge(c); break;
+                    case "tips": tips(c); break;
                     case "pinMenuRows": pinMenuRows(c); break;
                     case "boardTabHeader": boardTabHeader(c); break;
                     case "boardTabCovers": boardTabCovers(c); break;

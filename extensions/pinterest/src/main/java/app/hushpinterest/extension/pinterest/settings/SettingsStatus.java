@@ -149,6 +149,7 @@ public final class SettingsStatus {
     public static boolean hidePopupBanners() { return false; }
     public static boolean popupBanners() { return false; }
     public static boolean offlineBanner() { return false; }
+    public static boolean tips() { return false; }
     public static boolean hideRelatedPins() { return false; }
     public static boolean relatedPins() { return false; }
     public static boolean hideCreatorName() { return false; }

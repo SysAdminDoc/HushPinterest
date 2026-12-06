@@ -1031,3 +1031,6 @@ The Notifications dot turns %1$s.	O ponto em Notificações fica %1$s.
 Your muted words and colors will change.	Suas palavras silenciadas e suas cores serão alteradas.
 Your colors will change.	Suas cores serão alteradas.
 Your Notifications dot color will change.	A cor do seu ponto em Notificações será alterada.
+# context: a switch on the Interface page under Hide offline banner, from the Hide pop-up banners patch. It turns down Pinterest's how-to tips (tooltips and coach marks, like the hint on the Save button) and the first-run tours Pinterest shows again to people who've used the app for a long time. The title also names this part of the patch in a build report and the settings import preview.
+Hide tips and tooltips	Ocultar dicas e balões de ajuda
+Turns down Pinterest's how-to tips, like the hint on the Save button, and the first-time tours it shows again. A tip that's already open stays.	Recusa as dicas de uso do Pinterest, como a do botão Salvar, e os tours de boas-vindas que ele mostra de novo. Uma dica que já está aberta continua.

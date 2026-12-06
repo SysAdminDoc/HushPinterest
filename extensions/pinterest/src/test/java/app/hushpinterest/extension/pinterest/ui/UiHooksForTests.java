@@ -291,6 +291,20 @@ public final class UiHooksForTests {
         return PinPageArrows.on();
     }
 
+    /** True when the hint on the Save button, as the code that shows a tip asks about it, is turned down (#48). */
+    public static boolean declinesTip() {
+        EducationTips.Names before = EducationTips.namesForTests;
+        EducationTips.namesForTests = new EducationTips.Names() {
+            @Override public String experience(Object model) { return "ANDROID_SABR_SAVE_FOR_LATER_TOOLTIP"; }
+            @Override public String display(Object model) { return "TOOLTIP"; }
+        };
+        try {
+            return EducationTips.decline(new Object());
+        } finally {
+            EducationTips.namesForTests = before;
+        }
+    }
+
     /** True when a video view's ask to hold the screen on went through as off. */
     public static boolean letsScreenSleep() {
         View video = new View(RuntimeEnvironment.getApplication());

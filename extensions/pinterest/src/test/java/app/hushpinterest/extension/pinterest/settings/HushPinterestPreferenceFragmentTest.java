@@ -700,11 +700,11 @@ public class HushPinterestPreferenceFragmentTest {
     }
 
     /**
-     * Hide Notifications dot and its color row follow the second Search tap's row (#48). The switch
-     * starts off, and both rows show only where the hook went in.
+     * Hide Notifications dot and its color row follow the second Search tap's row, and Hide tips and
+     * tooltips follows Hide offline banner (#48). Each starts off and shows only where its hook went in.
      */
     @Test
-    public void theNotificationsDotRowsShowOnlyWhereTheirHookWentIn() {
+    public void theNotificationsDotAndTipsRowsShowOnlyWhereTheirHooksWentIn() {
         PatchFamily.inBuildForTests = EnumSet.allOf(PatchFamily.class);
         PatchFamily.capabilitiesForTests = EnumSet.allOf(PatchFamily.Capability.class);
         try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
@@ -718,15 +718,22 @@ public class HushPinterestPreferenceFragmentTest {
             assertEquals(keyboard + 1, indexOfKey(rows, Settings.HIDE_NAV_BADGE.key));
             assertEquals(keyboard + 2, indexOfKey(rows, "action_nav_badge_color"));
             assertEquals("Notifications dot color", String.valueOf(page.findPreference("action_nav_badge_color").getTitle()));
+            SwitchPreference tips = (SwitchPreference) page.findPreference(Settings.HIDE_TIPS.key);
+            assertEquals("Hide tips and tooltips", String.valueOf(tips.getTitle()));
+            assertFalse("Hide tips and tooltips starts off", tips.isChecked());
+            assertEquals(indexOfKey(rows, Settings.HIDE_OFFLINE_BANNER.key) + 1, indexOfKey(rows, Settings.HIDE_TIPS.key));
         }
         Set<PatchFamily.Capability> without = EnumSet.allOf(PatchFamily.Capability.class);
         without.remove(PatchFamily.Capability.NAV_BADGE);
+        without.remove(PatchFamily.Capability.TIPS);
         PatchFamily.capabilitiesForTests = without;
         try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
             HushPinterestPreferenceFragment page = pageOf(controller);
             assertNull(page.findPreference(Settings.HIDE_NAV_BADGE.key));
             assertNull(page.findPreference("action_nav_badge_color"));
+            assertNull(page.findPreference(Settings.HIDE_TIPS.key));
             assertNotNull(page.findPreference(Settings.SEARCH_TAB_KEYBOARD.key));
+            assertNotNull(page.findPreference(Settings.HIDE_OFFLINE_BANNER.key));
         }
     }
 

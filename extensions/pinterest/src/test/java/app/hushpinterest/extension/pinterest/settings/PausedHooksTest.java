@@ -671,6 +671,8 @@ public class PausedHooksTest {
         probes.put(Settings.HIDE_POPUP_BANNERS, Collections.singletonList(PausedHooksTest::closesPopupBanner));
         // The bar that says you're offline is skipped before it's built (#48).
         probes.put(Settings.HIDE_OFFLINE_BANNER, Collections.singletonList(() -> UiHooks.hideOfflineBanner(0)));
+        // A how-to tip is turned down before it's built (#48).
+        probes.put(Settings.HIDE_TIPS, Collections.singletonList(UiHooksForTests::declinesTip));
         probes.put(Settings.HIDE_RELATED_PINS, Collections.singletonList(UiHooks::hideRelatedPins));
         probes.put(Settings.HIDE_CREATOR_NAME, Collections.singletonList(PausedHooksTest::hidesCreatorName));
         probes.put(Settings.HIDE_PIN_AUTHOR, Collections.singletonList(UiHooksForTests::hidesPinAuthor));

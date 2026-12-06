@@ -309,6 +309,12 @@ public class Settings extends BaseSettings {
      */
     public static final BooleanSetting HIDE_OFFLINE_BANNER =
             new BooleanSetting("hushpinterest_hide_offline_banner", FALSE);
+    /**
+     * Pinterest's how-to tips and the first-run tours it shows again are turned down before they
+     * show (#48). Hide pop-up banners' patch, its own switch. Off to start.
+     */
+    public static final BooleanSetting HIDE_TIPS =
+            new BooleanSetting("hushpinterest_hide_tips", FALSE);
     public static final BooleanSetting HIDE_RELATED_PINS =
             new BooleanSetting("hushpinterest_hide_related_pins", FALSE);
     public static final BooleanSetting HIDE_CREATOR_NAME =
