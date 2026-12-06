@@ -294,7 +294,8 @@ public class DexDiff {
             Map.entry("longPress", 4), Map.entry("surveyPrompts", 2), Map.entry("popupBanners", 1), Map.entry("relatedPins", 3), Map.entry("creatorName", 1), Map.entry("saveSound", 1), Map.entry("pinInvites", 2), Map.entry("browserId", 2), Map.entry("likeHistory", 2), Map.entry("commentHistory", 2), Map.entry("signInFailure", 3), Map.entry("saveAndDownload", 3), Map.entry("homePage", 2), Map.entry("seenPins", 3),
             Map.entry("firebaseCertificate", 1), Map.entry("closeupButtons", 3), Map.entry("closeupSearchLabel", 1),
             Map.entry("closeupRemix", 2), Map.entry("closeupShuffles", 1), Map.entry("closeupRemixedFrom", 1), Map.entry("closeupActionBar", 2), Map.entry("closeupVisitSite", 2), Map.entry("closeupSaveButton", 1), Map.entry("postedDate", 1),
-            Map.entry("saveSheet", 1), Map.entry("suggestedBoard", 1), Map.entry("creatorHub", 3), Map.entry("boardListHeight", 1), Map.entry("boardOrder", 2),
+            Map.entry("saveSheet", 1), Map.entry("suggestedBoard", 3), Map.entry("creatorHub", 3), Map.entry("boardListHeight", 2), Map.entry("boardOrder", 2),
+            Map.entry("aiLabel", 1), Map.entry("gridTitles", 1), Map.entry("gridMenuButton", 1), Map.entry("boardSaveSound", 2), Map.entry("boardSavePause", 1),
             Map.entry("pinVideoAutoplay", 1), Map.entry("pinVideoSound", 1), Map.entry("pinchZoom", 1),
             Map.entry("blackSheets", 3), Map.entry("blackBoards", 7),
             Map.entry("longPressChoices", 1), Map.entry("longPressView", 2), Map.entry("longPressStays", 2), Map.entry("savedElsewhere", 3), Map.entry("homeBack", 1), Map.entry("offlineBanner", 1), Map.entry("refreshPill", 1),
@@ -7552,7 +7553,75 @@ public class DexDiff {
                 if (!swapped) fail(hook + " doesn't take the suggested board's add, on the same list and cell, in " + m);
                 else edits.computeIfAbsent(m.toString(), k -> new FeatureEdits()).replacements.put(at, was);
             }
-            capability(c.callee, swapped);
+            boolean listed = suggestedBoardNames(c.strings.get(1), c.strings.get(2));
+            capability(c.callee, swapped && listed);
+        }
+
+        static final String PROFILE_ROW = "PROFILE_PINS", COLLAGE_ROW = "COLLAGE_DRAFTS";
+
+        /**
+         * The list Save to sheet's suggested names (#32): the list's row types (the one
+         * getItemViewType(I)I loading both row ids) gate the names' row on a count of the
+         * presenter's own, read and tested with if-lez. That count is written in one place, and the
+         * nearest call before it on the same presenter taking a List and answering nothing adds the
+         * names. The names hook goes in front of that add on its list, and the count hook in front of
+         * the write on the count, which answers it back.
+         */
+        boolean suggestedBoardNames(String namesHook, String countHook) {
+            List<Method> rowTypes = new ArrayList<>();
+            for (Method m : clean.holding(COLLAGE_ROW)) if (m.getName().equals("getItemViewType") && descriptor(m).equals("(I)I")
+                    && clean.texts.get(m.toString()).contains(PROFILE_ROW)) rowTypes.add(m);
+            Method rows = unique(rowTypes, "board list row types");
+            if (rows == null) return false;
+            List<Instruction> rowBody = instructions(rows);
+            Set<String> counts = new TreeSet<>();
+            for (int k = 0; k + 1 < rowBody.size(); k++) {
+                Instruction read = rowBody.get(k), test = rowBody.get(k + 1);
+                if (read.getOpcode() == Opcode.IGET && reference(read) instanceof FieldReference f && f.getDefiningClass().equals(rows.getDefiningClass())
+                        && f.getType().equals("I") && test.getOpcode() == Opcode.IF_LEZ && firstRegister(test) == firstRegister(read)) counts.add(f.toString());
+            }
+            if (counts.size() != 1) { fail("suggested board name count has " + counts.size() + " clean fields, expected 1"); return false; }
+            String count = counts.iterator().next();
+            List<Method> writers = new ArrayList<>();
+            int store = -1;
+            for (Method m : clean.methods.values()) {
+                if (m.getDefiningClass().startsWith(OWN)) continue;
+                List<Instruction> body = instructions(m);
+                for (int k = 0; k < body.size(); k++) if (body.get(k).getOpcode() == Opcode.IPUT && count.equals(String.valueOf(reference(body.get(k))))) {
+                    writers.add(m);
+                    store = k;
+                }
+            }
+            Method loader = unique(writers, "suggested board name count write");
+            if (loader == null) return false;
+            List<Instruction> was = instructions(loader);
+            TwoRegisterInstruction written = (TwoRegisterInstruction) was.get(store);
+            int append = -1;
+            for (int k = store - 1; k >= 0 && append < 0; k--) {
+                Instruction call = was.get(k);
+                if (Set.of(Opcode.INVOKE_VIRTUAL, Opcode.INVOKE_VIRTUAL_RANGE, Opcode.INVOKE_INTERFACE, Opcode.INVOKE_INTERFACE_RANGE).contains(call.getOpcode())
+                        && reference(call) instanceof MethodReference r && descriptor(r).equals("(Ljava/util/List;)V")
+                        && arguments(call).get(0) == written.getRegisterB()) append = k;
+            }
+            if (append < 0) { fail("no list of suggested board names goes into the list before its count in " + loader); return false; }
+            int list = arguments(was.get(append)).get(1), value = written.getRegisterA();
+            Method m = actual(loader);
+            List<Integer> names = calls(m, namesHook, 1), counted = calls(m, countHook, 1);
+            if (m == null || names.size() != 1 || counted.size() != 1) return false;
+            List<Instruction> body = instructions(m);
+            int at = names.get(0), sum = counted.get(0);
+            boolean ok = at == append && arguments(body.get(at)).equals(List.of(list)) && at + 1 < body.size()
+                    && String.valueOf(reference(body.get(at + 1))).equals(String.valueOf(reference(was.get(append))))
+                    && arguments(body.get(at + 1)).equals(arguments(was.get(append))) && onlyFrom(m, at + 1, at);
+            if (!ok) fail(namesHook + " doesn't take the suggested names right in front of their add in " + m);
+            boolean answered = sum == store + 1 && sum + 2 < body.size() && arguments(body.get(sum)).equals(List.of(value))
+                    && body.get(sum + 1).getOpcode() == Opcode.MOVE_RESULT && firstRegister(body.get(sum + 1)) == value
+                    && body.get(sum + 2).getOpcode() == Opcode.IPUT && count.equals(String.valueOf(reference(body.get(sum + 2))))
+                    && onlyFrom(m, sum + 1, sum) && onlyFrom(m, sum + 2, sum + 1);
+            if (!answered) fail(countHook + " doesn't answer the suggested names' count right in front of its write in " + m);
+            if (ok) remove(m, at, at + 1);
+            if (answered) remove(m, sum, sum + 2);
+            return ok && answered;
         }
 
         static final String CREATOR_HUB_TEXT = "creator_hub_entry_point_button_text", BOARD_SUGGESTIONS_LAYOUT = "pin_cluster_carousel_layout";
@@ -8174,6 +8243,91 @@ public class DexDiff {
             return read.getOpcode() == Opcode.SGET && reference(read) instanceof FieldReference f
                     && f.getName().equals("success_2") && f.getType().equals("I")
                     && firstRegister(read) == arguments(body.get(at)).get(1);
+        }
+
+        static final String REPIN_ANIMATION = "Lcom/pinterest/feature/pin/animation/RepinAnimationData;";
+
+        /**
+         * The sound for a save into a board (#48). The runnable whose run() makes the save chime's
+         * player is posted by one static helper taking (Z, View, Context). Its last static call
+         * before it makes the runnable, taking the context alone and answering a boolean, goes
+         * straight to an if-eqz that skips the sound; the hook goes in front of that if-eqz on the
+         * answer and the context and answers it back. With it, the one-tap save (the one instance
+         * method answering nothing whose middle parameter is the repin animation, between two
+         * objects) starts by reading Pinterest's own sound setting, the first static call in that
+         * check, into v0 and handing it to the one-tap hook. A build without the helper leaves both out.
+         */
+        void boardSaveSound(Contract c) {
+            String hook = c.strings.get(0), quickHook = c.strings.get(1);
+            Set<String> runnables = new TreeSet<>();
+            for (ClassDef cd : clean.classes.values()) {
+                if (cd.getType().startsWith(OWN)) continue;
+                for (Method m : cd.getMethods()) if (m.getName().equals("run") && descriptor(m).equals("()V")) {
+                    List<Instruction> body = instructions(m);
+                    for (int at : callSites(body, MEDIA_PLAYER_CREATE)) if (makesSaveChime(body, at)) runnables.add(cd.getType());
+                }
+            }
+            if (runnables.size() != 1) { capability(c.callee, false); return; }
+            String runnable = runnables.iterator().next();
+            List<Method> helpers = new ArrayList<>();
+            for (Method m : clean.methods.values()) if (!m.getDefiningClass().startsWith(OWN) && AccessFlags.STATIC.isSet(m.getAccessFlags())
+                    && descriptor(m).equals("(ZLandroid/view/View;Landroid/content/Context;)V") && instructions(m).stream().anyMatch(i ->
+                    i.getOpcode() == Opcode.NEW_INSTANCE && reference(i) instanceof TypeReference t && t.getType().equals(runnable))) helpers.add(m);
+            if (helpers.size() != 1) { capability(c.callee, false); return; }
+            Method helper = helpers.get(0);
+            List<Instruction> was = instructions(helper);
+            int made = -1, gate = -1;
+            for (int k = 0; k < was.size() && made < 0; k++)
+                if (was.get(k).getOpcode() == Opcode.NEW_INSTANCE && reference(was.get(k)) instanceof TypeReference t && t.getType().equals(runnable)) made = k;
+            for (int k = made - 1; k >= 0 && gate < 0; k--) {
+                Instruction i = was.get(k);
+                if (i.getOpcode() == Opcode.INVOKE_STATIC && arguments(i).size() == 1 && reference(i) instanceof MethodReference r
+                        && descriptor(r).equals("(Landroid/content/Context;)Z")) gate = k;
+            }
+            if (gate < 0 || gate + 2 >= was.size() || was.get(gate + 1).getOpcode() != Opcode.MOVE_RESULT || was.get(gate + 2).getOpcode() != Opcode.IF_EQZ
+                    || firstRegister(was.get(gate + 2)) != firstRegister(was.get(gate + 1))) { capability(c.callee, false); return; }
+            int allowed = firstRegister(was.get(gate + 1)), context = arguments(was.get(gate)).get(0);
+            Method m = actual(helper);
+            List<Integer> sites = calls(m, hook, 1);
+            boolean ok = false;
+            if (m != null && sites.size() == 1) {
+                List<Instruction> body = instructions(m);
+                int at = sites.get(0);
+                ok = at == gate + 2 && at + 2 < body.size() && arguments(body.get(at)).equals(List.of(allowed, context))
+                        && body.get(at + 1).getOpcode() == Opcode.MOVE_RESULT && firstRegister(body.get(at + 1)) == allowed
+                        && body.get(at + 2).getOpcode() == Opcode.IF_EQZ && firstRegister(body.get(at + 2)) == allowed
+                        && onlyFrom(m, at + 1, at) && onlyFrom(m, at + 2, at + 1);
+                if (!ok) fail(hook + " doesn't answer the board save sound's check right in front of its test in " + m);
+                else remove(m, at, at + 2);
+            }
+            capability(c.callee, ok);
+            if (ok) quickSaveSound(quickHook, (MethodReference) reference(was.get(gate)));
+        }
+
+        /** The one-tap save's start, as boardSaveSound describes it, for the sound check [check] the board save asks. */
+        void quickSaveSound(String hook, MethodReference check) {
+            Method asked = clean.methods.get(check.toString());
+            List<Instruction> checkBody = asked == null ? List.of() : instructions(asked);
+            MethodReference setting = null;
+            for (Instruction i : checkBody) if (i.getOpcode() == Opcode.INVOKE_STATIC && reference(i) instanceof MethodReference r) { setting = r; break; }
+            List<Method> saves = new ArrayList<>();
+            for (Method m : clean.methods.values()) {
+                if (m.getDefiningClass().startsWith(OWN) || AccessFlags.STATIC.isSet(m.getAccessFlags()) || AccessFlags.ABSTRACT.isSet(m.getAccessFlags())
+                        || m.getImplementation() == null || !m.getReturnType().equals("V") || m.getParameterTypes().size() != 3) continue;
+                List<? extends CharSequence> p = m.getParameterTypes();
+                if (p.get(1).toString().equals(REPIN_ANIMATION) && p.get(0).toString().startsWith("L") && p.get(2).toString().startsWith("L")) saves.add(m);
+            }
+            if (setting == null || saves.size() != 1 || parameter(saves.get(0), -1) < 1) return;
+            Method m = actual(saves.get(0));
+            List<Integer> sites = calls(m, hook, 1);
+            if (m == null || sites.size() != 1) return;
+            List<Instruction> body = instructions(m);
+            boolean ok = sites.get(0) == 2 && body.size() > 3 && body.get(0).getOpcode() == Opcode.INVOKE_STATIC
+                    && String.valueOf(reference(body.get(0))).equals(setting.toString()) && arguments(body.get(0)).isEmpty()
+                    && body.get(1).getOpcode() == Opcode.MOVE_RESULT && firstRegister(body.get(1)) == 0
+                    && arguments(body.get(2)).equals(List.of(0)) && onlyFrom(m, 1, 0) && onlyFrom(m, 2, 1);
+            if (!ok) fail(hook + " doesn't start " + m + " with Pinterest's sound setting");
+            else remove(m, 0, 3);
         }
 
         /**
@@ -8864,7 +9018,253 @@ public class DexDiff {
                 if (!asked) fail(hook + " doesn't take the percentage " + m + " answers, right in front of its only return");
                 else remove(m, at, at + 2);
             }
-            capability(c.callee, asked);
+            boolean opened = boardSheetState(c.strings.get(1));
+            capability(c.callee, asked && opened);
+        }
+
+        static final String BOTTOM_SHEET = "Lcom/google/android/material/bottomsheet/BottomSheetBehavior;",
+                FULL_SCREEN_EXTRA = "com.pinterest.EXTRA_FULL_SCREEN", OPEN_EXPANDED_EXTRA = "com.pinterest.EXTRA_OPEN_EXPANDED";
+
+        /**
+         * The list Save to sheet's open state (#33). Its fragment is the one class whose
+         * onCreateView loads the full screen extra and makes a bottom sheet from a view, and keeps
+         * that sheet in one field of its own. After the open-expanded extra loads, the one call of a
+         * sheet method taking an int on that field, read from the fragment right before with only
+         * a null check between, gets its state from the hook, which takes the fragment and the state
+         * and answers the state.
+         */
+        boolean boardSheetState(String hook) {
+            List<Method> created = new ArrayList<>();
+            for (Method m : clean.holding(FULL_SCREEN_EXTRA)) if (m.getName().equals("onCreateView") && instructions(m).stream().anyMatch(i ->
+                    reference(i) instanceof MethodReference r && r.getDefiningClass().equals(BOTTOM_SHEET) && r.getReturnType().equals(BOTTOM_SHEET)
+                    && descriptor(r).equals("(Landroid/view/View;)" + BOTTOM_SHEET))) created.add(m);
+            Method fragment = unique(created, "board list fragment");
+            if (fragment == null) return false;
+            Set<String> kept = new TreeSet<>();
+            for (Instruction i : instructions(fragment)) if (reference(i) instanceof FieldReference f
+                    && f.getDefiningClass().equals(fragment.getDefiningClass()) && f.getType().equals(BOTTOM_SHEET)) kept.add(f.toString());
+            if (kept.size() != 1) { fail("board list sheet has " + kept.size() + " clean fields, expected 1"); return false; }
+            String sheet = kept.iterator().next();
+            List<Method> owners = new ArrayList<>();
+            List<int[]> sites = new ArrayList<>();
+            for (Method m : clean.holding(OPEN_EXPANDED_EXTRA)) {
+                List<Instruction> body = instructions(m);
+                int after = -1;
+                for (int k = 0; k < body.size() && after < 0; k++)
+                    if (reference(body.get(k)) instanceof StringReference s && s.getString().equals(OPEN_EXPANDED_EXTRA)) after = k;
+                for (int k = after + 1; k < body.size(); k++) {
+                    Instruction call = body.get(k);
+                    if (call.getOpcode() != Opcode.INVOKE_VIRTUAL || !(reference(call) instanceof MethodReference r)
+                            || !r.getDefiningClass().equals(BOTTOM_SHEET) || !descriptor(r).equals("(I)V")) continue;
+                    int behavior = arguments(call).get(0), read = -1;
+                    for (int j = k - 1; j >= Math.max(0, k - 3) && read < 0; j--) if (sheet.equals(String.valueOf(reference(body.get(j))))) read = j;
+                    if (read < 0 || body.get(read).getOpcode() != Opcode.IGET_OBJECT || firstRegister(body.get(read)) != behavior) continue;
+                    boolean nullCheck = true;
+                    for (int j = read + 1; j < k; j++) nullCheck &= Set.of(Opcode.IF_EQZ, Opcode.IF_NEZ).contains(body.get(j).getOpcode())
+                            && firstRegister(body.get(j)) == behavior;
+                    if (!nullCheck) continue;
+                    owners.add(m);
+                    sites.add(new int[] { k, ((TwoRegisterInstruction) body.get(read)).getRegisterB(), arguments(call).get(1) });
+                }
+            }
+            if (sites.size() != 1) { fail("board list sheet state has " + sites.size() + " clean calls, expected 1"); return false; }
+            Method old = owners.get(0), m = actual(old);
+            int index = sites.get(0)[0], from = sites.get(0)[1], state = sites.get(0)[2];
+            List<Integer> hooked = calls(m, hook, 1);
+            if (m == null || hooked.size() != 1) return false;
+            List<Instruction> body = instructions(m);
+            int at = hooked.get(0);
+            boolean ok = at == index && at + 2 < body.size() && arguments(body.get(at)).equals(List.of(from, state))
+                    && body.get(at + 1).getOpcode() == Opcode.MOVE_RESULT && firstRegister(body.get(at + 1)) == state
+                    && String.valueOf(reference(body.get(at + 2))).equals(String.valueOf(reference(instructions(old).get(index))))
+                    && onlyFrom(m, at + 1, at) && onlyFrom(m, at + 2, at + 1);
+            if (!ok) fail(hook + " doesn't hand the board list sheet its state, with the fragment, right in front of the call in " + m);
+            else remove(m, at, at + 2);
+            return ok;
+        }
+
+        /**
+         * Save right away (#48): in the one method loading both "is_profile_save" and
+         * "is_already_saved" that has one, the long loaded right before a static call taking it with
+         * a TimeUnit (a timer) goes through the hook, which answers the pause back in the same pair.
+         * A build with no such timer leaves the switch out.
+         */
+        void boardSavePause(Contract c) {
+            String hook = c.strings.get(0);
+            List<Method> owners = new ArrayList<>();
+            List<int[]> sites = new ArrayList<>();
+            for (Method m : clean.holding("is_already_saved")) {
+                if (!clean.texts.get(m.toString()).contains("is_profile_save")) continue;
+                List<Instruction> body = instructions(m);
+                for (int k = 0; k + 1 < body.size(); k++) {
+                    Instruction load = body.get(k), call = body.get(k + 1);
+                    if (!Set.of(Opcode.CONST_WIDE_16, Opcode.CONST_WIDE_32, Opcode.CONST_WIDE).contains(load.getOpcode())) continue;
+                    if (!Set.of(Opcode.INVOKE_STATIC, Opcode.INVOKE_STATIC_RANGE).contains(call.getOpcode()) || !(reference(call) instanceof MethodReference r)
+                            || r.getParameterTypes().size() < 2 || !r.getParameterTypes().get(0).toString().equals("J")
+                            || !r.getParameterTypes().get(1).toString().equals("Ljava/util/concurrent/TimeUnit;")) continue;
+                    int low = firstRegister(load);
+                    if (arguments(call).size() < 2 || arguments(call).get(0) != low || arguments(call).get(1) != low + 1) continue;
+                    owners.add(m);
+                    sites.add(new int[] { k, low });
+                }
+            }
+            if (sites.size() != 1) { capability(c.callee, false); return; }
+            Method old = owners.get(0), m = actual(old);
+            int index = sites.get(0)[0], low = sites.get(0)[1];
+            List<Integer> hooked = calls(m, hook, 1);
+            boolean ok = false;
+            if (m != null && hooked.size() == 1) {
+                List<Instruction> body = instructions(m);
+                int at = hooked.get(0);
+                ok = at == index + 1 && at + 2 < body.size() && arguments(body.get(at)).equals(List.of(low, low + 1))
+                        && body.get(at + 1).getOpcode() == Opcode.MOVE_RESULT_WIDE && firstRegister(body.get(at + 1)) == low
+                        && String.valueOf(reference(body.get(at + 2))).equals(String.valueOf(reference(instructions(old).get(index + 1))))
+                        && onlyFrom(m, at + 1, at) && onlyFrom(m, at + 2, at + 1);
+                if (!ok) fail(hook + " doesn't take the pause between its load and the timer in " + m);
+                else remove(m, at, at + 2);
+            }
+            capability(c.callee, ok);
+        }
+
+        static final String AI_LABEL = "digital_media_source_type_label";
+
+        /**
+         * The AI label choice (#48): every reader of the label's JSON name sits in the pin model or
+         * one of its inner classes, the model holds the one String field of that name, and its
+         * getter (the instance method taking nothing that reads it) hands its one answer to the hook
+         * right in front of its return, on the return's register. A build without that shape leaves
+         * the choice out, as the patch does.
+         */
+        void aiLabel(Contract c) {
+            String hook = c.strings.get(0);
+            Set<String> models = new TreeSet<>();
+            for (Method m : clean.holding(AI_LABEL)) {
+                String type = m.getDefiningClass();
+                models.add(type.contains("$") ? type.substring(0, type.indexOf('$')) + ";" : type);
+            }
+            List<Field> fields = new ArrayList<>();
+            for (String model : models) {
+                ClassDef cd = clean.classes.get(model);
+                if (cd != null) for (Field f : cd.getFields()) if (f.getType().equals("Ljava/lang/String;") && jsonNamed(f, AI_LABEL)) fields.add(f);
+            }
+            if (fields.size() != 1) { capability(c.callee, false); return; }
+            Field field = fields.get(0);
+            List<Method> getters = new ArrayList<>();
+            for (Method m : clean.classes.get(field.getDefiningClass()).getMethods()) {
+                if (AccessFlags.STATIC.isSet(m.getAccessFlags()) || !m.getParameterTypes().isEmpty()
+                        || !m.getReturnType().equals("Ljava/lang/String;") || m.getImplementation() == null) continue;
+                for (Instruction i : instructions(m)) if (i.getOpcode() == Opcode.IGET_OBJECT && reference(i) instanceof FieldReference read
+                        && read.getDefiningClass().equals(field.getDefiningClass()) && read.getName().equals(field.getName())
+                        && read.getType().equals(field.getType())) { getters.add(m); break; }
+            }
+            if (getters.size() != 1) { capability(c.callee, false); return; }
+            Method getter = getters.get(0);
+            List<Instruction> was = instructions(getter);
+            List<Integer> returns = new ArrayList<>();
+            for (int at = 0; at < was.size(); at++) if (was.get(at).getOpcode() == Opcode.RETURN_OBJECT) returns.add(at);
+            if (returns.size() != 1) { capability(c.callee, false); return; }
+            Method m = actual(getter);
+            List<Integer> sites = calls(m, hook, 1);
+            boolean ok = false;
+            if (m != null && sites.size() == 1) {
+                List<Instruction> body = instructions(m);
+                int handed = firstRegister(was.get(returns.get(0))), at = sites.get(0);
+                ok = at == returns.get(0) && at + 2 < body.size() && arguments(body.get(at)).equals(List.of(handed))
+                        && body.get(at + 1).getOpcode() == Opcode.MOVE_RESULT_OBJECT && firstRegister(body.get(at + 1)) == handed
+                        && body.get(at + 2).getOpcode() == Opcode.RETURN_OBJECT && firstRegister(body.get(at + 2)) == handed
+                        && onlyFrom(m, at + 1, at) && onlyFrom(m, at + 2, at + 1);
+                if (!ok) fail(hook + " doesn't take the AI label right in front of its getter's return in " + m);
+                else remove(m, at, at + 2);
+            }
+            capability(c.callee, ok);
+        }
+
+        static final String SHORT_TITLES = "enabled_suppress_short_titles", OVERFLOW_PADDING = "overflow_top_padding";
+
+        /**
+         * Grid titles: the grid cell (the one method answering nothing, with parameters, that loads
+         * the short titles experiment) asks a static step for the pin's title with its own
+         * parameters, the last such call before that load. The step starts with the hook: on yes it
+         * answers a blank title from a local register, and on no it branches to its original first
+         * instruction. A build without that shape leaves the switch out.
+         */
+        void gridTitles(Contract c) {
+            String hook = c.strings.get(0);
+            List<Method> cells = new ArrayList<>();
+            for (Method m : clean.holding(SHORT_TITLES)) if (m.getReturnType().equals("V") && !m.getParameterTypes().isEmpty()) cells.add(m);
+            if (cells.size() != 1) { capability(c.callee, false); return; }
+            Method cell = cells.get(0);
+            List<Instruction> cellBody = instructions(cell);
+            int flag = -1;
+            for (int k = 0; k < cellBody.size() && flag < 0; k++)
+                if (reference(cellBody.get(k)) instanceof StringReference s && s.getString().equals(SHORT_TITLES)) flag = k;
+            String own = descriptor(cell).substring(0, descriptor(cell).indexOf(')') + 1);
+            MethodReference call = null;
+            for (int k = 0; k < flag; k++) {
+                Instruction i = cellBody.get(k);
+                if ((i.getOpcode() == Opcode.INVOKE_STATIC || i.getOpcode() == Opcode.INVOKE_STATIC_RANGE) && reference(i) instanceof MethodReference r
+                        && descriptor(r).equals(own + "Ljava/lang/String;")) call = r;
+            }
+            if (call == null) { capability(c.callee, false); return; }
+            MethodReference asked = call;
+            List<Method> sources = new ArrayList<>();
+            ClassDef owner = clean.classes.get(asked.getDefiningClass());
+            if (owner != null) for (Method m : owner.getMethods()) if (m.getName().equals(asked.getName()) && descriptor(m).equals(descriptor(asked))
+                    && AccessFlags.STATIC.isSet(m.getAccessFlags()) && m.getImplementation() != null) sources.add(m);
+            if (sources.size() != 1) { capability(c.callee, false); return; }
+            Method m = actual(sources.get(0));
+            List<Integer> sites = calls(m, hook, 1);
+            boolean ok = false;
+            if (m != null && sites.size() == 1) {
+                List<Instruction> body = instructions(m);
+                Layout layout = new Layout(m.getImplementation());
+                int answer = body.size() > 1 ? firstRegister(body.get(1)) : -1;
+                ok = sites.get(0) == 0 && body.size() > 5 && arguments(body.get(0)).isEmpty()
+                        && body.get(1).getOpcode() == Opcode.MOVE_RESULT && answer >= 0 && answer < parameter(m, -1)
+                        && body.get(2).getOpcode() == Opcode.IF_EQZ && firstRegister(body.get(2)) == answer && body.get(2) instanceof OffsetInstruction branch
+                        && layout.addresses.get(2) + branch.getCodeOffset() == layout.addresses.get(5)
+                        && body.get(3).getOpcode() == Opcode.CONST_STRING && firstRegister(body.get(3)) == answer
+                        && reference(body.get(3)) instanceof StringReference blank && blank.getString().isEmpty()
+                        && body.get(4).getOpcode() == Opcode.RETURN_OBJECT && firstRegister(body.get(4)) == answer
+                        && onlyFrom(m, 1, 0) && onlyFrom(m, 2, 1) && onlyFrom(m, 3, 2) && onlyFrom(m, 4, 3);
+                if (!ok) fail(hook + " doesn't answer a blank title ahead of the original body of " + m);
+                else remove(m, 0, 5);
+            }
+            capability(c.callee, ok);
+        }
+
+        /**
+         * Grid menu button: the grid footer's actions step (the one method loading both the "..."
+         * button's top padding and the short titles experiment) picks "..." on the if-eqz right in
+         * front of its first read of the Overflow constant. The hook goes in front of that if-eqz on
+         * its register and answers it back. A build without that shape leaves the switch out.
+         */
+        void gridMenuButton(Contract c) {
+            String hook = c.strings.get(0);
+            List<Method> steps = new ArrayList<>();
+            for (Method m : clean.holding(OVERFLOW_PADDING)) if (clean.texts.get(m.toString()).contains(SHORT_TITLES)) steps.add(m);
+            if (steps.size() != 1) { capability(c.callee, false); return; }
+            Method step = steps.get(0);
+            List<Instruction> was = instructions(step);
+            int overflow = -1;
+            for (int k = 0; k < was.size() && overflow < 0; k++)
+                if (was.get(k).getOpcode() == Opcode.SGET_OBJECT && reference(was.get(k)) instanceof FieldReference f && f.getName().equals("Overflow")) overflow = k;
+            if (overflow < 1 || was.get(overflow - 1).getOpcode() != Opcode.IF_EQZ) { capability(c.callee, false); return; }
+            int index = overflow - 1, register = firstRegister(was.get(index));
+            Method m = actual(step);
+            List<Integer> sites = calls(m, hook, 1);
+            boolean ok = false;
+            if (m != null && sites.size() == 1) {
+                List<Instruction> body = instructions(m);
+                int at = sites.get(0);
+                ok = at == index && at + 2 < body.size() && arguments(body.get(at)).equals(List.of(register))
+                        && body.get(at + 1).getOpcode() == Opcode.MOVE_RESULT && firstRegister(body.get(at + 1)) == register
+                        && body.get(at + 2).getOpcode() == Opcode.IF_EQZ && firstRegister(body.get(at + 2)) == register
+                        && onlyFrom(m, at + 1, at) && onlyFrom(m, at + 2, at + 1);
+                if (!ok) fail(hook + " doesn't answer the \"...\" button's check right in front of it in " + m);
+                else remove(m, at, at + 2);
+            }
+            capability(c.callee, ok);
         }
 
         static boolean readsFlag(Instruction i, String flag) {
@@ -10668,6 +11068,11 @@ public class DexDiff {
                     case "blackBoards": blackBoards(c); break;
                     case "suggestedBoard": suggestedBoard(c); break;
                     case "creatorHub": creatorHub(c); break;
+                    case "aiLabel": aiLabel(c); break;
+                    case "gridTitles": gridTitles(c); break;
+                    case "gridMenuButton": gridMenuButton(c); break;
+                    case "boardSaveSound": boardSaveSound(c); break;
+                    case "boardSavePause": boardSavePause(c); break;
                     case "boardListHeight": boardListHeight(c); break;
                     case "boardOrder": boardOrder(c); break;
                     case "pinVideoAutoplay": pinVideoAutoplay(c); break;
