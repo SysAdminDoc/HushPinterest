@@ -85,6 +85,15 @@ public class EducationTipsTest {
         assertTrue("whole words only, so PAGE isn't AGE", EducationTips.isTip("ANDROID_HOMEFEED_PAGE_TOOLTIP", null));
     }
 
+    @Test public void theInvitePopUpAfterASaveIsTurnedDown() {
+        assertTrue("Invite collaborators after a save", EducationTips.isTip("ANDROID_POST_REPIN_BOARD_UPSELL", "UPSELL"));
+        assertTrue("the same after making a board", EducationTips.isTip("ANDROID_POST_REPIN_BOARD_UPSELL_POST_CREATE", null));
+        assertTrue("board invite nudges", EducationTips.isTip("ANDROID_BOARD_PREVIEW_INVITE_UPSELL", "BANNER"));
+        assertTrue(EducationTips.isTip("ANDROID_BOARDLESS_PREVIEW_INVITE_UPSELL", null));
+        assertFalse("an invite that isn't an upsell stays", EducationTips.isTip("ANDROID_NAG_INVITER", "MODAL"));
+        assertFalse("other upsells stay", EducationTips.isTip("ANDROID_PUSH_RESUB_UPSELL_AFTER_SAVE", "MODAL"));
+    }
+
     @Test public void theStoreAnswersNothingForATip() {
         Experience tip = new Experience("ANDROID_SABR_SAVE_FOR_LATER_TOOLTIP", "TOOLTIP");
         Experience banner = new Experience("ANDROID_LIVE_APPLICATION_UPSELL_BANNER", "BANNER");

@@ -119,14 +119,14 @@ class TipsFixtureTest {
         }
     }
 
-    /** The tip from the report is a value of the enum the stub reads. */
+    /** The tip from the report and the invite pop-up after a save are values of the enum the stub reads. */
     @Test
-    fun `each declared APK names the Save button hint in the enum the stub reads`() {
+    fun `each declared APK names the Save button hint and the invite pop-up in the enum the stub reads`() {
         for (build in Fixtures.declaredBuilds()) {
             val found = read(build)
             val enum = found.classes.single { it.type == found.experience.second }
             val names = enum.fields.map { it.name }.toSet()
-            for (name in listOf(SAVE_HINT)) assertTrue("${build.name}: ${enum.type} has $name", name in names)
+            for (name in listOf(SAVE_HINT, SAVE_INVITE)) assertTrue("${build.name}: ${enum.type} has $name", name in names)
             val shown = found.classes.single { it.type == found.display.second }.fields.map { it.name }
             assertTrue("${build.name}: how it's shown has TOOLTIP", "TOOLTIP" in shown)
         }
@@ -253,6 +253,8 @@ class TipsFixtureTest {
         const val HASH_MAP_TYPE = "Ljava/util/HashMap;"
         /** The Save button hint from the report. */
         const val SAVE_HINT = "ANDROID_SABR_SAVE_FOR_LATER_TOOLTIP"
+        /** The "Invite collaborators" pop-up after a save. */
+        const val SAVE_INVITE = "ANDROID_POST_REPIN_BOARD_UPSELL"
         val STUB_OPCODES = listOf(Opcode.INSTANCE_OF, Opcode.IF_EQZ, Opcode.CHECK_CAST, Opcode.IGET, Opcode.INVOKE_STATIC,
             Opcode.MOVE_RESULT_OBJECT, Opcode.IF_EQZ, Opcode.INVOKE_VIRTUAL, Opcode.MOVE_RESULT_OBJECT, Opcode.RETURN_OBJECT,
             Opcode.CONST_4, Opcode.RETURN_OBJECT)

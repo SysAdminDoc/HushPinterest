@@ -26,6 +26,8 @@ import app.hushpinterest.extension.shared.diagnostics.HookStatus;
  * the switch is on, an experience whose names say it's a tip reads as not there: the store answers
  * nothing for its spot, and the code that shows one turns it down before it builds anything.
  * Nothing goes back to Pinterest, so a tip isn't marked seen, and it may be offered again later.
+ * The pop-up after a save that asks you to invite collaborators, and the board invite nudges like
+ * it, go the same way.
  *
  * <p>Consent, privacy and account prompts, surveys (Hide survey prompts' own switch) and Pinterest's
  * new-account setup are never touched, whatever else their names hold. Anything whose names can't
@@ -54,6 +56,11 @@ public final class EducationTips {
     /** A word in an experience's name that says it's a tip or a tour. */
     private static final Set<String> TIP_WORDS = set("TOOLTIP", "EDUCATION", "EDU", "NUX", "RENUX", "FRE",
             "ONBOARDING", "COACHMARK");
+    /**
+     * How the names of the pop-up after a save start, the one that asks you to invite collaborators
+     * to the board (#48), and the one after you make a board while saving.
+     */
+    private static final String SAVE_INVITE = "ANDROID_POST_REPIN_BOARD_UPSELL";
 
     private static Set<String> set(String... words) {
         return Collections.unmodifiableSet(new HashSet<>(Arrays.asList(words)));
@@ -102,6 +109,8 @@ public final class EducationTips {
         if (display != null && KEPT_DISPLAYS.contains(display)) return false;
         Set<String> words = words(experience);
         for (String word : words) if (KEPT_WORDS.contains(word)) return false;
+        if (experience != null && experience.toUpperCase(Locale.ROOT).startsWith(SAVE_INVITE)) return true;
+        if (words.contains("INVITE") && words.contains("UPSELL")) return true;
         if (display != null && TIP_DISPLAYS.contains(display)) return true;
         for (String word : words) if (TIP_WORDS.contains(word)) return true;
         return false;

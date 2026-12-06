@@ -1338,7 +1338,7 @@ public class SettingsNavigationTest {
         summaryContains(Settings.HIDE_OFFLINE_BANNER.key, "says you're offline, then back online",
                 "next time your connection drops");
         summaryContains(Settings.HIDE_TIPS.key, "how-to tips", "hint on the Save button", "first-time tours",
-                "already open stays");
+                "\"Invite collaborators\" pop-up after you save", "already open stays");
         summaryContains(Settings.HIDE_SAVED_PINS_ELSEWHERE.key, "out of search results", "More to explore pins under a pin you open",
                 "Your boards still show them");
         summaryContains(Settings.QUIET_EMAIL_REMINDER.key, "optional reminder to confirm your email", "already open stays", "sign-in still work as usual");

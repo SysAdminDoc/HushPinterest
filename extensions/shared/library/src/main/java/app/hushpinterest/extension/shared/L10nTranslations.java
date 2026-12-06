@@ -1749,8 +1749,8 @@ public final class L10nTranslations {
                 "Ausgeschaltet starten Videos \u00fcber mobile Daten nicht von selbst. Pinterest l\u00e4dt eventuell trotzdem schon einen Teil eines Videos vorab.");
         table.put("Turns down Pinterest's \"Got a minute?\" survey invite before it pops up, the way Maybe later does, so that survey doesn't come back. Advertiser-sponsored polls don't pop up either. An invite that's already open stays.",
                 "Lehnt Pinterests Umfrage-Einladung \u201eHast du eine Minute?\u201c ab, bevor sie erscheint, so wie \u201eVielleicht sp\u00e4ter\u201c, damit diese Umfrage nicht wiederkommt. Gesponserte Umfragen von Werbetreibenden erscheinen auch nicht. Eine Einladung, die schon offen ist, bleibt.");
-        table.put("Turns down Pinterest's how-to tips, like the hint on the Save button, and the first-time tours it shows again. A tip that's already open stays.",
-                "Lehnt Pinterests Anleitungstipps ab, etwa den Hinweis an der Merken-Schaltfl\u00e4che, und die Einf\u00fchrungstouren, die es erneut zeigt. Ein bereits offener Tipp bleibt.");
+        table.put("Turns down Pinterest's how-to tips, like the hint on the Save button, the first-time tours it shows again and the \"Invite collaborators\" pop-up after you save. A tip that's already open stays.",
+                "Lehnt Pinterests Anleitungstipps ab, etwa den Hinweis an der Merken-Schaltfl\u00e4che, die Einf\u00fchrungstouren, die es erneut zeigt, und das Pop-up \u201eMitwirkende einladen\u201c nach dem Merken. Ein bereits offener Tipp bleibt.");
         table.put("Turns off every HushPinterest switch except Debug logging the next time Pinterest starts. What you chose when you patched stays, and your choices are saved.",
                 "Schaltet beim n\u00e4chsten Start von Pinterest jeden HushPinterest-Schalter au\u00dfer der Debug-Protokollierung aus. Was du beim Patchen gew\u00e4hlt hast, bleibt, und deine Auswahl bleibt gespeichert.");
         table.put("Type a hex color, like #3366FF, or three digits, like #36F. A light color gets dark text so a count on the dot stays readable.",
@@ -3620,8 +3620,8 @@ public final class L10nTranslations {
                 "Si lo desactivas, los videos no empiezan solos con datos m\u00f3viles. Pinterest puede seguir cargando parte de un video por adelantado.");
         table.put("Turns down Pinterest's \"Got a minute?\" survey invite before it pops up, the way Maybe later does, so that survey doesn't come back. Advertiser-sponsored polls don't pop up either. An invite that's already open stays.",
                 "Rechaza la invitaci\u00f3n a la encuesta \u00ab\u00bfTienes un minuto?\u00bb de Pinterest antes de que aparezca, como lo hace \u00abQuiz\u00e1s m\u00e1s tarde\u00bb, para que esa encuesta no vuelva. Las encuestas patrocinadas por anunciantes tampoco aparecen. Una invitaci\u00f3n que ya est\u00e1 abierta se queda.");
-        table.put("Turns down Pinterest's how-to tips, like the hint on the Save button, and the first-time tours it shows again. A tip that's already open stays.",
-                "Rechaza los consejos de uso de Pinterest, como la pista del bot\u00f3n Guardar, y los recorridos de bienvenida que vuelve a mostrar. Un consejo que ya est\u00e1 abierto se queda.");
+        table.put("Turns down Pinterest's how-to tips, like the hint on the Save button, the first-time tours it shows again and the \"Invite collaborators\" pop-up after you save. A tip that's already open stays.",
+                "Rechaza los consejos de uso de Pinterest, como la pista del bot\u00f3n Guardar, los recorridos de bienvenida que vuelve a mostrar y la ventana \u00abInvitar a colaboradores\u00bb despu\u00e9s de guardar. Un consejo que ya est\u00e1 abierto se queda.");
         table.put("Turns off every HushPinterest switch except Debug logging the next time Pinterest starts. What you chose when you patched stays, and your choices are saved.",
                 "Desactiva todos los interruptores de HushPinterest, salvo el Registro de depuraci\u00f3n, la pr\u00f3xima vez que se abra Pinterest. Lo que elegiste al parchear se mantiene y tus preferencias quedan guardadas.");
         table.put("Type a hex color, like #3366FF, or three digits, like #36F. A light color gets dark text so a count on the dot stays readable.",
@@ -5491,8 +5491,8 @@ public final class L10nTranslations {
                 "Jika dimatikan, video tidak diputar sendiri saat memakai data seluler. Pinterest mungkin tetap memuat sebagian video lebih dulu.");
         table.put("Turns down Pinterest's \"Got a minute?\" survey invite before it pops up, the way Maybe later does, so that survey doesn't come back. Advertiser-sponsored polls don't pop up either. An invite that's already open stays.",
                 "Menolak undangan survei \"Punya waktu sebentar?\" dari Pinterest sebelum muncul, seperti tombol \"Mungkin nanti\", agar survei itu tidak muncul lagi. Polling bersponsor dari pengiklan juga tidak muncul. Undangan yang sudah terbuka tetap ada.");
-        table.put("Turns down Pinterest's how-to tips, like the hint on the Save button, and the first-time tours it shows again. A tip that's already open stays.",
-                "Menolak tips cara pakai Pinterest, seperti petunjuk di tombol Simpan, dan tur perkenalan yang ditampilkannya lagi. Tips yang sudah terbuka tetap ada.");
+        table.put("Turns down Pinterest's how-to tips, like the hint on the Save button, the first-time tours it shows again and the \"Invite collaborators\" pop-up after you save. A tip that's already open stays.",
+                "Menolak tips cara pakai Pinterest, seperti petunjuk di tombol Simpan, tur perkenalan yang ditampilkannya lagi, dan pop-up \"Undang kolaborator\" setelah Anda menyimpan. Tips yang sudah terbuka tetap ada.");
         table.put("Turns off every HushPinterest switch except Debug logging the next time Pinterest starts. What you chose when you patched stays, and your choices are saved.",
                 "Mematikan semua sakelar HushPinterest kecuali Pencatatan debug saat Pinterest dibuka berikutnya. Yang Anda pilih saat menambal tetap berlaku, dan pilihan Anda tersimpan.");
         table.put("Type a hex color, like #3366FF, or three digits, like #36F. A light color gets dark text so a count on the dot stays readable.",
@@ -7362,8 +7362,8 @@ public final class L10nTranslations {
                 "Desativado, os v\u00eddeos n\u00e3o come\u00e7am sozinhos com dados m\u00f3veis. O Pinterest ainda pode carregar parte de um v\u00eddeo antes.");
         table.put("Turns down Pinterest's \"Got a minute?\" survey invite before it pops up, the way Maybe later does, so that survey doesn't come back. Advertiser-sponsored polls don't pop up either. An invite that's already open stays.",
                 "Recusa o convite de pesquisa \"Tem um minuto?\" do Pinterest antes que ele apare\u00e7a, como faz o \"Talvez mais tarde\", para que essa pesquisa n\u00e3o volte. Enquetes patrocinadas por anunciantes tamb\u00e9m n\u00e3o aparecem. Um convite que j\u00e1 est\u00e1 aberto continua.");
-        table.put("Turns down Pinterest's how-to tips, like the hint on the Save button, and the first-time tours it shows again. A tip that's already open stays.",
-                "Recusa as dicas de uso do Pinterest, como a do bot\u00e3o Salvar, e os tours de boas-vindas que ele mostra de novo. Uma dica que j\u00e1 est\u00e1 aberta continua.");
+        table.put("Turns down Pinterest's how-to tips, like the hint on the Save button, the first-time tours it shows again and the \"Invite collaborators\" pop-up after you save. A tip that's already open stays.",
+                "Recusa as dicas de uso do Pinterest, como a do bot\u00e3o Salvar, os tours de boas-vindas que ele mostra de novo e o pop-up \"Convidar colaboradores\" depois que voc\u00ea salva. Uma dica que j\u00e1 est\u00e1 aberta continua.");
         table.put("Turns off every HushPinterest switch except Debug logging the next time Pinterest starts. What you chose when you patched stays, and your choices are saved.",
                 "Desliga todas as op\u00e7\u00f5es do HushPinterest, menos o Registro de depura\u00e7\u00e3o, na pr\u00f3xima vez que o Pinterest abrir. O que voc\u00ea escolheu ao aplicar os patches continua, e suas escolhas ficam salvas.");
         table.put("Type a hex color, like #3366FF, or three digits, like #36F. A light color gets dark text so a count on the dot stays readable.",
@@ -9233,8 +9233,8 @@ public final class L10nTranslations {
                 "Kapal\u0131yken videolar mobil veride kendili\u011finden ba\u015flamaz. Pinterest yine de bir videonun bir k\u0131sm\u0131n\u0131 \u00f6nceden y\u00fckleyebilir.");
         table.put("Turns down Pinterest's \"Got a minute?\" survey invite before it pops up, the way Maybe later does, so that survey doesn't come back. Advertiser-sponsored polls don't pop up either. An invite that's already open stays.",
                 "Pinterest'in \"Bir dakikan var m\u0131?\" anket davetini, \"Belki daha sonra\" gibi, g\u00f6r\u00fcnmeden \u00f6nce reddeder, b\u00f6ylece o anket geri gelmez. Reklamverenlerin sponsorlu anketleri de a\u00e7\u0131lmaz. Zaten a\u00e7\u0131k olan bir davet kal\u0131r.");
-        table.put("Turns down Pinterest's how-to tips, like the hint on the Save button, and the first-time tours it shows again. A tip that's already open stays.",
-                "Pinterest'in nas\u0131l yap\u0131l\u0131r ipu\u00e7lar\u0131n\u0131, Kaydet d\u00fc\u011fmesindeki ipucu gibi, ve yeniden g\u00f6sterdi\u011fi tan\u0131t\u0131m turlar\u0131n\u0131 reddeder. Zaten a\u00e7\u0131k olan bir ipucu kal\u0131r.");
+        table.put("Turns down Pinterest's how-to tips, like the hint on the Save button, the first-time tours it shows again and the \"Invite collaborators\" pop-up after you save. A tip that's already open stays.",
+                "Pinterest'in nas\u0131l yap\u0131l\u0131r ipu\u00e7lar\u0131n\u0131, Kaydet d\u00fc\u011fmesindeki ipucu gibi, yeniden g\u00f6sterdi\u011fi tan\u0131t\u0131m turlar\u0131n\u0131 ve kaydettikten sonra \u00e7\u0131kan \"Ortak davet et\" penceresini reddeder. Zaten a\u00e7\u0131k olan bir ipucu kal\u0131r.");
         table.put("Turns off every HushPinterest switch except Debug logging the next time Pinterest starts. What you chose when you patched stays, and your choices are saved.",
                 "Pinterest bir sonraki a\u00e7\u0131l\u0131\u015f\u0131nda Hata ay\u0131klama g\u00fcnl\u00fc\u011f\u00fc d\u0131\u015f\u0131ndaki t\u00fcm HushPinterest anahtarlar\u0131n\u0131 kapat\u0131r. Yamalarken se\u00e7tiklerin kal\u0131r ve tercihlerin kay\u0131tl\u0131 kal\u0131r.");
         table.put("Type a hex color, like #3366FF, or three digits, like #36F. A light color gets dark text so a count on the dot stays readable.",

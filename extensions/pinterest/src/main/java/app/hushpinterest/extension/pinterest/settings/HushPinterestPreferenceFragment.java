@@ -919,8 +919,9 @@ public final class HushPinterestPreferenceFragment extends AbstractPreferenceFra
             // Its own hooks, on the store that keeps Pinterest's tips: no row where they weren't found.
             if (build.contains(PatchFamily.HIDE_POPUP_BANNERS) && PatchFamily.Capability.TIPS.installed()) {
                 ui.addPreference(mark(toggle(context, Settings.HIDE_TIPS, L10n.t("Hide tips and tooltips"),
-                        L10n.t("Turns down Pinterest's how-to tips, like the hint on the Save button, and the "
-                            + "first-time tours it shows again. A tip that's already open stays.")), SettingsIcons.BELL));
+                        L10n.t("Turns down Pinterest's how-to tips, like the hint on the Save button, the "
+                            + "first-time tours it shows again and the \"Invite collaborators\" pop-up after you save. "
+                            + "A tip that's already open stays.")), SettingsIcons.BELL));
             }
             patchToggle(ui, context, build, PatchFamily.HIDE_SAVE_TOASTS, Settings.HIDE_SAVE_TOASTS,
                     L10n.t("Hide save toasts"),

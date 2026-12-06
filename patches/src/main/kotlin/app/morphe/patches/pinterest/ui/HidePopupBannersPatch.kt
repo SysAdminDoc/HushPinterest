@@ -242,8 +242,8 @@ val hidePopupBannersPatch = bytecodePatch(
     name = PATCH,
     description = "Closes pop-up banners such as \"Shop recommended merchants\" the way their X does, so " +
         "Pinterest records that you dismissed them. A second switch hides the bar at the top that says you're " +
-        "offline, then back online. A third turns down Pinterest's how-to tips and the first-time tours it shows " +
-        "again. All start off. Turn them on in HushPinterest settings > Interface.",
+        "offline, then back online. A third turns down Pinterest's how-to tips, the first-time tours it shows " +
+        "again and the \"Invite collaborators\" pop-up after you save. All start off. Turn them on in HushPinterest settings > Interface.",
 ) {
     category("Feed")
     dependsOn(settingsPatch, pinterestExtensionPatch)
