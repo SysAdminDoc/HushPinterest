@@ -6,6 +6,8 @@
  */
 package app.hushpinterest.extension.pinterest.ui;
 
+import android.content.res.ColorStateList;
+import android.graphics.Color;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
@@ -15,14 +17,19 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewParent;
 import android.view.ViewTreeObserver;
+import android.widget.TextView;
+
+import androidx.annotation.Nullable;
 
 import java.util.Map;
 import java.util.WeakHashMap;
 
 import app.hushpinterest.extension.pinterest.settings.FamilyNames;
+import app.hushpinterest.extension.pinterest.settings.SaveButtonColorSetting;
 import app.hushpinterest.extension.pinterest.settings.Settings;
 import app.hushpinterest.extension.shared.ResourceType;
 import app.hushpinterest.extension.shared.ResourceUtils;
+import app.hushpinterest.extension.shared.Utils;
 import app.hushpinterest.extension.shared.diagnostics.HookStatus;
 
 /** Keeps host tab models and menu actions intact while folding away selected views. */
@@ -52,6 +59,7 @@ public final class InterfaceControls {
             String name = ((Enum<?>) tab).name();
             synchronized (navigation) { navigation.put(view, name); }
             collapse(view, hideNavigation(name));
+            visit(view, InterfaceControls::applyBadge);
         } catch (Throwable failure) {
             HookStatus.threw(FamilyNames.HIDE_NAVIGATION_BUTTONS, "navigation view", failure);
         }
@@ -101,6 +109,7 @@ public final class InterfaceControls {
             if (tab == null) continue;
             boolean hide = hideNavigation(tab);
             collapse(child, hide);
+            visit(child, InterfaceControls::applyBadge);
             if (hide) HookStatus.counted(FamilyNames.HIDE_NAVIGATION_BUTTONS, "CREATE".equals(tab)
                     ? "header Create hidden" : "header Notifications hidden");
         }
@@ -108,8 +117,121 @@ public final class InterfaceControls {
 
     static String greetingTab(String name) {
         if ("home_feed_greeting_header_create_icon".equals(name)) return "CREATE";
-        if ("home_feed_greeting_header_newshub_icon".equals(name)) return "NOTIFICATIONS";
+        if (GREETING_BELL.equals(name)) return "NOTIFICATIONS";
         return null;
+    }
+
+    /** The frame at the top of Home that holds the bell or Inbox button and its dot. */
+    private static final String GREETING_BELL = "home_feed_greeting_header_newshub_icon";
+    /** The dot or count Pinterest's layout gives every bottom bar tab. */
+    private static final String TAB_BADGE = "empty_badge";
+    private static final int DARK_TEXT = 0xFF111111;
+    /** Every indicator Pinterest has updated, and the visibility its state last asked for. */
+    private static final Map<View, Integer> badges = new WeakHashMap<>();
+    /** The Notifications dots hidden here, so only those are put back. */
+    private static final Map<View, Boolean> hiddenBadges = new WeakHashMap<>();
+    private static final Map<View, BadgePaint> paintedBadges = new WeakHashMap<>();
+
+    /** What a painted dot wore before, and what it wears now. */
+    private static final class BadgePaint {
+        final ColorStateList before, paint;
+        @Nullable final ColorStateList text, dark;
+
+        BadgePaint(ColorStateList before, ColorStateList paint, @Nullable ColorStateList text, @Nullable ColorStateList dark) {
+            this.before = before;
+            this.paint = paint;
+            this.text = text;
+            this.dark = dark;
+        }
+    }
+
+    /**
+     * Called as one of Pinterest's indicators, the dot or count it puts on a button, finishes
+     * putting on a new state, with the visibility that state asks for (#48). The one on
+     * Notifications, in the bottom bar or at the top of Home, stays hidden while Hide Notifications
+     * dot is on, and wears the color picked for it. Pinterest shows and hides it only when its
+     * state changes, and every change comes back through here, so a dot hidden here stays hidden.
+     * Off or paused, a dot hidden here goes back to what Pinterest asked for, and a cleared color
+     * gives back Pinterest's own. Nothing about your notifications changes. Never throws.
+     */
+    public static void navigationBadge(View indicator, int wanted) {
+        if (indicator == null) return;
+        try {
+            synchronized (badges) { badges.put(indicator, wanted); }
+            applyBadge(indicator);
+        } catch (Throwable failure) {
+            HookStatus.threw(FamilyNames.HIDE_NAVIGATION_BUTTONS, "notifications dot", failure);
+        }
+    }
+
+    /** Puts the switch and the color on [indicator] again, if Pinterest has updated it before. */
+    static void applyBadge(View indicator) {
+        Integer wanted;
+        synchronized (badges) { wanted = badges.get(indicator); }
+        if (wanted == null) return;
+        boolean notifications = notificationsBadge(indicator);
+        boolean hide = notifications && UiHooks.enabled(FamilyNames.HIDE_NAVIGATION_BUTTONS, Settings.HIDE_NAV_BADGE);
+        synchronized (hiddenBadges) {
+            if (hide) {
+                hiddenBadges.put(indicator, Boolean.TRUE);
+                if (indicator.getVisibility() != View.GONE) {
+                    indicator.setVisibility(View.GONE);
+                    if (wanted == View.VISIBLE) HookStatus.counted(FamilyNames.HIDE_NAVIGATION_BUTTONS, "notifications dot hidden");
+                }
+            } else if (hiddenBadges.remove(indicator) != null && indicator.getVisibility() != wanted) {
+                indicator.setVisibility(wanted);
+            }
+        }
+        paintBadge(indicator, notifications && Utils.settingsReady()
+                ? SaveButtonColorSetting.color(SaveButtonColorSetting.NAV_BADGE_COLOR.get()) : null);
+    }
+
+    /**
+     * Whether [indicator] is the Notifications dot: the one in the frame at the top of Home that
+     * holds the bell, or the bottom bar's tab dot inside the tab Pinterest bound as Notifications.
+     */
+    static boolean notificationsBadge(View indicator) {
+        ViewParent parent = indicator.getParent();
+        if (parent instanceof View && GREETING_BELL.equals(resourceName((View) parent))) return true;
+        if (!TAB_BADGE.equals(resourceName(indicator))) return false;
+        for (; parent instanceof View; parent = parent.getParent()) {
+            String tab;
+            synchronized (navigation) { tab = navigation.get(parent); }
+            if (tab != null) return "NOTIFICATIONS".equals(tab);
+        }
+        return false;
+    }
+
+    /**
+     * Tints the dot [color], or takes off a tint put on here when there's none. A light color gets
+     * dark text, so a count on it stays readable.
+     */
+    private static void paintBadge(View indicator, @Nullable Integer color) {
+        BadgePaint was;
+        synchronized (paintedBadges) { was = paintedBadges.remove(indicator); }
+        if (was != null) {
+            boolean ours = indicator.getBackgroundTintList() == was.paint;
+            if (ours && color != null && color == was.paint.getDefaultColor()) {
+                synchronized (paintedBadges) { paintedBadges.put(indicator, was); }
+                return;
+            }
+            if (ours) indicator.setBackgroundTintList(was.before);
+            if (was.dark != null && indicator instanceof TextView && ((TextView) indicator).getTextColors() == was.dark) {
+                ((TextView) indicator).setTextColor(was.text);
+            }
+        }
+        if (color == null) return;
+        ColorStateList before = indicator.getBackgroundTintList();
+        ColorStateList paint = ColorStateList.valueOf(color);
+        ColorStateList text = null, dark = null;
+        // White text under 3:1 against the color is hard to read, so it goes dark.
+        if (indicator instanceof TextView && 1.05 / (Color.luminance(color) + 0.05) < 3) {
+            text = ((TextView) indicator).getTextColors();
+            dark = ColorStateList.valueOf(DARK_TEXT);
+            ((TextView) indicator).setTextColor(dark);
+        }
+        indicator.setBackgroundTintList(paint);
+        synchronized (paintedBadges) { paintedBadges.put(indicator, new BadgePaint(before, paint, text, dark)); }
     }
 
     /** Listens to the window the header row is in, and only while it's in one. */
@@ -148,6 +270,7 @@ public final class InterfaceControls {
                 String name;
                 synchronized (navigation) { name = navigation.get(view); }
                 if (name != null) collapse(view, hideNavigation(name));
+                applyBadge(view);
             });
         } catch (Throwable failure) {
             HookStatus.threw(FamilyNames.HIDE_NAVIGATION_BUTTONS, "navigation layout", failure);

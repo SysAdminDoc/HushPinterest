@@ -103,7 +103,7 @@ public final class SettingsBackup {
             Settings.BLANK_SEARCH_PAGE,
             Settings.HIDE_SEARCH_SUGGESTIONS,
             Settings.HIDE_NAV_CREATE, Settings.HIDE_NAV_NOTIFICATIONS, Settings.HIDE_NAV_SEARCH, Settings.HIDE_HEADER_BUTTONS,
-            Settings.HIDE_CREATOR_HUB, Settings.HIDE_HOME_TABS, Settings.SEARCH_TAB_KEYBOARD,
+            Settings.HIDE_CREATOR_HUB, Settings.HIDE_HOME_TABS, Settings.SEARCH_TAB_KEYBOARD, Settings.HIDE_NAV_BADGE,
             Settings.BLACK_BOTTOM_BAR, Settings.BLACK_GESTURE_STRIP, Settings.BLACK_COMMENTS, Settings.BLACK_PIN_MENU,
             Settings.BLACK_SAVE_SHEET, Settings.BLACK_SHEETS, Settings.BLACK_BOARDS, Settings.BLACK_TOASTS, Settings.BLACK_BUTTONS, Settings.TRANSPARENT_GESTURE_BAR,
             Settings.HIDE_CLOSEUP_BACK, Settings.HIDE_CLOSEUP_LENS, Settings.HIDE_CLOSEUP_SEARCH_LABEL,
@@ -125,14 +125,14 @@ public final class SettingsBackup {
 
     /**
      * The text settings a file carries beside the switches, in the same settings object: the muted
-     * words as an array of strings, and the Save button color as "#RRGGBB", or empty for
-     * Pinterest's red. What a file holds is cleaned the way the setting's own dialog cleans what's
+     * words as an array of strings, and the Save button and Notifications dot colors as "#RRGGBB",
+     * or empty for Pinterest's red. What a file holds is cleaned the way the setting's own dialog cleans what's
      * typed, so a file can't save anything the dialog couldn't, and a color the dialog would turn
      * down makes the whole file refused. A file from before a setting was carried doesn't name it,
      * and an import leaves that setting as it is.
      */
     static final List<StringSetting> TEXTS = Collections.unmodifiableList(Arrays.asList(
-            Settings.MUTED_WORDS, SaveButtonColorSetting.SAVE_BUTTON_COLOR));
+            Settings.MUTED_WORDS, SaveButtonColorSetting.SAVE_BUTTON_COLOR, SaveButtonColorSetting.NAV_BADGE_COLOR));
 
     /**
      * Bounds for the parser, well past anything this class writes, so a file built to be

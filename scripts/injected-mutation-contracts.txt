@@ -53,7 +53,7 @@ family|systemShare|System share sheet|pinShare
 family|hideScreenshotShare|No screenshot share menu|screenshotShare
 family|hideAssistant|Hide Assistant|assistantEntries
 family|hideSearchHistory|Hide search history|searchHistory,recentSearchRows,recentSearchHeading,searchLanding,searchSuggestions
-family|hideNavigationButtons|Hide navigation buttons|navigationButtons,homeTabs,searchKeyboard
+family|hideNavigationButtons|Hide navigation buttons|navigationButtons,homeTabs,searchKeyboard,navBadge
 family|hideHeaderButtons|Hide header buttons|headerButtons,creatorHub
 family|amoledBlack|AMOLED black|blackBottomBar,blackComments,blackPinMenu,blackSaveSheet,blackSheets,blackBoards,blackToasts,blackButtons,blackSearchGuides,blackSettingsCard,blackSearchBubbles,transparentGestureBar
 family|hideCloseupButtons|Hide closeup buttons|closeupButtons,closeupSearchLabel,closeupActionBar,closeupRemix,closeupShuffles,closeupRemixedFrom,closeupVisitSite,closeupSaveButton
@@ -202,3 +202,6 @@ mutation|changePackageName|reportedPackage|Lapp/hushpinterest/extension/pinteres
 # Custom font hands every font ResourcesCompat loads to the extension with its id, and moves every
 # read of Android's default fonts to the extension's stand-ins.
 mutation|customFont|fontResource|Lapp/hushpinterest/extension/pinterest/ui/CustomFont;->resourceFont(Landroid/graphics/Typeface;I)Landroid/graphics/Typeface;
+# Hide Notifications dot hands each GestaltIndicator state update's indicator and its new visibility
+# to the extension right before the update returns.
+mutation|navBadge|navBadge|Lapp/hushpinterest/extension/pinterest/ui/InterfaceControls;->navigationBadge(Landroid/view/View;I)V

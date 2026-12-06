@@ -99,7 +99,8 @@ public class UiHooksTest {
             Settings.SWIPE_TO_CLOSE_PINS, Settings.PIN_PAGE_ARROWS, Settings.FULL_SIZE_PROFILE_PHOTOS,
             Settings.BEST_VIDEO_QUALITY, Settings.BOARD_ORDER_WHEN_SAVING,
             Settings.NO_PIN_VIDEO_AUTOPLAY, Settings.START_PIN_VIDEOS_MUTED,
-            Settings.DISABLE_UPDATE_NAG, Settings.HIDE_SHOPPING
+            Settings.DISABLE_UPDATE_NAG, Settings.HIDE_SHOPPING,
+            Settings.HIDE_NAV_BADGE
     }; }
 
     @After public void restore() {

@@ -232,15 +232,17 @@ public class SettingsBackupTest {
         assertEquals("the list names a switch twice", SettingsBackup.ALLOWLIST.size(),
                 new HashSet<>(SettingsBackup.ALLOWLIST).size());
         // A file carries true or false per switch, an array of strings for the muted words and a
-        // string for the Save button color, and nothing else. A setting in Settings that's neither
-        // a switch nor in TEXTS needs a format that can carry it before it can be decided on.
+        // string for each color (the Save button's and the Notifications dot's), and nothing else.
+        // A setting in Settings that's neither a switch nor in TEXTS needs a format that can carry
+        // it before it can be decided on.
         List<String> notSwitches = new ArrayList<>();
         for (Setting<?> setting : declaredSettings(Settings.class)) {
             if (!(setting instanceof BooleanSetting) && !SettingsBackup.TEXTS.contains(setting)) notSwitches.add(setting.key);
         }
         assertEquals("a setting in Settings isn't a switch or a list, and a settings file has no format for it",
                 Collections.emptyList(), notSwitches);
-        assertEquals(Arrays.asList(Settings.MUTED_WORDS, SaveButtonColorSetting.SAVE_BUTTON_COLOR), SettingsBackup.TEXTS);
+        assertEquals(Arrays.asList(Settings.MUTED_WORDS, SaveButtonColorSetting.SAVE_BUTTON_COLOR,
+                SaveButtonColorSetting.NAV_BADGE_COLOR), SettingsBackup.TEXTS);
         assertEquals(Arrays.asList(Settings.HIDE_ADS, Settings.HIDE_AI_PINS, Settings.HIDE_AI_SELF_DESCRIBED,
                         Settings.HIDE_SHOPPING, Settings.HIDE_PAID_LINKS, Settings.HIDE_VIDEO_PINS, Settings.HIDE_SAVED_PINS, Settings.HIDE_SAVED_PINS_ELSEWHERE, Settings.HIDE_SEEN_PINS, Settings.HIDE_SEEN_PINS_SEARCH, Settings.HIDE_HOME_SUGGESTIONS, Settings.HIDE_REFINE_SEARCH, Settings.KEEP_HOME_FEED, Settings.BACK_LEAVES_HOME, Settings.HIDE_REFRESH_PILL, Settings.DISABLE_ANALYTICS, Settings.STRIP_LINK_TRACKING, Settings.PLAIN_PIN_LINKS,
                         Settings.HIDE_ADVERTISING_ID, Settings.LIKE_COMMENT_HISTORY, Settings.DOWNLOAD_PINS, Settings.SAVE_IN_PINTEREST_FOLDER,
@@ -250,7 +252,7 @@ public class SettingsBackupTest {
                         Settings.HIDE_SCREENSHOT_SHARE, Settings.HIDE_ASSISTANT, Settings.HIDE_SEARCH_HISTORY,
                         Settings.BLANK_SEARCH_PAGE, Settings.HIDE_SEARCH_SUGGESTIONS,
                         Settings.HIDE_NAV_CREATE, Settings.HIDE_NAV_NOTIFICATIONS, Settings.HIDE_NAV_SEARCH, Settings.HIDE_HEADER_BUTTONS,
-                        Settings.HIDE_CREATOR_HUB, Settings.HIDE_HOME_TABS, Settings.SEARCH_TAB_KEYBOARD,
+                        Settings.HIDE_CREATOR_HUB, Settings.HIDE_HOME_TABS, Settings.SEARCH_TAB_KEYBOARD, Settings.HIDE_NAV_BADGE,
                         Settings.BLACK_BOTTOM_BAR, Settings.BLACK_GESTURE_STRIP, Settings.BLACK_COMMENTS,
                         Settings.BLACK_PIN_MENU, Settings.BLACK_SAVE_SHEET, Settings.BLACK_SHEETS, Settings.BLACK_BOARDS, Settings.BLACK_TOASTS, Settings.BLACK_BUTTONS, Settings.TRANSPARENT_GESTURE_BAR,
                         Settings.HIDE_CLOSEUP_BACK, Settings.HIDE_CLOSEUP_LENS, Settings.HIDE_CLOSEUP_SEARCH_LABEL,
@@ -1435,6 +1437,40 @@ public class SettingsBackupTest {
                         + "Save button color (#112233 to Pinterest's red)\n"
                         + "Your choice is saved, but this build doesn't include the patch for it.",
                 SettingsBackupPreference.previewMessage(snapshot));
+    }
+
+    /** The Notifications dot color (#48) goes out and comes back on its own key, apart from the Save button's. */
+    @Test
+    public void theNotificationsDotColorRoundTripsOnItsOwn() throws Exception {
+        PatchFamily.capabilitiesForTests = EnumSet.of(PatchFamily.Capability.NAV_BADGE);
+        SaveButtonColorSetting dot = SaveButtonColorSetting.NAV_BADGE_COLOR;
+        dot.save("#36f");
+        String written = SettingsBackup.create();
+        assertEquals("#3366FF", new JSONObject(written).getJSONObject("settings").get(dot.key));
+        assertEquals("", new JSONObject(written).getJSONObject("settings").get(SaveButtonColorSetting.SAVE_BUTTON_COLOR.key));
+        dot.resetToDefault();
+        SettingsBackup.Snapshot snapshot = SettingsBackup.parse(written);
+        assertEquals("Your Notifications dot color will change.\n\nNotifications dot color (Pinterest's red to #3366FF)",
+                SettingsBackupPreference.previewMessage(snapshot));
+        assertEquals(0, SettingsBackup.apply(snapshot));
+        assertEquals("#3366FF", dot.savedValue());
+        assertEquals("", SaveButtonColorSetting.SAVE_BUTTON_COLOR.savedValue());
+        assertEquals(SettingsBackup.UndoResult.UNDONE, SettingsBackup.undo());
+        assertEquals("", dot.savedValue());
+        assertEquals(SettingsBackup.Reason.VALUE, reasonFor(fileWith(Settings.HIDE_ADS, false, dot, "#XYZ")));
+    }
+
+    @Test
+    public void thePreviewHeadingNamesBothColorsTogether() throws Exception {
+        PatchFamily.capabilitiesForTests = EnumSet.of(PatchFamily.Capability.FEED_MUTED_WORDS,
+                PatchFamily.Capability.CLOSEUP_SAVE_BUTTON, PatchFamily.Capability.NAV_BADGE);
+        SettingsBackup.Snapshot colors = SettingsBackup.parse(fileWith(SaveButtonColorSetting.SAVE_BUTTON_COLOR, "#112233",
+                SaveButtonColorSetting.NAV_BADGE_COLOR, "#445566"));
+        assertTrue(SettingsBackupPreference.previewMessage(colors).startsWith("Your colors will change.\n\n"));
+        Settings.MUTED_WORDS.save("cake");
+        SettingsBackup.Snapshot all = SettingsBackup.parse(fileWith(Settings.MUTED_WORDS, new JSONArray(),
+                SaveButtonColorSetting.NAV_BADGE_COLOR, "#445566"));
+        assertTrue(SettingsBackupPreference.previewMessage(all).startsWith("Your muted words and colors will change.\n\n"));
     }
 
     @Test

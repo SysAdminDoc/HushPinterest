@@ -222,6 +222,12 @@ public class Settings extends BaseSettings {
             new BooleanSetting("hushpinterest_hide_home_tabs", FALSE);
     public static final BooleanSetting SEARCH_TAB_KEYBOARD =
             new BooleanSetting("hushpinterest_search_tab_keyboard", FALSE);
+    /**
+     * The red dot on Notifications, in the bottom bar and at the top of Home, isn't drawn (#48).
+     * Hide navigation buttons' patch, its own switch. Your notifications still come in. Off to start.
+     */
+    public static final BooleanSetting HIDE_NAV_BADGE =
+            new BooleanSetting("hushpinterest_hide_nav_badge", FALSE);
     public static final BooleanSetting HIDE_ASSISTANT =
             new BooleanSetting("hushpinterest_hide_assistant", FALSE);
     public static final BooleanSetting BLACK_BOTTOM_BAR =

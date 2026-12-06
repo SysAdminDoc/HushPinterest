@@ -595,6 +595,8 @@ public class PausedHooksTest {
                 () -> hidesGreetingButton("home_feed_greeting_header_newshub_icon")));
         probes.put(Settings.HIDE_NAV_SEARCH, Arrays.asList(() -> hidesNavigation(Tab.SEARCH),
                 () -> InterfaceControls.searchBarBelow(1) == 0));
+        // The dot on the bell at the top of Home is hidden as Pinterest's indicator shows it (#48).
+        probes.put(Settings.HIDE_NAV_BADGE, Collections.singletonList(PausedHooksTest::hidesNotificationsDot));
         probes.put(Settings.SEARCH_TAB_KEYBOARD, Collections.singletonList(() -> {
             UiHooksForTests.SearchWindow window = new UiHooksForTests.SearchWindow();
             return window.press(window.searchTab, UiHooksForTests.Screen.SEARCH_LANDING) != 0;
@@ -890,6 +892,23 @@ public class PausedHooksTest {
         row.addView(button);
         InterfaceControls.greetingHeader(row);
         return button.getVisibility() != View.INVISIBLE;
+    }
+
+    /** The indicator in the frame at the top of Home that holds the bell, handed over as it shows. */
+    private static boolean hidesNotificationsDot() {
+        Context context = RuntimeEnvironment.getApplication();
+        Resources original = context.getResources();
+        Resources resources = new Resources(context.getAssets(), original.getDisplayMetrics(), original.getConfiguration()) {
+            @Override public String getResourceEntryName(int id) { return "home_feed_greeting_header_newshub_icon"; }
+        };
+        FrameLayout bell = new FrameLayout(context) {
+            @Override public Resources getResources() { return resources; }
+        };
+        bell.setId(1);
+        View dot = new View(context);
+        bell.addView(dot);
+        InterfaceControls.navigationBadge(dot, View.VISIBLE);
+        return dot.getVisibility() != View.VISIBLE;
     }
 
     private static boolean hidesMenuItem(String resource) {

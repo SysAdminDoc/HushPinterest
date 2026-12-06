@@ -700,6 +700,37 @@ public class HushPinterestPreferenceFragmentTest {
     }
 
     /**
+     * Hide Notifications dot and its color row follow the second Search tap's row (#48). The switch
+     * starts off, and both rows show only where the hook went in.
+     */
+    @Test
+    public void theNotificationsDotRowsShowOnlyWhereTheirHookWentIn() {
+        PatchFamily.inBuildForTests = EnumSet.allOf(PatchFamily.class);
+        PatchFamily.capabilitiesForTests = EnumSet.allOf(PatchFamily.Capability.class);
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            HushPinterestPreferenceFragment page = pageOf(controller);
+            List<Preference> rows = new ArrayList<>();
+            collect(page.getPreferenceScreen(), rows);
+            int keyboard = indexOfKey(rows, Settings.SEARCH_TAB_KEYBOARD.key);
+            SwitchPreference dot = (SwitchPreference) page.findPreference(Settings.HIDE_NAV_BADGE.key);
+            assertEquals("Hide Notifications dot", String.valueOf(dot.getTitle()));
+            assertFalse("Hide Notifications dot starts off", dot.isChecked());
+            assertEquals(keyboard + 1, indexOfKey(rows, Settings.HIDE_NAV_BADGE.key));
+            assertEquals(keyboard + 2, indexOfKey(rows, "action_nav_badge_color"));
+            assertEquals("Notifications dot color", String.valueOf(page.findPreference("action_nav_badge_color").getTitle()));
+        }
+        Set<PatchFamily.Capability> without = EnumSet.allOf(PatchFamily.Capability.class);
+        without.remove(PatchFamily.Capability.NAV_BADGE);
+        PatchFamily.capabilitiesForTests = without;
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            HushPinterestPreferenceFragment page = pageOf(controller);
+            assertNull(page.findPreference(Settings.HIDE_NAV_BADGE.key));
+            assertNull(page.findPreference("action_nav_badge_color"));
+            assertNotNull(page.findPreference(Settings.SEARCH_TAB_KEYBOARD.key));
+        }
+    }
+
+    /**
      * Copy image has its own switch under the download rows, starts off, and shows only where the
      * pin menu row went in.
      */

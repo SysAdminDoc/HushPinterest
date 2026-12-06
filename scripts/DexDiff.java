@@ -289,6 +289,7 @@ public class DexDiff {
             Map.entry("homeTabs", 1),
             Map.entry("searchLanding", 2), Map.entry("searchSuggestions", 1), Map.entry("experimentGroup", 1), Map.entry("pinPageArrows", 2),
             Map.entry("searchKeyboard", 1),
+            Map.entry("navBadge", 1),
             Map.entry("pinMenuRows", 2),
             Map.entry("boardTabHeader", 1),
             Map.entry("boardTabCovers", 1),
@@ -2376,6 +2377,7 @@ public class DexDiff {
         static final String RELATED_REFINEMENT_GETTER = "getCloseupRefinementPresenterDelegate";
         static final String CREATOR_ATTRIBUTION = "Lcom/pinterest/activity/pin/view/PinCloseupCreatorAttributionView;";
         static final String GESTALT_AVATAR = "Lcom/pinterest/gestalt/avatar/GestaltAvatar;";
+        static final String GESTALT_INDICATOR = "Lcom/pinterest/gestalt/indicator/GestaltIndicator;";
         static final long HOME_AWAY_MS = 300_000L;
         static final Set<String> SAVE_TOAST_STRINGS = Set.of("saved_to", "saved_onto_board_bold", "pinned", "pinned_multiple", "pinned_multiple_to_board",
                 "multi_board_save_saved_to_profile", "saved_onto_board", "saved_to_board_section", "saved_multiple_to_board_section", "pin_saved");
@@ -7663,6 +7665,70 @@ public class DexDiff {
         }
 
         /**
+         * Hide Notifications dot (#48): GestaltIndicator's one state update, an instance method that
+         * takes two of the same state and calls setVisibility(I), reads its state through its getter,
+         * that state's visibility through the field and getVisibility() the update reads itself, and
+         * hands this and that int to the hook right in front of its only return, which nothing else
+         * reaches. The scratch is a local, never this.
+         */
+        void navBadge(Contract c) {
+            String hook = c.strings.get(0);
+            ClassDef indicator = clean.classes.get(GESTALT_INDICATOR);
+            if (indicator == null) { capability(c.callee, false); return; }
+            List<Method> updates = new ArrayList<>();
+            for (Method m : indicator.getMethods()) if (!AccessFlags.STATIC.isSet(m.getAccessFlags()) && m.getImplementation() != null
+                    && m.getReturnType().equals("V") && m.getParameterTypes().size() == 2
+                    && m.getParameterTypes().get(0).toString().equals(m.getParameterTypes().get(1).toString())
+                    && m.getParameterTypes().get(0).toString().startsWith("L")
+                    && instructions(m).stream().anyMatch(i -> reference(i) instanceof MethodReference r
+                    && r.getName().equals("setVisibility") && descriptor(r).equals("(I)V"))) updates.add(m);
+            if (updates.size() != 1) { capability(c.callee, false); return; }
+            Method update = updates.get(0);
+            String state = update.getParameterTypes().get(0).toString();
+            List<Method> getters = new ArrayList<>();
+            for (Method m : indicator.getMethods()) if (!AccessFlags.STATIC.isSet(m.getAccessFlags())
+                    && m.getParameterTypes().isEmpty() && m.getReturnType().equals(state)) getters.add(m);
+            Set<List<String>> reads = new HashSet<>();
+            List<Instruction> was = instructions(update);
+            for (int k = 1; k < was.size(); k++) if (was.get(k).getOpcode() == Opcode.INVOKE_VIRTUAL
+                    && reference(was.get(k)) instanceof MethodReference r && r.getName().equals("getVisibility") && descriptor(r).equals("()I")
+                    && was.get(k - 1).getOpcode() == Opcode.IGET_OBJECT && reference(was.get(k - 1)) instanceof FieldReference f
+                    && f.getDefiningClass().equals(state) && f.getType().equals(r.getDefiningClass())) reads.add(List.of(f.toString(), r.toString()));
+            if (getters.size() != 1 || reads.size() != 1 || was.stream().filter(i -> i.getOpcode() == Opcode.RETURN_VOID).count() != 1) {
+                capability(c.callee, false); return;
+            }
+            List<String> read = reads.iterator().next();
+            Method m = actual(update);
+            List<Integer> sites = calls(m, hook, 1);
+            boolean handed = false;
+            if (m != null && sites.size() == 1) {
+                List<Instruction> body = instructions(m);
+                int at = sites.get(0), start = at - 5, self = parameter(m, -1);
+                int scratch = start >= 0 ? firstRegister(body.get(start + 1)) : -1;
+                handed = start >= 0 && at + 1 < body.size() && scratch != self && scratch < parameter(m, -1)
+                        && body.get(start).getOpcode() == Opcode.INVOKE_VIRTUAL
+                        && String.valueOf(reference(body.get(start))).equals(getters.get(0).toString())
+                        && arguments(body.get(start)).equals(List.of(self))
+                        && body.get(start + 1).getOpcode() == Opcode.MOVE_RESULT_OBJECT
+                        && body.get(start + 2).getOpcode() == Opcode.IGET_OBJECT && firstRegister(body.get(start + 2)) == scratch
+                        && ((TwoRegisterInstruction) body.get(start + 2)).getRegisterB() == scratch
+                        && String.valueOf(reference(body.get(start + 2))).equals(read.get(0))
+                        && body.get(start + 3).getOpcode() == Opcode.INVOKE_VIRTUAL
+                        && String.valueOf(reference(body.get(start + 3))).equals(read.get(1))
+                        && arguments(body.get(start + 3)).equals(List.of(scratch))
+                        && body.get(start + 4).getOpcode() == Opcode.MOVE_RESULT && firstRegister(body.get(start + 4)) == scratch
+                        && arguments(body.get(at)).equals(List.of(self, scratch))
+                        && body.get(at + 1).getOpcode() == Opcode.RETURN_VOID
+                        && body.stream().filter(i -> i.getOpcode() == Opcode.RETURN_VOID).count() == 1
+                        && onlyFrom(m, at + 1, at);
+                for (int k = start + 1; handed && k <= at; k++) handed = onlyFrom(m, k, k - 1);
+                if (!handed) fail(hook + " doesn't take the indicator and the visibility its state asks for right in front of the only return of " + m);
+                else remove(m, start, at + 1);
+            }
+            capability(c.callee, handed);
+        }
+
+        /**
          * Hide related pins (#41): every pin page presenter's addDataSources asks the hook right in
          * front of each call that adds a related pins list (the grid, its filtered form, or the
          * refinement delegate's list), and a yes jumps right past that one call. The answer's local
@@ -10379,6 +10445,7 @@ public class DexDiff {
                     case "experimentGroup": experimentGroup(c); break;
                     case "pinPageArrows": pinPageArrows(c); break;
                     case "searchKeyboard": searchKeyboard(c); break;
+                    case "navBadge": navBadge(c); break;
                     case "pinMenuRows": pinMenuRows(c); break;
                     case "boardTabHeader": boardTabHeader(c); break;
                     case "boardTabCovers": boardTabCovers(c); break;

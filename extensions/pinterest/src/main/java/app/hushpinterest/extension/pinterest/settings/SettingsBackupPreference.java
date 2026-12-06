@@ -68,6 +68,7 @@ import app.hushpinterest.extension.shared.settings.preference.AbstractPreference
 import app.hushpinterest.extension.shared.settings.preference.ImmediateAction;
 import app.hushpinterest.extension.shared.settings.preference.LogBufferManager;
 
+import static app.hushpinterest.extension.pinterest.settings.SaveButtonColorSetting.NAV_BADGE_COLOR;
 import static app.hushpinterest.extension.pinterest.settings.SaveButtonColorSetting.SAVE_BUTTON_COLOR;
 
 /**
@@ -396,11 +397,7 @@ public class SettingsBackupPreference extends Preference implements ImmediateAct
                     ? L10n.quantity(switches, "%1$d switch will change.", "%1$d switches will change.", switches)
                     : changes.isEmpty()
                     ? L10n.t("Your switches already match that file, so nothing will change.")
-                    : !changes.containsKey(SAVE_BUTTON_COLOR)
-                    ? L10n.t("Your muted words will change.")
-                    : changes.containsKey(Settings.MUTED_WORDS)
-                    ? L10n.t("Your muted words and Save button color will change.")
-                    : L10n.t("Your Save button color will change."));
+                    : textsHeader(changes));
             for (Map.Entry<Setting<?>, Object> entry : changes.entrySet()) {
                 boolean installed;
                 if (entry.getKey() instanceof MutedWordsSetting) {
@@ -412,6 +409,10 @@ public class SettingsBackupPreference extends Preference implements ImmediateAct
                     message.append("\n\n").append(L10n.f("%1$s (%2$s to %3$s)", L10n.t("Save button color"),
                             colorName(SAVE_BUTTON_COLOR.persistedValue()), colorName((String) entry.getValue())));
                     installed = PatchFamily.Capability.CLOSEUP_SAVE_BUTTON.installed();
+                } else if (entry.getKey() == NAV_BADGE_COLOR) {
+                    message.append("\n\n").append(L10n.f("%1$s (%2$s to %3$s)", L10n.t("Notifications dot color"),
+                            colorName(NAV_BADGE_COLOR.persistedValue()), colorName((String) entry.getValue())));
+                    installed = PatchFamily.Capability.NAV_BADGE.installed();
                 } else {
                     BooleanSetting setting = (BooleanSetting) entry.getKey();
                     message.append("\n\n").append(L10n.f("%1$s (%2$s to %3$s)", switchName(setting),
@@ -431,6 +432,21 @@ public class SettingsBackupPreference extends Preference implements ImmediateAct
             }
             return message.toString();
         }
+    }
+
+    /** The preview's first line when a file changes no switch, only muted words or colors. */
+    private static String textsHeader(Map<Setting<?>, Object> changes) {
+        boolean words = changes.containsKey(Settings.MUTED_WORDS);
+        boolean save = changes.containsKey(SAVE_BUTTON_COLOR);
+        boolean badge = changes.containsKey(NAV_BADGE_COLOR);
+        if (!badge) {
+            return !save ? L10n.t("Your muted words will change.")
+                    : words ? L10n.t("Your muted words and Save button color will change.")
+                    : L10n.t("Your Save button color will change.");
+        }
+        return words ? L10n.t("Your muted words and colors will change.")
+                : save ? L10n.t("Your colors will change.")
+                : L10n.t("Your Notifications dot color will change.");
     }
 
     private static String switchValue(boolean value) {
@@ -499,6 +515,7 @@ public class SettingsBackupPreference extends Preference implements ImmediateAct
             case "hushpinterest_hide_search_suggestions": return L10n.t("Hide suggested searches");
             case "hushpinterest_hide_home_tabs": return L10n.t("Hide Home tabs");
             case "hushpinterest_search_tab_keyboard": return L10n.t("Second Search tap opens the keyboard");
+            case "hushpinterest_hide_nav_badge": return L10n.t("Hide Notifications dot");
             case "hushpinterest_hide_header_buttons": return L10n.t("Hide header buttons");
             case "hushpinterest_hide_creator_hub": return L10n.t("Hide Creator Hub and board suggestions");
             case "hushpinterest_black_bottom_bar": return L10n.t("Black bottom bar");

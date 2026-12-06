@@ -1016,3 +1016,18 @@ Lets the page show through behind the gesture bar or navigation buttons at the b
 # context: Black gesture strip is a switch under Interface, part of AMOLED black, right under Black bottom bar. The strip is the band Pinterest draws behind Android's gesture bar (the swipe handle, or the Back, Home and Recents buttons). Use the same word for gesture bar as Transparent gesture bar does, and the translated name of Black bottom bar.
 Black gesture strip	Faixa de gestos preta
 In dark mode, paints the strip behind the gesture bar or navigation buttons pure black, from the moment Pinterest opens. Black bottom bar alone leaves that strip in Pinterest's color. Light mode stays as it is.	No modo escuro, pinta de preto puro a faixa atrás da barra de gestos ou dos botões de navegação, desde o momento em que o Pinterest abre. Só com Barra inferior preta ligada, essa faixa fica com a cor do Pinterest. O modo claro continua como está.
+# context: two rows on the Interface page under Hide navigation buttons, from the Hide navigation buttons patch. The switch hides the red dot (the unread badge) Pinterest puts on its Notifications tab (nav_bar_tab_label_notifications) in the bottom bar and on the bell at the top of Home. The second row opens a box for a hex color that paints the dot while it shows. %1$s is a color code like #3366FF. The first line also names this part of the patch in a build report and the settings import preview.
+Hide Notifications dot	Ocultar o ponto em Notificações
+Hides the red dot on Notifications in the bottom bar and at the top of Home. Your notifications still come in. The change shows the next time the dot updates.	Oculta o ponto vermelho em Notificações na barra inferior e no topo do Início. Suas notificações continuam chegando. A mudança aparece na próxima vez que o ponto for atualizado.
+Notifications dot color	Cor do ponto em Notificações
+Paints the dot on Notifications in a color you pick. It's Pinterest's red for now.	Pinta o ponto em Notificações com a cor que você escolher. Por enquanto é o vermelho do Pinterest.
+Painting the Notifications dot %1$s. Tap to change it.	O ponto em Notificações fica %1$s. Toque para mudar.
+Type a hex color, like #3366FF, or three digits, like #36F. A light color gets dark text so a count on the dot stays readable.	Digite uma cor hex, como #3366FF, ou três dígitos, como #36F. Uma cor clara ganha texto escuro para um número no ponto continuar legível.
+Couldn't open the Notifications dot color. Try again.	Não foi possível abrir a cor do ponto em Notificações. Tente de novo.
+Couldn't save the Notifications dot color. Try again.	Não foi possível salvar a cor do ponto em Notificações. Tente de novo.
+The Notifications dot goes back to Pinterest's red.	O ponto em Notificações volta ao vermelho do Pinterest.
+The Notifications dot turns %1$s.	O ponto em Notificações fica %1$s.
+# context: headings of the settings import preview when the file changes no switch, only texts: the muted words and both colors (Save button color and Notifications dot color), only the colors, or only the Notifications dot color.
+Your muted words and colors will change.	Suas palavras silenciadas e suas cores serão alteradas.
+Your colors will change.	Suas cores serão alteradas.
+Your Notifications dot color will change.	A cor do seu ponto em Notificações será alterada.

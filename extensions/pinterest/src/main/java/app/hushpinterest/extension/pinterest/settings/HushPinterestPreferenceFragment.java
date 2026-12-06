@@ -580,6 +580,14 @@ public final class HushPinterestPreferenceFragment extends AbstractPreferenceFra
                         L10n.t("On the Search page, pressing Search in the bottom bar again puts the cursor in the "
                             + "search bar and opens the keyboard.")), SettingsIcons.SEARCH));
             }
+            // Its own hook, on the dot Pinterest draws: no rows where that wasn't found.
+            if (build.contains(PatchFamily.HIDE_NAVIGATION_BUTTONS) && PatchFamily.Capability.NAV_BADGE.installed()) {
+                ui.addPreference(mark(toggle(context, Settings.HIDE_NAV_BADGE, L10n.t("Hide Notifications dot"),
+                        L10n.t("Hides the red dot on Notifications in the bottom bar and at the top of Home. Your "
+                            + "notifications still come in. The change shows the next time the dot updates.")),
+                        SettingsIcons.BLOCK));
+                ui.addPreference(mark(new NavBadgeColorPreference(context), SettingsIcons.DARK_MODE));
+            }
             patchToggle(ui, context, build, PatchFamily.HIDE_HEADER_BUTTONS, Settings.HIDE_HEADER_BUTTONS,
                     L10n.t("Hide header buttons"),
                     L10n.t("Hides the small icon buttons at the end of the top bar. Back, text buttons and account "
