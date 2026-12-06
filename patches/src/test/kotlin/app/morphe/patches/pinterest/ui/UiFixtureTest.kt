@@ -83,6 +83,7 @@ class UiFixtureTest {
         "hideNavigationButtons" to "homeTabs", "hideSearchHistory" to "searchLanding",
         "hideNavigationButtons" to "searchKeyboard", "hidePinMenuItems" to "pinMenuRows",
         "hideSearchHistory" to "searchSuggestions", "hideHeaderButtons" to "creatorHub",
+        "hideNavigationButtons" to "navBadge",
     )
 
     @Test fun `every interface family matches each supported vendor build without a warning`() {
@@ -1155,7 +1156,7 @@ class UiFixtureTest {
         val required = (SEARCH_HISTORY_VIEWS + TYPEAHEAD_ROW + COMMENT_PREVIEW + COMMENTS_IMAGES + COMMENTS_QUICK_REPLIES + HEADER_BAR + BOTTOM_BAR +
             BLUR_VIEW + PIN_MENU + "Lcom/pinterest/activity/pin/view/modules/PinCloseupVideoModule;" +
             BOARD_TOOL_BAR + PROFILE_PILL + PROFILE_FILTER_BAR + BOARD_HEADER_IMAGE + TOAST_CONTAINER + TAB_LAYOUT +
-            GESTALT_BUTTON + SEARCH_GUIDE).toSet()
+            GESTALT_BUTTON + SEARCH_GUIDE + GESTALT_INDICATOR).toSet()
         val found = mutableMapOf<String, ClassDef>()
         // Every class with a section adder, kept below only when it holds the Updates feed.
         val adders = mutableListOf<ClassDef>()
