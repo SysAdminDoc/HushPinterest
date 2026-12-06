@@ -34,6 +34,7 @@ Every HushPinterest release, newest first.
 * `Blank Search page` keeps the search bar at the top of the page on the floating bottom bar layout. The page used to come up empty, and with Hide Search button on too there was no search bar at all. (#43)
 * New `Hide Notifications dot` switch and `Notifications dot color` row under Hide navigation buttons. The red dot on Notifications, in the bottom bar and on the bell at the top of Home, goes away or takes the color you pick. Both start off. (#48)
 * New `Hide tips and tooltips` switch under Hide pop-up banners. It turns down Pinterest's how-to hints, like the one on the Save button, the first-time tours that keep coming back, and the "Invite collaborators" pop-up after you save a pin. It starts off. (#48)
+* **Tooling:** The release checks work on Pinterest 14.46.0 and desktop 2.6.3 again. DexDiff finds the moved pin model, Home request, reCAPTCHA and Play Core classes by their shape, and it now holds the AI label, grid, Save to sheet, save sound and Creator Hub hooks to contracts. The resource table check and the split merge call the 2.6.3 CLI the way its own patch step does.
 
 ## 0.0.15 (2026-11-25)
 
