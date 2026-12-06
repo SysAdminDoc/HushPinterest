@@ -1286,7 +1286,7 @@ public class SettingsNavigationTest {
         summaryContains(Settings.HIDE_CREATOR_HUB.key, "Creator Hub button", "Keep track of what inspires you",
                 "still in Pinterest's settings", "next time your profile loads");
         summaryContains(Settings.BLACK_BOTTOM_BAR.key, "In dark mode", "bottom bar pure black", "Light mode stays", "next time the bar redraws");
-        summaryContains(Settings.BLACK_GESTURE_STRIP.key, "In dark mode", "gesture bar", "from the moment Pinterest opens", "Pinterest's color");
+        summaryContains(Settings.BLACK_GESTURE_STRIP.key, "In dark mode", "gesture bar", "once Pinterest's launch logo is gone", "Pinterest's color");
         summaryContains(Settings.BLACK_COMMENTS.key, "In dark mode", "comments sheet and its reply bar pure black", "Light mode stays", "next time you open comments");
         summaryContains(Settings.BLACK_PIN_MENU.key, "In dark mode", "a pin's menu pure black", "Light mode stays", "next time you open the menu");
         summaryContains(Settings.BLACK_SAVE_SHEET.key, "In dark mode", "lists your boards when you save a pin pure black", "Light mode stays", "next time you save a pin");

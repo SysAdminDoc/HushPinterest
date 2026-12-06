@@ -955,8 +955,8 @@ public final class L10nTranslations {
                 "F\u00e4rbt im dunklen Modus die \u00fcbrigen Men\u00fcs und Fenster, die von unten aufgehen, tiefschwarz, etwa Erstellen und die Sortier- und Optionsmen\u00fcs einer Pinnwand. Der helle Modus bleibt, wie er ist. Die \u00c4nderung zeigt sich, wenn du das n\u00e4chste Mal eines \u00f6ffnest.");
         table.put("In dark mode, paints the sheet that lists your boards when you save a pin pure black. Light mode stays as it is. The change shows the next time you save a pin.",
                 "F\u00e4rbt im dunklen Modus das Fenster mit deinen Pinnw\u00e4nden, das beim Speichern eines Pins aufgeht, tiefschwarz. Der helle Modus bleibt, wie er ist. Die \u00c4nderung zeigt sich, wenn du das n\u00e4chste Mal einen Pin speicherst.");
-        table.put("In dark mode, paints the strip behind the gesture bar or navigation buttons pure black, from the moment Pinterest opens. Black bottom bar alone leaves that strip in Pinterest's color. Light mode stays as it is.",
-                "F\u00e4rbt im dunklen Modus den Streifen hinter der Gestenleiste oder den Navigationstasten tiefschwarz, und zwar ab dem \u00d6ffnen von Pinterest. Schwarze untere Leiste allein l\u00e4sst diesen Streifen in der Farbe von Pinterest. Der helle Modus bleibt, wie er ist.");
+        table.put("In dark mode, paints the strip behind the gesture bar or navigation buttons pure black once Pinterest's launch logo is gone. Black bottom bar alone leaves that strip in Pinterest's color. Light mode stays as it is.",
+                "F\u00e4rbt im dunklen Modus den Streifen hinter der Gestenleiste oder den Navigationstasten tiefschwarz, sobald das Startlogo von Pinterest verschwunden ist. Schwarze untere Leiste allein l\u00e4sst diesen Streifen in der Farbe von Pinterest. Der helle Modus bleibt, wie er ist.");
         table.put("Install microG-RE to use Google sign-in.",
                 "Installiere microG-RE f\u00fcr die Google-Anmeldung.");
         table.put("Installed patches and switches",
@@ -2826,8 +2826,8 @@ public final class L10nTranslations {
                 "En modo oscuro, pinta de negro puro los dem\u00e1s men\u00fas y hojas que se abren desde abajo, como Crear y los men\u00fas de ordenar y opciones de un tablero. El modo claro se queda como est\u00e1. El cambio se ve la pr\u00f3xima vez que abras uno.");
         table.put("In dark mode, paints the sheet that lists your boards when you save a pin pure black. Light mode stays as it is. The change shows the next time you save a pin.",
                 "En modo oscuro, pinta de negro puro la hoja con tus tableros que se abre al guardar un pin. El modo claro se queda como est\u00e1. El cambio se ve la pr\u00f3xima vez que guardes un pin.");
-        table.put("In dark mode, paints the strip behind the gesture bar or navigation buttons pure black, from the moment Pinterest opens. Black bottom bar alone leaves that strip in Pinterest's color. Light mode stays as it is.",
-                "En modo oscuro, pinta de negro puro la franja detr\u00e1s de la barra de gestos o de los botones de navegaci\u00f3n, desde que se abre Pinterest. Con solo Barra inferior negra activada, esa franja conserva el color de Pinterest. El modo claro se queda como est\u00e1.");
+        table.put("In dark mode, paints the strip behind the gesture bar or navigation buttons pure black once Pinterest's launch logo is gone. Black bottom bar alone leaves that strip in Pinterest's color. Light mode stays as it is.",
+                "En modo oscuro, pinta de negro puro la franja detr\u00e1s de la barra de gestos o de los botones de navegaci\u00f3n, en cuanto desaparece el logo de inicio de Pinterest. Con solo Barra inferior negra activada, esa franja conserva el color de Pinterest. El modo claro se queda como est\u00e1.");
         table.put("Install microG-RE to use Google sign-in.",
                 "Instala microG-RE para iniciar sesi\u00f3n con Google.");
         table.put("Installed patches and switches",
@@ -4697,8 +4697,8 @@ public final class L10nTranslations {
                 "Dalam mode gelap, mewarnai menu dan lembar lain yang muncul dari bawah menjadi hitam pekat, seperti Buat serta menu urutkan dan opsi papan. Mode terang tetap seperti biasa. Perubahan terlihat saat Anda membuka salah satunya berikutnya.");
         table.put("In dark mode, paints the sheet that lists your boards when you save a pin pure black. Light mode stays as it is. The change shows the next time you save a pin.",
                 "Dalam mode gelap, mewarnai lembar berisi papan Anda yang muncul saat menyimpan pin menjadi hitam pekat. Mode terang tetap seperti biasa. Perubahan terlihat saat Anda menyimpan pin berikutnya.");
-        table.put("In dark mode, paints the strip behind the gesture bar or navigation buttons pure black, from the moment Pinterest opens. Black bottom bar alone leaves that strip in Pinterest's color. Light mode stays as it is.",
-                "Dalam mode gelap, mewarnai strip di balik bilah gestur atau tombol navigasi menjadi hitam pekat, sejak Pinterest dibuka. Jika hanya Bilah bawah hitam yang aktif, strip itu tetap berwarna Pinterest. Mode terang tetap seperti biasa.");
+        table.put("In dark mode, paints the strip behind the gesture bar or navigation buttons pure black once Pinterest's launch logo is gone. Black bottom bar alone leaves that strip in Pinterest's color. Light mode stays as it is.",
+                "Dalam mode gelap, mewarnai strip di balik bilah gestur atau tombol navigasi menjadi hitam pekat setelah logo pembuka Pinterest hilang. Jika hanya Bilah bawah hitam yang aktif, strip itu tetap berwarna Pinterest. Mode terang tetap seperti biasa.");
         table.put("Install microG-RE to use Google sign-in.",
                 "Instal microG-RE untuk masuk dengan Google.");
         table.put("Installed patches and switches",
@@ -6568,8 +6568,8 @@ public final class L10nTranslations {
                 "No modo escuro, pinta de preto puro os outros menus e telas que sobem de baixo, como Criar e os menus de ordenar e de op\u00e7\u00f5es de uma pasta. O modo claro continua como est\u00e1. A mudan\u00e7a aparece na pr\u00f3xima vez que voc\u00ea abrir um deles.");
         table.put("In dark mode, paints the sheet that lists your boards when you save a pin pure black. Light mode stays as it is. The change shows the next time you save a pin.",
                 "No modo escuro, pinta de preto puro a tela com as suas pastas que abre quando voc\u00ea salva um pin. O modo claro continua como est\u00e1. A mudan\u00e7a aparece na pr\u00f3xima vez que voc\u00ea salvar um pin.");
-        table.put("In dark mode, paints the strip behind the gesture bar or navigation buttons pure black, from the moment Pinterest opens. Black bottom bar alone leaves that strip in Pinterest's color. Light mode stays as it is.",
-                "No modo escuro, pinta de preto puro a faixa atr\u00e1s da barra de gestos ou dos bot\u00f5es de navega\u00e7\u00e3o, desde o momento em que o Pinterest abre. S\u00f3 com Barra inferior preta ligada, essa faixa fica com a cor do Pinterest. O modo claro continua como est\u00e1.");
+        table.put("In dark mode, paints the strip behind the gesture bar or navigation buttons pure black once Pinterest's launch logo is gone. Black bottom bar alone leaves that strip in Pinterest's color. Light mode stays as it is.",
+                "No modo escuro, pinta de preto puro a faixa atr\u00e1s da barra de gestos ou dos bot\u00f5es de navega\u00e7\u00e3o, assim que o logo de abertura do Pinterest some. S\u00f3 com Barra inferior preta ligada, essa faixa fica com a cor do Pinterest. O modo claro continua como est\u00e1.");
         table.put("Install microG-RE to use Google sign-in.",
                 "Instale o microG-RE para entrar com o Google.");
         table.put("Installed patches and switches",
@@ -8439,8 +8439,8 @@ public final class L10nTranslations {
                 "Karanl\u0131k modda, alttan a\u00e7\u0131lan di\u011fer men\u00fcleri ve sayfalar\u0131, \u00f6rne\u011fin Olu\u015ftur'u ve bir panonun s\u0131ralama ve se\u00e7enek men\u00fclerini tamamen siyaha boyar. Ayd\u0131nl\u0131k mod oldu\u011fu gibi kal\u0131r. De\u011fi\u015fiklik bir sonraki a\u00e7\u0131\u015f\u0131nda g\u00f6r\u00fcn\u00fcr.");
         table.put("In dark mode, paints the sheet that lists your boards when you save a pin pure black. Light mode stays as it is. The change shows the next time you save a pin.",
                 "Karanl\u0131k modda, bir pini kaydederken a\u00e7\u0131lan ve panolar\u0131n\u0131 listeleyen sayfay\u0131 tamamen siyaha boyar. Ayd\u0131nl\u0131k mod oldu\u011fu gibi kal\u0131r. De\u011fi\u015fiklik bir sonraki pin kaydedi\u015finde g\u00f6r\u00fcn\u00fcr.");
-        table.put("In dark mode, paints the strip behind the gesture bar or navigation buttons pure black, from the moment Pinterest opens. Black bottom bar alone leaves that strip in Pinterest's color. Light mode stays as it is.",
-                "Karanl\u0131k modda hareket \u00e7ubu\u011funun veya gezinme d\u00fc\u011fmelerinin arkas\u0131ndaki \u015feridi, Pinterest a\u00e7\u0131ld\u0131\u011f\u0131 andan itibaren tamamen siyaha boyar. Yaln\u0131zca Siyah alt \u00e7ubuk a\u00e7\u0131kken bu \u015ferit Pinterest'in rengini korur. Ayd\u0131nl\u0131k mod oldu\u011fu gibi kal\u0131r.");
+        table.put("In dark mode, paints the strip behind the gesture bar or navigation buttons pure black once Pinterest's launch logo is gone. Black bottom bar alone leaves that strip in Pinterest's color. Light mode stays as it is.",
+                "Karanl\u0131k modda hareket \u00e7ubu\u011funun veya gezinme d\u00fc\u011fmelerinin arkas\u0131ndaki \u015feridi, Pinterest'in a\u00e7\u0131l\u0131\u015f logosu kaybolur kaybolmaz tamamen siyaha boyar. Yaln\u0131zca Siyah alt \u00e7ubuk a\u00e7\u0131kken bu \u015ferit Pinterest'in rengini korur. Ayd\u0131nl\u0131k mod oldu\u011fu gibi kal\u0131r.");
         table.put("Install microG-RE to use Google sign-in.",
                 "Google ile giri\u015f i\u00e7in microG-RE'yi y\u00fckle.");
         table.put("Installed patches and switches",

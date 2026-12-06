@@ -608,8 +608,8 @@ public final class HushPinterestPreferenceFragment extends AbstractPreferenceFra
                             + "the bar redraws.")), SettingsIcons.DARK_MODE));
                 // The strip under the bar keeps Pinterest's color unless asked for (#56, #48).
                 ui.addPreference(mark(toggle(context, Settings.BLACK_GESTURE_STRIP, L10n.t("Black gesture strip"),
-                        L10n.t("In dark mode, paints the strip behind the gesture bar or navigation buttons pure black, "
-                            + "from the moment Pinterest opens. Black bottom bar alone leaves that strip in Pinterest's "
+                        L10n.t("In dark mode, paints the strip behind the gesture bar or navigation buttons pure black "
+                            + "once Pinterest's launch logo is gone. Black bottom bar alone leaves that strip in Pinterest's "
                             + "color. Light mode stays as it is.")),
                         SettingsIcons.DARK_MODE));
             }
