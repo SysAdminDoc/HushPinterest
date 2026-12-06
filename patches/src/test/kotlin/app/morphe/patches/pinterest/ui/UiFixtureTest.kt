@@ -82,7 +82,7 @@ class UiFixtureTest {
         "hideComments" to "suggestedReplies", "hideComments" to "commentPreviews",
         "hideNavigationButtons" to "homeTabs", "hideSearchHistory" to "searchLanding",
         "hideNavigationButtons" to "searchKeyboard", "hidePinMenuItems" to "pinMenuRows",
-        "hideSearchHistory" to "searchSuggestions",
+        "hideSearchHistory" to "searchSuggestions", "hideHeaderButtons" to "creatorHub",
     )
 
     @Test fun `every interface family matches each supported vendor build without a warning`() {
@@ -1173,7 +1173,8 @@ class UiFixtureTest {
                             it.name == PIN_MENU_CARD || it.name == PIN_DETAILS_SHEET || it.name == GREETING_ROW ||
                             it.name == SEARCH_LANDING_ID || it.name == SEARCH_BUBBLE_FILL ||
                             it.definingClass == SETTINGS_PROFILE_PREVIEW && it.type == CARD_VIEW ||
-                            it.name == GESTALT_SHEET_COORDINATOR || it.name == LEGO_CLOSE_STICKY } }
+                            it.name == GESTALT_SHEET_COORDINATOR || it.name == LEGO_CLOSE_STICKY ||
+                            it.name == CREATOR_HUB_TEXT || method.name == "<init>" && it.name == BOARD_SUGGESTIONS_LAYOUT } }
                 if (match) found[owner.type] = ImmutableClassDef.of(owner)
             }
         }

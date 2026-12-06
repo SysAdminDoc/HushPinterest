@@ -407,6 +407,36 @@ public class HushPinterestPreferenceFragmentTest {
     }
 
     /**
+     * Hide Creator Hub and board suggestions (#62) has its own hooks, so its row shows only when they
+     * went in, right under Hide header buttons. Both start off.
+     */
+    @Test
+    public void creatorHubShowsOnlyWhereItsHooksWentIn() {
+        PatchFamily.inBuildForTests = EnumSet.allOf(PatchFamily.class);
+        Set<PatchFamily.Capability> withoutIt = EnumSet.allOf(PatchFamily.Capability.class);
+        withoutIt.remove(PatchFamily.Capability.CREATOR_HUB);
+        PatchFamily.capabilitiesForTests = withoutIt;
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            HushPinterestPreferenceFragment page = pageOf(controller);
+            assertNull(page.findPreference(Settings.HIDE_CREATOR_HUB.key));
+            assertNotNull(page.findPreference(Settings.HIDE_HEADER_BUTTONS.key));
+        }
+        PatchFamily.capabilitiesForTests = EnumSet.allOf(PatchFamily.Capability.class);
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            HushPinterestPreferenceFragment page = pageOf(controller);
+            SwitchPreference row = (SwitchPreference) page.findPreference(Settings.HIDE_CREATOR_HUB.key);
+            assertNotNull(row);
+            assertEquals("Hide Creator Hub and board suggestions", String.valueOf(row.getTitle()));
+            assertFalse("Hide Creator Hub and board suggestions starts off", row.isChecked());
+            SwitchPreference header = (SwitchPreference) page.findPreference(Settings.HIDE_HEADER_BUTTONS.key);
+            assertFalse("Hide header buttons starts off", header.isChecked());
+            List<Preference> rows = new ArrayList<>();
+            collect(page.getPreferenceScreen(), rows);
+            assertEquals(indexOfKey(rows, Settings.HIDE_HEADER_BUTTONS.key) + 1, indexOfKey(rows, Settings.HIDE_CREATOR_HUB.key));
+        }
+    }
+
+    /**
      * Hide suggested replies has its own hook, so its row shows only when that hook went in, right
      * under Hide comments. Both start off.
      */

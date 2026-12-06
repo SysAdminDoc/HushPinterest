@@ -603,6 +603,12 @@ public class PausedHooksTest {
             InterfaceControls.headerButtons(header);
             return header.getVisibility() != View.INVISIBLE;
         }));
+        probes.put(Settings.HIDE_CREATOR_HUB, Arrays.asList(() -> {
+            List<Object> buttons = new ArrayList<>();
+            UiHooks.creatorHubButton(buttons, "Creator Hub");
+            return buttons.isEmpty();
+        }, () -> UiHooks.boardSuggestionsVisibility(View.VISIBLE) != View.VISIBLE,
+                () -> UiHooks.boardSuggestionsMeasureSpec(MEASURE_SPEC) != MEASURE_SPEC));
         probes.put(Settings.BLACK_BOTTOM_BAR, Collections.singletonList(PausedHooksTest::paintsBottomBarBlack));
         probes.put(Settings.BLACK_GESTURE_STRIP, Collections.singletonList(UiHooksForTests::paintsGestureStripBlack));
         probes.put(Settings.BLACK_COMMENTS, Collections.singletonList(() -> paintsSheetBlack("comment_bottom_bar")));

@@ -210,6 +210,8 @@ public class Settings extends BaseSettings {
             new BooleanSetting("hushpinterest_hide_nav_search", FALSE);
     public static final BooleanSetting HIDE_HEADER_BUTTONS =
             new BooleanSetting("hushpinterest_hide_header_buttons", FALSE);
+    public static final BooleanSetting HIDE_CREATOR_HUB =
+            new BooleanSetting("hushpinterest_hide_creator_hub", FALSE);
     public static final BooleanSetting HIDE_HOME_TABS =
             new BooleanSetting("hushpinterest_hide_home_tabs", FALSE);
     public static final BooleanSetting SEARCH_TAB_KEYBOARD =

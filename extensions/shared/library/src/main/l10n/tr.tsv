@@ -211,6 +211,8 @@ Hide Create button	Oluştur düğmesini gizle
 Hide Notifications button	Bildirimler düğmesini gizle
 Hide Search button	Ara düğmesini gizle
 Hide header buttons	Başlık düğmelerini gizle
+# context: an Interface switch right under Hide header buttons. It takes the Creator Hub button and the board suggestions card off your own profile. Use the Creator Hub name Pinterest shows in your language.
+Hide Creator Hub and board suggestions	İçerik Üretici Merkezi'ni ve pano önerilerini gizle
 Filter pin menu	Pin menüsünü filtrele
 Hide collage menu items	Kolaj menü öğelerini gizle
 Hide Search image menu item	Görüntü ara menü öğesini gizle
@@ -370,6 +372,8 @@ Hides Create in the bottom bar and at the top of Home. The change shows the next
 Hides Notifications in the bottom bar, and Notifications or Inbox at the top of Home. The change shows the next time they update.	Alt çubuktaki Bildirimler'i ve Ana sayfanın üstündeki Bildirimler'i ya da Gelen kutusu'nu gizler. Değişiklik bunlar bir sonraki güncellenişinde görünür.
 Hides Search in the bottom bar. The change shows the next time the bar updates.	Alt çubuktaki Ara'yı gizler. Değişiklik çubuk bir sonraki güncellenişinde görünür.
 Hides the small icon buttons at the end of the top bar. Back, text buttons and account controls stay. The change shows the next time the bar updates.	Üst çubuğun sonundaki küçük simge düğmelerini gizler. Geri, metin düğmeleri ve hesap denetimleri kalır. Değişiklik çubuk bir sonraki güncellenişinde görünür.
+# context: the summary under Hide Creator Hub and board suggestions. The quoted title is the card's own title, so use the one Pinterest shows in your language.
+Takes the Creator Hub button and the "Keep track of what inspires you" board suggestions off your profile. Creator Hub is still in Pinterest's settings. The change shows the next time your profile loads.	İçerik Üretici Merkezi düğmesini ve "Size ilham veren şeyleri takip edin" pano önerilerini profilinden kaldırır. İçerik Üretici Merkezi, Pinterest'in ayarlarında kalır. Değişiklik profilin bir sonraki yüklenişinde görünür.
 Hides Add to collage and Remix collage in pin menus you open from now on. A menu that's already open won't change.	Bundan sonra açtığın pin menülerinde Kolaja ekle ve Kolajı yeniden düzenle öğelerini gizler. Zaten açık olan menü değişmez.
 Hides Search image in pin menus you open from now on. A menu that's already open won't change.	Bundan sonra açtığın pin menülerinde Görüntü ara öğesini gizler. Zaten açık olan menü değişmez.
 Hides Promote pin in pin menus you open from now on. A menu that's already open won't change.	Bundan sonra açtığın pin menülerinde Pini tanıt öğesini gizler. Zaten açık olan menü değişmez.

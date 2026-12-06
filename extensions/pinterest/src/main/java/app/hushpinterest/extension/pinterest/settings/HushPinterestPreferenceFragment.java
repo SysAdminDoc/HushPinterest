@@ -578,6 +578,12 @@ public final class HushPinterestPreferenceFragment extends AbstractPreferenceFra
                     L10n.t("Hide header buttons"),
                     L10n.t("Hides the small icon buttons at the end of the top bar. Back, text buttons and account "
                         + "controls stay. The change shows the next time the bar updates."), SettingsIcons.BLOCK);
+            if (build.contains(PatchFamily.HIDE_HEADER_BUTTONS) && PatchFamily.Capability.CREATOR_HUB.installed()) {
+                ui.addPreference(mark(toggle(context, Settings.HIDE_CREATOR_HUB, L10n.t("Hide Creator Hub and board suggestions"),
+                        L10n.t("Takes the Creator Hub button and the \"Keep track of what inspires you\" board "
+                            + "suggestions off your profile. Creator Hub is still in Pinterest's settings. The change "
+                            + "shows the next time your profile loads.")), SettingsIcons.BLOCK));
+            }
             // Each surface has its own hook and its own switch, so a build where Pinterest's bottom bar, comments,
             // pin menu, Save to sheet, other sheets or board and profile buttons weren't found has no row for them,
             // and the rows it does have keep their own words.

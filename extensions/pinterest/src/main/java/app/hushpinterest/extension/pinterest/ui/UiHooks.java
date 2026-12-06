@@ -554,6 +554,34 @@ public final class UiHooks {
         return enabled(FamilyNames.HIDE_SUGGESTED_BOARDS, Settings.HIDE_SUGGESTED_BOARDS) ? 0 : count;
     }
 
+    /**
+     * Stands in for the add that puts the Creator Hub button in the row of buttons under your own
+     * profile's header (#62). The button goes in unless the switch is on, so off or paused the row
+     * is as Pinterest built it. Creator Hub is still in Pinterest's own settings.
+     */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    public static void creatorHubButton(Collection buttons, Object button) {
+        if (enabled(FamilyNames.HIDE_HEADER_BUTTONS, Settings.HIDE_CREATOR_HUB)) {
+            HookStatus.counted(FamilyNames.HIDE_HEADER_BUTTONS, "Creator Hub button hidden");
+            return;
+        }
+        buttons.add(button);
+    }
+
+    /**
+     * The board suggestions card on your profile, titled "Keep track of what inspires you" until
+     * Pinterest has suggestions and "Board suggestions" after. Every screen that shows it uses the
+     * same card view, which measures zero while the switch is on.
+     */
+    public static int boardSuggestionsVisibility(int requested) {
+        return enabled(FamilyNames.HIDE_HEADER_BUTTONS, Settings.HIDE_CREATOR_HUB) ? View.GONE : requested;
+    }
+
+    public static int boardSuggestionsMeasureSpec(int requested) {
+        return enabled(FamilyNames.HIDE_HEADER_BUTTONS, Settings.HIDE_CREATOR_HUB)
+                ? View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.EXACTLY) : requested;
+    }
+
     /** All the way up, in the percent of the screen the Save to sheet opens at. */
     static final int FULL_SHEET = 100;
 

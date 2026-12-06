@@ -81,7 +81,7 @@ public class UiHooksTest {
             Settings.HIDE_SCREENSHOT_SHARE, Settings.HIDE_ASSISTANT, Settings.HIDE_SEARCH_HISTORY,
             Settings.BLANK_SEARCH_PAGE, Settings.HIDE_SEARCH_SUGGESTIONS,
             Settings.HIDE_NAV_CREATE, Settings.HIDE_NAV_NOTIFICATIONS, Settings.HIDE_NAV_SEARCH, Settings.HIDE_HEADER_BUTTONS,
-            Settings.HIDE_HOME_TABS, Settings.SEARCH_TAB_KEYBOARD,
+            Settings.HIDE_CREATOR_HUB, Settings.HIDE_HOME_TABS, Settings.SEARCH_TAB_KEYBOARD,
             Settings.BLACK_BOTTOM_BAR, Settings.BLACK_GESTURE_STRIP, Settings.BLACK_COMMENTS, Settings.BLACK_PIN_MENU,
             Settings.BLACK_SAVE_SHEET, Settings.BLACK_SHEETS, Settings.BLACK_BOARDS, Settings.BLACK_TOASTS, Settings.BLACK_BUTTONS, Settings.TRANSPARENT_GESTURE_BAR,
             Settings.HIDE_CLOSEUP_BACK, Settings.HIDE_CLOSEUP_LENS, Settings.HIDE_CLOSEUP_SEARCH_LABEL,
@@ -142,6 +142,8 @@ public class UiHooksTest {
         assertEquals(312, UiHooks.suggestedRepliesMeasureSpec(312));
         assertEquals(View.INVISIBLE, UiHooks.commentPreviewsVisibility(View.INVISIBLE));
         assertEquals(312, UiHooks.commentPreviewsMeasureSpec(312));
+        assertEquals(View.INVISIBLE, UiHooks.boardSuggestionsVisibility(View.INVISIBLE));
+        assertEquals(312, UiHooks.boardSuggestionsMeasureSpec(312));
     }
 
     @Test public void assistantStaysUntilItsSwitchIsOnAndComesBackWhenPaused() {
@@ -209,6 +211,34 @@ public class UiHooksTest {
         UiHooks.suggestedBoardNames(names);
         assertEquals("paused, the names stay", 1, names.size());
         assertEquals(1, UiHooks.suggestedBoardNameCount(1));
+    }
+
+    /** #62: the Creator Hub button and the board suggestions card stay until their own switch is on. */
+    @Test public void creatorHubAndBoardSuggestionsStayUntilTheirSwitchIsOnAndComeBackWhenPaused() {
+        int spec = View.MeasureSpec.makeMeasureSpec(640, View.MeasureSpec.AT_MOST);
+        List<Object> buttons = new ArrayList<>(Collections.singletonList("Edit profile"));
+        Settings.HIDE_HEADER_BUTTONS.save(true);
+        UiHooks.creatorHubButton(buttons, "Creator Hub");
+        assertEquals("Hide header buttons alone keeps it", Arrays.asList("Edit profile", "Creator Hub"), buttons);
+        assertEquals(View.VISIBLE, UiHooks.boardSuggestionsVisibility(View.VISIBLE));
+        assertEquals(spec, UiHooks.boardSuggestionsMeasureSpec(spec));
+
+        Settings.HIDE_CREATOR_HUB.save(true);
+        buttons.remove("Creator Hub");
+        UiHooks.creatorHubButton(buttons, "Creator Hub");
+        assertEquals(Collections.singletonList("Edit profile"), buttons);
+        String report = String.join("\n", HookStatus.report());
+        assertTrue(report, report.contains("Creator Hub button hidden"));
+        assertEquals(View.GONE, UiHooks.boardSuggestionsVisibility(View.VISIBLE));
+        int folded = UiHooks.boardSuggestionsMeasureSpec(spec);
+        assertEquals(0, View.MeasureSpec.getSize(folded));
+        assertEquals(View.MeasureSpec.EXACTLY, View.MeasureSpec.getMode(folded));
+
+        PauseForTests.pause(HushPinterestPause.Reason.SWITCH);
+        UiHooks.creatorHubButton(buttons, "Creator Hub");
+        assertEquals("paused, your profile keeps it", Arrays.asList("Edit profile", "Creator Hub"), buttons);
+        assertEquals(View.VISIBLE, UiHooks.boardSuggestionsVisibility(View.VISIBLE));
+        assertEquals(spec, UiHooks.boardSuggestionsMeasureSpec(spec));
     }
 
     @Test public void theSaveSheetOpensAllTheWayOnlyWhileItsSwitchIsOn() {

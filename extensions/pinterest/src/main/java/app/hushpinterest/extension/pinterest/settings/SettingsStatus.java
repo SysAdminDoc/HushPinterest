@@ -107,6 +107,7 @@ public final class SettingsStatus {
     public static boolean searchKeyboard() { return false; }
     public static boolean hideHeaderButtons() { return false; }
     public static boolean headerButtons() { return false; }
+    public static boolean creatorHub() { return false; }
     public static boolean amoledBlack() { return false; }
     public static boolean blackBottomBar() { return false; }
     public static boolean blackComments() { return false; }

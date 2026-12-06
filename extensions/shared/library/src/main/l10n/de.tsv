@@ -211,6 +211,8 @@ Hide Create button	Erstellen-Schaltfläche ausblenden
 Hide Notifications button	Benachrichtigungen-Schaltfläche ausblenden
 Hide Search button	Suche-Schaltfläche ausblenden
 Hide header buttons	Kopfzeilenschaltflächen ausblenden
+# context: an Interface switch right under Hide header buttons. It takes the Creator Hub button and the board suggestions card off your own profile. Use the Creator Hub name Pinterest shows in your language.
+Hide Creator Hub and board suggestions	Creator Hub und Pinnwand-Vorschläge ausblenden
 Filter pin menu	Pin-Menü filtern
 Hide collage menu items	Collage-Menüeinträge ausblenden
 Hide Search image menu item	Bild suchen ausblenden
@@ -370,6 +372,8 @@ Hides Create in the bottom bar and at the top of Home. The change shows the next
 Hides Notifications in the bottom bar, and Notifications or Inbox at the top of Home. The change shows the next time they update.	Blendet Benachrichtigungen in der unteren Leiste und Benachrichtigungen oder Posteingang oben auf der Startseite aus. Die Änderung zeigt sich, wenn sie sich das nächste Mal aktualisieren.
 Hides Search in the bottom bar. The change shows the next time the bar updates.	Blendet Suche in der unteren Leiste aus. Die Änderung zeigt sich, wenn sich die Leiste das nächste Mal aktualisiert.
 Hides the small icon buttons at the end of the top bar. Back, text buttons and account controls stay. The change shows the next time the bar updates.	Blendet die kleinen Symbolschaltflächen am Ende der oberen Leiste aus. Zurück, Textschaltflächen und Kontosteuerung bleiben. Die Änderung zeigt sich, wenn sich die Leiste das nächste Mal aktualisiert.
+# context: the summary under Hide Creator Hub and board suggestions. The quoted title is the card's own title, so use the one Pinterest shows in your language.
+Takes the Creator Hub button and the "Keep track of what inspires you" board suggestions off your profile. Creator Hub is still in Pinterest's settings. The change shows the next time your profile loads.	Nimmt die Schaltfläche Creator Hub und die Pinnwand-Vorschläge „Behalte den Überblick darüber, was dich inspiriert“ von deinem Profil. Creator Hub bleibt in Pinterests Einstellungen. Die Änderung zeigt sich, wenn dein Profil das nächste Mal lädt.
 Hides Add to collage and Remix collage in pin menus you open from now on. A menu that's already open won't change.	Blendet Zu Collage hinzufügen und Collage remixen in Pin-Menüs aus, die du ab jetzt öffnest. Ein bereits offenes Menü ändert sich nicht.
 Hides Search image in pin menus you open from now on. A menu that's already open won't change.	Blendet Bild suchen in Pin-Menüs aus, die du ab jetzt öffnest. Ein bereits offenes Menü ändert sich nicht.
 Hides Promote pin in pin menus you open from now on. A menu that's already open won't change.	Blendet Pin bewerben in Pin-Menüs aus, die du ab jetzt öffnest. Ein bereits offenes Menü ändert sich nicht.

@@ -211,6 +211,8 @@ Hide Create button	Ocultar botón Crear
 Hide Notifications button	Ocultar botón Notificaciones
 Hide Search button	Ocultar botón Buscar
 Hide header buttons	Ocultar botones del encabezado
+# context: an Interface switch right under Hide header buttons. It takes the Creator Hub button and the board suggestions card off your own profile. Use the Creator Hub name Pinterest shows in your language.
+Hide Creator Hub and board suggestions	Ocultar Espacio para creadores y sugerencias de tableros
 Filter pin menu	Filtrar menú del pin
 Hide collage menu items	Ocultar opciones de collage
 Hide Search image menu item	Ocultar opción Buscar imagen
@@ -370,6 +372,8 @@ Hides Create in the bottom bar and at the top of Home. The change shows the next
 Hides Notifications in the bottom bar, and Notifications or Inbox at the top of Home. The change shows the next time they update.	Oculta Notificaciones en la barra inferior, y Notificaciones o Bandeja de entrada en la parte superior de Inicio. El cambio se ve la próxima vez que se actualicen.
 Hides Search in the bottom bar. The change shows the next time the bar updates.	Oculta Buscar en la barra inferior. El cambio se ve la próxima vez que se actualice la barra.
 Hides the small icon buttons at the end of the top bar. Back, text buttons and account controls stay. The change shows the next time the bar updates.	Oculta los botones pequeños con icono al final de la barra superior. Atrás, los botones de texto y los controles de la cuenta se quedan. El cambio se ve la próxima vez que se actualice la barra.
+# context: the summary under Hide Creator Hub and board suggestions. The quoted title is the card's own title, so use the one Pinterest shows in your language.
+Takes the Creator Hub button and the "Keep track of what inspires you" board suggestions off your profile. Creator Hub is still in Pinterest's settings. The change shows the next time your profile loads.	Quita de tu perfil el botón Espacio para creadores y las sugerencias de tableros «Lleva un registro de lo que te inspira». Espacio para creadores sigue en la configuración de Pinterest. El cambio se ve la próxima vez que se cargue tu perfil.
 Hides Add to collage and Remix collage in pin menus you open from now on. A menu that's already open won't change.	Oculta Añadir al collage y Remezclar collage en los menús de pin que abras a partir de ahora. Un menú que ya está abierto no cambia.
 Hides Search image in pin menus you open from now on. A menu that's already open won't change.	Oculta Buscar imagen en los menús de pin que abras a partir de ahora. Un menú que ya está abierto no cambia.
 Hides Promote pin in pin menus you open from now on. A menu that's already open won't change.	Oculta Promocionar pin en los menús de pin que abras a partir de ahora. Un menú que ya está abierto no cambia.

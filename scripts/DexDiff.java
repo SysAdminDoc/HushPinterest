@@ -280,7 +280,7 @@ public class DexDiff {
             Map.entry("longPress", 4), Map.entry("surveyPrompts", 2), Map.entry("popupBanners", 1), Map.entry("relatedPins", 3), Map.entry("creatorName", 1), Map.entry("saveSound", 1), Map.entry("pinInvites", 2), Map.entry("browserId", 2), Map.entry("likeHistory", 2), Map.entry("commentHistory", 2), Map.entry("signInFailure", 3), Map.entry("saveAndDownload", 3), Map.entry("homePage", 3), Map.entry("seenPins", 4),
             Map.entry("firebaseCertificate", 1), Map.entry("closeupButtons", 3), Map.entry("closeupSearchLabel", 1),
             Map.entry("closeupRemix", 2), Map.entry("closeupShuffles", 1), Map.entry("closeupRemixedFrom", 1), Map.entry("closeupActionBar", 2), Map.entry("closeupVisitSite", 2), Map.entry("closeupSaveButton", 1), Map.entry("postedDate", 1),
-            Map.entry("saveSheet", 1), Map.entry("suggestedBoard", 1), Map.entry("boardListHeight", 1), Map.entry("boardOrder", 2),
+            Map.entry("saveSheet", 1), Map.entry("suggestedBoard", 1), Map.entry("creatorHub", 3), Map.entry("boardListHeight", 1), Map.entry("boardOrder", 2),
             Map.entry("pinVideoAutoplay", 1), Map.entry("pinVideoSound", 1), Map.entry("pinchZoom", 1),
             Map.entry("blackSheets", 3), Map.entry("blackBoards", 7),
             Map.entry("longPressChoices", 1), Map.entry("longPressView", 2), Map.entry("longPressStays", 2), Map.entry("savedElsewhere", 3), Map.entry("homeBack", 1), Map.entry("offlineBanner", 1), Map.entry("refreshPill", 1),
@@ -7478,6 +7478,69 @@ public class DexDiff {
             capability(c.callee, swapped);
         }
 
+        static final String CREATOR_HUB_TEXT = "creator_hub_entry_point_button_text", BOARD_SUGGESTIONS_LAYOUT = "pin_cluster_carousel_layout";
+
+        /**
+         * Hide Creator Hub and board suggestions (#62): the add(Object) right after the Creator Hub
+         * button is built from its label becomes the hook on the same list and button, and the board
+         * suggestions card's view (the one class whose constructor reads the card's layout) folds to
+         * zero. A build with neither target leaves both out and keeps the rest of Hide header buttons.
+         */
+        void creatorHub(Contract c) {
+            String hook = c.strings.get(0);
+            List<Method> builders = new ArrayList<>();
+            List<ClassDef> cards = new ArrayList<>();
+            for (ClassDef cd : clean.classes.values()) {
+                if (cd.getType().startsWith(OWN)) continue;
+                boolean card = false;
+                for (Method m : cd.getMethods()) {
+                    List<Instruction> body = instructions(m);
+                    if (body.stream().anyMatch(i -> readsId(i, CREATOR_HUB_TEXT))) builders.add(m);
+                    if (m.getName().equals("<init>") && body.stream().anyMatch(i -> readsId(i, BOARD_SUGGESTIONS_LAYOUT))) card = true;
+                }
+                if (card) cards.add(cd);
+            }
+            if (builders.isEmpty() || cards.isEmpty()) { capability(c.callee, false); return; }
+            Method old = unique(builders, "Creator Hub button builder");
+            ClassDef card = uniqueClass(cards, "board suggestions card");
+            int at = old == null ? -1 : creatorHubAdd(old);
+            if (old != null && at < 0) fail("the Creator Hub button in " + old + " no longer goes straight into a list");
+            boolean folds = card != null && canOverride(card.getType(), "setVisibility", "(I)V") && canOverride(card.getType(), "onMeasure", "(II)V");
+            if (card != null && !folds) fail("the board suggestions card " + card.getType() + " can't be overridden");
+            if (at < 0 || !folds) { capability(c.callee, false); return; }
+            Method m = actual(old);
+            List<Integer> sites = calls(m, hook, 1);
+            boolean swapped = false;
+            if (m != null && sites.size() == 1) {
+                Instruction was = instructions(old).get(at);
+                swapped = sites.get(0) == at && instructions(m).get(at).getOpcode() == Opcode.INVOKE_STATIC
+                        && arguments(instructions(m).get(at)).equals(arguments(was));
+                if (!swapped) fail(hook + " doesn't take the Creator Hub button's add, on the same list and button, in " + m);
+                else edits.computeIfAbsent(m.toString(), k -> new FeatureEdits()).replacements.put(at, was);
+            }
+            view(card.getType(), c.strings.get(1), c.strings.get(2), null);
+            capability(c.callee, swapped);
+        }
+
+        /** The index of the add(Object) that puts the button built from the Creator Hub label into a list, or -1 when that isn't the shape. */
+        static int creatorHubAdd(Method m) {
+            List<Instruction> body = instructions(m);
+            int text = -1;
+            for (int k = 0; k < body.size() && text < 0; k++) if (readsId(body.get(k), CREATOR_HUB_TEXT)) text = k;
+            int label = DexDiff.firstRegister(body.get(text)), init = -1;
+            for (int k = text + 1; k < body.size() && init < 0; k++)
+                if (reference(body.get(k)) instanceof MethodReference r && r.getName().equals("<init>") && arguments(body.get(k)).contains(label)) init = k;
+            if (init < 0 || init + 1 >= body.size()) return -1;
+            int button = arguments(body.get(init)).get(0);
+            Instruction add = body.get(init + 1);
+            if ((add.getOpcode() != Opcode.INVOKE_VIRTUAL && add.getOpcode() != Opcode.INVOKE_INTERFACE)
+                    || !(reference(add) instanceof MethodReference r) || !r.getName().equals("add")
+                    || !Set.of("Ljava/util/ArrayList;", "Ljava/util/List;", "Ljava/util/Collection;").contains(r.getDefiningClass())
+                    || !descriptor(r).equals("(Ljava/lang/Object;)Z") || arguments(add).size() != 2 || arguments(add).get(1) != button) return -1;
+            if (init + 2 < body.size() && isMoveResult(body.get(init + 2).getOpcode())) return -1;
+            return init + 1;
+        }
+
         /** The index of the add(Object) that puts the cell built at [built] into a list, or -1 when that isn't the shape. */
         static int suggestedAdd(Method m, int built, String model) {
             List<Instruction> body = instructions(m);
@@ -10291,6 +10354,7 @@ public class DexDiff {
                     case "blackSheets": blackSheets(c); break;
                     case "blackBoards": blackBoards(c); break;
                     case "suggestedBoard": suggestedBoard(c); break;
+                    case "creatorHub": creatorHub(c); break;
                     case "boardListHeight": boardListHeight(c); break;
                     case "boardOrder": boardOrder(c); break;
                     case "pinVideoAutoplay": pinVideoAutoplay(c); break;
