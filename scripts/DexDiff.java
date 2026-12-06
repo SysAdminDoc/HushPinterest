@@ -2527,6 +2527,15 @@ public class DexDiff {
             return m;
         }
 
+        /**
+         * The one clean target of a piece its patch leaves out when the build doesn't have it (each
+         * AMOLED surface, the closeup Save button's styling): none is no finding, since the piece's
+         * capability then has to be off, and more than one still fails as in unique.
+         */
+        Method uniqueIfAny(List<Method> targets, String what) {
+            return targets.isEmpty() ? null : unique(targets, what);
+        }
+
         ClassDef uniqueClass(List<ClassDef> targets, String what) {
             if (targets.size() != 1) { fail(what + " has " + targets.size() + " clean classes, expected 1"); return null; }
             ClassDef cd = targets.get(0);
@@ -3599,7 +3608,7 @@ public class DexDiff {
                         && ((MethodReference) reference(i)).getDefiningClass().equals(model)
                         && descriptor((MethodReference) reference(i)).equals("(" + TOAST_CONTAINER + ")" + TOAST_VIEW))) targets.add(m);
             }
-            return unique(targets, "toast container show method");
+            return uniqueIfAny(targets, "toast container show method");
         }
 
         /** True when a method of the clean app reads the text shown after a picture or video finishes downloading. */
@@ -3971,6 +3980,7 @@ public class DexDiff {
 
         Method boardTabCoverBinding() {
             Method binding = boardTabBinding();
+            if (binding == null) return null;
             String data = binding.getParameterTypes().get(0).toString();
             Set<String> inner = new TreeSet<>();
             for (Field header : clean.classes.get(binding.getDefiningClass()).getInstanceFields()) {
@@ -6744,7 +6754,7 @@ public class DexDiff {
                         && params.size() == 2 && params.get(0).toString().equals(params.get(1).toString())
                         && params.get(0).toString().startsWith("L")) looks.add(m);
             }
-            Method look = unique(looks, "The search guide's look method");
+            Method look = uniqueIfAny(looks, "The search guide's look method");
             int ends = 0;
             if (look != null) for (Instruction i : instructions(look)) if (i.getOpcode() == Opcode.RETURN_VOID) ends++;
             Method m = actual(look);
@@ -6791,7 +6801,7 @@ public class DexDiff {
                     }
                 }
             }
-            Method old = unique(stores, "The account card store");
+            Method old = uniqueIfAny(stores, "The account card store");
             hookAfter(c, old, old == null ? -1 : storeAt.get(old), "store the account card");
         }
 
@@ -6808,7 +6818,7 @@ public class DexDiff {
                 for (Method m : cd.getMethods()) if (instructions(m).stream().anyMatch(i -> reference(i) instanceof FieldReference f
                         && f.getName().equals(SEARCH_BUBBLE_FILL) && f.getType().equals("I"))) builders.add(m);
             }
-            Method old = unique(builders, "The Refine your search row builder");
+            Method old = uniqueIfAny(builders, "The Refine your search row builder");
             int at = -1;
             if (old != null) {
                 List<Instruction> body = instructions(old);
@@ -6874,7 +6884,7 @@ public class DexDiff {
                 for (Instruction i : body) kept &= !branchesBack(i);
                 if (kept) { styles.add(m); padAt.put(m, pads.get(0)); }
             }
-            Method style = unique(styles, "the GestaltButton style method that pads its icon on itself");
+            Method style = uniqueIfAny(styles, "the GestaltButton style method that pads its icon on itself");
             Method m = actual(style);
             List<Integer> sites = calls(m, hook, 1);
             boolean placed = false;
