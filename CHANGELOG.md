@@ -2,6 +2,10 @@
 
 Every HushPinterest release, newest first.
 
+## Unreleased
+
+* `Download pins` saves a video's biggest MP4 now. Pinterest lists every MP4 of a video at the same size, so the 360p copy used to win over the 720p one. (#58)
+
 ## 0.0.16 (2026-12-06)
 
 * The patches now target Pinterest 14.46.0, version code 14468010. APKMirror has it as a plain APK for Android 10 or newer. Older Pinterest versions are refused.
