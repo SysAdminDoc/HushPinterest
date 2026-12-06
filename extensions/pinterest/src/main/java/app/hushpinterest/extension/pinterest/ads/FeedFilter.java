@@ -26,8 +26,8 @@ import app.hushpinterest.extension.pinterest.settings.PatchFamily;
  * {@link #filter}, which drops what Hide ads and Hide AI-labeled pins each say to and hands back the
  * rest in order. A module that stays, such as a row of ideas or a group of products, has the same
  * done to the pins inside it, and goes when none are left ({@link ModuleItems}). A pin of yours, such
- * as one on your own board, only ever goes for being an ad ({@link YourPins}). With every switch
- * off, or paused, the list goes through untouched.
+ * as one on your own board, and a board of yours on your profile only ever go for being an ad
+ * ({@link YourPins}). With every switch off, or paused, the list goes through untouched.
  *
  * <p>Download board reads what's left, untouched, to keep the pins of a board's own pages. It never
  * throws and never changes the list, so the filtering is the same with it or without it.
@@ -74,7 +74,8 @@ public final class FeedFilter {
         // failure keeps its own counts, since it did lose those entries. Pins of yours left in are
         // counted here too.
         List<String[]> removed = new ArrayList<>();
-        // A pin you saved keeps its place on your boards and anywhere else it shows (#49). Ads still go.
+        // A pin you saved keeps its place on your boards and anywhere else it shows (#49), and your
+        // boards keep theirs on your profile (#60). Ads still go.
         String viewer = YourPins.viewer();
         ModuleItems.Verdict verdict = model -> {
             String family = family(model, hideAds, hideAi, hideAiWords, hideShopping, hideVideos, muted, hideSuggestions,
@@ -85,8 +86,9 @@ public final class FeedFilter {
                 if (debug) Logger.printDebug(() -> "Took out a pin that " + family + " matched " + YourPins.signals(model, viewer));
                 return family;
             }
-            removed.add(new String[]{owner(family), "pin of yours left in"});
-            if (debug) Logger.printDebug(() -> "Kept a pin of yours (" + yours + ") that " + family + " matched");
+            String what = YourPins.isBoard(yours) ? "board" : "pin";
+            removed.add(new String[]{owner(family), what + " of yours left in"});
+            if (debug) Logger.printDebug(() -> "Kept a " + what + " of yours (" + yours + ") that " + family + " matched");
             return null;
         };
         String owner = ads ? FamilyNames.HIDE_ADS : ai || aiWords ? FamilyNames.HIDE_AI_PINS

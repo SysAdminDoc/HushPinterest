@@ -18,7 +18,11 @@ import app.hushpinterest.extension.pinterest.settings.Settings;
 import app.hushpinterest.extension.shared.Utils;
 import app.hushpinterest.extension.shared.diagnostics.HookStatus;
 
-/** Reads the commercial labels Pinterest ships with pins, stories and featured boards. */
+/**
+ * Reads the commercial labels Pinterest ships with pins, stories and boards. A board's featured
+ * details (cover, subtitle, creator tag) aren't one: Pinterest features your own boards on your
+ * profile with them, and a paid featured board is Hide ads' to take (#60).
+ */
 public final class Shopping {
     private Shopping() {}
 
@@ -54,8 +58,6 @@ public final class Shopping {
         // A retailer's product pin that opens as a product page, drawn with the shop's name and a tag.
         // Pinterest's own pin checks set it beside is_promoted; ordinary pins never carry it (#6).
         if (ModelFields.isTrue(fields, item, "is_eligible_for_pdp")) return true;
-        // A board only carries this metadata when it is a featured placement.
-        if (ModelFields.isSet(fields, item, "featured_board_metadata")) return true;
         Object story = ModelFields.read(fields, item, "story_type");
         String name = story instanceof Enum ? ((Enum<?>) story).name()
                 : story instanceof String ? (String) story : null;

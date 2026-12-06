@@ -58,7 +58,8 @@ internal fun BytecodePatchContext.shopTheLookModule(): MutableClass? {
 @Suppress("unused")
 val hideShoppingPatch = bytecodePatch(
     name = "Hide shopping and product pins",
-    description = "Hides shoppable pins, shopping stories, featured boards and the Shop the look section under a pin. " +
+    description = "Hides shoppable pins, shopping stories, other people's shop boards and the Shop the look section under " +
+        "a pin. Your own boards stay. " +
         "Good if you want to browse ideas, not products. Starts off. Turn it on in HushPinterest settings > Feed.",
 ) {
     category("Feed")
