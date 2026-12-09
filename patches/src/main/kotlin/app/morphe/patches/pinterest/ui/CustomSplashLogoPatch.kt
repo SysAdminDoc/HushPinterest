@@ -19,6 +19,7 @@ import app.morphe.patches.pinterest.misc.extension.patchLog
 import app.morphe.patches.pinterest.misc.extension.pinterestExtensionPatch
 import app.morphe.patches.pinterest.misc.extension.requireStatusMethod
 import app.morphe.patches.pinterest.misc.settings.settingsPatch
+import app.morphe.patches.pinterest.shared.PatcherMath
 import app.morphe.patches.shared.compat.AppCompatibilities
 import app.morphe.util.addInstructionsAtControlFlowLabel
 import com.android.tools.smali.dexlib2.AccessFlags
@@ -28,9 +29,7 @@ import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import org.w3c.dom.Document
 import org.w3c.dom.Element
 import java.io.File
-import java.util.Locale
 import kotlin.math.max
-import kotlin.math.sqrt
 
 private const val PATCH = "Custom splash logo"
 
@@ -153,7 +152,7 @@ private fun ByteArray.ascii(at: Int, length: Int): String? =
  */
 internal fun logoInsets(width: Int, height: Int, round: Boolean): Pair<Double, Double> {
     val circle = 2.0 / 3.0
-    val scale = if (round) circle / max(width, height) else circle / sqrt(width.toDouble() * width + height.toDouble() * height)
+    val scale = if (round) circle / max(width, height) else circle / PatcherMath.sqrt(width.toDouble() * width + height.toDouble() * height)
     return (1 - scale * width) / 2 to (1 - scale * height) / 2
 }
 
@@ -163,7 +162,7 @@ internal fun logoInsets(width: Int, height: Int, round: Boolean): Pair<Double, D
  * the icon at.
  */
 internal fun splashMarkXml(logo: String, insets: Pair<Double, Double>): String {
-    fun percent(fraction: Double) = String.format(Locale.US, "%.4f%%", fraction * 100)
+    fun percent(fraction: Double) = PatcherMath.fixed(fraction * 100, 4) + "%"
     return """
 <?xml version="1.0" encoding="utf-8"?>
 <inset xmlns:android="http://schemas.android.com/apk/res/android"
