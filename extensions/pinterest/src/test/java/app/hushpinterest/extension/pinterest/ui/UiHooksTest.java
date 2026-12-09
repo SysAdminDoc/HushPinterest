@@ -104,7 +104,7 @@ public class UiHooksTest {
             Settings.BEST_VIDEO_QUALITY, Settings.BOARD_ORDER_WHEN_SAVING,
             Settings.NO_PIN_VIDEO_AUTOPLAY, Settings.START_PIN_VIDEOS_MUTED,
             Settings.DISABLE_UPDATE_NAG, Settings.HIDE_SHOPPING,
-            Settings.HIDE_NAV_BADGE, Settings.HIDE_TIPS
+            Settings.HIDE_NAV_BADGE, Settings.HIDE_TIPS, Settings.HIDE_SAVE_BUTTON_HINT
     }; }
 
     @After public void restore() {

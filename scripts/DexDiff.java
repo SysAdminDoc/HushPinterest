@@ -8071,7 +8071,8 @@ public class DexDiff {
          * HashMap call is get, or remove. Each of those hands what it returns to the first hook and
          * casts the answer back, right in front of its only return; the code that shows one asks the
          * second hook first, about the model, and returns null on a yes. The two name stubs read the
-         * model's fields through the enums' findByValue.
+         * model's fields through the enums' findByValue. Hide Save button hint rides the same hooks, so
+         * its flag is expected only when the experience enum names ANDROID_SABR_SAVE_FOR_LATER_TOOLTIP.
          */
         void tips(Contract c) {
             String kept = c.strings.get(0), decline = c.strings.get(1);
@@ -8153,7 +8154,11 @@ public class DexDiff {
                                 "Ljava/lang/Enum;->name()Ljava/lang/String;", null, null, null, null));
                 if (stub == null) ok = false;
             }
-            capability(c.callee, ok);
+            boolean hint = false;
+            ClassDef experiences = clean.classes.get(named.get(0).get(1));
+            if (experiences != null) for (Field f : experiences.getFields())
+                if (f.getName().equals("ANDROID_SABR_SAVE_FOR_LATER_TOOLTIP")) hint = true;
+            for (String cap : c.callee.split(",")) capability(cap, ok && (hint || !cap.equals("saveButtonHint")));
         }
 
         /**
