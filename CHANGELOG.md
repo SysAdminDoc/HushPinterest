@@ -19,7 +19,17 @@ Every HushPinterest release, newest first.
 * Download visible pins and Download board offer `Save results` once a batch is over, a JSON list of every pin and what happened to it. Stop keeps the dialog open until the batch ends.
 * Fix copied and shared pictures staying in the app's cache when their cleanup couldn't start.
 * HushPinterest's settings are now in Russian.
+* Sharing a link to Pinterest to make a pin works with `Original-quality images` (under Interface) on. Pin creates and edits don't ask for the original size anymore, which made Pinterest refuse them. Pins you look at still load the original. (#61)
+* `Hide header buttons` (under Interface) keeps a way into Settings on your profile again. Both of the profile's top bars keep their settings and options buttons, and a bar where neither can be found keeps all of Pinterest's buttons. (#59)
+* `Second Search tap opens the keyboard` (under Interface) works on slower phones. The second tap waits up to 3 seconds for Search to come up, then opens typing with the keyboard showing. (#59, #48)
+* `Custom save sound` (under Interface) plays one sound per save. It used to play at the tap and again when the save landed or you picked a board. (#63)
+* New `Save sound follows` choice under Interface, below `Save sound volume`, lets your picked save sound follow the notification volume instead of the media volume. It starts on media volume, the same as before. (#48)
+* `Board list height` (under Interface) set to Fit opens the Save to sheet just tall enough for your boards, instead of all the way up. A new `Pinterest's own height` choice leaves the sheet where Pinterest opens it. (#48)
+* With `Pinch to zoom only` (under Interface) on, you can swipe to the next pin again after zooming one. (#48)
+* New `Show the AI label right away` switch under Feed, below `AI label`, shows a pin's AI label as soon as its page opens instead of after the likes load. It starts off. (#48)
+* `Hide ads` (under Feed) now also takes the rows of nothing but ads that Pinterest shows under a pin you open, one opened from Search included. (#48)
 * **Tooling:** The build moves to Gradle 9.9.3 and the Morphe gradle plugin 2.2.0, with Gson 2.15.0, Guava 33.8.0-jre, Commons Lang 3.22.0, Bouncy Castle 1.87 and Robolectric 4.18.1.
+* **Tooling:** The injected-register check (DexDiff) covers the new hooks on pin field lists, the save tap sound and Save to sheet opening, the pinch hand-back and the early AI label.
 
 ## 0.0.16 (2026-12-06)
 
