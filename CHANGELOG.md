@@ -30,7 +30,7 @@ Every HushPinterest release, newest first.
 * `Hide ads` (under Feed) now also takes the rows of nothing but ads that Pinterest shows under a pin you open, one opened from Search included. (#48)
 * Picking a file under `Custom font` sets your font again. Since 0.0.16 the file was taken as the board save sound instead, and `Custom save sound` came on by itself.
 * **Tooling:** The build moves to Gradle 9.9.3 and the Morphe gradle plugin 2.3.0 (now `software.morphe.patches` from the Gradle Plugin Portal, with the patcher from Maven Central), with Gson 2.15.0, Guava 33.8.0-jre, Commons Lang 3.22.0, Bouncy Castle 1.87 and Robolectric 4.18.1.
-* **Tooling:** The injected-register check (DexDiff) covers the new hooks on pin field lists, the save tap sound and Save to sheet opening, the pinch hand-back and the early AI label.
+* **Tooling:** The injected-register check (DexDiff) covers the new hooks on pin field lists, the save tap sound and Save to sheet opening, the pinch hand-back and the early AI label. A hook that does a little work before handing back to Pinterest, like the pinch hand-back, no longer stops the device patch with four findings.
 
 ## 0.0.16 (2026-12-06)
 
