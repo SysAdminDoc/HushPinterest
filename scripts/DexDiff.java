@@ -304,7 +304,7 @@ public class DexDiff {
             Map.entry("homeTabs", 1),
             Map.entry("searchLanding", 2), Map.entry("searchSuggestions", 1), Map.entry("experimentGroup", 1), Map.entry("pinPageArrows", 2),
             Map.entry("searchKeyboard", 1),
-            Map.entry("navBadge", 1), Map.entry("tips", 2),
+            Map.entry("navBadge", 1), Map.entry("tips", 2), Map.entry("landingTab", 1),
             Map.entry("pinMenuRows", 2),
             Map.entry("boardTabHeader", 1),
             Map.entry("boardTabCovers", 1),
@@ -3691,6 +3691,31 @@ public class DexDiff {
                         && body.get(1).getOpcode() == Opcode.MOVE_RESULT && firstRegister(body.get(1)) == parameter(m, 1);
                 if (!placed) fail(hook + " doesn't replace the height spec first thing in " + m);
                 else remove(m, 0, 2);
+            }
+            capability(c.callee, placed);
+        }
+
+        /**
+         * Opening tab: the main screen's one pending tab reader, an instance (Intent)V method naming
+         * the pending tab extra and the extra that keeps it, hands this and the intent to the hook
+         * before anything else runs.
+         */
+        void landingTab(Contract c) {
+            String hook = c.strings.get(0);
+            List<Method> readers = new ArrayList<>();
+            for (Method m : clean.holding("com.pinterest.EXTRA_PENDING_TAB")) if (!AccessFlags.STATIC.isSet(m.getAccessFlags())
+                    && descriptor(m).equals("(Landroid/content/Intent;)V")
+                    && clean.texts.get(m.toString()).contains("com.pinterest.EXTRA_DO_NOT_RESET_PENDING_TAB")) readers.add(m);
+            if (readers.size() != 1) { capability(c.callee, false); return; }
+            Method m = actual(readers.get(0));
+            List<Integer> sites = calls(m, hook, 1);
+            boolean placed = false;
+            if (m != null && sites.size() == 1) {
+                Instruction first = instructions(m).get(0);
+                placed = sites.get(0) == 0 && first.getOpcode() == Opcode.INVOKE_STATIC_RANGE
+                        && arguments(first).equals(List.of(parameter(m, -1), parameter(m, 0)));
+                if (!placed) fail(hook + " doesn't take the screen and its intent first thing in " + m);
+                else remove(m, 0, 1);
             }
             capability(c.callee, placed);
         }
@@ -11914,6 +11939,7 @@ public class DexDiff {
                     case "pinPageArrows": pinPageArrows(c); break;
                     case "searchKeyboard": searchKeyboard(c); break;
                     case "navBadge": navBadge(c); break;
+                    case "landingTab": landingTab(c); break;
                     case "tips": tips(c); break;
                     case "pinMenuRows": pinMenuRows(c); break;
                     case "boardTabHeader": boardTabHeader(c); break;

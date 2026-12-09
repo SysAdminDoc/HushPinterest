@@ -608,6 +608,9 @@ public final class HushPinterestPreferenceFragment extends AbstractPreferenceFra
                         SettingsIcons.BLOCK));
                 ui.addPreference(mark(new NavBadgeColorPreference(context), SettingsIcons.DARK_MODE));
             }
+            if (build.contains(PatchFamily.HIDE_NAVIGATION_BUTTONS) && PatchFamily.Capability.LANDING_TAB.installed()) {
+                ui.addPreference(mark(new LandingTabPreference(context), SettingsIcons.SETTINGS));
+            }
             patchToggle(ui, context, build, PatchFamily.HIDE_HEADER_BUTTONS, Settings.HIDE_HEADER_BUTTONS,
                     L10n.t("Hide header buttons"),
                     L10n.t("Hides the small icon buttons at the end of the top bar. Back, text buttons and account "

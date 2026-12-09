@@ -53,7 +53,7 @@ family|systemShare|System share sheet|pinShare
 family|hideScreenshotShare|No screenshot share menu|screenshotShare
 family|hideAssistant|Hide Assistant|assistantEntries
 family|hideSearchHistory|Hide search history|searchHistory,recentSearchRows,recentSearchHeading,searchLanding,searchSuggestions
-family|hideNavigationButtons|Hide navigation buttons|navigationButtons,homeTabs,searchKeyboard,navBadge
+family|hideNavigationButtons|Hide navigation buttons|navigationButtons,homeTabs,searchKeyboard,navBadge,landingTab
 family|hideHeaderButtons|Hide header buttons|headerButtons,creatorHub
 family|amoledBlack|AMOLED black|blackBottomBar,blackComments,blackPinMenu,blackSaveSheet,blackSheets,blackBoards,blackToasts,blackButtons,blackSearchGuides,blackSettingsCard,blackSearchBubbles,transparentGestureBar,transparentStatusBar
 family|hideCloseupButtons|Hide closeup buttons|closeupButtons,closeupSearchLabel,closeupActionBar,closeupRemix,closeupShuffles,closeupRemixedFrom,closeupVisitSite,closeupSaveButton
@@ -227,6 +227,9 @@ mutation|transparentStatusBar|windowWatch|Lapp/hushpinterest/extension/pinterest
 # Hide Notifications dot hands each GestaltIndicator state update's indicator and its new visibility
 # to the extension right before the update returns.
 mutation|navBadge|navBadge|Lapp/hushpinterest/extension/pinterest/ui/InterfaceControls;->navigationBadge(Landroid/view/View;I)V
+# Opening tab hands the main screen and its intent to the extension first thing in the screen's
+# pending tab reader, so a start from the icon can name the chosen tab there.
+mutation|landingTab|landingTab|Lapp/hushpinterest/extension/pinterest/ui/LandingTab;->beforePendingTab(Landroid/app/Activity;Landroid/content/Intent;)V
 # Hide tips and tooltips passes every model the experience store hands out through kept(), and the
 # code that shows an experience asks decline() first. Hide Save button hint rides the same two hooks,
 # so its flag is expected only where the experience enum names ANDROID_SABR_SAVE_FOR_LATER_TOOLTIP.

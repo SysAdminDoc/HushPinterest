@@ -261,6 +261,7 @@ public enum PatchFamily {
         HOME_TABS(HIDE_NAVIGATION_BUTTONS, "homeTabs", "Hide Home tabs"),
         SEARCH_KEYBOARD(HIDE_NAVIGATION_BUTTONS, "searchKeyboard", "Second Search tap opens the keyboard"),
         NAV_BADGE(HIDE_NAVIGATION_BUTTONS, "navBadge", "Hide Notifications dot"),
+        LANDING_TAB(HIDE_NAVIGATION_BUTTONS, "landingTab", "Opening tab"),
         HEADER_BUTTONS(HIDE_HEADER_BUTTONS, "headerButtons", "Hide header buttons"),
         CREATOR_HUB(HIDE_HEADER_BUTTONS, "creatorHub", "Hide Creator Hub and board suggestions"),
         BOTTOM_BAR(AMOLED_BLACK, "blackBottomBar", "Black bottom bar"),

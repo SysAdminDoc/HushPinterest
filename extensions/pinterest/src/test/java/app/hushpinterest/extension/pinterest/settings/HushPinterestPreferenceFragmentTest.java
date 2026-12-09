@@ -798,6 +798,34 @@ public class HushPinterestPreferenceFragmentTest {
     }
 
     /**
+     * Opening tab follows the Notifications dot color row, starts on Pinterest's choice, and shows
+     * only where the pending tab hook went in.
+     */
+    @Test
+    public void theOpeningTabRowFollowsTheDotColorOnlyWhereItsHookWentIn() {
+        PatchFamily.inBuildForTests = EnumSet.allOf(PatchFamily.class);
+        PatchFamily.capabilitiesForTests = EnumSet.allOf(PatchFamily.Capability.class);
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            HushPinterestPreferenceFragment page = pageOf(controller);
+            List<Preference> rows = new ArrayList<>();
+            collect(page.getPreferenceScreen(), rows);
+            Preference row = page.findPreference("action_landing_tab");
+            assertNotNull(row);
+            assertEquals("Opening tab", String.valueOf(row.getTitle()));
+            assertTrue(String.valueOf(row.getSummary()), String.valueOf(row.getSummary()).startsWith("Pinterest's choice. "));
+            assertEquals(indexOfKey(rows, "action_nav_badge_color") + 1, indexOfKey(rows, "action_landing_tab"));
+        }
+        Set<PatchFamily.Capability> without = EnumSet.allOf(PatchFamily.Capability.class);
+        without.remove(PatchFamily.Capability.LANDING_TAB);
+        PatchFamily.capabilitiesForTests = without;
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            HushPinterestPreferenceFragment page = pageOf(controller);
+            assertNull(page.findPreference("action_landing_tab"));
+            assertNotNull(page.findPreference("action_nav_badge_color"));
+        }
+    }
+
+    /**
      * Copy image has its own switch under the download rows, starts off, and shows only where the
      * pin menu row went in.
      */

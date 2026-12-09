@@ -873,6 +873,11 @@ Blank Search page	Leere Suchseite
 Leaves only the search bar on the Search page, with nothing under it. Searching works as usual. The change shows the next time the page updates.	Lässt auf der Suchseite nur die Suchleiste stehen, darunter bleibt alles leer. Die Suche funktioniert wie gewohnt. Die Änderung zeigt sich, wenn sich die Seite das nächste Mal aktualisiert.
 Second Search tap opens the keyboard	Zweites Tippen auf Suche öffnet die Tastatur
 On the Search page, pressing Search in the bottom bar again puts the cursor in the search bar and opens the keyboard.	Auf der Suchseite setzt ein erneutes Tippen auf Suche in der unteren Leiste den Cursor in die Suchleiste und öffnet die Tastatur.
+# context: a choice row on the Interface page after the Notifications dot rows, from the Hide navigation buttons patch. It picks the bottom bar tab Pinterest opens on when it's started from its icon: Pinterest's choice (Home), Saved, Search or Notifications. Saved, Search and Notifications are Pinterest's own bottom bar labels (nav_bar_tab_label_saved, nav_bar_tab_label_search, nav_bar_tab_label_notifications), so use the label Pinterest shows in your language. The title also names this part of the patch in a build report.
+Opening tab	Tab beim Start
+%s. The tab Pinterest opens on when you start it from its icon. Links, notifications and screens you come back to still open where they lead.	%s. Der Tab, auf dem Pinterest startet, wenn du es über sein Symbol öffnest. Links, Benachrichtigungen und Bildschirme, zu denen du zurückkehrst, öffnen sich weiterhin dort, wohin sie führen.
+Saved	Gemerkt
+Search	Suchen
 Hide pin menu rows	Zeilen im Pin-Menü ausblenden
 Hides the rows you pick below from pin menus you open from now on. A menu that's already open won't change.	Blendet die unten gewählten Zeilen in Pin-Menüs aus, die du ab jetzt öffnest. Ein bereits geöffnetes Menü ändert sich nicht.
 Pick pin menu rows	Zeilen im Pin-Menü wählen

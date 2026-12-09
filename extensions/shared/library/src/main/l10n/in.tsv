@@ -873,6 +873,11 @@ Blank Search page	Halaman Cari kosong
 Leaves only the search bar on the Search page, with nothing under it. Searching works as usual. The change shows the next time the page updates.	Hanya menyisakan bilah pencarian di halaman Cari, tanpa apa pun di bawahnya. Pencarian berfungsi seperti biasa. Perubahan terlihat saat halaman diperbarui berikutnya.
 Second Search tap opens the keyboard	Ketuk Cari kedua kali membuka keyboard
 On the Search page, pressing Search in the bottom bar again puts the cursor in the search bar and opens the keyboard.	Di halaman Cari, menekan Cari lagi di bilah bawah menempatkan kursor di bilah pencarian dan membuka keyboard.
+# context: a choice row on the Interface page after the Notifications dot rows, from the Hide navigation buttons patch. It picks the bottom bar tab Pinterest opens on when it's started from its icon: Pinterest's choice (Home), Saved, Search or Notifications. Saved, Search and Notifications are Pinterest's own bottom bar labels (nav_bar_tab_label_saved, nav_bar_tab_label_search, nav_bar_tab_label_notifications), so use the label Pinterest shows in your language. The title also names this part of the patch in a build report.
+Opening tab	Tab saat dibuka
+%s. The tab Pinterest opens on when you start it from its icon. Links, notifications and screens you come back to still open where they lead.	%s. Tab yang dibuka Pinterest saat Anda memulainya dari ikonnya. Tautan, notifikasi, dan layar yang Anda buka kembali tetap terbuka ke tujuannya.
+Saved	Disimpan
+Search	Cari
 Hide pin menu rows	Sembunyikan baris menu pin
 Hides the rows you pick below from pin menus you open from now on. A menu that's already open won't change.	Menyembunyikan baris yang kamu pilih di bawah dari menu pin yang kamu buka mulai sekarang. Menu yang sudah terbuka tidak berubah.
 Pick pin menu rows	Pilih baris menu pin
