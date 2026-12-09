@@ -553,6 +553,16 @@ Pin list saved, but the app holding it blocked the check.	Lista de Pins salva, m
 The saved list reads back wrong. Save it again as a new file.	A lista salva não confere. Salve de novo como um arquivo novo.
 Saved a list of one pin.	Foi salva uma lista com um Pin.
 Saved a list of %d pins.	Foi salva uma lista com %d Pins.
+# context: a button on the progress dialog of Download visible pins and Download board, shown once the batch is over (finished or stopped). It saves a JSON file saying what became of each pin the batch was given.
+Save results	Salvar resultados
+# context: Save results, a note written into the results file. Download history is HushPinterest's own page of that name.
+Queued means Android's download manager took the download, not that the file finished. Download history shows how each one ended.	Na fila significa que o gerenciador de downloads do Android aceitou o download, não que o arquivo terminou. O Histórico de downloads mostra como cada um terminou.
+# context: Save results, the note in the results file that explains three outcome codes. Keep the quoted codes ("skipped_known" and the others) exactly as they are, in English.
+"skipped_known" pins were already in Download history. "stopped_unstarted" pins never started, because the batch was stopped or paused or the pin couldn't be read. "queued_untracked" downloads were queued, but Download history couldn't record them.	Pins "skipped_known" já estavam no Histórico de downloads. Pins "stopped_unstarted" nunca começaram, porque o lote foi parado ou pausado ou o Pin não pôde ser lido. Downloads "queued_untracked" entraram na fila, mas o Histórico de downloads não conseguiu registrá-los.
+# context: toast when the file picker for Save results answers after HushPinterest was closed, so the results it was saving no longer exist
+HushPinterest closed, so the batch results are gone.	O HushPinterest fechou, então os resultados se perderam.
+# context: toast after a tap on Save results in an older progress dialog, when a newer batch has started since
+A newer batch replaced these results.	Um lote mais recente substituiu estes resultados.
 Use Download again	Voltar a usar Download
 Media details	Detalhes da mídia
 Width: %s	Largura: %s

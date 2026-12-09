@@ -556,6 +556,16 @@ Pin list saved, but the app holding it blocked the check.	Lista de pines guardad
 The saved list reads back wrong. Save it again as a new file.	La lista guardada no se lee bien. Guárdala como un archivo nuevo.
 Saved a list of one pin.	Se guardó una lista con un pin.
 Saved a list of %d pins.	Se guardó una lista con %d pines.
+# context: a button on the progress dialog of Download visible pins and Download board, shown once the batch is over (finished or stopped). It saves a JSON file saying what became of each pin the batch was given.
+Save results	Guardar resultados
+# context: Save results, a note written into the results file. Download history is HushPinterest's own page of that name.
+Queued means Android's download manager took the download, not that the file finished. Download history shows how each one ended.	En cola significa que el administrador de descargas de Android aceptó la descarga, no que el archivo terminara. El Historial de descargas muestra cómo acabó cada una.
+# context: Save results, the note in the results file that explains three outcome codes. Keep the quoted codes ("skipped_known" and the others) exactly as they are, in English.
+"skipped_known" pins were already in Download history. "stopped_unstarted" pins never started, because the batch was stopped or paused or the pin couldn't be read. "queued_untracked" downloads were queued, but Download history couldn't record them.	Los pines "skipped_known" ya estaban en el Historial de descargas. Los pines "stopped_unstarted" nunca empezaron, porque el lote se detuvo o se pausó o no se pudo leer el pin. Las descargas "queued_untracked" se pusieron en cola, pero el Historial de descargas no pudo registrarlas.
+# context: toast when the file picker for Save results answers after HushPinterest was closed, so the results it was saving no longer exist
+HushPinterest closed, so the batch results are gone.	HushPinterest se cerró, así que los resultados se perdieron.
+# context: toast after a tap on Save results in an older progress dialog, when a newer batch has started since
+A newer batch replaced these results.	Un lote más reciente reemplazó estos resultados.
 Use Download again	Volver a usar Download
 Media details	Detalles del contenido
 Width: %s	Ancho: %s

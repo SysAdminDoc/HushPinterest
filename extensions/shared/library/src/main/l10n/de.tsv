@@ -556,6 +556,16 @@ Pin list saved, but the app holding it blocked the check.	Pin-Liste gespeichert,
 The saved list reads back wrong. Save it again as a new file.	Die gespeicherte Liste ist fehlerhaft. Speichere sie als neue Datei.
 Saved a list of one pin.	Eine Liste mit einem Pin wurde gespeichert.
 Saved a list of %d pins.	Eine Liste mit %d Pins wurde gespeichert.
+# context: a button on the progress dialog of Download visible pins and Download board, shown once the batch is over (finished or stopped). It saves a JSON file saying what became of each pin the batch was given.
+Save results	Ergebnisse speichern
+# context: Save results, a note written into the results file. Download history is HushPinterest's own page of that name.
+Queued means Android's download manager took the download, not that the file finished. Download history shows how each one ended.	Eingereiht heißt, dass der Download-Manager von Android den Download angenommen hat, nicht, dass die Datei fertig ist. Der Download-Verlauf zeigt, wie jeder ausging.
+# context: Save results, the note in the results file that explains three outcome codes. Keep the quoted codes ("skipped_known" and the others) exactly as they are, in English.
+"skipped_known" pins were already in Download history. "stopped_unstarted" pins never started, because the batch was stopped or paused or the pin couldn't be read. "queued_untracked" downloads were queued, but Download history couldn't record them.	"skipped_known"-Pins waren schon im Download-Verlauf. "stopped_unstarted"-Pins wurden nie gestartet, weil der Vorgang gestoppt oder pausiert wurde oder der Pin nicht lesbar war. "queued_untracked"-Downloads wurden eingereiht, aber der Download-Verlauf konnte sie nicht speichern.
+# context: toast when the file picker for Save results answers after HushPinterest was closed, so the results it was saving no longer exist
+HushPinterest closed, so the batch results are gone.	HushPinterest wurde geschlossen, die Ergebnisse sind weg.
+# context: toast after a tap on Save results in an older progress dialog, when a newer batch has started since
+A newer batch replaced these results.	Ein neuerer Vorgang hat diese Ergebnisse ersetzt.
 Use Download again	Wieder Download verwenden
 Media details	Mediendetails
 Width: %s	Breite: %s

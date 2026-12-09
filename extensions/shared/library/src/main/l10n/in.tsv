@@ -556,6 +556,16 @@ Pin list saved, but the app holding it blocked the check.	Daftar Pin disimpan, t
 The saved list reads back wrong. Save it again as a new file.	Daftar yang disimpan tidak cocok. Simpan lagi sebagai file baru.
 Saved a list of one pin.	Daftar berisi satu Pin disimpan.
 Saved a list of %d pins.	Daftar berisi %d Pin disimpan.
+# context: a button on the progress dialog of Download visible pins and Download board, shown once the batch is over (finished or stopped). It saves a JSON file saying what became of each pin the batch was given.
+Save results	Simpan hasil
+# context: Save results, a note written into the results file. Download history is HushPinterest's own page of that name.
+Queued means Android's download manager took the download, not that the file finished. Download history shows how each one ended.	Dalam antrean berarti pengelola unduhan Android menerima unduhan, bukan berarti file sudah selesai. Riwayat unduhan menunjukkan hasil akhir tiap unduhan.
+# context: Save results, the note in the results file that explains three outcome codes. Keep the quoted codes ("skipped_known" and the others) exactly as they are, in English.
+"skipped_known" pins were already in Download history. "stopped_unstarted" pins never started, because the batch was stopped or paused or the pin couldn't be read. "queued_untracked" downloads were queued, but Download history couldn't record them.	Pin "skipped_known" sudah ada di Riwayat unduhan. Pin "stopped_unstarted" tidak pernah dimulai karena prosesnya dihentikan atau dijeda, atau Pin tidak bisa dibaca. Unduhan "queued_untracked" sudah masuk antrean, tetapi Riwayat unduhan tidak bisa mencatatnya.
+# context: toast when the file picker for Save results answers after HushPinterest was closed, so the results it was saving no longer exist
+HushPinterest closed, so the batch results are gone.	HushPinterest tertutup, jadi hasil prosesnya hilang.
+# context: toast after a tap on Save results in an older progress dialog, when a newer batch has started since
+A newer batch replaced these results.	Proses yang lebih baru menggantikan hasil ini.
 Use Download again	Gunakan Download lagi
 Media details	Detail media
 Width: %s	Lebar: %s

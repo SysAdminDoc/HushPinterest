@@ -556,6 +556,16 @@ Pin list saved, but the app holding it blocked the check.	Pin listesi kaydedildi
 The saved list reads back wrong. Save it again as a new file.	Kaydedilen liste yanlış okunuyor. Yeni bir dosya olarak tekrar kaydet.
 Saved a list of one pin.	Bir Pin içeren liste kaydedildi.
 Saved a list of %d pins.	%d Pin içeren liste kaydedildi.
+# context: a button on the progress dialog of Download visible pins and Download board, shown once the batch is over (finished or stopped). It saves a JSON file saying what became of each pin the batch was given.
+Save results	Sonuçları kaydet
+# context: Save results, a note written into the results file. Download history is HushPinterest's own page of that name.
+Queued means Android's download manager took the download, not that the file finished. Download history shows how each one ended.	Sırada, Android'in indirme yöneticisinin indirmeyi aldığı anlamına gelir, dosyanın bittiği anlamına gelmez. Her birinin nasıl bittiğini İndirme geçmişi gösterir.
+# context: Save results, the note in the results file that explains three outcome codes. Keep the quoted codes ("skipped_known" and the others) exactly as they are, in English.
+"skipped_known" pins were already in Download history. "stopped_unstarted" pins never started, because the batch was stopped or paused or the pin couldn't be read. "queued_untracked" downloads were queued, but Download history couldn't record them.	"skipped_known" Pinler zaten İndirme geçmişindeydi. "stopped_unstarted" Pinler hiç başlamadı, çünkü işlem durduruldu ya da duraklatıldı veya Pin okunamadı. "queued_untracked" indirmeler sıraya alındı, ama İndirme geçmişi bunları kaydedemedi.
+# context: toast when the file picker for Save results answers after HushPinterest was closed, so the results it was saving no longer exist
+HushPinterest closed, so the batch results are gone.	HushPinterest kapandı, bu yüzden sonuçlar kayboldu.
+# context: toast after a tap on Save results in an older progress dialog, when a newer batch has started since
+A newer batch replaced these results.	Daha yeni bir işlem bu sonuçların yerini aldı.
 Use Download again	Yeniden Download'u kullan
 Media details	Medya ayrıntıları
 Width: %s	Genişlik: %s
