@@ -50,6 +50,10 @@ public final class InterfaceControls {
     private static final Map<View, Boolean> pinSheets = new WeakHashMap<>();
     private static final String SEARCH_LOCATION = "SEARCH_LANDING";
     private static final String SEARCH_BAR = "header_static_search_bar";
+    /** Counted once per Search page Blank Search page leaves whole, its header showing no search field. */
+    static final String SEARCH_PAGE_KEPT = "Search page left whole, no search field at its top";
+    /** The Search pages left whole so far, each counted once. */
+    private static final Map<View, Boolean> keptWhole = new WeakHashMap<>();
     static volatile Object searchLocationForTests;
 
     /** Called after the host assigns a navigation view its ID. Home and Profile always remain. */
@@ -325,9 +329,10 @@ public final class InterfaceControls {
     /**
      * Called with the Search page's root as Pinterest finishes creating it. Blank Search page folds
      * every child of the root but the search bar's header and its back button, the list and the
-     * loading spinner included. Pinterest shows those again as the page loads, and each time that
-     * lays the root out, which folds them again. Coming back from another screen, Hush settings
-     * included, brings back window focus, which picks up a changed switch.
+     * loading spinner included, while that header shows the search field. Pinterest shows those
+     * again as the page loads, and each time that lays the root out, which folds them again.
+     * Coming back from another screen, Hush settings included, brings back window focus, which
+     * picks up a changed switch.
      */
     public static void searchLanding(View page) {
         try {
@@ -346,15 +351,47 @@ public final class InterfaceControls {
         }
     }
 
+    /**
+     * Blank Search page folds the page only while its header shows the search field. On a Galaxy A36
+     * (#63) the header held none, so folding the rest left the Search tab black and empty. A page
+     * like that is left whole, counted once, and folds on the first layout that finds the field.
+     */
     private static void refreshSearchLanding(View page) {
         if (!(page instanceof ViewGroup)) return;
         boolean blank = UiHooks.enabled(FamilyNames.HIDE_SEARCH_HISTORY, Settings.BLANK_SEARCH_PAGE);
         ViewGroup root = (ViewGroup) page;
+        boolean fold = blank && searchFieldOnTop(root);
+        if (blank && !fold) {
+            boolean first;
+            synchronized (keptWhole) { first = keptWhole.put(page, Boolean.TRUE) == null; }
+            if (first) HookStatus.counted(FamilyNames.HIDE_SEARCH_HISTORY, SEARCH_PAGE_KEPT);
+        }
         for (int index = 0; index < root.getChildCount(); index++) {
             View child = root.getChildAt(index);
             String name = resourceName(child);
-            collapse(child, blank && !SEARCH_HEADER.equals(name) && !SEARCH_BACK.equals(name));
+            collapse(child, fold && !SEARCH_HEADER.equals(name) && !SEARCH_BACK.equals(name));
         }
+    }
+
+    /** Whether the page's header is on show with Pinterest's search field showing in it. */
+    private static boolean searchFieldOnTop(ViewGroup page) {
+        for (int index = 0; index < page.getChildCount(); index++) {
+            View child = page.getChildAt(index);
+            if (child != null && SEARCH_HEADER.equals(resourceName(child)) && showsSearchField(child)) return true;
+        }
+        return false;
+    }
+
+    private static boolean showsSearchField(View view) {
+        if (view.getVisibility() != View.VISIBLE) return false;
+        if (SEARCH_BAR.equals(resourceName(view))) return true;
+        if (!(view instanceof ViewGroup)) return false;
+        ViewGroup group = (ViewGroup) view;
+        for (int index = 0; index < group.getChildCount(); index++) {
+            View child = group.getChildAt(index);
+            if (child != null && showsSearchField(child)) return true;
+        }
+        return false;
     }
 
     /** The overflow sheet builds its rows after its view exists, and more can arrive as data loads. */

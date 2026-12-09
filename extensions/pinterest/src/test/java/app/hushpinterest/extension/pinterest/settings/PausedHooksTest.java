@@ -872,10 +872,16 @@ public class PausedHooksTest {
         }
     }
 
+    /** The Search page with its header showing the search field, since a page without one stays whole (#63). */
     private static boolean blanksSearchPage() {
         FrameLayout page = new FrameLayout(RuntimeEnvironment.getApplication());
         View list = namedView("swipe_container");
         page.addView(list);
+        FrameLayout header = UiHooksForTests.namedFrame("header_bar");
+        View field = namedView("header_static_search_bar");
+        field.setVisibility(View.VISIBLE);
+        header.addView(field);
+        page.addView(header);
         InterfaceControls.searchLanding(page);
         return list.getVisibility() != View.INVISIBLE;
     }
