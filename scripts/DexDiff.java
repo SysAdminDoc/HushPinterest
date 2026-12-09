@@ -309,7 +309,7 @@ public class DexDiff {
             Map.entry("boardTabHeader", 1),
             Map.entry("boardTabCovers", 1),
             Map.entry("closeupGate", 1), Map.entry("highlightRing", 1), Map.entry("visualSearchThumbnails", 1), Map.entry("relatedPinsFold", 3), Map.entry("screenSleep", 3), Map.entry("ownAuthorities", 1), Map.entry("reportedPackage", 1),
-            Map.entry("fontResource", 1), Map.entry("holidayLaunch", 1), Map.entry("windowWatch", 1));
+            Map.entry("fontResource", 1), Map.entry("holidayLaunch", 1), Map.entry("windowWatch", 4));
 
     /**
      * A start-call, next-call, sole-call or once-call line: its method reference, the next-call's
@@ -10182,9 +10182,13 @@ public class DexDiff {
         }
 
         /**
-         * Transparent status bar (#56) changes no bytecode: AMOLED black's extension clears the bar
-         * as each activity starts, from the start-up its settings entry already runs. While the
-         * capability is on, the patched extension must carry that start-up, public and static.
+         * Transparent status bar (#56): AMOLED black's extension clears the bar as each activity
+         * starts, from the start-up its settings entry already runs, and each pin page hands its
+         * view over first thing in its own onViewCreated, before Pinterest pads it for the status
+         * bar. While the capability is on, the patched extension must carry that start-up, public
+         * and static, and each pin page class named here that the clean build has must start its
+         * one onViewCreated with the hand-over, on the view. A build without a page lets it go: the
+         * patch leaves both pages as they are then.
          */
         void windowWatch(Contract c) {
             boolean on = false;
@@ -10193,6 +10197,17 @@ public class DexDiff {
             Method watch = actual(c.strings.get(0));
             if (watch != null && (!AccessFlags.PUBLIC.isSet(watch.getAccessFlags()) || !AccessFlags.STATIC.isSet(watch.getAccessFlags())))
                 fail(c.strings.get(0) + " is not a public static start-up");
+            String hook = c.strings.get(1);
+            List<Method> pages = new ArrayList<>();
+            for (String page : c.strings.subList(2, c.strings.size())) {
+                Method created = clean.methods.get(page + "->onViewCreated(Landroid/view/View;Landroid/os/Bundle;)V");
+                if (created == null) return;
+                pages.add(created);
+            }
+            for (Method created : pages) {
+                Method m = actual(created);
+                if (m != null) prefix(m, hook, List.of(parameter(m, 0)), false);
+            }
         }
 
         /** The authority a literal names: a content:// address's host, or the literal itself; null unless it's under Pinterest's package. */

@@ -212,9 +212,11 @@ mutation|customFont|fontResource|Lapp/hushpinterest/extension/pinterest/ui/Custo
 # Custom splash logo hands each answer of Pinterest's holiday launch check to the extension right
 # at its return, which answers no while the switch is on, so the holiday animation never plays.
 mutation|customSplashLogo|holidayLaunch|Lapp/hushpinterest/extension/pinterest/ui/SplashLogo;->holidayLaunch(I)I
-# Transparent status bar changes no bytecode: AMOLED black's start-up, which the settings entry
-# already runs, watches each activity as it starts and clears the bar there.
-mutation|transparentStatusBar|windowWatch|Lapp/hushpinterest/extension/pinterest/ui/AmoledBlack;->install(Landroid/content/Context;)V
+# Transparent status bar clears the bar from AMOLED black's start-up, which the settings entry
+# already runs and which watches each activity as it starts. Each pin page hands its view over
+# first thing in its own onViewCreated, before Pinterest pads it for the status bar, so the pin
+# can scroll up under the clock.
+mutation|transparentStatusBar|windowWatch|Lapp/hushpinterest/extension/pinterest/ui/AmoledBlack;->install(Landroid/content/Context;)V|Lapp/hushpinterest/extension/pinterest/ui/AmoledBlack;->pinPage(Landroid/view/View;)V|Lcom/pinterest/feature/pin/closeup/view/OrganicPinCloseupFragment;|Lcom/pinterest/feature/pin/closeup/view/PromotedPinCloseupFragment;
 # Hide Notifications dot hands each GestaltIndicator state update's indicator and its new visibility
 # to the extension right before the update returns.
 mutation|navBadge|navBadge|Lapp/hushpinterest/extension/pinterest/ui/InterfaceControls;->navigationBadge(Landroid/view/View;I)V

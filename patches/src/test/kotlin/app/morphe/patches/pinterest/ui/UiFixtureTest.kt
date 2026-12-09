@@ -618,6 +618,49 @@ class UiFixtureTest {
         }
     }
 
+    private fun List<ClassDef>.pinPageViewCreated(page: String) = single { it.type == page }.methods.single {
+        it.name == "onViewCreated" && it.parameterTypes.map(CharSequence::toString) == listOf("Landroid/view/View;", "Landroid/os/Bundle;")
+    }
+
+    @Test fun `each pin page hands its whole view to Transparent status bar first thing in its onViewCreated`() {
+        for (build in Fixtures.declaredBuilds()) {
+            val classes = read(build)
+            val context = PatchContexts.of(ExtensionDex.classes() + classes)
+            val warnings = PatchLogCapture.warnings { amoledBlackPatch.execute(context) }
+            assertEquals("${build.name}: $warnings", emptyList<String>(), warnings)
+            assertFlag(context, "transparentStatusBar", true)
+            for (page in PIN_PAGES) {
+                val what = "${build.name}: $page"
+                val stock = classes.pinPageViewCreated(page)
+                val created = context.mutable(stock).implementation!!
+                val hook = created.instructions.first()
+                assertEquals(what, Opcode.INVOKE_STATIC_RANGE, hook.opcode)
+                assertEquals(what, PIN_PAGE_HOOK, (hook as ReferenceInstruction).reference.toString())
+                assertEquals("$what: the page's view", created.registerCount - 2, (hook as RegisterRangeInstruction).startRegister)
+                assertEquals(what, 1, hook.registerCount)
+                assertEquals(what, PinPageKit.kinds(stock.instructions()), PinPageKit.kinds(created.instructions.drop(1)))
+                assertEquals("$what: one hand-over", 1, created.instructions.count { PinPageKit.target(it) == PIN_PAGE_HOOK })
+            }
+        }
+    }
+
+    @Test fun `a build missing either pin page changes neither, keeps Transparent status bar and says the pin page stays`() {
+        val build = Fixtures.declaredBuilds().last()
+        val classes = read(build)
+        for (gone in PIN_PAGES) {
+            val context = PatchContexts.of(ExtensionDex.classes() + classes.filter { it.type != gone })
+            val warnings = PatchLogCapture.warnings { amoledBlackPatch.execute(context) }
+            assertEquals("$gone: $warnings", 1, warnings.size)
+            assertTrue(warnings.single(), warnings.single().contains("pin page"))
+            assertFlag(context, "transparentStatusBar", true)
+            assertFlag(context, "amoledBlack", true)
+            val kept = PIN_PAGES.single { it != gone }
+            val stock = classes.pinPageViewCreated(kept)
+            assertEquals("$gone gone: $kept stays as it is", PinPageKit.kinds(stock.instructions()),
+                PinPageKit.kinds(PinPageKit.patched(context, stock)))
+        }
+    }
+
     private fun List<ClassDef>.searchPage() = single { owner ->
         owner.methods.any { method -> method.fields().any { it.name == SEARCH_LANDING_ID } }
     }
@@ -1181,7 +1224,7 @@ class UiFixtureTest {
         val required = (SEARCH_HISTORY_VIEWS + TYPEAHEAD_ROW + COMMENT_PREVIEW + COMMENTS_IMAGES + COMMENTS_QUICK_REPLIES + HEADER_BAR + BOTTOM_BAR +
             BLUR_VIEW + PIN_MENU + "Lcom/pinterest/activity/pin/view/modules/PinCloseupVideoModule;" +
             BOARD_TOOL_BAR + PROFILE_PILL + PROFILE_FILTER_BAR + BOARD_HEADER_IMAGE + TOAST_CONTAINER + TAB_LAYOUT +
-            GESTALT_BUTTON + SEARCH_GUIDE + GESTALT_INDICATOR).toSet()
+            GESTALT_BUTTON + SEARCH_GUIDE + GESTALT_INDICATOR + PIN_PAGES).toSet()
         val found = mutableMapOf<String, ClassDef>()
         // Every class with a section adder, kept below only when it holds the Updates feed.
         val adders = mutableListOf<ClassDef>()
