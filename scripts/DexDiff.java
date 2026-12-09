@@ -290,7 +290,7 @@ public class DexDiff {
     private static final Map<String, Integer> MUTATION_COLUMNS = Map.ofEntries(
             Map.entry("feed", 4), Map.entry("views", 3), Map.entry("guard", 2), Map.entry("refresh", 2), Map.entry("draw", 2), Map.entry("drawWash", 4), Map.entry("builtView", 3),
             Map.entry("navigation", 2), Map.entry("menu", 2), Map.entry("downloads", 2), Map.entry("comments", 7), Map.entry("closeupModule", 4),
-            Map.entry("links", 6), Map.entry("analytics", 5), Map.entry("answers", 4), Map.entry("imageOrder", 1), Map.entry("closeupImage", 2), Map.entry("pageImage", 1), Map.entry("originalRetry", 1), Map.entry("topicSuggestions", 2), Map.entry("inboxUpdates", 3), Map.entry("feedbackFlyout", 2), Map.entry("recentSearchRows", 2), Map.entry("recentSearchHeading", 2), Map.entry("boardMenu", 1), Map.entry("settings", 4),
+            Map.entry("links", 6), Map.entry("analytics", 5), Map.entry("answers", 4), Map.entry("imageOrder", 1), Map.entry("closeupImage", 3), Map.entry("pageImage", 1), Map.entry("originalRetry", 1), Map.entry("topicSuggestions", 2), Map.entry("inboxUpdates", 3), Map.entry("feedbackFlyout", 2), Map.entry("recentSearchRows", 2), Map.entry("recentSearchHeading", 2), Map.entry("boardMenu", 1), Map.entry("settings", 4),
             Map.entry("longPress", 4), Map.entry("surveyPrompts", 2), Map.entry("popupBanners", 1), Map.entry("relatedPins", 3), Map.entry("creatorName", 1), Map.entry("saveSound", 1), Map.entry("pinInvites", 2), Map.entry("browserId", 2), Map.entry("likeHistory", 2), Map.entry("commentHistory", 2), Map.entry("signInFailure", 3), Map.entry("saveAndDownload", 3), Map.entry("homePage", 2), Map.entry("seenPins", 3), Map.entry("blockedPeople", 4),
             Map.entry("firebaseCertificate", 1), Map.entry("closeupButtons", 3), Map.entry("closeupSearchLabel", 1),
             Map.entry("closeupRemix", 2), Map.entry("closeupShuffles", 1), Map.entry("closeupRemixedFrom", 1), Map.entry("closeupActionBar", 2), Map.entry("closeupVisitSite", 2), Map.entry("closeupSaveButton", 1), Map.entry("postedDate", 1),
@@ -5515,7 +5515,7 @@ public class DexDiff {
          * target, never from the hooks.
          */
         void closeupImage(Contract c) {
-            String sizesHook = c.strings.get(0), imageHook = c.strings.get(1);
+            String sizesHook = c.strings.get(0), imageHook = c.strings.get(1), fieldsHook = c.strings.get(2);
             List<Method> builders = new ArrayList<>();
             Map<Method, int[]> helperAt = new HashMap<>();
             for (Method m : clean.methods.values()) {
@@ -5600,9 +5600,72 @@ public class DexDiff {
                         else remove(s, at, at + 1);
                     }
                 }
-                found = closeup && sizes;
+                // Pinterest's API field builder, the one static method naming an unsupported field list type.
+                // The fields hook takes the type and the list right after the list is made, before the
+                // builder keeps a copy or answers it (#61).
+                List<Method> fieldBuilders = new ArrayList<>();
+                for (Method f : clean.methods.values()) {
+                    if (f.getDefiningClass().startsWith(OWN) || !AccessFlags.STATIC.isSet(f.getAccessFlags()) || f.getImplementation() == null
+                            || f.getParameterTypes().size() != 1 || !f.getReturnType().equals("Ljava/lang/String;")) continue;
+                    for (Instruction i : instructions(f)) {
+                        if (reference(i) instanceof StringReference text && text.getString().equals(UNSUPPORTED_FIELDS)) { fieldBuilders.add(f); break; }
+                    }
+                }
+                Method fieldBuilder = unique(fieldBuilders, "API field builder");
+                boolean fields = false;
+                if (fieldBuilder != null) {
+                    List<Instruction> stock = instructions(fieldBuilder);
+                    int made = fieldsMade(fieldBuilder, stock);
+                    Method f = actual(fieldBuilder);
+                    List<Integer> hooked = calls(f, fieldsHook, 1);
+                    if (made < 0) fail("the API field builder " + fieldBuilder + " no longer answers the list it makes last, with its type untouched on the way");
+                    else if (f != null && hooked.size() == 1) {
+                        List<Instruction> body = instructions(f);
+                        int at = hooked.get(0), text = firstRegister(stock.get(made)), type = parameter(fieldBuilder, 0);
+                        fields = at == made + 1 && at + 1 < body.size() && arguments(body.get(at)).equals(List.of(type, text))
+                                && body.get(at + 1).getOpcode() == Opcode.MOVE_RESULT_OBJECT && firstRegister(body.get(at + 1)) == text
+                                && onlyFrom(f, at, at - 1) && onlyFrom(f, at + 2, at + 1);
+                        if (!fields) fail(fieldsHook + " does not take the type and the list right after the list is made in " + f);
+                        else remove(f, at, at + 2);
+                    }
+                }
+                found = closeup && sizes && fields;
             }
             capability(c.callee, found);
+        }
+
+        /** What Pinterest's API field builder logs for a field list type it has no fields for. */
+        static final String UNSUPPORTED_FIELDS = "Provided ApiFieldType is not supported";
+        static final String BUILDER_TEXT = "Ljava/lang/StringBuilder;->toString()Ljava/lang/String;";
+        static final Set<Opcode> ENDS = Set.of(Opcode.RETURN_OBJECT, Opcode.RETURN, Opcode.RETURN_WIDE, Opcode.RETURN_VOID, Opcode.THROW);
+
+        /**
+         * Where the API field builder makes the list its last return answers, the result of its last
+         * StringBuilder toString, or -1 when a write of the type it was handed could reach that point:
+         * each such write has to run straight on to a return of its own, with no try block around.
+         */
+        int fieldsMade(Method m, List<Instruction> body) {
+            if (m.getImplementation().getTryBlocks().iterator().hasNext()) return -1;
+            int type = parameter(m, 0), exit = -1, made = -1;
+            for (int at = 0; at < body.size(); at++) if (body.get(at).getOpcode() == Opcode.RETURN_OBJECT) exit = at;
+            if (exit < 1) return -1;
+            int text = firstRegister(body.get(exit));
+            for (int at = exit - 1; at >= 1 && made < 0; at--) {
+                if (body.get(at).getOpcode() == Opcode.MOVE_RESULT_OBJECT && body.get(at - 1).getOpcode() == Opcode.INVOKE_VIRTUAL
+                        && BUILDER_TEXT.equals(String.valueOf(reference(body.get(at - 1))))) made = at;
+            }
+            if (made < 0 || text == type || firstRegister(body.get(made)) != text) return -1;
+            for (int at = made + 1; at < exit; at++) if (writes(body.get(at), text)) return -1;
+            for (int write = 0; write < body.size(); write++) {
+                if (!writes(body.get(write), type)) continue;
+                int end = write;
+                while (end < body.size() && !ENDS.contains(body.get(end).getOpcode())) {
+                    if (body.get(end) instanceof OffsetInstruction) return -1;
+                    end++;
+                }
+                if (end == body.size() || made >= write && made <= end) return -1;
+            }
+            return made;
         }
 
         /** True when the instruction writes [register], alone or as the high half of a wide pair. */

@@ -39,6 +39,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -1622,6 +1623,47 @@ public class UiHooksTest {
             for (String next = UiHooks.originalRetry(403, address); next != null; next = UiHooks.originalRetry(403, next)) steps++;
             assertTrue(type + " took " + steps + " steps", steps >= 1 && steps <= 3);
         }
+    }
+
+    /** Stand-ins for Pinterest's field list types, named as its enum names them. */
+    enum FieldType { BOARD_SECTION_PIN_JOIN, IDEA_PIN_CREATE_FIELDS, SCHEDULED_PIN_FEED, PIN_EDIT_ADD, DID_IT_EDIT_ADD, DEFAULT_PIN_FEED, PIN_CLOSEUP, BOARD_PIN_FEED }
+
+    @Test public void aPinWriteNeverAsksForTheOriginalButReadsStillDo() {
+        Settings.ORIGINAL_IMAGES.save(true);
+        Set<String> sizes = new LinkedHashSet<>(Arrays.asList("236x", "736x", "564x"));
+        UiHooks.imageSizes(sizes);
+        // The text Pinterest's field builder makes from that set for a pin.
+        String built = "pin.id,pin.images[" + String.join(",", sizes) + "],pin.title,board.name";
+        assertTrue(built, built.contains("orig"));
+        for (FieldType write : Arrays.asList(FieldType.BOARD_SECTION_PIN_JOIN, FieldType.IDEA_PIN_CREATE_FIELDS,
+                FieldType.SCHEDULED_PIN_FEED, FieldType.PIN_EDIT_ADD, FieldType.DID_IT_EDIT_ADD)) {
+            assertEquals(write.name(), "pin.id,pin.images[236x,736x,564x],pin.title,board.name", UiHooks.requestFields(write, built));
+        }
+        for (FieldType read : Arrays.asList(FieldType.DEFAULT_PIN_FEED, FieldType.PIN_CLOSEUP, FieldType.BOARD_PIN_FEED)) {
+            assertSame(read.name(), built, UiHooks.requestFields(read, built));
+        }
+        assertSame("not a field type", built, UiHooks.requestFields("BOARD_SECTION_PIN_JOIN", built));
+        assertSame("no type", built, UiHooks.requestFields(null, built));
+        assertNull(UiHooks.requestFields(FieldType.BOARD_SECTION_PIN_JOIN, null));
+        // A write never wants orig, so it comes out with the switch off too.
+        Settings.ORIGINAL_IMAGES.save(false);
+        assertEquals("pin.images[236x]", UiHooks.requestFields(FieldType.BOARD_SECTION_PIN_JOIN, "pin.images[236x,orig]"));
+    }
+
+    @Test public void theOriginalSizeComesOutOfEverySizeListAndNothingElseMoves() {
+        String plain = "pin.id,pin.images[236x,736x],pin.rich_summary(),board.images[150x150]";
+        assertSame("no orig, same text", plain, UiHooks.withoutOriginalSize(plain));
+        assertEquals("pin.images[236x,736x],storypinpage.image[736x],x",
+                UiHooks.withoutOriginalSize("pin.images[orig,236x,736x],storypinpage.image[736x,orig],x"));
+        assertEquals("a list of only orig goes with its comma", "pin.id,pin.title",
+                UiHooks.withoutOriginalSize("pin.id,pin.images[orig],pin.title"));
+        assertEquals("pin.id", UiHooks.withoutOriginalSize("pin.images[orig],pin.id"));
+        assertEquals("", UiHooks.withoutOriginalSize("pin.images[orig]"));
+        assertSame("originals and names holding orig stay", "pin.images[originals],pin.orig,origin[236x]",
+                UiHooks.withoutOriginalSize("pin.images[originals],pin.orig,origin[236x]"));
+        assertEquals("pin.images[236x],", UiHooks.withoutOriginalSize("pin.images[236x,orig],"));
+        assertSame("unclosed", "pin.images[236x,orig", UiHooks.withoutOriginalSize("pin.images[236x,orig"));
+        assertSame("empty", "", UiHooks.withoutOriginalSize(""));
     }
 
     @Test public void menuCensusDistinguishesConstructionTimeHiddenRowsFromFilterDecisions() {

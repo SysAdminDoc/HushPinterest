@@ -712,6 +712,80 @@ public final class UiHooks {
     }
 
     /**
+     * #61. The field lists Pinterest sends only when it writes a pin: a new pin, shared from a browser
+     * or picked from the gallery, a new idea pin, a scheduled pin and a pin edit. Each is built from
+     * the same size set [imageSizes] adds the original to, and a new pin that asked for it failed with
+     * "we found an error while creating your pin" while the switch was on. Feeds, closeups and saves
+     * keep asking for it. Names of Pinterest's field list types, which its builder keeps in 14.46.0.
+     */
+    static final List<String> WRITE_FIELD_TYPES = Collections.unmodifiableList(Arrays.asList(
+            "BOARD_SECTION_PIN_JOIN", "IDEA_PIN_CREATE_FIELDS", "SCHEDULED_PIN_FEED", "PIN_EDIT_ADD", "DID_IT_EDIT_ADD"));
+
+    /**
+     * The fields text Pinterest built for a request of [type], without the original size when the
+     * request writes a pin. Every other request keeps its text as built.
+     */
+    public static String requestFields(Object type, String fields) {
+        if (!(type instanceof Enum<?>) || fields == null || !WRITE_FIELD_TYPES.contains(((Enum<?>) type).name())) return fields;
+        try {
+            String kept = withoutOriginalSize(fields);
+            if (!kept.equals(fields)) HookStatus.counted(FamilyNames.ORIGINAL_IMAGES, "original left out of a pin write");
+            return kept;
+        } catch (RuntimeException failure) {
+            HookStatus.threw(FamilyNames.ORIGINAL_IMAGES, "request fields", failure);
+            return fields;
+        }
+    }
+
+    /**
+     * [fields] with orig taken out of every size list. Pinterest writes a list as key[a,b,c] and puts
+     * commas between fields, so a list left with no size goes too. Text with no orig comes back as is.
+     */
+    static String withoutOriginalSize(String fields) {
+        List<String> entries = new ArrayList<>();
+        int depth = 0, start = 0;
+        for (int at = 0; at < fields.length(); at++) {
+            char c = fields.charAt(at);
+            if (c == '[') depth++;
+            else if (c == ']') depth = Math.max(0, depth - 1);
+            else if (c == ',' && depth == 0) {
+                entries.add(fields.substring(start, at));
+                start = at + 1;
+            }
+        }
+        entries.add(fields.substring(start));
+        StringBuilder out = new StringBuilder(fields.length());
+        boolean changed = false, first = true;
+        for (String entry : entries) {
+            String kept = entryWithoutOriginal(entry);
+            if (kept != entry) changed = true;
+            if (kept == null) continue;
+            if (!first) out.append(',');
+            out.append(kept);
+            first = false;
+        }
+        return changed ? out.toString() : fields;
+    }
+
+    /** One field without orig in its size list, the same object when it had none, or null when orig was its only size. */
+    private static String entryWithoutOriginal(String entry) {
+        int open = entry.indexOf('['), close = entry.length() - 1;
+        if (open < 0 || close <= open || entry.charAt(close) != ']') return entry;
+        StringBuilder kept = new StringBuilder();
+        boolean dropped = false;
+        for (String size : entry.substring(open + 1, close).split(",", -1)) {
+            if (ORIGINAL.equals(size)) {
+                dropped = true;
+                continue;
+            }
+            if (kept.length() > 0) kept.append(',');
+            kept.append(size);
+        }
+        if (!dropped) return entry;
+        return kept.length() == 0 ? null : entry.substring(0, open + 1) + kept + "]";
+    }
+
+    /**
      * The pin's original image in place of the large one its closeup shows. Pinterest's large image
      * stays when the switch is off, or when no original arrived as the same kind of image model
      * with its dimensions and a Pinterest media address.
