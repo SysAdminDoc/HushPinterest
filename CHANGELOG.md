@@ -5,6 +5,21 @@ Every HushPinterest release, newest first.
 ## Unreleased
 
 * `Download pins` saves a video's biggest MP4 now. Pinterest lists every MP4 of a video at the same size, so the 360p copy used to win over the 720p one. (#58)
+* New `Transparent status bar` switch under Interface, part of AMOLED black, shows the page behind the clock and keeps the icons readable. It starts off. (#56)
+* Fix the strip behind the bottom buttons staying filled with `Transparent gesture bar` on under Interface. (#64)
+* Fix `Transparent gesture bar` under Interface leaving a black bar on Android 11. (#59)
+* Fix the list Save to sheet and the board section picker staying gray with `Black Save to sheet` on under Interface. (#48)
+* Fix the bottom bar flashing gray and a line crossing Pinterest's logo on a cold start with `Black bottom bar` on under Interface. (#48)
+* Fix `Blank Search page` under Interface leaving a black, empty Search tab. (#63)
+* Fix Pinterest's holiday animation playing with `Custom splash logo` on under Interface. (#66)
+* Fix `Custom splash logo` coming out the wrong size when Morphe Manager patches on a 32-bit phone.
+* New `Hide pins from people you've blocked` switch under Feed, part of Filter feed. Pins saved or made by someone you've blocked leave Home, Search and the pins under a pin. It starts off. (#65)
+* `Muted words` under Feed takes `@username` entries now, and hides pins that account saved or made. (#65)
+* Fix a muted word with an accented letter missing titles that spell the same letter another way.
+* Download visible pins and Download board offer `Save results` once a batch is over, a JSON list of every pin and what happened to it. Stop keeps the dialog open until the batch ends.
+* Fix copied and shared pictures staying in the app's cache when their cleanup couldn't start.
+* HushPinterest's settings are now in Russian.
+* **Tooling:** The build moves to Gradle 9.9.3 and the Morphe gradle plugin 2.2.0, with Gson 2.15.0, Guava 33.8.0-jre, Commons Lang 3.22.0, Bouncy Castle 1.87 and Robolectric 4.18.1.
 
 ## 0.0.16 (2026-12-06)
 
