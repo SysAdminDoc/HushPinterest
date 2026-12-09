@@ -88,7 +88,7 @@ class FeedFixtureTest {
             assertEquals(build.name, 3, feedListHoldersHooked)
             for (flag in listOf("hideAds", "feedAds", "adViews", "googleAds", "metaAds", "interstitialAds", "hideAiPins", "feedAiPins", "hideShopping", "feedShopping", "closeupShopping",
                     "filterFeed", "feedVideoPins", "feedMutedWords", "feedSavedPins", "feedSavedSearch", "feedSavedRelated", "feedSeenPins", "feedHomeSuggestions",
-                    "feedbackFlyout", "feedBlockedPeople", "aiLabel", "aiLabelFirst")) assertFlag(context, flag)
+                    "feedbackFlyout", "feedBlockedPeople", "boardsOpenOnSaves", "aiLabel", "aiLabelFirst")) assertFlag(context, flag)
             // #6: Shop the look under a pin is a closeup module of its own, and Hide shopping folds it.
             val shopTheLook = classes.filter { it.isShopTheLookModule() }
             assertEquals("${build.name}: $SHOP_THE_LOOK_COMPONENT modules", 1, shopTheLook.size)
@@ -288,6 +288,27 @@ class FeedFixtureTest {
                         method.calls().none { it.definingClass == "$EXTENSION_PACKAGE/ads/BlockedPeople;" })
                 }
             }
+        }
+    }
+
+    // Without the board's tab select nothing can keep a board on All saves, so that switch stays out
+    // with a warning and the rest of Filter feed goes in.
+    @Test
+    fun `a build without the board's tab select leaves Open boards on All saves out and the rest in`() {
+        for (build in Fixtures.declaredBuilds()) {
+            val (classes, _) = read(build)
+            val select = PatchContexts.of(classes).savesFirstOrNull()!!.select
+            val context = PatchContexts.of(ExtensionDex.classes() + classes.filter { it.type != select.definingClass })
+            val warnings = PatchLogCapture.warnings {
+                feedListHookPatch.execute(context)
+                filterFeedPatch.execute(context)
+            }
+            val left = warnings.filter { "All saves" in it }
+            assertEquals("${build.name}: $warnings", 1, left.size)
+            assertTrue(left.single(), "the board's tab select" in left.single())
+            assertFlag(context, "boardsOpenOnSaves", 0)
+            assertFlag(context, "feedMutedWords")
+            assertFlag(context, "filterFeed")
         }
     }
 
@@ -584,6 +605,8 @@ class FeedFixtureTest {
             } == true
         }.forEach { wanted.putIfAbsent(it.type, it) }
         wanted += FixtureDex.classes(build, (vendors.flatMap { askers[it].orEmpty() } + models).toSet() - wanted.keys)
+        // The board tab enum and the board's tab select, for Open boards on All saves.
+        boardTabClasses(build).forEach { wanted.putIfAbsent(it.type, it) }
         var above = wanted.values.mapNotNull { it.superclass }.toSet() - wanted.keys
         while (above.isNotEmpty()) {
             val found = FixtureDex.classes(build, above)

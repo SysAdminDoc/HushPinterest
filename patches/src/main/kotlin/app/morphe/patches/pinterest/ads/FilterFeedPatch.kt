@@ -31,7 +31,9 @@ private const val PATCH = "Filter feed"
  * Home suggestions are rows of Pinterest's own on the same list hook, plus the pin's "See more like
  * this?" bubble on a hook of its own ([installFeedbackFlyout]). Pins from people you've blocked leave
  * the same lists as muted words, with who you've blocked learned from Pinterest's block results and
- * its Blocked accounts list ([installBlockedPeople]).
+ * its Blocked accounts list ([installBlockedPeople]). Boards can open on All saves when a board's
+ * "Show recommendations first" would move them to Pinterest's suggestions, on a hook at the start of
+ * the board's tab select ([installSavesFirst]); nothing on the account changes.
  */
 @Suppress("unused")
 val filterFeedPatch = bytecodePatch(
@@ -39,8 +41,8 @@ val filterFeedPatch = bytecodePatch(
     description = "Lets you take video pins (photos and GIFs stay), pins that mention words you mute and pins from " +
         "people you've blocked out of your home feed, search, related pins and other people's boards, pins you've already saved out of your home feed, search and More " +
         "to explore, pins you've already seen out of your home feed and search, and Pinterest's suggestion rows out " +
-        "of your home feed. Starts off. Set it up in HushPinterest " +
-        "settings > Feed.",
+        "of your home feed. It can also open your boards on All saves instead of Pinterest's recommendations. " +
+        "Starts off. Set it up in HushPinterest settings > Feed.",
 ) {
     category("Feed")
     dependsOn(settingsPatch, pinterestExtensionPatch, feedListHookPatch)
@@ -57,6 +59,7 @@ val filterFeedPatch = bytecodePatch(
         requireStatusMethod("feedHomeSuggestions")
         requireStatusMethod("feedbackFlyout")
         requireStatusMethod("feedBlockedPeople")
+        requireStatusMethod("boardsOpenOnSaves")
         if (feedListHoldersHooked == 0) throw PatchException("$PATCH: no list holder was hooked")
         val homeFields = homeFieldsOrNull()
         val homePage = homePageOrNull()
@@ -87,6 +90,14 @@ val filterFeedPatch = bytecodePatch(
         blockedPeopleOrNull(PATCH)?.let { blocked ->
             installBlockedPeople(blocked)
             enableCapability("feedBlockedPeople")
+        }
+        // Boards stay on All saves when Pinterest would move them to its recommendations tab.
+        try {
+            val tabs = savesFirstOrNull() ?: throw PatchException("Open boards on All saves: no board tab enum")
+            installSavesFirst(tabs)
+            enableCapability("boardsOpenOnSaves")
+        } catch (missing: PatchException) {
+            patchLog.warning("$PATCH: ${missing.message}, so boards open the way Pinterest picks")
         }
         enableCapability("feedVideoPins")
         enableCapability("feedMutedWords")

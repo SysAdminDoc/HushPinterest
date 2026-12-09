@@ -88,6 +88,8 @@ import app.hushpinterest.extension.pinterest.ads.Ads;
 import app.hushpinterest.extension.pinterest.ads.AiPins;
 import app.hushpinterest.extension.pinterest.ads.BlockedPeople;
 import app.hushpinterest.extension.pinterest.ads.BlockedPeopleForTests;
+import app.hushpinterest.extension.pinterest.ads.SavesFirst;
+import app.hushpinterest.extension.pinterest.ads.SavesFirstTest;
 import app.hushpinterest.extension.pinterest.ads.FeedFilter;
 import app.hushpinterest.extension.pinterest.ads.HomeFeed;
 import app.hushpinterest.extension.pinterest.ads.SavedPins;
@@ -519,6 +521,8 @@ public class PausedHooksTest {
             List<Object> page = new ArrayList<>(Arrays.asList(new ProbeBlockedPin(), new ProbePin()));
             return FeedFilter.filter(page).size() != page.size();
         }));
+        // A board Pinterest would move to its recommendations tab stays on All saves.
+        probes.put(Settings.BOARDS_OPEN_ON_SAVES, Collections.singletonList(() -> SavesFirst.staysOnSaves(SavesFirstTest.Tab.Ideas)));
         probes.put(Settings.KEEP_HOME_FEED, Arrays.asList(() -> HomeFeed.holdResumeRefresh(10 * 60 * 1000L),
                 () -> HomeFeed.holdHomeRefresh(null, 1)));
         // Back on a scrolled-down Home goes on out instead of jumping to the top.

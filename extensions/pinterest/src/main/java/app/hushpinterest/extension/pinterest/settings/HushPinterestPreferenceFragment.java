@@ -387,6 +387,13 @@ public final class HushPinterestPreferenceFragment extends AbstractPreferenceFra
                         L10n.t("Hide pins from people you've blocked"), blockedPeopleSummary()), SettingsIcons.BLOCK));
                 feed.addPreference(mark(forgetBlockedPeopleRow(context), SettingsIcons.DELETE));
             }
+            // Its own hook, on the board's tab select: no row where it wasn't found.
+            if (build.contains(PatchFamily.FILTER_FEED) && PatchFamily.Capability.BOARDS_OPEN_ON_SAVES.installed()) {
+                feed.addPreference(mark(toggle(context, Settings.BOARDS_OPEN_ON_SAVES, L10n.t("Open boards on All saves"),
+                        L10n.t("Boards open on All saves even when Pinterest's \"Show recommendations first\" is on for them, so "
+                            + "its suggestions don't come first. The ideas tab is still one tap away, and nothing changes on your "
+                            + "account. The change shows the next time you open a board.")), SettingsIcons.BLOCK));
+            }
             patchToggle(feed, context, build, PatchFamily.KEEP_HOME_FEED, Settings.KEEP_HOME_FEED,
                     L10n.t("Keep Home feed"), L10n.t("Home keeps the pins you were looking at when you come back to "
                         + "Pinterest or to the Home tab. Pull down on Home to load new pins."), SettingsIcons.BLOCK);

@@ -1425,6 +1425,37 @@ public class HushPinterestPreferenceFragmentTest {
         }
     }
 
+    /**
+     * Open boards on All saves follows the blocked people rows in Feed, starts off, and shows only
+     * where its hook went in. The rows above it stay either way.
+     */
+    @Test
+    public void boardsOpenOnAllSavesFollowsBlockedPeopleOnlyWhereItsHookWentIn() {
+        PatchFamily.inBuildForTests = EnumSet.allOf(PatchFamily.class);
+        PatchFamily.capabilitiesForTests = EnumSet.allOf(PatchFamily.Capability.class);
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            HushPinterestPreferenceFragment page = pageOf(controller);
+            List<Preference> rows = new ArrayList<>();
+            collect(page.getPreferenceScreen(), rows);
+            SwitchPreference boards = (SwitchPreference) page.findPreference(Settings.BOARDS_OPEN_ON_SAVES.key);
+            assertEquals("Open boards on All saves", String.valueOf(boards.getTitle()));
+            assertFalse("Open boards on All saves starts off", boards.isChecked());
+            assertEquals(indexOfKey(rows, "action_forget_blocked_people") + 1, indexOfKey(rows, Settings.BOARDS_OPEN_ON_SAVES.key));
+        }
+        PatchFamily.capabilitiesForTests = EnumSet.complementOf(EnumSet.of(PatchFamily.Capability.BOARDS_OPEN_ON_SAVES));
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            HushPinterestPreferenceFragment page = pageOf(controller);
+            assertNull(page.findPreference(Settings.BOARDS_OPEN_ON_SAVES.key));
+            assertNotNull(page.findPreference(Settings.HIDE_BLOCKED_PEOPLE.key));
+        }
+        PatchFamily.inBuildForTests = EnumSet.complementOf(EnumSet.of(PatchFamily.FILTER_FEED));
+        PatchFamily.capabilitiesForTests = EnumSet.allOf(PatchFamily.Capability.class);
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            HushPinterestPreferenceFragment page = pageOf(controller);
+            assertNull(page.findPreference(Settings.BOARDS_OPEN_ON_SAVES.key));
+        }
+    }
+
     private static int indexOfKey(List<Preference> rows, String key) {
         for (int i = 0; i < rows.size(); i++) {
             if (key.equals(rows.get(i).getKey())) return i;

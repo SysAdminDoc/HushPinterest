@@ -35,7 +35,7 @@ no-call Landroid/content/pm/ShortcutManager;->removeAllDynamicShortcuts()V outsi
 family|hideAds|Hide ads|feedAds,adViews,googleAds,metaAds,interstitialAds
 family|hideAiPins|Hide AI-labeled pins|feedAiPins,aiLabel,aiLabelFirst
 family|hideShopping|Hide shopping and product pins|feedShopping,closeupShopping
-family|filterFeed|Filter feed|feedVideoPins,feedMutedWords,feedSavedPins,feedSavedSearch,feedSavedRelated,feedSeenPins,feedHomeSuggestions,feedbackFlyout,feedBlockedPeople
+family|filterFeed|Filter feed|feedVideoPins,feedMutedWords,feedSavedPins,feedSavedSearch,feedSavedRelated,feedSeenPins,feedHomeSuggestions,feedbackFlyout,feedBlockedPeople,boardsOpenOnSaves
 family|keepHomeFeed|Keep Home feed|homeFeed,homeBack,refreshPill
 family|disableAnalytics|Disable analytics|analyticsTasks,analyticsUploads
 family|stripLinkTracking|Strip link tracking|linkTracking,plainPinLinks
@@ -186,6 +186,9 @@ mutation|feedSeenPins|seenPins|Lapp/hushpinterest/extension/pinterest/ads/SeenPi
 mutation|feedBlockedPeople|blockedPeople|Lapp/hushpinterest/extension/pinterest/ads/BlockedPeople;->changed(Ljava/lang/Object;Ljava/lang/String;I)V|Lapp/hushpinterest/extension/pinterest/ads/BlockedPeople;->reported(Ljava/lang/Object;)V|Lapp/hushpinterest/extension/pinterest/ads/BlockedPeople;->listed(Ljava/lang/Object;)V|Lapp/hushpinterest/extension/pinterest/ads/BlockedPeople;->creatorOf(Ljava/lang/Object;)Ljava/lang/String;
 mutation|feedSavedSearch,feedSavedRelated|savedElsewhere|Lapp/hushpinterest/extension/pinterest/ads/SavedPins;->elsewhereFields(Ljava/lang/String;)Ljava/lang/String;|Lapp/hushpinterest/extension/pinterest/ads/SavedPins;->searchPage(Ljava/util/List;)Ljava/util/List;|Lapp/hushpinterest/extension/pinterest/ads/SavedPins;->dropRelated(Ljava/lang/Object;)Z
 mutation|feedbackFlyout|feedbackFlyout|Lapp/hushpinterest/extension/pinterest/ui/UiHooks;->feedbackFlyout(Ljava/lang/Boolean;)Ljava/lang/Boolean;|show_feedback_flyout
+# Open boards on All saves: the board's tab select hands the tab to the extension at its start and returns on
+# a yes, before Pinterest moves an open board to its recommendations tab.
+mutation|boardsOpenOnSaves|savesFirst|Lapp/hushpinterest/extension/pinterest/ads/SavesFirst;->staysOnSaves(Ljava/lang/Object;)Z
 mutation|aiLabel|aiLabel|Lapp/hushpinterest/extension/pinterest/ads/AiPins;->label(Ljava/lang/String;)Ljava/lang/String;
 mutation|aiLabelFirst|aiLabelFirst|Lapp/hushpinterest/extension/pinterest/ads/AiPins;->labelFirst()Z
 mutation|firebaseCertificate|firebaseCertificate|Lapp/hushpinterest/extension/pinterest/notifications/PushNotifications;->certificateHeader(Ljava/net/URLConnection;Ljava/lang/String;)Ljava/lang/String;

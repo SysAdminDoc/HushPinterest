@@ -1333,6 +1333,8 @@ public class SettingsNavigationTest {
         summaryContains(Settings.HIDE_REFINE_SEARCH.key, "\"Refine your search\" lists of suggested searches", "pins close up", "next time results load");
         summaryContains(Settings.HIDE_BLOCKED_PEOPLE.key, "accounts you've blocked", "home feed, search and related pins",
                 "Open Blocked accounts in Pinterest's settings once", "Knows no blocked accounts yet.");
+        summaryContains(Settings.BOARDS_OPEN_ON_SAVES.key, "open on All saves", "\"Show recommendations first\"",
+                "one tap away", "nothing changes on your account", "next time you open a board");
         summaryContains(Settings.HIDE_SAVED_PINS.key, "out of your home feed", "Your boards still show them");
         summaryContains(Settings.BACK_LEAVES_HOME.key, "scrolled down Home", "Back leaves Pinterest",
                 "instead of jumping to the top");

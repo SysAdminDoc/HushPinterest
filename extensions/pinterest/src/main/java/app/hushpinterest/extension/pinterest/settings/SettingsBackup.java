@@ -93,6 +93,7 @@ public final class SettingsBackup {
             Settings.HIDE_SAVED_PINS_ELSEWHERE,
             Settings.HIDE_SEEN_PINS, Settings.HIDE_SEEN_PINS_SEARCH,
             Settings.HIDE_HOME_SUGGESTIONS, Settings.HIDE_REFINE_SEARCH, Settings.HIDE_BLOCKED_PEOPLE,
+            Settings.BOARDS_OPEN_ON_SAVES,
             Settings.KEEP_HOME_FEED, Settings.BACK_LEAVES_HOME, Settings.HIDE_REFRESH_PILL,
             Settings.DISABLE_ANALYTICS, Settings.STRIP_LINK_TRACKING, Settings.PLAIN_PIN_LINKS,
             Settings.HIDE_ADVERTISING_ID, Settings.LIKE_COMMENT_HISTORY, Settings.DOWNLOAD_PINS, Settings.SAVE_IN_PINTEREST_FOLDER,

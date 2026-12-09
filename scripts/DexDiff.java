@@ -8906,6 +8906,52 @@ public class DexDiff {
             capability(c.callee, routed && gridded && turned);
         }
 
+        /**
+         * Open boards on All saves, a Filter feed capability. The board's tab select is the instance
+         * method taking one other argument and a tab of the enum whose entries include Ideas and
+         * Saves, answering nothing, that asks whether the board's tab list holds the tab
+         * (List.contains) and reads the tab's place from a (tab)I call. It hands the tab to the
+         * hook at its start and returns on a yes, before Pinterest moves the board.
+         */
+        void savesFirst(Contract c) {
+            String hook = c.strings.get(0);
+            List<Method> selects = new ArrayList<>();
+            for (Method m : clean.methods.values()) {
+                if (m.getDefiningClass().startsWith(OWN) || m.getImplementation() == null || AccessFlags.STATIC.isSet(m.getAccessFlags())
+                        || m.getName().equals("<init>") || !m.getReturnType().equals("V") || m.getParameterTypes().size() != 2) continue;
+                String tab = m.getParameterTypes().get(1).toString();
+                ClassDef tabs = clean.classes.get(tab);
+                if (tabs == null || !"Ljava/lang/Enum;".equals(tabs.getSuperclass()) || !entry(tabs, "Ideas") || !entry(tabs, "Saves")) continue;
+                boolean contains = false, place = false;
+                for (Instruction i : instructions(m)) if (reference(i) instanceof MethodReference r) {
+                    if (r.toString().equals("Ljava/util/List;->contains(Ljava/lang/Object;)Z")) contains = true;
+                    if (r.getReturnType().equals("I") && r.getParameterTypes().size() == 1
+                            && r.getParameterTypes().get(0).toString().equals(tab)) place = true;
+                }
+                if (contains && place) selects.add(m);
+            }
+            Method select = uniqueIfAny(selects, "The board's tab select");
+            Method sm = select == null ? null : actual(select);
+            List<Integer> asked = calls(sm, hook, select == null ? 0 : 1);
+            if (select == null) { capability(c.callee, false); return; }
+
+            boolean kept = false;
+            if (sm != null && asked.size() == 1) {
+                List<Instruction> was = instructions(select), body = instructions(sm);
+                Layout layout = new Layout(sm.getImplementation());
+                int answer = body.size() > 4 ? firstRegister(body.get(1)) : -1;
+                kept = answer >= 0 && asked.get(0) == 0 && arguments(body.get(0)).equals(List.of(parameter(sm, 1)))
+                        && answer < parameter(sm, -1)
+                        && body.get(1).getOpcode() == Opcode.MOVE_RESULT
+                        && body.get(2).getOpcode() == Opcode.IF_EQZ && firstRegister(body.get(2)) == answer && branchTarget(layout, 2) == 4
+                        && body.get(3).getOpcode() == Opcode.RETURN_VOID
+                        && unread(new FeatureFlow(select), was, 0, answer);
+                if (kept) remove(sm, 0, 4);
+                else fail(hook + " doesn't hand the tab over at the start of " + sm);
+            }
+            capability(c.callee, kept);
+        }
+
         static final String ORGANIC_CLOSEUP = "Lcom/pinterest/feature/pin/closeup/presenter/OrganicPinCloseupPresenter;",
                 PROMOTED_CLOSEUP = "Lcom/pinterest/feature/pin/closeup/presenter/PromotedPinCloseupPresenter;",
                 UNBIND_RESET = "onUnbind$lambda$0",
@@ -11844,6 +11890,7 @@ public class DexDiff {
                     case "boardListHeight": boardListHeight(c); break;
                     case "boardOrder": boardOrder(c); break;
                     case "alwaysAsk": alwaysAsk(c); break;
+                    case "savesFirst": savesFirst(c); break;
                     case "pinVideoAutoplay": pinVideoAutoplay(c); break;
                     case "pinVideoSound": pinVideoSound(c); break;
                     case "pinchZoom": pinchZoom(c); break;

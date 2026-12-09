@@ -129,6 +129,13 @@ public class Settings extends BaseSettings {
      */
     public static final BooleanSetting HIDE_BLOCKED_PEOPLE =
             new BooleanSetting("hushpinterest_hide_blocked_people", FALSE);
+    /**
+     * Boards stay on All saves when Pinterest would move them to its recommendations tab, as a
+     * board's "Show recommendations first" does. Filter feed's patch, its own switch. Nothing on
+     * the account changes. Off to start.
+     */
+    public static final BooleanSetting BOARDS_OPEN_ON_SAVES =
+            new BooleanSetting("hushpinterest_boards_open_on_saves", FALSE);
     /** Home keeps its pins when you come back to it. Pull-to-refresh still loads new ones. Off to start. */
     public static final BooleanSetting KEEP_HOME_FEED =
             new BooleanSetting("hushpinterest_keep_home_feed", FALSE);
