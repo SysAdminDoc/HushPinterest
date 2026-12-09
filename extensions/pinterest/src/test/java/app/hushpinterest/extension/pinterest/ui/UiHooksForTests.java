@@ -68,7 +68,7 @@ public final class UiHooksForTests {
     }
 
     /** Screens the bottom bar's navigation can report, by the names the hook goes by. */
-    public enum Screen { SEARCH_LANDING, HOME_FEED }
+    public enum Screen { SEARCH_LANDING, HOME_FEED, SEARCH_TYPEAHEAD_TOP }
 
     private enum NavigationTab { SEARCH, HOME }
 

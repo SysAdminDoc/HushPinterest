@@ -469,14 +469,21 @@ public final class InterfaceControls {
      * for a finger. Any other press carries on as usual, and so does this one if nothing takes it.
      *
      * <p>A quick double tap from another screen lands its second press before the Search page is
-     * up (#59). That press goes on to Pinterest too, and the search bar gets its tap once the page
-     * shows it, if it does so within {@link #SEARCH_WAIT_MS}. The floating bottom bar turns Search
-     * into a search bar of its own on the Search page, and Pinterest opens typing from that itself.
-     * Each outcome is counted, so a support report says which way a press went.
+     * up (#59). The first press already went to Search, so Pinterest doesn't get the second one
+     * (14.46.0's handler would select the Search tab again or push another Search page, which can
+     * land on top of typing on a slow phone). The search bar gets its tap once the page shows it, if
+     * it does so within {@link #SEARCH_WAIT_MS}, and Pinterest gets the press back if it never
+     * does. The floating bottom bar turns Search into a search bar of its own on the Search page,
+     * and Pinterest opens typing from that itself, as it does when its Search tab goes straight to
+     * typing. Each outcome is counted, so a support report says which way a press went.
+     *
+     * <p>Once the bar's tap opens typing, the keyboard is brought up if Pinterest's text field has
+     * focus without it (see {@link KeyboardWait}).
      */
     public static int searchTabPress(View bar, View tab) {
         try {
             if (bar == null || tab == null) return 0;
+            if (handingBack == tab) return 0;
             String name;
             synchronized (navigation) { name = navigation.get(tab); }
             if (!"SEARCH".equals(name)) {
@@ -489,19 +496,27 @@ public final class InterfaceControls {
             Long last;
             synchronized (searchPresses) { last = searchPresses.put(bar, now); }
             boolean quick = last != null && now - last <= SECOND_PRESS_MS;
-            if (!quick && !onSearchLanding(bar)) return 0;
+            if (onTyping(bar)) {
+                // Pinterest's own typing is up already: its Search tab went straight there.
+                forgetSearchPress(bar);
+                HookStatus.counted(FamilyNames.HIDE_NAVIGATION_BUTTONS, SEARCH_TYPING_UP);
+                return 0;
+            }
+            boolean landing = onSearchLanding(bar);
+            if (!quick && !landing) return 0;
             if (searchPill(bar)) {
                 forgetSearchPress(bar);
                 HookStatus.counted(FamilyNames.HIDE_NAVIGATION_BUTTONS, SEARCH_IN_BAR);
                 return 0;
             }
-            View field = onSearchLanding(bar) ? searchField(bar) : null;
+            View field = landing ? searchField(bar) : null;
             if (field == null) {
-                waitForSearchBar(bar, now);
-                return 0;
+                // On the Search page already, Pinterest keeps the press. On the way there it is held.
+                waitForSearchBar(bar, landing ? null : tab, now);
+                return landing ? 0 : 1;
             }
             forgetSearchPress(bar);
-            return openSearch(field, SEARCH_TAPPED) ? 1 : 0;
+            return openSearch(bar, field, SEARCH_TAPPED) ? 1 : 0;
         } catch (Throwable failure) {
             HookStatus.threw(FamilyNames.HIDE_NAVIGATION_BUTTONS, "search tab", failure);
             return 0;
@@ -515,26 +530,52 @@ public final class InterfaceControls {
 
     /** A second press of Search this soon after the first is taken even before the page shows. */
     static final long SECOND_PRESS_MS = 700;
-    /** How long such a press waits for the Search page's search bar, and how often it looks. */
-    static final long SEARCH_WAIT_MS = 1500;
+    /**
+     * How long such a press waits for the Search page's search bar, and how often it looks. A
+     * low-end phone (#59's was a Galaxy A20s on Android 11) can take well over a second to show it.
+     */
+    static final long SEARCH_WAIT_MS = 3000;
     private static final long SEARCH_LOOK_MS = 50;
+    /** How long typing's text field gets to take focus and its window to take focus after the tap. */
+    static final long KEYBOARD_WAIT_MS = 2000;
+    /** After this long with no focused text field, the one text field on screen is focused. */
+    static final long KEYBOARD_FOCUS_MS = 600;
 
     private static final String SEARCH_TEXT = "static_search_text";
     private static final String SEARCH_PILL = "menu_search_bar";
+    private static final String TYPING_LOCATION = "SEARCH_TYPEAHEAD";
     private static final String SEARCH_TAPPED = "search bar tapped";
     private static final String SEARCH_TAPPED_LATER = "search bar tapped once the page showed";
     private static final String SEARCH_NO_TAP = "search bar took no tap";
     private static final String SEARCH_IN_BAR = "search bar is in the bottom bar";
+    private static final String SEARCH_TYPING_UP = "typing was up already";
     private static final String SEARCH_WAITING = "waiting for the search bar";
     private static final String SEARCH_NEVER = "search bar never showed";
+    private static final String SEARCH_HANDED_BACK = "held press handed back";
+    private static final String KEYBOARD_SHOWN = "keyboard brought up";
+    private static final String KEYBOARD_UP = "keyboard was up";
+    private static final String KEYBOARD_NO_FIELD = "no text field took focus";
 
     private static final Map<View, Long> searchPresses = new WeakHashMap<>();
     private static final Map<View, SearchWait> searchWaits = new WeakHashMap<>();
+    private static final Map<View, KeyboardWait> keyboardWaits = new WeakHashMap<>();
+    /** The tab whose held press is on its way back to Pinterest's handler, which calls in first. */
+    private static View handingBack;
+
+    private static Object location(View bar) {
+        Object forced = searchLocationForTests;
+        return forced != null ? forced : currentLocation(bar);
+    }
 
     private static boolean onSearchLanding(View bar) {
-        Object forced = searchLocationForTests;
-        Object location = forced != null ? forced : currentLocation(bar);
+        Object location = location(bar);
         return location instanceof Enum<?> && SEARCH_LOCATION.equals(((Enum<?>) location).name());
+    }
+
+    /** True on Pinterest's typing screen (14.46.0: SearchTypeaheadFeatureLocation.SEARCH_TYPEAHEAD_TOP and kin). */
+    private static boolean onTyping(View bar) {
+        Object location = location(bar);
+        return location instanceof Enum<?> && ((Enum<?>) location).name().startsWith(TYPING_LOCATION);
     }
 
     /** The search bar in the Search page's header, on screen, or null. */
@@ -560,13 +601,14 @@ public final class InterfaceControls {
      * Opens typing from the header's search bar. Its text carries the click Pinterest's header
      * gives it; a bar without one gets a tap at its center through the header's touch handling.
      */
-    private static boolean openSearch(View field, String outcome) {
+    private static boolean openSearch(View bar, View field, String outcome) {
         View[] text = new View[1];
         visit(field, view -> {
             if (text[0] == null && SEARCH_TEXT.equals(resourceName(view)) && view.hasOnClickListeners()) text[0] = view;
         });
         boolean opened = text[0] != null ? text[0].performClick() : tap(searchHeader(field), field);
         HookStatus.counted(FamilyNames.HIDE_NAVIGATION_BUTTONS, opened ? outcome : SEARCH_NO_TAP);
+        if (opened) KeyboardWait.start(bar.getRootView());
         return opened;
     }
 
@@ -577,11 +619,12 @@ public final class InterfaceControls {
         if (wait != null) wait.stop();
     }
 
-    private static void waitForSearchBar(View bar, long now) {
+    /** Looks for the Search page's search bar; [held] is the tab whose press Pinterest hasn't had, if any. */
+    private static void waitForSearchBar(View bar, View held, long now) {
         HookStatus.counted(FamilyNames.HIDE_NAVIGATION_BUTTONS, SEARCH_WAITING);
         // The next press starts a fresh pair rather than counting as a third quick one.
         synchronized (searchPresses) { searchPresses.remove(bar); }
-        SearchWait wait = new SearchWait(bar, now + SEARCH_WAIT_MS);
+        SearchWait wait = new SearchWait(bar, held, now + SEARCH_WAIT_MS);
         SearchWait old;
         synchronized (searchWaits) { old = searchWaits.put(bar, wait); }
         if (old != null) old.stop();
@@ -592,10 +635,12 @@ public final class InterfaceControls {
     private static final class SearchWait implements Runnable {
         final Handler handler = new Handler(Looper.getMainLooper());
         private final View bar;
+        private final View held;
         private final long until;
 
-        SearchWait(View bar, long until) {
+        SearchWait(View bar, View held, long until) {
             this.bar = bar;
+            this.held = held;
             this.until = until;
         }
 
@@ -611,29 +656,137 @@ public final class InterfaceControls {
             synchronized (searchWaits) { if (searchWaits.get(bar) == this) searchWaits.remove(bar); }
         }
 
+        /** Gives Pinterest's handler the press it never had: it calls in first and is let through. */
+        private void handBack() {
+            if (held == null || held.getParent() == null) return;
+            handingBack = held;
+            try {
+                held.performClick();
+            } finally {
+                handingBack = null;
+            }
+            HookStatus.counted(FamilyNames.HIDE_NAVIGATION_BUTTONS, SEARCH_HANDED_BACK);
+        }
+
         @Override public void run() {
             try {
                 if (!current()) return;
                 if (searchPill(bar)) {
+                    // On this bar Pinterest's Search press opens typing itself, so it gets the press.
                     finish();
                     HookStatus.counted(FamilyNames.HIDE_NAVIGATION_BUTTONS, SEARCH_IN_BAR);
+                    handBack();
+                    return;
+                }
+                if (onTyping(bar)) {
+                    finish();
+                    HookStatus.counted(FamilyNames.HIDE_NAVIGATION_BUTTONS, SEARCH_TYPING_UP);
                     return;
                 }
                 View field = onSearchLanding(bar) ? searchField(bar) : null;
                 if (field != null) {
                     finish();
-                    openSearch(field, SEARCH_TAPPED_LATER);
+                    openSearch(bar, field, SEARCH_TAPPED_LATER);
                     return;
                 }
                 if (SystemClock.uptimeMillis() >= until) {
                     finish();
                     HookStatus.counted(FamilyNames.HIDE_NAVIGATION_BUTTONS, SEARCH_NEVER);
+                    handBack();
                     return;
                 }
                 handler.postDelayed(this, SEARCH_LOOK_MS);
             } catch (Throwable failure) {
                 finish();
                 HookStatus.threw(FamilyNames.HIDE_NAVIGATION_BUTTONS, "search tab", failure);
+            }
+        }
+    }
+
+    /**
+     * After the search bar's tap opens typing: once a text field has focus and its window does too,
+     * which Android 11 and later need before they show a keyboard, the keyboard is asked for unless
+     * it is up already. A field without focus after {@link #KEYBOARD_FOCUS_MS} gets it when it is
+     * the only text field on screen. Nothing is asked for after {@link #KEYBOARD_WAIT_MS}.
+     */
+    static final class KeyboardWait implements Runnable {
+        final Handler handler = new Handler(Looper.getMainLooper());
+        private final View root;
+        private final long started = SystemClock.uptimeMillis();
+
+        private KeyboardWait(View root) {
+            this.root = root;
+        }
+
+        static void start(View root) {
+            if (root == null) return;
+            KeyboardWait wait = new KeyboardWait(root);
+            KeyboardWait old;
+            synchronized (keyboardWaits) { old = keyboardWaits.put(root, wait); }
+            if (old != null) old.handler.removeCallbacks(old);
+            wait.handler.postDelayed(wait, SEARCH_LOOK_MS);
+        }
+
+        private void finish(String outcome) {
+            synchronized (keyboardWaits) { if (keyboardWaits.get(root) == this) keyboardWaits.remove(root); }
+            HookStatus.counted(FamilyNames.HIDE_NAVIGATION_BUTTONS, outcome);
+        }
+
+        @Override public void run() {
+            try {
+                synchronized (keyboardWaits) { if (keyboardWaits.get(root) != this) return; }
+                long waited = SystemClock.uptimeMillis() - started;
+                boolean last = waited >= KEYBOARD_WAIT_MS;
+                android.widget.EditText field = typingField(root, waited >= KEYBOARD_FOCUS_MS);
+                if (field != null && keyboardUp(field)) {
+                    finish(KEYBOARD_UP);
+                    return;
+                }
+                // A request from a window without focus is dropped, so it waits for focus, then asks once.
+                if (field != null && field.isFocused() && (field.hasWindowFocus() || last)) {
+                    showKeyboard(field);
+                    finish(KEYBOARD_SHOWN);
+                    return;
+                }
+                if (last) {
+                    finish(KEYBOARD_NO_FIELD);
+                    return;
+                }
+                handler.postDelayed(this, SEARCH_LOOK_MS);
+            } catch (Throwable failure) {
+                synchronized (keyboardWaits) { if (keyboardWaits.get(root) == this) keyboardWaits.remove(root); }
+                HookStatus.threw(FamilyNames.HIDE_NAVIGATION_BUTTONS, "search keyboard", failure);
+            }
+        }
+
+        /** The focused text field on screen, else with [focusLone] the only one on screen, focused now. */
+        private static android.widget.EditText typingField(View root, boolean focusLone) {
+            List<android.widget.EditText> shown = new ArrayList<>();
+            visit(root, view -> {
+                if (view instanceof android.widget.EditText && view.isEnabled() && onScreen(view)) {
+                    shown.add((android.widget.EditText) view);
+                }
+            });
+            for (android.widget.EditText field : shown) if (field.isFocused()) return field;
+            if (!focusLone || shown.size() != 1) return null;
+            android.widget.EditText lone = shown.get(0);
+            lone.requestFocus();
+            return lone;
+        }
+
+        private static boolean keyboardUp(View field) {
+            if (android.os.Build.VERSION.SDK_INT < 30) return false;
+            android.view.WindowInsets insets = field.getRootWindowInsets();
+            return insets != null && insets.isVisible(android.view.WindowInsets.Type.ime());
+        }
+
+        private static void showKeyboard(View field) {
+            android.view.inputmethod.InputMethodManager keyboard =
+                    field.getContext().getSystemService(android.view.inputmethod.InputMethodManager.class);
+            if (keyboard != null) keyboard.showSoftInput(field, android.view.inputmethod.InputMethodManager.SHOW_IMPLICIT);
+            if (android.os.Build.VERSION.SDK_INT >= 30) {
+                android.view.WindowInsetsController controller = field.getWindowInsetsController();
+                if (controller != null) controller.show(android.view.WindowInsets.Type.ime());
             }
         }
     }
