@@ -33,6 +33,8 @@ import android.preference.SwitchPreference;
 import android.text.Spanned;
 import android.text.style.StyleSpan;
 
+import app.hushpinterest.extension.pinterest.ads.BlockedPeople;
+import app.hushpinterest.extension.pinterest.ads.BlockedPeopleForTests;
 import app.hushpinterest.extension.shared.L10n;
 import app.hushpinterest.extension.shared.SettingsContextRule;
 import app.hushpinterest.extension.shared.settings.BaseSettings;
@@ -1309,6 +1311,60 @@ public class HushPinterestPreferenceFragmentTest {
         PatchFamily.inBuildForTests = EnumSet.complementOf(EnumSet.of(PatchFamily.HIDE_AI_PINS));
         try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
             assertEquals(-1, indexOfKey(rowsOf(controller), "action_pinterest_ai_setting"));
+        }
+    }
+
+    /**
+     * Hide pins from people you've blocked (#65) follows Muted words, starts off and says how many
+     * accounts it knows; the Forget row under it forgets them with a toast, the next tap brings them
+     * back, and both rows count again. Neither row shows in a build without its hooks.
+     */
+    @Test
+    public void blockedPeopleFollowsMutedWordsCountsWhoItKnowsAndForgetsWithUndo() {
+        PatchFamily.inBuildForTests = EnumSet.allOf(PatchFamily.class);
+        PatchFamily.capabilitiesForTests = EnumSet.allOf(PatchFamily.Capability.class);
+        BlockedPeopleForTests.clear();
+        try {
+            assertFalse(Settings.HIDE_BLOCKED_PEOPLE.get());
+            Settings.HIDE_BLOCKED_PEOPLE.save(true);
+            BlockedPeople.changed(null, "41", 1);
+            BlockedPeople.changed(null, "42", 1);
+            try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+                HushPinterestPreferenceFragment page = pageOf(controller);
+                List<Preference> rows = new ArrayList<>();
+                collect(page.getPreferenceScreen(), rows);
+                int toggle = indexOfKey(rows, Settings.HIDE_BLOCKED_PEOPLE.key);
+                assertEquals(indexOfKey(rows, "action_muted_words") + 1, toggle);
+                assertEquals(toggle + 1, indexOfKey(rows, "action_forget_blocked_people"));
+                Preference blocked = rows.get(toggle);
+                Preference forget = rows.get(toggle + 1);
+                assertEquals("Hide pins from people you've blocked", String.valueOf(blocked.getTitle()));
+                assertTrue(String.valueOf(blocked.getSummary()), String.valueOf(blocked.getSummary()).endsWith("\n\nKnows 2 blocked accounts."));
+                assertEquals("Tap to forget the accounts it knows, so their pins can show again.", String.valueOf(forget.getSummary()));
+
+                forget.getOnPreferenceClickListener().onPreferenceClick(forget);
+                assertEquals("Forgot 2 blocked accounts.", ShadowToast.getTextOfLatestToast());
+                assertEquals(0, BlockedPeople.remembered());
+                assertEquals("Forgot 2 accounts. Tap again to bring them back.", String.valueOf(forget.getSummary()));
+                assertTrue(String.valueOf(blocked.getSummary()), String.valueOf(blocked.getSummary()).endsWith("\n\nKnows no blocked accounts yet."));
+
+                forget.getOnPreferenceClickListener().onPreferenceClick(forget);
+                assertEquals("Brought back 2 blocked accounts.", ShadowToast.getTextOfLatestToast());
+                assertEquals(2, BlockedPeople.remembered());
+                assertEquals("Tap to forget the accounts it knows, so their pins can show again.", String.valueOf(forget.getSummary()));
+                assertTrue(String.valueOf(blocked.getSummary()), String.valueOf(blocked.getSummary()).endsWith("\n\nKnows 2 blocked accounts."));
+            }
+
+            PatchFamily.capabilitiesForTests = EnumSet.complementOf(EnumSet.of(PatchFamily.Capability.FEED_BLOCKED_PEOPLE));
+            try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+                List<Preference> rows = rowsOf(controller);
+                assertEquals(-1, indexOfKey(rows, Settings.HIDE_BLOCKED_PEOPLE.key));
+                assertEquals(-1, indexOfKey(rows, "action_forget_blocked_people"));
+                assertTrue(indexOfKey(rows, "action_muted_words") >= 0);
+            }
+        } finally {
+            Settings.HIDE_BLOCKED_PEOPLE.resetToDefault();
+            BlockedPeopleForTests.clear();
         }
     }
 

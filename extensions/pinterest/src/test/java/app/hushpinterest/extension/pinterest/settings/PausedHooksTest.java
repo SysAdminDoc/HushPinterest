@@ -85,6 +85,8 @@ import app.hushpinterest.extension.pinterest.actions.PinDownloads;
 import app.hushpinterest.extension.pinterest.actions.SaveAndDownloadForTests;
 import app.hushpinterest.extension.pinterest.actions.SystemShare;
 import app.hushpinterest.extension.pinterest.ads.Ads;
+import app.hushpinterest.extension.pinterest.ads.BlockedPeople;
+import app.hushpinterest.extension.pinterest.ads.BlockedPeopleForTests;
 import app.hushpinterest.extension.pinterest.ads.FeedFilter;
 import app.hushpinterest.extension.pinterest.ads.HomeFeed;
 import app.hushpinterest.extension.pinterest.ads.SavedPins;
@@ -178,6 +180,18 @@ public class PausedHooksTest {
     /** A "Refine your search" list on a results page, known by its story type (14.45.0, #48). */
     static final class ProbeRefineStory {
         @Json("story_type") String storyType = "related_searches_organic";
+    }
+
+    /** Someone blocked on Pinterest, and a pin they saved (#65). */
+    static final class ProbeBlockedUser {
+        @Json("id") String id = "6565";
+        @Json("username") String username = "probe_blocked";
+    }
+
+    static final class ProbeBlockedPin {
+        @Json("id") String id = "6566";
+        @Json("grid_title") String gridTitle = "";
+        @Json("pinner") ProbeBlockedUser pinner = new ProbeBlockedUser();
     }
 
     /** One hook with its switch on: true when it changed what Pinterest would have done. */
@@ -491,6 +505,13 @@ public class PausedHooksTest {
         // A results page's "Refine your search" lists leave it.
         probes.put(Settings.HIDE_REFINE_SEARCH, Arrays.asList(() -> {
             List<Object> page = new ArrayList<>(Arrays.asList(new ProbeRefineStory(), new ProbePin()));
+            return FeedFilter.filter(page).size() != page.size();
+        }));
+        // A block that went through is noted, and that person's pin leaves the page (#65).
+        probes.put(Settings.HIDE_BLOCKED_PEOPLE, Arrays.asList(() -> {
+            BlockedPeopleForTests.clear();
+            BlockedPeople.changed(new ProbeBlockedUser(), "6565", 1);
+            List<Object> page = new ArrayList<>(Arrays.asList(new ProbeBlockedPin(), new ProbePin()));
             return FeedFilter.filter(page).size() != page.size();
         }));
         probes.put(Settings.KEEP_HOME_FEED, Arrays.asList(() -> HomeFeed.holdResumeRefresh(10 * 60 * 1000L),

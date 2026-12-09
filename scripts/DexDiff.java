@@ -291,7 +291,7 @@ public class DexDiff {
             Map.entry("feed", 4), Map.entry("views", 3), Map.entry("guard", 2), Map.entry("refresh", 2), Map.entry("draw", 2), Map.entry("drawWash", 4), Map.entry("builtView", 3),
             Map.entry("navigation", 2), Map.entry("menu", 2), Map.entry("downloads", 2), Map.entry("comments", 7), Map.entry("closeupModule", 4),
             Map.entry("links", 6), Map.entry("analytics", 5), Map.entry("answers", 4), Map.entry("imageOrder", 1), Map.entry("closeupImage", 2), Map.entry("pageImage", 1), Map.entry("originalRetry", 1), Map.entry("topicSuggestions", 2), Map.entry("inboxUpdates", 3), Map.entry("feedbackFlyout", 2), Map.entry("recentSearchRows", 2), Map.entry("recentSearchHeading", 2), Map.entry("boardMenu", 1), Map.entry("settings", 4),
-            Map.entry("longPress", 4), Map.entry("surveyPrompts", 2), Map.entry("popupBanners", 1), Map.entry("relatedPins", 3), Map.entry("creatorName", 1), Map.entry("saveSound", 1), Map.entry("pinInvites", 2), Map.entry("browserId", 2), Map.entry("likeHistory", 2), Map.entry("commentHistory", 2), Map.entry("signInFailure", 3), Map.entry("saveAndDownload", 3), Map.entry("homePage", 2), Map.entry("seenPins", 3),
+            Map.entry("longPress", 4), Map.entry("surveyPrompts", 2), Map.entry("popupBanners", 1), Map.entry("relatedPins", 3), Map.entry("creatorName", 1), Map.entry("saveSound", 1), Map.entry("pinInvites", 2), Map.entry("browserId", 2), Map.entry("likeHistory", 2), Map.entry("commentHistory", 2), Map.entry("signInFailure", 3), Map.entry("saveAndDownload", 3), Map.entry("homePage", 2), Map.entry("seenPins", 3), Map.entry("blockedPeople", 4),
             Map.entry("firebaseCertificate", 1), Map.entry("closeupButtons", 3), Map.entry("closeupSearchLabel", 1),
             Map.entry("closeupRemix", 2), Map.entry("closeupShuffles", 1), Map.entry("closeupRemixedFrom", 1), Map.entry("closeupActionBar", 2), Map.entry("closeupVisitSite", 2), Map.entry("closeupSaveButton", 1), Map.entry("postedDate", 1),
             Map.entry("saveSheet", 2), Map.entry("suggestedBoard", 3), Map.entry("creatorHub", 3), Map.entry("boardListHeight", 2), Map.entry("boardOrder", 2),
@@ -10418,6 +10418,117 @@ public class DexDiff {
             capability(c.callee, hooked && read != null);
         }
 
+        static final List<String> BLOCK_RESULT = List.of("Success(uid=", ", blocked=", ", user="),
+                BLOCK_REQUEST = List.of("BlockReportedUserRequest(creatorId=");
+        static final String BLOCKED_LIST = "users/blocked/", NETWORK_RESPONSE = "Lcom/pinterest/api/adapter/coroutine/NetworkResponse;";
+
+        /**
+         * Hide pins from people you've blocked (#65). The block result, the class whose toString() says
+         * Success(uid=, , blocked= and , user=, hands its user, id and new state to the extension first
+         * thing in its constructor (an app class, a String and a boolean, in that order). Each read of
+         * the report menu's block request's one boolean, outside the request, hands the request over
+         * right before it. The one call of the interface method whose path is users/blocked/ hands its
+         * answer over right after the cast to NetworkResponse. The stub reads the creator id, the first
+         * text field the request's toString() reads. Found the way the patch finds them, and a build
+         * missing any of it claims nothing and keeps the flag off.
+         */
+        void blockedPeople(Contract c) {
+            String changed = c.strings.get(0), reported = c.strings.get(1), listed = c.strings.get(2), creatorOf = c.strings.get(3);
+            Set<String> results = new TreeSet<>(), requests = new TreeSet<>();
+            for (Method m : clean.holding(BLOCK_RESULT.get(0))) if (m.getName().equals("toString") && m.getParameterTypes().isEmpty()
+                    && clean.texts.get(m.toString()).containsAll(BLOCK_RESULT)) results.add(m.getDefiningClass());
+            for (Method m : clean.holding(BLOCK_REQUEST.get(0))) if (m.getName().equals("toString") && m.getParameterTypes().isEmpty())
+                requests.add(m.getDefiningClass());
+            List<Method> constructors = new ArrayList<>();
+            if (results.size() == 1) for (Method m : clean.classes.get(results.iterator().next()).getMethods()) {
+                List<String> types = new ArrayList<>();
+                for (CharSequence p : m.getParameterTypes()) types.add(p.toString());
+                if (m.getName().equals("<init>") && m.getImplementation() != null && types.size() == 3 && appClass(types.get(0))
+                        && types.get(1).equals("Ljava/lang/String;") && types.get(2).equals("Z")) constructors.add(m);
+            }
+            ClassDef request = requests.size() == 1 ? clean.classes.get(requests.iterator().next()) : null;
+            FieldReference creator = null;
+            List<Field> toasts = new ArrayList<>();
+            if (request != null) {
+                for (Method m : request.getMethods()) if (m.getName().equals("toString") && m.getParameterTypes().isEmpty() && creator == null)
+                    for (Instruction i : instructions(m)) if (i.getOpcode() == Opcode.IGET_OBJECT && reference(i) instanceof FieldReference read
+                            && read.getDefiningClass().equals(request.getType()) && read.getType().equals("Ljava/lang/String;")) { creator = read; break; }
+                for (Field f : request.getFields()) if (!AccessFlags.STATIC.isSet(f.getAccessFlags()) && f.getType().equals("Z")) toasts.add(f);
+            }
+            List<Method> lists = new ArrayList<>();
+            for (ClassDef owner : clean.classes.values()) {
+                if (owner.getType().startsWith(OWN) || !AccessFlags.INTERFACE.isSet(owner.getAccessFlags())) continue;
+                for (Method m : owner.getMethods()) if (m.getAnnotations().stream().anyMatch(a -> a.getElements().stream()
+                        .anyMatch(e -> e.getValue() instanceof StringEncodedValue s && s.getValue().equals(BLOCKED_LIST)))) lists.add(m);
+            }
+            // Like the patch, a build without every piece leaves the switch out.
+            if (constructors.size() != 1 || creator == null || toasts.size() != 1 || lists.size() != 1) { capability(c.callee, false); return; }
+            Field toast = toasts.get(0);
+            Method list = lists.get(0);
+            Map<Method, List<Integer>> reads = new LinkedHashMap<>();
+            Map<Method, List<Integer>> casts = new LinkedHashMap<>();
+            for (ClassDef owner : clean.classes.values()) {
+                if (owner.getType().startsWith(OWN) || owner.getType().equals(request.getType())) continue;
+                for (Method m : owner.getMethods()) {
+                    if (m.getImplementation() == null) continue;
+                    List<Instruction> body = instructions(m);
+                    for (int at = 0; at < body.size(); at++) {
+                        Reference r = reference(body.get(at));
+                        if (body.get(at).getOpcode() == Opcode.IGET_BOOLEAN && r instanceof FieldReference read && read.getDefiningClass().equals(request.getType())
+                                && read.getName().equals(toast.getName()) && read.getType().equals("Z")) reads.computeIfAbsent(m, k -> new ArrayList<>()).add(at);
+                        if (r instanceof MethodReference call && call.getDefiningClass().equals(list.getDefiningClass()) && call.getName().equals(list.getName())
+                                && call.getParameterTypes().stream().map(CharSequence::toString).toList()
+                                        .equals(list.getParameterTypes().stream().map(CharSequence::toString).toList()))
+                            for (int next = at + 1; next < Math.min(body.size(), at + 8); next++)
+                                if (body.get(next).getOpcode() == Opcode.CHECK_CAST && NETWORK_RESPONSE.equals(String.valueOf(reference(body.get(next))))) {
+                                    casts.computeIfAbsent(m, k -> new ArrayList<>()).add(next);
+                                    break;
+                                }
+                    }
+                }
+            }
+            if (reads.isEmpty() || casts.size() != 1 || casts.values().iterator().next().size() != 1) { capability(c.callee, false); return; }
+            boolean hooked = true;
+            Method built = actual(constructors.get(0));
+            List<Integer> first = calls(built, changed, 1);
+            if (built != null && first.size() == 1) {
+                if (first.get(0) != 0 || !arguments(instructions(built).get(0)).equals(List.of(parameter(built, 0), parameter(built, 1), parameter(built, 2)))) {
+                    fail(changed + " isn't the first thing " + built + " does, with its user, id and state");
+                    hooked = false;
+                } else remove(built, 0, 1);
+            } else hooked = false;
+            for (Map.Entry<Method, List<Integer>> e : reads.entrySet()) {
+                Method m = actual(e.getKey());
+                List<Integer> sites = calls(m, reported, e.getValue().size());
+                if (m == null || sites.size() != e.getValue().size()) { hooked = false; continue; }
+                List<Instruction> body = instructions(m);
+                for (int at : sites) {
+                    Instruction next = at + 1 < body.size() ? body.get(at + 1) : null;
+                    if (next == null || next.getOpcode() != Opcode.IGET_BOOLEAN || !String.valueOf(reference(next)).equals(String.valueOf(toast))
+                            || !arguments(body.get(at)).equals(List.of(((TwoRegisterInstruction) next).getRegisterB()))) {
+                        fail(reported + " doesn't hand over the block request right before " + m + " reads " + toast);
+                        hooked = false;
+                    } else remove(m, at, at + 1);
+                }
+            }
+            Map.Entry<Method, List<Integer>> cast = casts.entrySet().iterator().next();
+            Method page = actual(cast.getKey());
+            List<Integer> pageSites = calls(page, listed, 1);
+            if (page != null && pageSites.size() == 1) {
+                List<Instruction> body = instructions(page);
+                int at = pageSites.get(0);
+                if (at == 0 || body.get(at - 1).getOpcode() != Opcode.CHECK_CAST || !NETWORK_RESPONSE.equals(String.valueOf(reference(body.get(at - 1))))
+                        || !arguments(body.get(at)).equals(List.of(firstRegister(body.get(at - 1))))) {
+                    fail(listed + " doesn't get the Blocked accounts page right after its cast in " + page);
+                    hooked = false;
+                } else remove(page, at, at + 1);
+            } else hooked = false;
+            Method read = hooked ? stub(creatorOf,
+                    List.of(Opcode.INSTANCE_OF, Opcode.IF_EQZ, Opcode.CHECK_CAST, Opcode.IGET_OBJECT, Opcode.RETURN_OBJECT, Opcode.CONST_4, Opcode.RETURN_OBJECT),
+                    Arrays.asList(request.getType(), null, request.getType(), creator.toString(), null, null, null)) : null;
+            capability(c.callee, hooked && read != null);
+        }
+
         static final String SEARCH_FIELD_SET = "SEARCH_PIN_FEED", RELATED_FIELD_SET = "RELATED_PIN_FIELDS",
                 RELATED_FILTER = "Lcom/pinterest/feature/pin/closeup/datasource/RelatedModulesModelFilter;";
 
@@ -11148,6 +11259,7 @@ public class DexDiff {
                     case "saveAndDownload": saveAndDownload(c); break;
                     case "homePage": homePage(c); break;
                     case "seenPins": seenPins(c); break;
+                    case "blockedPeople": blockedPeople(c); break;
                     case "firebaseCertificate": firebaseCertificate(c); break;
                     case "ownAuthorities": ownAuthorities(c); break;
                     case "reportedPackage": reportedPackage(c); break;

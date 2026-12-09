@@ -35,7 +35,7 @@ no-call Landroid/content/pm/ShortcutManager;->removeAllDynamicShortcuts()V outsi
 family|hideAds|Hide ads|feedAds,adViews,googleAds,metaAds,interstitialAds
 family|hideAiPins|Hide AI-labeled pins|feedAiPins,aiLabel
 family|hideShopping|Hide shopping and product pins|feedShopping,closeupShopping
-family|filterFeed|Filter feed|feedVideoPins,feedMutedWords,feedSavedPins,feedSavedSearch,feedSavedRelated,feedSeenPins,feedHomeSuggestions,feedbackFlyout
+family|filterFeed|Filter feed|feedVideoPins,feedMutedWords,feedSavedPins,feedSavedSearch,feedSavedRelated,feedSeenPins,feedHomeSuggestions,feedbackFlyout,feedBlockedPeople
 family|keepHomeFeed|Keep Home feed|homeFeed,homeBack,refreshPill
 family|disableAnalytics|Disable analytics|analyticsTasks,analyticsUploads
 family|stripLinkTracking|Strip link tracking|linkTracking,plainPinLinks
@@ -179,6 +179,7 @@ mutation|signInFailure|signInFailure|Lapp/hushpinterest/extension/pinterest/sett
 mutation|saveAndDownload|saveAndDownload|Lapp/hushpinterest/extension/pinterest/actions/SaveAndDownload;->saving(Ljava/lang/Object;)V|Lapp/hushpinterest/extension/pinterest/actions/SaveAndDownload;->saver(Ljava/lang/Object;)V|Lcom/pinterest/feature/pin/closeup/presenter/OrganicPinCloseupPresenter;
 mutation|feedSavedPins|homePage|Lapp/hushpinterest/extension/pinterest/ads/SavedPins;->homePage(Ljava/lang/Object;)V|Lcom/pinterest/legacy/feeds/DynamicFeed;
 mutation|feedSeenPins|seenPins|Lapp/hushpinterest/extension/pinterest/ads/SeenPins;->shown(Ljava/lang/Object;)V|Lapp/hushpinterest/extension/pinterest/ads/SeenPins;->pinOf(Ljava/lang/Object;)Ljava/lang/Object;|Lcom/pinterest/legacy/feeds/DynamicFeed;
+mutation|feedBlockedPeople|blockedPeople|Lapp/hushpinterest/extension/pinterest/ads/BlockedPeople;->changed(Ljava/lang/Object;Ljava/lang/String;I)V|Lapp/hushpinterest/extension/pinterest/ads/BlockedPeople;->reported(Ljava/lang/Object;)V|Lapp/hushpinterest/extension/pinterest/ads/BlockedPeople;->listed(Ljava/lang/Object;)V|Lapp/hushpinterest/extension/pinterest/ads/BlockedPeople;->creatorOf(Ljava/lang/Object;)Ljava/lang/String;
 mutation|feedSavedSearch,feedSavedRelated|savedElsewhere|Lapp/hushpinterest/extension/pinterest/ads/SavedPins;->elsewhereFields(Ljava/lang/String;)Ljava/lang/String;|Lapp/hushpinterest/extension/pinterest/ads/SavedPins;->searchPage(Ljava/util/List;)Ljava/util/List;|Lapp/hushpinterest/extension/pinterest/ads/SavedPins;->dropRelated(Ljava/lang/Object;)Z
 mutation|feedbackFlyout|feedbackFlyout|Lapp/hushpinterest/extension/pinterest/ui/UiHooks;->feedbackFlyout(Ljava/lang/Boolean;)Ljava/lang/Boolean;|show_feedback_flyout
 mutation|aiLabel|aiLabel|Lapp/hushpinterest/extension/pinterest/ads/AiPins;->label(Ljava/lang/String;)Ljava/lang/String;

@@ -31,9 +31,11 @@ import com.android.tools.smali.dexlib2.iface.instruction.OffsetInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.RegisterRangeInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import com.android.tools.smali.dexlib2.iface.reference.StringReference
+import com.android.tools.smali.dexlib2.iface.value.StringEncodedValue
 import com.android.tools.smali.dexlib2.immutable.ImmutableClassDef
 import java.io.File
 import org.junit.Assert.assertEquals
@@ -82,7 +84,7 @@ class FeedFixtureTest {
             assertEquals(build.name, 3, feedListHoldersHooked)
             for (flag in listOf("hideAds", "feedAds", "adViews", "googleAds", "metaAds", "interstitialAds", "hideAiPins", "feedAiPins", "hideShopping", "feedShopping", "closeupShopping",
                     "filterFeed", "feedVideoPins", "feedMutedWords", "feedSavedPins", "feedSavedSearch", "feedSavedRelated", "feedSeenPins", "feedHomeSuggestions",
-                    "feedbackFlyout", "aiLabel")) assertFlag(context, flag)
+                    "feedbackFlyout", "feedBlockedPeople", "aiLabel")) assertFlag(context, flag)
             // #6: Shop the look under a pin is a closeup module of its own, and Hide shopping folds it.
             val shopTheLook = classes.filter { it.isShopTheLookModule() }
             assertEquals("${build.name}: $SHOP_THE_LOOK_COMPONENT modules", 1, shopTheLook.size)
@@ -164,6 +166,7 @@ class FeedFixtureTest {
             val pinOf = context.mutableClassDefBy("$EXTENSION_PACKAGE/ads/SeenPins;").methods.single { it.name == "pinOf" }
             val reads = pinOf.implementation!!.instructions.mapNotNull { (it as? ReferenceInstruction)?.reference?.toString() }
             assertEquals(build.name, cells.pins.flatMap { listOf(it.definingClass, it.definingClass, it.toString()) }, reads)
+            assertBlockedPeopleHooked(build, context)
             // #34: every read of search's and More to explore's field lists hands the list through the
             // hook right where it's kept, each search page goes through it first, and so does each item
             // More to explore's filter judges. Asking again adds no second hook.
@@ -253,6 +256,32 @@ class FeedFixtureTest {
                     assertTrue("${build.name}: $view.$name doesn't call $helper", method!!.implementation!!.instructions.any {
                         (it as? ReferenceInstruction)?.reference?.toString() == "$EXTENSION_PACKAGE/ads/Ads;->$helper(I)I"
                     })
+                }
+            }
+        }
+    }
+
+    // #65: without the Blocked accounts list the switch can't learn who you've blocked, so it stays out
+    // with a warning and none of its hooks go in, the block result's included.
+    @Test
+    fun `a build without the Blocked accounts list leaves the blocked people switch out and hooks nothing for it`() {
+        for (build in Fixtures.declaredBuilds()) {
+            val (classes, _) = read(build)
+            val lists = classes.filter { it.isBlockedList() }
+            assertEquals("${build.name}: interfaces naming $BLOCKED_LIST_PATH", 1, lists.size)
+            val context = PatchContexts.of(ExtensionDex.classes() + classes.filter { it.type != lists.single().type })
+            val warnings = PatchLogCapture.warnings {
+                feedListHookPatch.execute(context)
+                filterFeedPatch.execute(context)
+            }
+            assertEquals(build.name, listOf("Filter feed: the Blocked accounts list's request wasn't found, so pins from people you've blocked stay"),
+                warnings.filter { "blocked" in it })
+            assertFlag(context, "feedBlockedPeople", 0)
+            assertFlag(context, "feedMutedWords")
+            for (owner in classes.filter { it.type != lists.single().type }) {
+                for (method in context.mutableClassDefBy(owner.type).methods) {
+                    assertTrue("${build.name}: $method calls the extension's BlockedPeople",
+                        method.calls().none { it.definingClass == "$EXTENSION_PACKAGE/ads/BlockedPeople;" })
                 }
             }
         }
@@ -376,6 +405,8 @@ class FeedFixtureTest {
         // Home's request classes, and every class handing a page to some class, by the classes it hands to.
         val homeRequests = mutableSetOf<String>()
         val pageHanders = mutableMapOf<ClassDef, Set<String>>()
+        val blockRequests = mutableSetOf<String>()
+        val blockedLists = mutableSetOf<String>()
         FixtureDex.forEach(build) { dex ->
             for (classDef in dex.classes) {
                 if (classDef.fields.any { it.name == META_AUDIENCE_NETWORK && it.type == classDef.type && AccessFlags.STATIC.isSet(it.accessFlags) }) {
@@ -428,13 +459,26 @@ class FeedFixtureTest {
                 // #52: the pin grid cells, each with a pin getter and an impression start.
                 val pinCell = classDef.methods.any { it.name == "getPin" && isAppClass(it.returnType) } &&
                     classDef.methods.any { it.name == "markImpressionStart" }
+                // #65: the block result and the report menu's block request by what their toString()
+                // says, and the Blocked accounts list's interface by its path.
+                if (BLOCK_REQUEST_STRING in written) blockRequests += classDef.type
+                if (classDef.isBlockedList()) blockedLists += classDef.type
+                val blocking = BLOCK_RESULT_STRINGS.all { it in written } || classDef.type in blockRequests || classDef.type in blockedLists
                 if (matched.isNotEmpty() || classDef.type in AD_ONLY_VIEWS || googleAds || home || interstitial || elsewhere ||
-                    pinCell || classDef.isShopTheLookModule()) {
+                    pinCell || blocking || classDef.isShopTheLookModule()) {
                     wanted[classDef.type] = ImmutableClassDef.of(classDef)
                 }
             }
         }
         pageHanders.filterValues { handedTo -> handedTo.any { it in homeRequests } }.keys.forEach { wanted.putIfAbsent(it.type, it) }
+        // #65: whatever reads the block request's flags once its block went through, and whatever asks for the Blocked accounts list.
+        FixtureDex.classesWhere(build, { true }) { method ->
+            method.implementation?.instructions?.any { instruction ->
+                val reference = (instruction as? ReferenceInstruction)?.reference
+                instruction.opcode == Opcode.IGET_BOOLEAN && (reference as? FieldReference)?.definingClass in blockRequests ||
+                    (reference as? MethodReference)?.definingClass in blockedLists
+            } == true
+        }.forEach { wanted.putIfAbsent(it.type, it) }
         wanted += FixtureDex.classes(build, (vendors.flatMap { askers[it].orEmpty() } + models).toSet() - wanted.keys)
         var above = wanted.values.mapNotNull { it.superclass }.toSet() - wanted.keys
         while (above.isNotEmpty()) {
@@ -450,10 +494,65 @@ class FeedFixtureTest {
         return ((first as ReferenceInstruction).reference as StringReference).string
     }
 
-    private fun assertFlag(context: BytecodePatchContext, name: String) {
+    private fun assertFlag(context: BytecodePatchContext, name: String, value: Int = 1) {
         val instructions = context.mutableClassDefBy(SETTINGS_STATUS).methods.single { it.name == name }
             .implementation!!.instructions.toList()
         assertEquals(Opcode.CONST_4, instructions[0].opcode)
-        assertEquals("$name coverage", 1, (instructions[0] as NarrowLiteralInstruction).narrowLiteral)
+        assertEquals("$name coverage", value, (instructions[0] as NarrowLiteralInstruction).narrowLiteral)
+    }
+
+    private fun ClassDef.isBlockedList() = AccessFlags.INTERFACE.isSet(accessFlags) && methods.any { method ->
+        method.annotations.any { annotation -> annotation.elements.any { (it.value as? StringEncodedValue)?.value == BLOCKED_LIST_PATH } }
+    }
+
+    /**
+     * #65 on a patched [context]: the block result's constructor (14.46.0: `xke0`) hands its user, id
+     * and state to the extension first thing, as `p1 .. p3`; each read of the report menu's block
+     * request's toast flag (`ej4.e`, read in `q740.invokeSuspend` and `ce0.z`) hands the request over
+     * right before it; and the Blocked accounts list's page (`ll4.K`) goes over right after its cast
+     * to the network response. No branch lands past a hook, the stub reads the request's creator id,
+     * and asking again adds nothing.
+     */
+    private fun assertBlockedPeopleHooked(build: File, context: BytecodePatchContext) {
+        val blocked = context.blockedPeopleOrNull("Filter feed")!!
+        context.installBlockedPeople(blocked)
+        val built = context.mutable(blocked.result).implementation!!
+        val first = built.instructions.first()
+        assertEquals("${build.name}: ${blocked.result}", BLOCK_CHANGED_HOOK, (first as ReferenceInstruction).reference.toString())
+        assertEquals("${build.name}: the block result hands over p1 to p3", built.registerCount - 3, (first as RegisterRangeInstruction).startRegister)
+        assertEquals(build.name, 3, first.registerCount)
+        assertEquals(build.name, 1, context.mutable(blocked.result).calls().count { "$it" == BLOCK_CHANGED_HOOK })
+        assertEquals("${build.name}: reads of the block request's toast flag", 2, blocked.reported.size)
+        assertEquals("${build.name}: the creator id", "Ljava/lang/String;", blocked.creator.type)
+        for (site in blocked.reported + blocked.listed) {
+            val listed = site === blocked.listed
+            val hook = if (listed) BLOCKED_LIST_HOOK else BLOCK_REPORTED_HOOK
+            val body = context.mutable(site.method).implementation!!.instructions.toList()
+            val hooks = body.indices.filter { (body[it] as? ReferenceInstruction)?.reference?.toString() == hook }
+            val where = "${build.name}: ${site.method.definingClass}->${site.method.name}"
+            assertEquals("$where hooks", 1, hooks.size)
+            val at = hooks.single()
+            assertEquals(where, site.register, (body[at] as RegisterRangeInstruction).startRegister)
+            assertEquals(where, 1, (body[at] as RegisterRangeInstruction).registerCount)
+            if (listed) {
+                assertEquals(where, Opcode.CHECK_CAST, body[at - 1].opcode)
+                assertEquals(where, NETWORK_RESPONSE, (body[at - 1] as ReferenceInstruction).reference.toString())
+                assertEquals(where, site.register, (body[at - 1] as OneRegisterInstruction).registerA)
+            } else {
+                val read = body[at + 1]
+                assertEquals(where, Opcode.IGET_BOOLEAN, read.opcode)
+                assertEquals(where, blocked.request.type, ((read as ReferenceInstruction).reference as FieldReference).definingClass)
+                assertEquals(where, site.register, (read as TwoRegisterInstruction).registerB)
+            }
+            for (branch in body.filterIsInstance<BuilderOffsetInstruction>()) {
+                assertTrue("$where: a branch skips the hook", branch.target.location.index != at + 1)
+            }
+        }
+        val creatorOf = context.mutableClassDefBy("$EXTENSION_PACKAGE/ads/BlockedPeople;").methods.single { it.name == "creatorOf" }
+        val stub = creatorOf.implementation!!.instructions.toList()
+        assertEquals(build.name, listOf(Opcode.INSTANCE_OF, Opcode.IF_EQZ, Opcode.CHECK_CAST, Opcode.IGET_OBJECT, Opcode.RETURN_OBJECT,
+            Opcode.CONST_4, Opcode.RETURN_OBJECT), stub.map { it.opcode })
+        assertEquals(build.name, listOf(blocked.request.type, blocked.request.type, blocked.creator.toString()),
+            stub.mapNotNull { (it as? ReferenceInstruction)?.reference?.toString() })
     }
 }

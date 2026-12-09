@@ -115,6 +115,13 @@ public class Settings extends BaseSettings {
      */
     public static final MutedWordsSetting MUTED_WORDS =
             new MutedWordsSetting("hushpinterest_muted_words");
+    /**
+     * Pins whose pinner, native creator or origin pinner is someone you've blocked leave the same
+     * lists, on Filter feed's switch (#65). Who's blocked is learned on the phone from blocks,
+     * unblocks and Pinterest's Blocked accounts list, never asked for. Off to start.
+     */
+    public static final BooleanSetting HIDE_BLOCKED_PEOPLE =
+            new BooleanSetting("hushpinterest_hide_blocked_people", FALSE);
     /** Home keeps its pins when you come back to it. Pull-to-refresh still loads new ones. Off to start. */
     public static final BooleanSetting KEEP_HOME_FEED =
             new BooleanSetting("hushpinterest_keep_home_feed", FALSE);

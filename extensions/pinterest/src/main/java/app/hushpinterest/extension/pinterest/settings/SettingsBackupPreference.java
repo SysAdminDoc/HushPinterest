@@ -478,6 +478,7 @@ public class SettingsBackupPreference extends Preference implements ImmediateAct
             case "hushpinterest_hide_seen_pins_search": return L10n.t("Hide seen pins in search");
             case "hushpinterest_hide_home_suggestions": return L10n.t("Hide Home suggestions");
             case "hushpinterest_hide_refine_search": return L10n.t("Hide Refine your search");
+            case "hushpinterest_hide_blocked_people": return L10n.t("Hide pins from people you've blocked");
             case "hushpinterest_keep_home_feed": return L10n.t("Keep Home feed");
             case "hushpinterest_back_leaves_home": return L10n.t("Back leaves Home right away");
             case "hushpinterest_hide_refresh_pill": return L10n.t("Hide the refresh pill");

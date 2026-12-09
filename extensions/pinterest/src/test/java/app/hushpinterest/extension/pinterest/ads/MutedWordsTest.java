@@ -27,6 +27,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.EnumSet;
+import java.util.HashSet;
 import java.util.List;
 
 import app.hushpinterest.extension.pinterest.settings.FamilyNames;
@@ -59,6 +60,9 @@ public class MutedWordsTest {
         @Json("grid_title") String gridTitle = "";
         @Json("description") String description = "";
         @Json("is_video") Boolean video;
+        @Json("pinner") User pinner;
+        @Json("native_creator") User nativeCreator;
+        @Json("origin_pinner") User originPinner;
 
         Pin(String id) {
             this.id = id;
@@ -66,6 +70,15 @@ public class MutedWordsTest {
 
         @Override public String toString() {
             return id;
+        }
+    }
+
+    /** Who saved, made or first pinned a pin, by username. */
+    static final class User {
+        @Json("username") String username;
+
+        User(String username) {
+            this.username = username;
         }
     }
 
@@ -261,5 +274,56 @@ public class MutedWordsTest {
         assertEquals(Collections.emptyList(), MutedWords.phrasesOf(""));
         assertFalse(MutedWords.isMuted(new Board(), MutedWords.phrasesOf("cake")));
         assertFalse(MutedWords.isMuted(null, MutedWords.phrasesOf("cake")));
+    }
+
+    /**
+     * #65: an entry that's an {@code @} and then a username names an account: up to 30 letters,
+     * digits, underscores, dots or hyphens, in any case. A space after the {@code @}, an address or a
+     * lone {@code @} stays a plain phrase.
+     */
+    @Test
+    public void anAtUsernameEntryNamesAnAccount() {
+        assertEquals("cake_lover", MutedWords.username("@cake_lover"));
+        assertEquals("a.b-c_1", MutedWords.username("@a.b-c_1"));
+        assertEquals(null, MutedWords.username("@"));
+        assertEquals(null, MutedWords.username("@ cake"));
+        assertEquals(null, MutedWords.username("me@home"));
+        assertEquals(null, MutedWords.username("@cake!"));
+        StringBuilder thirty = new StringBuilder("@");
+        for (int i = 0; i < MutedWords.MAX_USERNAME; i++) thirty.append('x');
+        assertEquals(MutedWords.MAX_USERNAME, MutedWords.username(thirty.toString()).length());
+        assertEquals(null, MutedWords.username(thirty.append('x').toString()));
+        assertEquals(new HashSet<>(Collections.singletonList("cake_lover")), MutedWords.usernamesOf("@Cake_Lover, @ cake, me@home, cake"));
+        assertEquals(Collections.emptySet(), MutedWords.usernamesOf("cake"));
+    }
+
+    /**
+     * #65: a muted account's pins leave whether it saved, made or first pinned them, matched on the
+     * username whatever its case, and count as muted words. The entry still finds its text in a title.
+     * A page of only that account's pins is its own profile or board, opened on purpose, so it stays.
+     */
+    @Test
+    public void anAtUsernameEntryTakesThatAccountsPins() {
+        Settings.MUTED_WORDS.save("@Cake_Lover, @ cake");
+        Pin saved = new Pin("saved");
+        saved.pinner = new User("CAKE_LOVER");
+        Pin made = new Pin("made");
+        made.pinner = new User("baker");
+        made.nativeCreator = new User("cake_lover");
+        Pin first = new Pin("first");
+        first.pinner = new User("baker");
+        first.originPinner = new User("Cake_Lover");
+        Pin named = titled("named", "Recipes from @cake_lover");
+        named.pinner = new User("baker");
+        Pin plain = titled("plain", "Cake");
+        plain.pinner = new User("baker");
+        List<Object> page = new ArrayList<>(Arrays.asList(saved, made, first, named, plain, new Board()));
+        assertEquals("[plain, board]", FeedFilter.filter(page).toString());
+        assertTrue(report(), line(FamilyNames.FILTER_FEED).contains("muted word pin removed 4"));
+
+        Pin other = new Pin("other");
+        other.pinner = new User("cake_lover");
+        List<Object> theirs = new ArrayList<>(Arrays.asList(saved, other));
+        assertSame(theirs, FeedFilter.filter(theirs));
     }
 }

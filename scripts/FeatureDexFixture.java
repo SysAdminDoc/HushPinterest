@@ -1062,12 +1062,14 @@ public final class FeatureDexFixture {
             FLAGS.put("interstitialAds", false);
             // These synthetic targets have no Home request, so Hide pins you've already saved and seen stay out,
             // and no pin model, so the See more like this bubble and the AI label stay out too. Nor is
-            // there a pin page, so its shopping rows stay out.
+            // there a pin page, so its shopping rows stay out, and no block result or Blocked accounts
+            // list, so Hide pins from people you've blocked stays out.
             FLAGS.put("feedSavedPins", false);
             FLAGS.put("feedSavedSearch", false);
             FLAGS.put("feedSavedRelated", false);
             FLAGS.put("feedSeenPins", false);
             FLAGS.put("feedbackFlyout", false);
+            FLAGS.put("feedBlockedPeople", false);
             FLAGS.put("aiLabel", false);
             FLAGS.put("closeupShopping", false);
             Map<String, List<Method>> classes = new LinkedHashMap<>(settings);
