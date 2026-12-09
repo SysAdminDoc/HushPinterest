@@ -1013,7 +1013,8 @@ public final class FeatureDexFixture {
             // With no bytecode of its own, a manifest-only family installed and selected is complete,
             // and the same flag installed without the patch selected is the failure to catch. A whole
             // family with code of its own (Change package name's reCAPTCHA report, Custom font's
-            // loader) needs that code, so on these bare builds it's missing, like any other.
+            // loader, Custom splash logo's holiday check) needs that code, so on these bare builds
+            // it's missing, like any other.
             boolean manifestOnly = capabilities(family).isEmpty() && !MUTATED.contains(family);
             write(root, (manifestOnly ? "feature-installed-only-" : "feature-installed-missing-") + family,
                     new LinkedHashMap<>(settings), true, family);

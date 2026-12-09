@@ -309,7 +309,7 @@ public class DexDiff {
             Map.entry("boardTabHeader", 1),
             Map.entry("boardTabCovers", 1),
             Map.entry("closeupGate", 1), Map.entry("highlightRing", 1), Map.entry("visualSearchThumbnails", 1), Map.entry("relatedPinsFold", 3), Map.entry("screenSleep", 3), Map.entry("ownAuthorities", 1), Map.entry("reportedPackage", 1),
-            Map.entry("fontResource", 1));
+            Map.entry("fontResource", 1), Map.entry("holidayLaunch", 1));
 
     /**
      * A start-call, next-call, sole-call or once-call line: its method reference, the next-call's
@@ -9729,6 +9729,43 @@ public class DexDiff {
             if (reads == 0) fail("Pinterest's code reads none of Android's default fonts for Custom font to stand in for");
         }
 
+        /** The experiment Pinterest's holiday launch animation is read from. */
+        static final String HOLIDAY_EXPERIMENT = "android_holiday_launch_screen_animation";
+
+        /**
+         * Custom splash logo (#66): the one static boolean method loading the holiday launch
+         * experiment asks the extension at each of its returns, the answer in and a new one out
+         * into the same register, and nothing reaches a return but through its ask. A build
+         * without that method is a build to look at.
+         */
+        void holidayLaunch(Contract c) {
+            String hook = c.strings.get(0);
+            List<Method> gates = new ArrayList<>();
+            for (Method m : clean.holding(HOLIDAY_EXPERIMENT))
+                if (AccessFlags.STATIC.isSet(m.getAccessFlags()) && m.getReturnType().equals("Z") && m.getImplementation() != null) gates.add(m);
+            Method gate = unique(gates, "holiday launch gate");
+            if (gate == null) return;
+            long was = instructions(gate).stream().filter(i -> i.getOpcode() == Opcode.RETURN).count();
+            Method m = actual(gate);
+            List<Integer> sites = calls(m, hook, (int) was);
+            if (m == null || was == 0 || sites.size() != was) {
+                if (was == 0) fail("holiday launch gate " + gate + " never returns");
+                return;
+            }
+            List<Instruction> body = instructions(m);
+            boolean asked = body.stream().filter(i -> i.getOpcode() == Opcode.RETURN).count() == was;
+            for (int n = 0; n < sites.size() && asked; n++) {
+                int at = sites.get(n);
+                int answer = at + 2 < body.size() ? firstRegister(body.get(at + 2)) : -1;
+                asked = answer >= 0 && body.get(at).getOpcode() == Opcode.INVOKE_STATIC_RANGE && arguments(body.get(at)).equals(List.of(answer))
+                        && body.get(at + 1).getOpcode() == Opcode.MOVE_RESULT && firstRegister(body.get(at + 1)) == answer
+                        && body.get(at + 2).getOpcode() == Opcode.RETURN
+                        && onlyFrom(m, at + 1, at) && onlyFrom(m, at + 2, at + 1);
+            }
+            if (!asked) fail(hook + " doesn't take each answer of the holiday launch gate right at its return in " + m);
+            else for (int at : sites) remove(m, at, at + 2);
+        }
+
         /** The authority a literal names: a content:// address's host, or the literal itself; null unless it's under Pinterest's package. */
         static String ownAuthority(String literal) {
             String authority = literal;
@@ -11046,6 +11083,7 @@ public class DexDiff {
                     case "ownAuthorities": ownAuthorities(c); break;
                     case "reportedPackage": reportedPackage(c); break;
                     case "fontResource": fontResource(c); break;
+                    case "holidayLaunch": holidayLaunch(c); break;
                     case "imageOrder": imageOrder(c); break;
                     case "closeupImage": closeupImage(c); break;
                     case "pageImage": pageImage(c); break;

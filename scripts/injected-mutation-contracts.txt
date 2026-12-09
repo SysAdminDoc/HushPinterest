@@ -207,6 +207,9 @@ mutation|changePackageName|reportedPackage|Lapp/hushpinterest/extension/pinteres
 # Custom font hands every font ResourcesCompat loads to the extension with its id, and moves every
 # read of Android's default fonts to the extension's stand-ins.
 mutation|customFont|fontResource|Lapp/hushpinterest/extension/pinterest/ui/CustomFont;->resourceFont(Landroid/graphics/Typeface;I)Landroid/graphics/Typeface;
+# Custom splash logo hands each answer of Pinterest's holiday launch check to the extension right
+# at its return, which answers no while the switch is on, so the holiday animation never plays.
+mutation|customSplashLogo|holidayLaunch|Lapp/hushpinterest/extension/pinterest/ui/SplashLogo;->holidayLaunch(I)I
 # Hide Notifications dot hands each GestaltIndicator state update's indicator and its new visibility
 # to the extension right before the update returns.
 mutation|navBadge|navBadge|Lapp/hushpinterest/extension/pinterest/ui/InterfaceControls;->navigationBadge(Landroid/view/View;I)V

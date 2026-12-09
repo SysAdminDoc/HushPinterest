@@ -242,7 +242,7 @@
     },
     {
       "name": "Custom splash logo",
-      "description": "Shows a logo you pick on the screen you see while Pinterest starts, in place of Pinterest's, on Android 13 and newer. Pick the picture in the patch's Logo option when you patch. Leave it empty for HushPinterest's logo. Starts off. Turn it on in HushPinterest settings > Interface.",
+      "description": "Shows a logo you pick on the screen you see while Pinterest starts, in place of Pinterest's logo and its holiday animation. Pick the picture in the patch's Logo option when you patch. A picked picture is built into the launch screen, so Android 12 and older and the first start after a force stop show it even with the switch off. Leave it empty for HushPinterest's logo, shown on Android 13 and newer. Starts off. Turn it on in HushPinterest settings > Interface.",
       "category": "Theme",
       "use": true,
       "dependencies": [
