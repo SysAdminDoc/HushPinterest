@@ -224,6 +224,48 @@ public class MutedWordsTest {
         assertEquals("[tea]", FeedFilter.filter(counted).toString());
     }
 
+    // One letter, two encodings: é as one code point or as e plus the combining acute accent, and the
+    // Korean word for cake as three syllables or as the six jamo they're built from.
+    static final String E_ACUTE = String.valueOf((char) 0x00E9);
+    static final String COMBINING_ACUTE = String.valueOf((char) 0x0301);
+    static final String I_ACUTE = String.valueOf((char) 0x00ED);
+    /** "crème brûlée" with each accented letter as one code point, and with each as a letter and a mark. */
+    static final String CREME_BRULEE = new String(new int[]{'c', 'r', 0x00E8, 'm', 'e', ' ', 'b', 'r', 0x00FB, 'l', 0x00E9, 'e'}, 0, 12);
+    static final String CREME_BRULEE_MARKED = new String(new int[]{'c', 'r', 'e', 0x0300, 'm', 'e', ' ', 'b', 'r', 'u', 0x0302, 'l', 'e', 0x0301, 'e'}, 0, 15);
+    static final String CAKE_KO = new String(new int[]{0xCF00, 0xC774, 0xD06C}, 0, 3);
+    static final String CAKE_KO_JAMO = new String(new int[]{0x110F, 0x1166, 0x110B, 0x1175, 0x110F, 0x1173}, 0, 6);
+
+    private static String nfc(String text) {
+        return java.text.Normalizer.normalize(text, java.text.Normalizer.Form.NFC);
+    }
+
+    /**
+     * A muted word typed one way finds a title written the other way, accented Latin and Korean
+     * alike, but nothing folds accents away: "ai" still doesn't find "aí" in either encoding, and
+     * "café" doesn't find "cafe". The list keeps what was typed.
+     */
+    @Test
+    public void composedAndDecomposedLettersReadAsOne() {
+        assertFalse(CREME_BRULEE.equals(CREME_BRULEE_MARKED));
+        assertEquals(CREME_BRULEE, nfc(CREME_BRULEE_MARKED));
+        assertFalse(CAKE_KO.equals(CAKE_KO_JAMO));
+        assertEquals(CAKE_KO, nfc(CAKE_KO_JAMO));
+
+        String typed = "cafe" + COMBINING_ACUTE + "\n" + CREME_BRULEE + "\n" + CAKE_KO_JAMO + "\nai";
+        Settings.MUTED_WORDS.save(typed);
+        Pin cafe = titled("cafe", "Caf" + E_ACUTE + " au lait");
+        Pin creme = new Pin("creme");
+        creme.description = "Easy " + CREME_BRULEE_MARKED.toUpperCase(java.util.Locale.ROOT) + " for two";
+        Pin korean = titled("korean", CAKE_KO + " " + CAKE_KO);
+        Pin plain = titled("plain", "Cafe sign");
+        Pin composedAi = titled("composedAi", "Vem a" + I_ACUTE);
+        Pin decomposedAi = titled("decomposedAi", "Vem ai" + COMBINING_ACUTE);
+        List<Object> page = new ArrayList<>(Arrays.asList(cafe, creme, korean, plain, composedAi, decomposedAi));
+        assertEquals("[plain, composedAi, decomposedAi]", FeedFilter.filter(page).toString());
+        assertTrue(report(), line(FamilyNames.FILTER_FEED).contains("muted word pin removed 3"));
+        assertEquals("the list stays as it was typed", typed, Settings.MUTED_WORDS.savedValue());
+    }
+
     @Test
     public void mutedPinsLeaveAModuleAndAModuleOfOnlyMutedPinsGoes() {
         Settings.MUTED_WORDS.save("cake");
