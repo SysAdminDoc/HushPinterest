@@ -8959,9 +8959,9 @@ public class DexDiff {
             Method m = actual(handler);
             List<Instruction> body = m == null ? List.of() : instructions(m);
             List<Integer> sites = callSites(body, hook);
-            boolean placed = false;
+            boolean placed = false, handsBack = false;
             int value = body.isEmpty() ? -1 : firstRegister(body.get(0));
-            if (m != null && sites.size() == 1 && sites.get(0) == 6 && body.size() > 10) {
+            if (m != null && sites.size() == 1 && sites.get(0) == 6 && body.size() > 13) {
                 Layout layout = new Layout(m.getImplementation());
                 int self = parameter(m, -1), context = parameter(m, 0), pinch = firstRegister(body.get(2));
                 placed = body.get(0).getOpcode() == Opcode.MOVE_OBJECT_FROM16 && ((TwoRegisterInstruction) body.get(0)).getRegisterB() == context
@@ -8970,14 +8970,28 @@ public class DexDiff {
                         && body.get(2).getOpcode() == Opcode.SGET_OBJECT && pinch != value
                         && String.valueOf(reference(body.get(2))).equals(sourceType + "->" + PINCH_SOURCE + ":" + sourceType)
                         && body.get(3).getOpcode() == Opcode.IF_NE && firstRegister(body.get(3)) == value
-                        && ((TwoRegisterInstruction) body.get(3)).getRegisterB() == pinch && branchTarget(layout, 3) == 10
+                        && ((TwoRegisterInstruction) body.get(3)).getRegisterB() == pinch && branchTarget(layout, 3) == 13
                         && body.get(4).getOpcode() == Opcode.MOVE_OBJECT_FROM16 && firstRegister(body.get(4)) == value
                         && ((TwoRegisterInstruction) body.get(4)).getRegisterB() == self
                         && body.get(5).getOpcode() == Opcode.IGET_OBJECT && firstRegister(body.get(5)) == value
                         && ((TwoRegisterInstruction) body.get(5)).getRegisterB() == value
                         && reference(body.get(5)) instanceof FieldReference pin && pin.getDefiningClass().equals(ORGANIC_CLOSEUP) && pin.getName().equals("pin");
+                // #48: yes hands the presenter true, as a pinch that springs back does, so the pin
+                // pager the pinch's start locked swipes again, then returns.
+                handsBack = placed && body.get(8).getOpcode() == Opcode.IF_EQZ && branchTarget(layout, 8) == 13
+                        && body.get(9).getOpcode() == Opcode.MOVE_OBJECT_FROM16 && firstRegister(body.get(9)) == value
+                        && ((TwoRegisterInstruction) body.get(9)).getRegisterB() == self
+                        && body.get(10).getOpcode() == Opcode.CONST_4 && firstRegister(body.get(10)) == pinch
+                        && ((NarrowLiteralInstruction) body.get(10)).getNarrowLiteral() == 1
+                        && body.get(11).getOpcode() == Opcode.INVOKE_VIRTUAL
+                        && String.valueOf(reference(body.get(11))).equals(ORGANIC_CLOSEUP + "->updatePinCloseupViewsFromZoom(Z)V")
+                        && ((FiveRegisterInstruction) body.get(11)).getRegisterCount() == 2
+                        && ((FiveRegisterInstruction) body.get(11)).getRegisterC() == value
+                        && ((FiveRegisterInstruction) body.get(11)).getRegisterD() == pinch
+                        && body.get(12).getOpcode() == Opcode.RETURN_VOID;
             }
             if (m != null && !placed) fail(hook + " isn't handed the pin after a check for a pinch at the start of " + m);
+            if (m != null && placed && !handsBack) fail("a pinch " + hook + " handles doesn't hand " + m + " back its swipe before it returns");
             guard(m, hook, 0, List.of(value), 6, false, false);
             capability(c.callee, placed);
         }
