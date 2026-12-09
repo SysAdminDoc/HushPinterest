@@ -28,6 +28,7 @@ Every HushPinterest release, newest first.
 * With `Pinch to zoom only` (under Interface) on, you can swipe to the next pin again after zooming one. (#48)
 * New `Show the AI label right away` switch under Feed, below `AI label`, shows a pin's AI label as soon as its page opens instead of after the likes load. It starts off. (#48)
 * `Hide ads` (under Feed) now also takes the rows of nothing but ads that Pinterest shows under a pin you open, one opened from Search included. (#48)
+* Picking a file under `Custom font` sets your font again. Since 0.0.16 the file was taken as the board save sound instead, and `Custom save sound` came on by itself.
 * **Tooling:** The build moves to Gradle 9.9.3 and the Morphe gradle plugin 2.2.0, with Gson 2.15.0, Guava 33.8.0-jre, Commons Lang 3.22.0, Bouncy Castle 1.87 and Robolectric 4.18.1.
 * **Tooling:** The injected-register check (DexDiff) covers the new hooks on pin field lists, the save tap sound and Save to sheet opening, the pinch hand-back and the early AI label.
 
