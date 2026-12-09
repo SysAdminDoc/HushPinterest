@@ -4368,7 +4368,59 @@ public class DexDiff {
                     }
                 }
             }
+            carouselSlides(BASE + "actions/CarouselSlides;->shown(Landroid/view/View;Ljava/lang/Object;I)V");
             capability(c.callee, m != null && layout != null);
+        }
+
+        static final String CLOSEUP_CAROUSEL_VIEW = "Lcom/pinterest/ads/onetap/view/CloseupCarouselView;",
+                CAROUSEL_INDEX_VIEW = "Lcom/pinterest/feature/pincarouselads/view/CarouselIndexView;";
+
+        /**
+         * A carousel pin's closeup tells Download pins which slide it moves to: at the head of the
+         * closeup carousel module's slide change (the one closeup module holding both the carousel's
+         * pager and its dots), the module's pin read through the closeup module's own getter into a
+         * local, then the hook with the module, that pin and the slide asked for. A build without that
+         * one method has no call, and downloads save the carousel's cover.
+         */
+        void carouselSlides(String hook) {
+            List<Method> changes = new ArrayList<>();
+            for (ClassDef owner : clean.classes.values()) {
+                Set<String> types = new HashSet<>();
+                for (Field field : owner.getFields()) types.add(field.getType());
+                if (!types.contains(CLOSEUP_CAROUSEL_VIEW) || !types.contains(CAROUSEL_INDEX_VIEW)) continue;
+                boolean closeup = false;
+                for (String type = owner.getSuperclass(); type != null && !closeup; ) {
+                    closeup = type.equals(CLOSEUP_MODULE);
+                    ClassDef parent = clean.classes.get(type);
+                    type = parent == null ? null : parent.getSuperclass();
+                }
+                if (!closeup) continue;
+                for (Method method : owner.getMethods()) {
+                    if (!descriptor(method).equals("(I)V") || AccessFlags.STATIC.isSet(method.getAccessFlags())) continue;
+                    List<Instruction> body = instructions(method);
+                    if (body.stream().map(Instruction::getOpcode).toList().equals(List.of(Opcode.IGET, Opcode.IF_NE,
+                            Opcode.RETURN_VOID, Opcode.INVOKE_VIRTUAL, Opcode.RETURN_VOID))
+                            && reference(body.get(3)) instanceof MethodReference to && to.getDefiningClass().equals(owner.getType())
+                            && descriptor(to).equals("(I)V")) changes.add(method);
+                }
+            }
+            Method m = actual(uniqueIfAny(changes, "closeup carousel slide change"));
+            List<Integer> sites = calls(m, hook, 1);
+            if (m == null || sites.size() != 1) return;
+            String pinType = "";
+            ClassDef menu = clean.classes.get(PIN_MENU);
+            if (menu != null) for (Field field : menu.getFields()) if (field.getName().equals("pin")) pinType = field.getType();
+            List<Instruction> body = instructions(m);
+            int self = parameter(m, -1);
+            if (sites.get(0) != 2 || body.get(0).getOpcode() != Opcode.INVOKE_VIRTUAL
+                    || !(CLOSEUP_MODULE + "->getPin()" + pinType).equals(String.valueOf(reference(body.get(0))))
+                    || !arguments(body.get(0)).equals(List.of(self)) || body.get(1).getOpcode() != Opcode.MOVE_RESULT_OBJECT
+                    || firstRegister(body.get(1)) >= self
+                    || !arguments(body.get(2)).equals(List.of(self, firstRegister(body.get(1)), parameter(m, 0)))) {
+                fail("closeup carousel hook doesn't pass the module, its own pin and the slide asked for before the slide change's check");
+                return;
+            }
+            remove(m, 0, 3);
         }
 
         /**
