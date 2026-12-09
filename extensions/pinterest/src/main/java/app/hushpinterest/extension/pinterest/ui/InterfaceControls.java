@@ -21,7 +21,13 @@ import android.widget.TextView;
 
 import androidx.annotation.Nullable;
 
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.WeakHashMap;
 
 import app.hushpinterest.extension.pinterest.settings.FamilyNames;
@@ -696,24 +702,38 @@ public final class InterfaceControls {
     /**
      * Only the trailing icon action containers. Back, leading actions, text and avatars remain. A
      * trailing group stays when it holds Pinterest's own Settings button, and on a profile's top bar
-     * when it holds the Options (three-dot) button, which is the way to Settings on accounts whose
-     * profile has no gear. The other buttons in a kept group still fold.
+     * when it holds the three-dot menu, which is the way to Settings on accounts whose profile has no
+     * gear. The other buttons in a kept group still fold. A profile top bar where neither is found
+     * keeps its trailing buttons whole, so a relabeled menu never takes the way to Settings with it.
      */
     public static void headerButtons(View root) {
         try {
             if (root == null) return;
             boolean hide = UiHooks.enabled(FamilyNames.HIDE_HEADER_BUTTONS, Settings.HIDE_HEADER_BUTTONS);
-            // The native Saved header builds its COG action with R.string.settings (14.39.0,
-            // profile/n0.y3) and the profile header its ELLIPSIS with R.string.options (14.45.0,
-            // profile/v0.C4). Read through the host view, never Hush's language context.
+            // Read through the host view, never Hush's language context. 14.46.0 builds two profile
+            // top bars, both only in the profile fragment (fue0): profile_actions_header_bar gets its
+            // ELLIPSIS labeled R.string.profile_options and sometimes a COG labeled R.string.settings
+            // (twe0.p4 and G3), and tabs_header_bar gets a COG labeled R.string.settings, an ELLIPSIS
+            // labeled R.string.options and Share (twe0.z4). The Saved header builds its COG with
+            // R.string.settings too (14.39.0, profile/n0.y3).
+            boolean profile = hide && PROFILE_HEADERS.contains(resourceName(root));
             String settingsTitle = hide ? hostText(root, "settings") : null;
-            String optionsTitle = hide && PROFILE_HEADER.equals(resourceName(root)) ? hostText(root, "options") : null;
+            String[] keepTitles = !hide ? new String[0] : profile ? hostTexts(root, PROFILE_ROUTES)
+                    : settingsTitle == null ? new String[0] : new String[] {settingsTitle};
+            if (profile && !actionLabeled(root, keepTitles)) {
+                // Fail safe: a profile bar with no button we know as the way to Settings keeps
+                // Pinterest's own buttons, its three-dot menu included.
+                HookStatus.counted(FamilyNames.HIDE_HEADER_BUTTONS, "profile header kept whole, no way to Settings found");
+                keepTitles = null;
+            }
+            String[] titles = keepTitles;
             visit(root, view -> {
                 String name = resourceName(view);
                 if (!headerAction(name)) return;
-                boolean options = labeled(view, optionsTitle);
-                boolean keep = options || labeled(view, settingsTitle);
-                if (hide && options) HookStatus.counted(FamilyNames.HIDE_HEADER_BUTTONS, "profile Options kept");
+                boolean keep = titles == null || labeledAny(view, titles);
+                if (profile && titles != null && keep && !labeled(view, settingsTitle)) {
+                    HookStatus.counted(FamilyNames.HIDE_HEADER_BUTTONS, "profile Options kept");
+                }
                 // Keep the ancestor group as well. Optional siblings still get their own visit.
                 collapse(view, hide && !keep);
                 if (!HEADER_ACTIONS.equals(name) || !(view instanceof ViewGroup)) return;
@@ -722,7 +742,7 @@ public final class InterfaceControls {
                     View child = group.getChildAt(index);
                     // A button with an action id of its own is decided on its own visit.
                     if (headerAction(resourceName(child))) continue;
-                    collapse(child, hide && keep && !labeled(child, settingsTitle) && !labeled(child, optionsTitle));
+                    collapse(child, hide && keep && titles != null && !labeledAny(child, titles));
                 }
             });
         } catch (Throwable failure) {
@@ -730,8 +750,35 @@ public final class InterfaceControls {
         }
     }
 
-    private static final String PROFILE_HEADER = "profile_actions_header_bar";
+    /** The top bars the 14.46.0 profile fragment finds by id (fue0): its own actions bar and its tabs bar. */
+    static final Set<String> PROFILE_HEADERS = Collections.unmodifiableSet(
+            new HashSet<>(Arrays.asList("profile_actions_header_bar", "tabs_header_bar")));
+    private static final String[] PROFILE_ROUTES = {"settings", "options", "profile_options"};
     private static final String HEADER_ACTIONS = "end_container_icon_buttons";
+
+    /** The host's own texts for the string [names] it has, in the host's language. */
+    private static String[] hostTexts(View root, String[] names) {
+        List<String> texts = new ArrayList<>();
+        for (String name : names) {
+            String text = hostText(root, name);
+            if (text != null) texts.add(text);
+        }
+        return texts.toArray(new String[0]);
+    }
+
+    private static boolean labeledAny(View view, String[] titles) {
+        for (String title : titles) if (labeled(view, title)) return true;
+        return false;
+    }
+
+    /** True when a trailing action button under [root] is labeled one of [titles]. */
+    private static boolean actionLabeled(View root, String[] titles) {
+        boolean[] found = {false};
+        visit(root, view -> {
+            if (!found[0] && headerAction(resourceName(view)) && labeledAny(view, titles)) found[0] = true;
+        });
+        return found[0];
+    }
 
     static boolean headerAction(String name) {
         return "end_container_icon_bt".equals(name) || HEADER_ACTIONS.equals(name);

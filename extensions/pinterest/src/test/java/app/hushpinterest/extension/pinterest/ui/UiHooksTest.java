@@ -16,6 +16,7 @@ import static org.robolectric.Shadows.shadowOf;
 
 import android.app.Activity;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.Window;
 import android.view.WindowManager;
 import android.content.Context;
@@ -1375,6 +1376,177 @@ public class UiHooksTest {
             assertEquals(View.VISIBLE, boardTrailing.getVisibility());
             HookStatus.clear();
         }
+    }
+
+    /** Resource ids for the header bars below: entry names as the 14.46.0 layouts give them. */
+    private static final int HEADER_GROUP = 1, HEADER_BUTTON = 2, PROFILE_ACTIONS = 5, BOARD_BAR = 6, PROFILE_TABS = 7;
+
+    /** A context whose host strings and view id names are those of 14.46.0, in English. */
+    private static Context headerContext() {
+        Context application = RuntimeEnvironment.getApplication();
+        Resources original = application.getResources();
+        Resources nativeResources = new Resources(application.getAssets(), original.getDisplayMetrics(),
+                original.getConfiguration()) {
+            @Override public int getIdentifier(String name, String type, String pkg) {
+                if (!"string".equals(type)) return 0;
+                switch (name) {
+                    case "settings": return 100;
+                    case "options": return 101;
+                    case "profile_options": return 102;
+                    default: return 0;
+                }
+            }
+            @Override public CharSequence getText(int id) {
+                if (id == 100) return "Settings";
+                if (id == 101) return "Options";
+                if (id == 102) return "Profile options";
+                return original.getText(id);
+            }
+            @Override public String getResourceEntryName(int id) {
+                switch (id) {
+                    case HEADER_GROUP: return "end_container_icon_buttons";
+                    case HEADER_BUTTON: return "end_container_icon_bt";
+                    case PROFILE_ACTIONS: return "profile_actions_header_bar";
+                    case BOARD_BAR: return "board_header_bar";
+                    case PROFILE_TABS: return "tabs_header_bar";
+                    default: return original.getResourceEntryName(id);
+                }
+            }
+        };
+        return new ContextWrapper(application) {
+            @Override public Resources getResources() { return nativeResources; }
+        };
+    }
+
+    /** A top bar with id [bar] whose trailing [container] holds icon buttons labeled [labels]. */
+    private static LinearLayout headerBar(Context context, int bar, int container, String... labels) {
+        LinearLayout root = new LinearLayout(context);
+        root.setId(bar);
+        if (container == HEADER_GROUP) {
+            LinearLayout group = new LinearLayout(context);
+            group.setId(HEADER_GROUP);
+            for (String label : labels) {
+                View button = new View(context);
+                button.setContentDescription(label);
+                group.addView(button);
+            }
+            root.addView(group);
+        } else {
+            for (String label : labels) {
+                View button = new View(context);
+                button.setId(HEADER_BUTTON);
+                button.setContentDescription(label);
+                root.addView(button);
+            }
+        }
+        return root;
+    }
+
+    private static View labeledButton(View root, String label) {
+        List<View> found = new ArrayList<>();
+        collectLabeled(root, label, found);
+        assertEquals(label, 1, found.size());
+        return found.get(0);
+    }
+
+    private static void collectLabeled(View view, String label, List<View> found) {
+        if (label.contentEquals(String.valueOf(view.getContentDescription()))) found.add(view);
+        if (!(view instanceof ViewGroup)) return;
+        ViewGroup group = (ViewGroup) view;
+        for (int index = 0; index < group.getChildCount(); index++) collectLabeled(group.getChildAt(index), label, found);
+    }
+
+    /** Shown when it and every parent up to [root] are visible. */
+    private static boolean shown(View root, View view) {
+        for (View at = view; ; at = (View) at.getParent()) {
+            if (at.getVisibility() != View.VISIBLE) return false;
+            if (at == root) return true;
+        }
+    }
+
+    /**
+     * Issue #59: every profile top bar 14.46.0 builds keeps a button into Settings. The profile's own
+     * actions bar labels its three-dot menu "Profile options" (twe0.p4), which 0.0.16 didn't know,
+     * and the tabs bar puts its "Options" menu beside Share (twe0.z4), which 0.0.16 only kept on the
+     * actions bar. Share and the analytics button still fold.
+     */
+    @Test public void everyProfileTopBarOf14460KeepsItsWayToSettings() {
+        Context context = headerContext();
+        Object[][] variants = {
+                // bar, container, the buttons that stay, the buttons that fold
+                {PROFILE_ACTIONS, HEADER_GROUP, new String[] {"Profile options"}, new String[] {"Share"}},
+                {PROFILE_ACTIONS, HEADER_GROUP, new String[] {"Profile options"}, new String[] {"Analytics", "Share"}},
+                {PROFILE_ACTIONS, HEADER_BUTTON, new String[] {"Profile options"}, new String[] {"Share"}},
+                {PROFILE_ACTIONS, HEADER_BUTTON, new String[] {"Settings"}, new String[] {"Share"}},
+                {PROFILE_TABS, HEADER_GROUP, new String[] {"Options"}, new String[] {"Share"}},
+                {PROFILE_TABS, HEADER_BUTTON, new String[] {"Options"}, new String[] {"Share"}},
+                {PROFILE_TABS, HEADER_BUTTON, new String[] {"Settings"}, new String[] {"Share"}},
+                {PROFILE_TABS, HEADER_GROUP, new String[] {"Settings", "Options"}, new String[] {"Share"}},
+        };
+        for (Object[] variant : variants) {
+            int bar = (Integer) variant[0];
+            int container = (Integer) variant[1];
+            String[] kept = (String[]) variant[2];
+            String[] folded = (String[]) variant[3];
+            List<String> all = new ArrayList<>(Arrays.asList(folded));
+            all.addAll(Arrays.asList(kept));
+            String[] labels = all.toArray(new String[0]);
+            LinearLayout root = headerBar(context, bar, container, labels);
+            String name = bar + "/" + container + " " + all;
+
+            Settings.HIDE_HEADER_BUTTONS.save(true);
+            InterfaceControls.headerButtons(root);
+            for (String label : kept) assertTrue(name + " " + label, shown(root, labeledButton(root, label)));
+            for (String label : folded) assertFalse(name + " " + label, shown(root, labeledButton(root, label)));
+            // The next measure runs it again and changes nothing.
+            InterfaceControls.headerButtons(root);
+            for (String label : kept) assertTrue(name + " " + label, shown(root, labeledButton(root, label)));
+            for (String label : folded) assertFalse(name + " " + label, shown(root, labeledButton(root, label)));
+
+            Settings.HIDE_HEADER_BUTTONS.save(false);
+            InterfaceControls.headerButtons(root);
+            for (String label : labels) assertTrue(name + " " + label, shown(root, labeledButton(root, label)));
+        }
+        // Other screens' bars still lose their menus: only a profile's is a way to Settings.
+        for (String label : new String[] {"Options", "Profile options"}) {
+            LinearLayout board = headerBar(context, BOARD_BAR, HEADER_GROUP, label, "Share");
+            Settings.HIDE_HEADER_BUTTONS.save(true);
+            InterfaceControls.headerButtons(board);
+            assertFalse(label, shown(board, labeledButton(board, label)));
+            assertFalse(label, shown(board, labeledButton(board, "Share")));
+        }
+    }
+
+    /**
+     * Issue #59 fail safe: a profile top bar whose buttons carry no label we know as the way to
+     * Settings (a renamed string, a new menu) keeps Pinterest's own buttons rather than hide the only
+     * way in. A bar that isn't a profile's still folds them.
+     */
+    @Test public void aProfileTopBarWithNoKnownWayToSettingsKeepsPinterestsButtons() {
+        Context context = headerContext();
+        for (int bar : new int[] {PROFILE_ACTIONS, PROFILE_TABS}) {
+            for (int container : new int[] {HEADER_GROUP, HEADER_BUTTON}) {
+                LinearLayout root = headerBar(context, bar, container, "Share", "More");
+                String name = bar + "/" + container;
+                Settings.HIDE_HEADER_BUTTONS.save(true);
+                InterfaceControls.headerButtons(root);
+                assertTrue(name, shown(root, labeledButton(root, "More")));
+                assertTrue(name, shown(root, labeledButton(root, "Share")));
+                // Once Pinterest binds its menu with a label we know, the rest folds again.
+                labeledButton(root, "More").setContentDescription(bar == PROFILE_TABS ? "Options" : "Profile options");
+                InterfaceControls.headerButtons(root);
+                assertTrue(name, shown(root, labeledButton(root, bar == PROFILE_TABS ? "Options" : "Profile options")));
+                assertFalse(name, shown(root, labeledButton(root, "Share")));
+            }
+        }
+        String report = String.join("\n", HookStatus.report());
+        assertTrue(report, report.contains("profile header kept whole, no way to Settings found"));
+        HookStatus.clear();
+
+        LinearLayout board = headerBar(context, BOARD_BAR, HEADER_GROUP, "Share", "More");
+        InterfaceControls.headerButtons(board);
+        assertFalse(shown(board, labeledButton(board, "More")));
+        assertFalse(shown(board, labeledButton(board, "Share")));
     }
 
     @Test public void menuChoicesAreIndependentAndKeepDownloadShareCopyReportAndSave() {
