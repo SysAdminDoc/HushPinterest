@@ -639,11 +639,11 @@ public final class UiHooks {
      * The grid Save to sheet's opening height, in percent of the screen. Pinterest opens it part way
      * up for anything under 100. While the switch is on with Full screen picked it opens all the way.
      * Fit your boards keeps Pinterest's height, which that sheet sizes for the three boards or fewer
-     * it shows. Off or paused, it opens at the height Pinterest gave.
+     * it shows, and so does Pinterest's own height. Off or paused, it opens at the height Pinterest gave.
      */
     public static int saveSheetHeight(int percent) {
         if (!enabled(FamilyNames.EXPAND_BOARD_LIST, Settings.EXPAND_BOARD_LIST) || percent >= FULL_SHEET) return percent;
-        if (BoardSheet.FIT.equals(BoardSheet.size())) return percent;
+        if (!BoardSheet.FULL.equals(BoardSheet.size())) return percent;
         HookStatus.counted(FamilyNames.EXPAND_BOARD_LIST, "sheet opened all the way");
         return FULL_SHEET;
     }
@@ -651,14 +651,19 @@ public final class UiHooks {
     /**
      * The state the list Save to sheet (#33), the one people with more than three boards get, is
      * about to open in, with the fragment showing it. Pinterest opens it part way up. While the
-     * switch is on it opens all the way, sized by {@link BoardSheet}. Other states, or off or
-     * paused, go through as they were.
+     * switch is on it opens all the way, sized by {@link BoardSheet}, unless Pinterest's own height
+     * is picked. Other states, or off or paused, go through as they were.
      */
     public static int boardSheetState(Object fragment, int state) {
         if (state != BoardSheet.COLLAPSED && state != BoardSheet.EXPANDED) return state;
         if (!enabled(FamilyNames.EXPAND_BOARD_LIST, Settings.EXPAND_BOARD_LIST)) return state;
+        String size = BoardSheet.size();
+        if (BoardSheet.OWN.equals(size)) {
+            HookStatus.counted(FamilyNames.EXPAND_BOARD_LIST, "list sheet left at Pinterest's height");
+            return state;
+        }
         try {
-            BoardSheet.open(fragment, BoardSheet.size());
+            BoardSheet.open(fragment, size);
         } catch (RuntimeException failure) {
             HookStatus.threw(FamilyNames.EXPAND_BOARD_LIST, "list sheet size", failure);
         }

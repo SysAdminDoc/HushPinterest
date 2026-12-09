@@ -776,6 +776,7 @@ Board list height	Altura da lista de pastas
 %s. How far Expand board list opens the sheet when you save a pin. Fit your boards stops under your last board, or at the top of the screen when they don't all fit.	%s. Até onde Abrir toda a lista de pastas abre a janela quando você salva um pin. Ajustar às suas pastas para logo abaixo da sua última pasta, ou no topo da tela quando nem todas cabem.
 Fit your boards	Ajustar às suas pastas
 Full screen	Tela cheia
+Pinterest's own height	Altura própria do Pinterest
 Save right away	Salvar na hora
 When you save from a pin you opened, Pinterest waits a moment after you tap a board before it saves. With this on, it saves and closes the sheet at once. A save that fails still tells you.	Quando você salva de um pin aberto, o Pinterest espera um momento depois que você toca numa pasta antes de salvar. Com isto ativado, ele salva e fecha a janela na hora. Se o salvamento falhar, você ainda fica sabendo.
 Install microG-RE to use Google sign-in.	Instale o microG-RE para entrar com o Google.

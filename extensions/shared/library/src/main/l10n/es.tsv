@@ -779,6 +779,7 @@ Board list height	Altura de la lista de tableros
 %s. How far Expand board list opens the sheet when you save a pin. Fit your boards stops under your last board, or at the top of the screen when they don't all fit.	%s. Hasta dónde abre la hoja Abrir toda la lista de tableros cuando guardas un pin. Ajustar a tus tableros se detiene bajo tu último tablero, o arriba de la pantalla si no caben todos.
 Fit your boards	Ajustar a tus tableros
 Full screen	Pantalla completa
+Pinterest's own height	Altura propia de Pinterest
 Save right away	Guardar al instante
 When you save from a pin you opened, Pinterest waits a moment after you tap a board before it saves. With this on, it saves and closes the sheet at once. A save that fails still tells you.	Cuando guardas desde un pin abierto, Pinterest espera un momento tras tocar un tablero antes de guardar. Con esto activado, guarda y cierra la hoja al instante. Si el guardado falla, te lo sigue diciendo.
 Install microG-RE to use Google sign-in.	Instala microG-RE para iniciar sesión con Google.

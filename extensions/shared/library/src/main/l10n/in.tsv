@@ -779,6 +779,7 @@ Board list height	Tinggi daftar papan
 %s. How far Expand board list opens the sheet when you save a pin. Fit your boards stops under your last board, or at the top of the screen when they don't all fit.	%s. Seberapa jauh Buka penuh daftar papan membuka lembar saat kamu menyimpan pin. Pas dengan papanmu berhenti di bawah papan terakhirmu, atau di atas layar jika tidak semuanya muat.
 Fit your boards	Pas dengan papanmu
 Full screen	Layar penuh
+Pinterest's own height	Tinggi bawaan Pinterest
 Save right away	Langsung simpan
 When you save from a pin you opened, Pinterest waits a moment after you tap a board before it saves. With this on, it saves and closes the sheet at once. A save that fails still tells you.	Saat kamu menyimpan dari pin yang dibuka, Pinterest menunggu sebentar setelah kamu mengetuk papan sebelum menyimpan. Jika ini aktif, pin langsung disimpan dan lembar langsung ditutup. Jika gagal, kamu tetap diberi tahu.
 Install microG-RE to use Google sign-in.	Instal microG-RE untuk masuk dengan Google.

@@ -817,6 +817,7 @@ Board list height	Высота списка досок
 %s. How far Expand board list opens the sheet when you save a pin. Fit your boards stops under your last board, or at the top of the screen when they don't all fit.	%s. Насколько «Развернуть список досок» раскрывает панель при сохранении пина. «По размеру досок» останавливается под последней доской или у верха экрана, если все доски не помещаются.
 Fit your boards	По размеру досок
 Full screen	Весь экран
+Pinterest's own height	Высота как в Pinterest
 Save right away	Сохранять сразу
 When you save from a pin you opened, Pinterest waits a moment after you tap a board before it saves. With this on, it saves and closes the sheet at once. A save that fails still tells you.	Когда вы сохраняете из открытого пина, Pinterest после нажатия на доску немного ждёт, прежде чем сохранить. Если это включено, пин сохраняется и панель закрывается сразу. О неудачном сохранении вы всё равно узнаете.
 Install microG-RE to use Google sign-in.	Установите microG-RE, чтобы входить через Google.

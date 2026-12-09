@@ -256,6 +256,8 @@ public class UiHooksTest {
         assertTrue(report, report.contains("sheet opened all the way"));
         BoardSheet.SIZE.save(BoardSheet.FIT);
         assertEquals("Fit your boards keeps the grid's own height", 73, UiHooks.saveSheetHeight(73));
+        BoardSheet.SIZE.save(BoardSheet.OWN);
+        assertEquals("so does Pinterest's own height", 73, UiHooks.saveSheetHeight(73));
         BoardSheet.SIZE.save(BoardSheet.FULL);
         PauseForTests.pause(HushPinterestPause.Reason.SWITCH);
         assertEquals("paused, Pinterest's height", 73, UiHooks.saveSheetHeight(73));
