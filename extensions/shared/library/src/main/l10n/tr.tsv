@@ -261,6 +261,11 @@ Full	Tam
 Three quarters	Dörtte üç
 Half	Yarım
 A quarter	Dörtte bir
+%s. How loud the sounds you pick play, as a share of your phone's notification volume.	%s. Seçtiğin seslerin, telefonunun bildirim ses düzeyinin ne kadarıyla çalacağı.
+Save sound follows	Kaydetme sesi şunu izler
+%s. Which of your phone's volumes the sounds you pick follow.	%s. Seçtiğin seslerin telefonunun hangi ses düzeyini izleyeceği.
+Media volume	Medya ses düzeyi
+Notification volume	Bildirim ses düzeyi
 Custom splash logo	Özel açılış logosu
 Shows the logo picked when patching on the screen you see while Pinterest starts, instead of Pinterest's. Android 13 and newer. It shows from the next start.	Yamalama sırasında seçilen logoyu, Pinterest açılırken gördüğün ekranda Pinterest'inkinin yerine gösterir. Android 13 ve sonrası. Bir sonraki açılıştan itibaren görünür.
 Disable update nag	Güncelleme uyarısını kapat

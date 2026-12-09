@@ -7,9 +7,7 @@
 package app.hushpinterest.extension.pinterest.ui;
 
 import android.content.Context;
-import android.media.AudioManager;
 import android.media.MediaPlayer;
-import android.net.Uri;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
@@ -292,66 +290,118 @@ public final class UiHooks {
     }
 
     /**
+     * Pinterest is making the player for a sound it plays as a save is tapped: its tap sound on a
+     * Save button, or the chime a pin page plays at the tap before the save has landed and plays
+     * again once it has (#63). With Custom save sound on and a save sound picked, Pinterest gets no
+     * player and the save's own sound is armed instead. It plays once: at the board pick when a Save
+     * to sheet opens, when the save lands, or a moment after the tap. Otherwise Pinterest gets the
+     * player for its own sound, made the way it makes it.
+     */
+    @Nullable
+    public static MediaPlayer saveTapSound(Context context, int sound) {
+        try {
+            if (context != null && pickedSoundReady(false)) {
+                SaveSound.tap(context, false, sound);
+                HookStatus.counted(FamilyNames.CUSTOM_SAVE_SOUND, "save tap sound held");
+                return null;
+            }
+        } catch (RuntimeException failure) {
+            HookStatus.threw(FamilyNames.CUSTOM_SAVE_SOUND, "save tap sound", failure);
+        }
+        return MediaPlayer.create(context, sound);
+    }
+
+    /** Set when {@link #boardPickSound} played the sound for the board pick its helper is sounding. */
+    private static boolean pickSounded;
+
+    /**
+     * Pinterest's helper for the chime on a save into a picked board is starting, and
+     * {@code soundOn} is Pinterest's own sound setting. Pinterest chimes there only when the Save to
+     * sheet came from a pin page's own Save button, so a save tapped anywhere else, a long press
+     * slid onto Save or the Save under a pin on the grid, sounded at the tap before any board was
+     * picked (#63). When a tap opened this Save to sheet, its sound plays here, at the pick, and the
+     * chime check that follows stays quiet.
+     */
+    public static void boardPickSound(int soundOn, Context context) {
+        pickSounded = false;
+        try {
+            if (soundOn == 0 || context == null || !pickedSoundReady(true) || !SaveSound.picking()) return;
+            pickSounded = SaveSound.landed(context, true, false) != SaveSound.Outcome.FAILED;
+        } catch (RuntimeException failure) {
+            HookStatus.threw(FamilyNames.CUSTOM_SAVE_SOUND, "board pick sound", failure);
+        }
+    }
+
+    /**
      * Pinterest is about to play its chime for a pin saved into a board you picked on the Save to
      * sheet, and {@code allowed} is its own answer to whether sound may play: its sound setting, the
      * ringer and the media volume. Non-zero lets Pinterest's chime play. With Custom save sound on,
      * the board save sound plays instead, or the save sound when no board one is picked, and the
-     * answer is zero so the chime doesn't play over it.
+     * answer is zero so the chime doesn't play over it. When {@link #boardPickSound} already sounded
+     * this pick, nothing more plays.
      */
     public static int boardSaveSound(int allowed, Context context) {
-        if (allowed == 0) return 0;
+        boolean sounded = pickSounded;
+        pickSounded = false;
+        if (allowed == 0 || sounded) return 0;
         return playPickedSaveSound(context, true) ? 0 : allowed;
     }
 
     /**
-     * A pin is being saved with one tap on the Save button under it, the way pins on a board tab
-     * save into that board, and Pinterest plays nothing for it (#48). {@code soundOn} is Pinterest's
-     * own sound setting. With Custom save sound on, that setting on, the ringer not silent and the
-     * media volume up, which is what Pinterest asks before any of its sounds, the board save sound
-     * plays, or the save sound when no board one is picked.
+     * A pin is being saved with one tap on the Save button under it or a long press slid onto Save,
+     * and Pinterest plays nothing for the save itself (#48). {@code soundOn} is Pinterest's own sound
+     * setting. With Custom save sound on and that setting on, the save's sound is armed, the board
+     * one when picked: it plays at the board pick when a Save to sheet opens, and a moment after the
+     * tap when the pin goes straight into a board (#63).
      */
     public static void quickSaveSound(int soundOn) {
         try {
             if (soundOn == 0) return;
             Context context = Utils.getContext();
-            if (context == null || !soundAllowed(context)) return;
-            if (playPickedSaveSound(context, true)) HookStatus.counted(FamilyNames.CUSTOM_SAVE_SOUND, "one-tap save sound played");
+            if (context == null || !pickedSoundReady(true)) return;
+            SaveSound.tap(context, true, 0);
+            HookStatus.counted(FamilyNames.CUSTOM_SAVE_SOUND, "one-tap save sound held");
         } catch (RuntimeException failure) {
             HookStatus.threw(FamilyNames.CUSTOM_SAVE_SOUND, "one-tap save sound", failure);
         }
     }
 
-    /** Pinterest's own check before a sound, past its setting: the ringer on or on vibrate, and media volume above zero. */
-    static boolean soundAllowed(Context context) {
-        AudioManager audio = (AudioManager) context.getSystemService(Context.AUDIO_SERVICE);
-        if (audio == null) return false;
-        int ringer = audio.getRingerMode();
-        if (ringer != AudioManager.RINGER_MODE_NORMAL && ringer != AudioManager.RINGER_MODE_VIBRATE) return false;
-        return audio.getStreamVolume(AudioManager.STREAM_MUSIC) > 0;
+    /**
+     * A Save to sheet or a board made while saving is opening. The sound of the save tapped just
+     * before it waits for the board pick (#63).
+     */
+    public static void savePickerOpening() {
+        try {
+            if (!enabled(FamilyNames.CUSTOM_SAVE_SOUND, Settings.CUSTOM_SAVE_SOUND)) return;
+            SaveSound.pickerOpened();
+        } catch (RuntimeException failure) {
+            HookStatus.threw(FamilyNames.CUSTOM_SAVE_SOUND, "save sheet opening", failure);
+        }
+    }
+
+    /** True with Custom save sound on and a sound picked for this kind of save. */
+    static boolean pickedSoundReady(boolean board) {
+        if (!enabled(FamilyNames.CUSTOM_SAVE_SOUND, Settings.CUSTOM_SAVE_SOUND)) return false;
+        return board && SaveSound.BOARD.picked() != null || SaveSound.MAIN.picked() != null;
     }
 
     /**
-     * Plays the picked sound while Custom save sound is on: for a save into a board, the board
-     * sound when one is picked, and the save sound otherwise.
+     * A save landed where Pinterest sounds it. Plays the picked sound while Custom save sound is
+     * on, for a save into a board the board sound when one is picked and the save sound otherwise,
+     * unless this save's sound already played.
      *
-     * @return true when it plays, false for Pinterest's own.
+     * @return true when the picked sound played or this save's sound already did, false for Pinterest's own.
      */
     static boolean playPickedSaveSound(@Nullable Context context, boolean board) {
-        if (context == null || !enabled(FamilyNames.CUSTOM_SAVE_SOUND, Settings.CUSTOM_SAVE_SOUND)) return false;
-        Uri picked = board ? SaveSound.BOARD.picked() : null;
-        boolean boardSound = picked != null;
-        if (picked == null) picked = SaveSound.MAIN.picked();
-        if (picked == null) return false;
+        if (context == null) return false;
         try {
-            if (SaveSound.play(context, picked)) {
-                HookStatus.counted(FamilyNames.CUSTOM_SAVE_SOUND, boardSound ? "board sound played" : "picked sound played");
-                return true;
-            }
-            HookStatus.counted(FamilyNames.CUSTOM_SAVE_SOUND, "picked sound didn't open, Pinterest's played");
+            if (!pickedSoundReady(board)) return false;
+            // Pinterest is making its own sound's player at both of these landings.
+            return SaveSound.landed(context, board, true) != SaveSound.Outcome.FAILED;
         } catch (RuntimeException failure) {
             HookStatus.threw(FamilyNames.CUSTOM_SAVE_SOUND, "picked sound", failure);
+            return false;
         }
-        return false;
     }
 
     /** The toast class a test stands in for the save toasts patching names. */

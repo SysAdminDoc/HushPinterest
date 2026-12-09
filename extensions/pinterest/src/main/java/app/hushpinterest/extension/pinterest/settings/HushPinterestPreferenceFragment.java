@@ -844,6 +844,7 @@ public final class HushPinterestPreferenceFragment extends AbstractPreferenceFra
                     ui.addPreference(mark(new SaveSoundPreference(this, context, true), SettingsIcons.BELL));
                 }
                 ui.addPreference(mark(new SaveSoundVolumePreference(context), SettingsIcons.BELL));
+                ui.addPreference(mark(new SaveSoundVolumePreference(context, true), SettingsIcons.BELL));
             }
             patchToggle(ui, context, build, PatchFamily.CUSTOM_SPLASH_LOGO, Settings.CUSTOM_SPLASH_LOGO,
                     L10n.t("Custom splash logo"),

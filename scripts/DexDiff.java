@@ -291,11 +291,11 @@ public class DexDiff {
             Map.entry("feed", 4), Map.entry("views", 3), Map.entry("guard", 2), Map.entry("refresh", 2), Map.entry("draw", 2), Map.entry("drawWash", 4), Map.entry("builtView", 3),
             Map.entry("navigation", 2), Map.entry("menu", 2), Map.entry("downloads", 2), Map.entry("comments", 7), Map.entry("closeupModule", 4),
             Map.entry("links", 6), Map.entry("analytics", 5), Map.entry("answers", 4), Map.entry("imageOrder", 1), Map.entry("closeupImage", 3), Map.entry("pageImage", 1), Map.entry("originalRetry", 1), Map.entry("topicSuggestions", 2), Map.entry("inboxUpdates", 3), Map.entry("feedbackFlyout", 2), Map.entry("recentSearchRows", 2), Map.entry("recentSearchHeading", 2), Map.entry("boardMenu", 1), Map.entry("settings", 4),
-            Map.entry("longPress", 4), Map.entry("surveyPrompts", 2), Map.entry("popupBanners", 1), Map.entry("relatedPins", 3), Map.entry("creatorName", 1), Map.entry("saveSound", 1), Map.entry("pinInvites", 2), Map.entry("browserId", 2), Map.entry("likeHistory", 2), Map.entry("commentHistory", 2), Map.entry("signInFailure", 3), Map.entry("saveAndDownload", 3), Map.entry("homePage", 2), Map.entry("seenPins", 3), Map.entry("blockedPeople", 4),
+            Map.entry("longPress", 4), Map.entry("surveyPrompts", 2), Map.entry("popupBanners", 1), Map.entry("relatedPins", 3), Map.entry("creatorName", 1), Map.entry("saveSound", 2), Map.entry("pinInvites", 2), Map.entry("browserId", 2), Map.entry("likeHistory", 2), Map.entry("commentHistory", 2), Map.entry("signInFailure", 3), Map.entry("saveAndDownload", 3), Map.entry("homePage", 2), Map.entry("seenPins", 3), Map.entry("blockedPeople", 4),
             Map.entry("firebaseCertificate", 1), Map.entry("closeupButtons", 3), Map.entry("closeupSearchLabel", 1),
             Map.entry("closeupRemix", 2), Map.entry("closeupShuffles", 1), Map.entry("closeupRemixedFrom", 1), Map.entry("closeupActionBar", 2), Map.entry("closeupVisitSite", 2), Map.entry("closeupSaveButton", 1), Map.entry("postedDate", 1),
             Map.entry("saveSheet", 2), Map.entry("suggestedBoard", 3), Map.entry("creatorHub", 3), Map.entry("boardListHeight", 2), Map.entry("boardOrder", 2),
-            Map.entry("aiLabel", 1), Map.entry("gridTitles", 1), Map.entry("gridMenuButton", 1), Map.entry("boardSaveSound", 2), Map.entry("boardSavePause", 1),
+            Map.entry("aiLabel", 1), Map.entry("gridTitles", 1), Map.entry("gridMenuButton", 1), Map.entry("boardSaveSound", 4), Map.entry("boardSavePause", 1),
             Map.entry("pinVideoAutoplay", 1), Map.entry("pinVideoSound", 1), Map.entry("pinchZoom", 1),
             Map.entry("blackSheets", 3), Map.entry("blackBoards", 7),
             Map.entry("longPressChoices", 1), Map.entry("longPressView", 2), Map.entry("longPressStays", 2), Map.entry("savedElsewhere", 3), Map.entry("homeBack", 1), Map.entry("offlineBanner", 1), Map.entry("refreshPill", 1),
@@ -8331,46 +8331,68 @@ public class DexDiff {
         /**
          * Custom save sound (#41): every MediaPlayer.create on a raw resource whose id the instruction
          * right before it reads from the save chime's R field goes to the hook, on the same registers
-         * and in the same spot, so the move-result after it still takes the player. Every other sound
-         * stays Pinterest's call, and the hook falls back to that call when its switch is off.
+         * and in the same spot, so the move-result after it still takes the player. A sound played as
+         * Save is tapped (the tap sound, or the chime a pin page's EventBus save event plays) goes to
+         * the tap hook instead (#63). Every other sound stays Pinterest's call, and both hooks fall
+         * back to that call when the switch is off.
          */
         void saveSound(Contract c) {
-            String hook = c.strings.get(0);
+            String hook = c.strings.get(0), tapHook = c.strings.get(1);
             int total = 0;
             for (ClassDef cd : clean.classes.values()) for (Method method : cd.getMethods()) {
                 if (method.getImplementation() == null) continue;
                 List<Instruction> was = instructions(method);
                 List<Integer> raw = callSites(was, MEDIA_PLAYER_CREATE);
-                List<Integer> chimes = new ArrayList<>();
-                for (int at : raw) if (makesSaveChime(was, at)) chimes.add(at);
-                if (chimes.isEmpty()) continue;
-                total += chimes.size();
+                List<Integer> landings = new ArrayList<>(), taps = new ArrayList<>();
+                for (int at : raw) {
+                    String sound = saveSoundAt(was, at);
+                    if (sound == null) continue;
+                    if (sound.equals("button_click_5") || method.getName().equals("onEventMainThread")) taps.add(at);
+                    else landings.add(at);
+                }
+                if (landings.isEmpty() && taps.isEmpty()) continue;
+                total += landings.size() + taps.size();
                 Method m = actual(method);
-                List<Integer> hooked = calls(m, hook, chimes.size());
+                List<Integer> hooked = landings.isEmpty() ? List.of() : calls(m, hook, landings.size());
+                List<Integer> tapped = taps.isEmpty() ? List.of() : calls(m, tapHook, taps.size());
                 if (m == null) continue;
                 List<Instruction> body = instructions(m);
-                if (callSites(body, MEDIA_PLAYER_CREATE).size() != raw.size() - chimes.size())
-                    fail(hook + " left the save chime's player, or took another sound's, in " + m);
-                for (int n = 0; n < Math.min(hooked.size(), chimes.size()); n++) {
-                    Instruction old = was.get(chimes.get(n));
-                    if (!arguments(body.get(hooked.get(n))).equals(arguments(old))) fail(hook + " changed its argument registers in " + m);
-                    edits.computeIfAbsent(m.toString(), k -> new FeatureEdits()).replacements.put(hooked.get(n), old);
-                }
+                if (callSites(body, MEDIA_PLAYER_CREATE).size() != raw.size() - landings.size() - taps.size())
+                    fail(hook + " left a save sound's player, or took another sound's, in " + m);
+                standsIn(m, hook, was, landings, body, hooked);
+                standsIn(m, tapHook, was, taps, body, tapped);
             }
-            if (total > 0) {
-                Method stand = actual(hook);
+            if (total > 0) for (String h : List.of(hook, tapHook)) {
+                Method stand = actual(h);
                 if (stand != null) fallback(stand, MEDIA_PLAYER_CREATE);
             }
             capability(c.callee, total > 0);
         }
 
+        /** Each of [hooked] took the player call at the same place in [sites], on the same registers. */
+        void standsIn(Method m, String hook, List<Instruction> was, List<Integer> sites, List<Instruction> body, List<Integer> hooked) {
+            for (int n = 0; n < Math.min(hooked.size(), sites.size()); n++) {
+                Instruction old = was.get(sites.get(n));
+                if (!arguments(body.get(hooked.get(n))).equals(arguments(old))) fail(hook + " changed its argument registers in " + m);
+                edits.computeIfAbsent(m.toString(), k -> new FeatureEdits()).replacements.put(hooked.get(n), old);
+            }
+        }
+
         /** True when the call at [at] makes a player on two registers from the save chime's R field read just before it. */
         static boolean makesSaveChime(List<Instruction> body, int at) {
-            if (at < 1 || body.get(at).getOpcode() != Opcode.INVOKE_STATIC || arguments(body.get(at)).size() != 2) return false;
+            return "success_2".equals(saveSoundAt(body, at));
+        }
+
+        /**
+         * The save chime's or the tap sound's resource name when the call at [at] makes a player on
+         * two registers from that R field read just before it, or null.
+         */
+        static String saveSoundAt(List<Instruction> body, int at) {
+            if (at < 1 || body.get(at).getOpcode() != Opcode.INVOKE_STATIC || arguments(body.get(at)).size() != 2) return null;
             Instruction read = body.get(at - 1);
-            return read.getOpcode() == Opcode.SGET && reference(read) instanceof FieldReference f
-                    && f.getName().equals("success_2") && f.getType().equals("I")
-                    && firstRegister(read) == arguments(body.get(at)).get(1);
+            if (read.getOpcode() != Opcode.SGET || !(reference(read) instanceof FieldReference f) || !f.getType().equals("I")
+                    || firstRegister(read) != arguments(body.get(at)).get(1)) return null;
+            return f.getName().equals("success_2") || f.getName().equals("button_click_5") ? f.getName() : null;
         }
 
         static final String REPIN_ANIMATION = "Lcom/pinterest/feature/pin/animation/RepinAnimationData;";
@@ -8386,7 +8408,7 @@ public class DexDiff {
          * check, into v0 and handing it to the one-tap hook. A build without the helper leaves both out.
          */
         void boardSaveSound(Contract c) {
-            String hook = c.strings.get(0), quickHook = c.strings.get(1);
+            String hook = c.strings.get(0), quickHook = c.strings.get(1), pickHook = c.strings.get(2), pickerHook = c.strings.get(3);
             Set<String> runnables = new TreeSet<>();
             for (ClassDef cd : clean.classes.values()) {
                 if (cd.getType().startsWith(OWN)) continue;
@@ -8421,7 +8443,9 @@ public class DexDiff {
             if (m != null && sites.size() == 1) {
                 List<Instruction> body = instructions(m);
                 int at = sites.get(0);
-                ok = at == gate + 2 && at + 2 < body.size() && arguments(body.get(at)).equals(List.of(allowed, context))
+                // The board pick's three instructions at the helper's start move the check along.
+                int shift = callSites(body, pickHook).isEmpty() ? 0 : 3;
+                ok = at == gate + 2 + shift && at + 2 < body.size() && arguments(body.get(at)).equals(List.of(allowed, context))
                         && body.get(at + 1).getOpcode() == Opcode.MOVE_RESULT && firstRegister(body.get(at + 1)) == allowed
                         && body.get(at + 2).getOpcode() == Opcode.IF_EQZ && firstRegister(body.get(at + 2)) == allowed
                         && onlyFrom(m, at + 1, at) && onlyFrom(m, at + 2, at + 1);
@@ -8429,7 +8453,67 @@ public class DexDiff {
                 else remove(m, at, at + 2);
             }
             capability(c.callee, ok);
-            if (ok) quickSaveSound(quickHook, (MethodReference) reference(was.get(gate)));
+            if (ok) {
+                quickSaveSound(quickHook, (MethodReference) reference(was.get(gate)));
+                boardPickSound(pickHook, pickerHook, helper, m, (MethodReference) reference(was.get(gate)));
+            }
+        }
+
+        /**
+         * The sound at the board pick (#63): the chime helper starts by reading Pinterest's sound
+         * setting, the first static call in its sound [check], into v0 and handing it with the
+         * context, the helper's last register, to the pick hook. Every Save to sheet (a fragment
+         * that reads the pin page's Save button extra into a boolean field of its own) starts its
+         * onCreate(Bundle) with the picker hook. A build where the patch can't place these leaves
+         * all of them out.
+         */
+        void boardPickSound(String hook, String pickerHook, Method helper, Method m, MethodReference check) {
+            Method asked = clean.methods.get(check.toString());
+            MethodReference setting = null;
+            if (asked != null) for (Instruction i : instructions(asked))
+                if (i.getOpcode() == Opcode.INVOKE_STATIC && reference(i) instanceof MethodReference r) { setting = r; break; }
+            int registers = helper.getImplementation().getRegisterCount(), context = registers - 1;
+            List<Method> starts = new ArrayList<>();
+            for (ClassDef cd : clean.classes.values()) {
+                if (cd.getType().startsWith(OWN)) continue;
+                boolean reads = false;
+                for (Method x : cd.getMethods()) if (readsCloseupSourceInto(x, cd.getType())) { reads = true; break; }
+                if (!reads) continue;
+                List<Method> creates = new ArrayList<>();
+                for (Method x : cd.getMethods()) if (x.getName().equals("onCreate") && descriptor(x).equals("(Landroid/os/Bundle;)V")
+                        && !AccessFlags.STATIC.isSet(x.getAccessFlags()) && x.getImplementation() != null) creates.add(x);
+                if (creates.size() == 1) starts.add(creates.get(0));
+            }
+            if (setting == null || registers <= 3 || context > 15 || starts.isEmpty()) return;
+            List<Integer> sites = calls(m, hook, 1);
+            if (m == null || sites.size() != 1) return;
+            List<Instruction> body = instructions(m);
+            boolean ok = sites.get(0) == 2 && body.get(0).getOpcode() == Opcode.INVOKE_STATIC
+                    && String.valueOf(reference(body.get(0))).equals(setting.toString()) && arguments(body.get(0)).isEmpty()
+                    && body.get(1).getOpcode() == Opcode.MOVE_RESULT && firstRegister(body.get(1)) == 0
+                    && arguments(body.get(2)).equals(List.of(0, context)) && onlyFrom(m, 1, 0) && onlyFrom(m, 2, 1);
+            if (!ok) fail(hook + " doesn't start " + m + " with Pinterest's sound setting and the context");
+            else remove(m, 0, 3);
+            for (Method start : starts) {
+                Method p = actual(start);
+                List<Integer> at = calls(p, pickerHook, 1);
+                if (p == null || at.size() != 1) continue;
+                if (at.get(0) != 0 || !arguments(instructions(p).get(0)).isEmpty()) fail(pickerHook + " doesn't start " + p);
+                else remove(p, 0, 1);
+            }
+        }
+
+        /** True when [m] loads the pin page Save button extra and, a few instructions on, writes a boolean field of [owner]. */
+        static boolean readsCloseupSourceInto(Method m, String owner) {
+            if (m.getImplementation() == null) return false;
+            List<Instruction> body = instructions(m);
+            for (int k = 0; k < body.size(); k++) {
+                if (!(reference(body.get(k)) instanceof StringReference s) || !s.getString().equals("com.pinterest.EXTRA_CLOSEUP_TOPLEVEL_SOURCE")) continue;
+                for (int n = k + 1; n < Math.min(body.size(), k + 12); n++)
+                    if (body.get(n).getOpcode() == Opcode.IPUT_BOOLEAN && reference(body.get(n)) instanceof FieldReference f
+                            && f.getDefiningClass().equals(owner)) return true;
+            }
+            return false;
         }
 
         /** The one-tap save's start, as boardSaveSound describes it, for the sound check [check] the board save asks. */
