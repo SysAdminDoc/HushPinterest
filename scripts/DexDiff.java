@@ -2663,12 +2663,20 @@ public class DexDiff {
         }
 
         void guard(Method m, String hook, int before, List<Integer> arguments, int preparations, boolean dismiss, boolean unit) {
+            guard(m, hook, before, arguments, preparations, dismiss, unit, 0);
+        }
+
+        /**
+         * [extra] counts the instructions the enabled branch runs before its return, which the caller
+         * has already matched one by one (the pinch hook's hand-back of the pin pager's swipe).
+         */
+        void guard(Method m, String hook, int before, List<Integer> arguments, int preparations, boolean dismiss, boolean unit, int extra) {
             List<Integer> sites = calls(m, hook, 1);
             if (m == null || sites.size() != 1) return;
             List<Instruction> body = instructions(m);
             Layout layout = new Layout(m.getImplementation());
             int at = sites.get(0);
-            int returnAt = at + (dismiss || unit ? 4 : 3);
+            int returnAt = at + (dismiss || unit ? 4 : 3) + extra;
             int resume = returnAt + 1;
             if (at != before + preparations || !arguments(body.get(at)).equals(arguments)
                     || resume > body.size() || at + 2 >= body.size()) {
@@ -8992,7 +9000,7 @@ public class DexDiff {
             }
             if (m != null && !placed) fail(hook + " isn't handed the pin after a check for a pinch at the start of " + m);
             if (m != null && placed && !handsBack) fail("a pinch " + hook + " handles doesn't hand " + m + " back its swipe before it returns");
-            guard(m, hook, 0, List.of(value), 6, false, false);
+            guard(m, hook, 0, List.of(value), 6, false, false, handsBack ? 3 : 0);
             capability(c.callee, placed);
         }
 
