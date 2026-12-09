@@ -6,6 +6,8 @@ Every HushPinterest release, newest first.
 
 * `Download pins` saves a video's biggest MP4 now. Pinterest lists every MP4 of a video at the same size, so the 360p copy used to win over the 720p one. (#58)
 * New `Transparent status bar` switch under Interface, part of AMOLED black, shows the page behind the clock and keeps the icons readable. It starts off. (#56)
+* Saving a pin with several pictures takes the one on screen now, from Download, a long press, Copy image and Share image. Grid and board downloads save every picture, numbered `_slide1` and up. They all used to save the first one.
+* New `Hide Save button hint` switch under Interface, part of Hide pop-up banners, takes away the save-for-later hint Pinterest pins to the Save button, and leaves every other tip alone. It starts off.
 * Fix the strip behind the bottom buttons staying filled with `Transparent gesture bar` on under Interface. (#64)
 * Fix `Transparent gesture bar` under Interface leaving a black bar on Android 11. (#59)
 * Fix the list Save to sheet and the board section picker staying gray with `Black Save to sheet` on under Interface. (#48)
@@ -31,6 +33,7 @@ Every HushPinterest release, newest first.
 * `Hide ads` (under Feed) now also takes the rows of nothing but ads that Pinterest shows under a pin you open, one opened from Search included. (#48)
 * Picking a file under `Custom font` sets your font again. Since 0.0.16 the file was taken as the board save sound instead, and `Custom save sound` came on by itself.
 * **Tooling:** The build moves to Gradle 9.9.3 and the Morphe gradle plugin 2.3.0 (now `software.morphe.patches` from the Gradle Plugin Portal, with the patcher from Maven Central), with Gson 2.15.0, Guava 33.8.0-jre, Commons Lang 3.22.0, Bouncy Castle 1.87 and Robolectric 4.18.1.
+* **Tooling:** The device build's host-reference check accepts `Transparent status bar` again. Its Android 11 calls sit under their own SDK check now, so the check can prove they never run on Android 10.
 * **Tooling:** The injected-register check (DexDiff) covers the new hooks on pin field lists, the save tap sound and Save to sheet opening, the pinch hand-back and the early AI label. A hook that does a little work before handing back to Pinterest, like the pinch hand-back, no longer stops the device patch with four findings.
 
 ## 0.0.16 (2026-12-06)
