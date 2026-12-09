@@ -989,6 +989,13 @@ public final class HushPinterestPreferenceFragment extends AbstractPreferenceFra
                     L10n.t("Board order when saving"),
                     L10n.t("Lists your boards in the Save to sheet in the order your profile shows them, a custom order "
                         + "included, instead of A to Z. The change shows the next time you save a pin."), SettingsIcons.FEED);
+            // Its own hooks on the saves that skip the sheet: no row where those weren't found.
+            if (build.contains(PatchFamily.BOARD_ORDER_WHEN_SAVING) && PatchFamily.Capability.ALWAYS_ASK_FOR_BOARD.installed()) {
+                ui.addPreference(mark(toggle(context, Settings.ALWAYS_ASK_FOR_BOARD, L10n.t("Always ask for a board"),
+                        L10n.t("A Save that Pinterest would send straight to your profile opens the Save to sheet instead, "
+                            + "so you pick the board. The sheet's own Profile row still saves to your profile. The change "
+                            + "shows the next time you save a pin.")), SettingsIcons.FEED));
+            }
         }
 
         // In every build: a patched Pinterest isn't verified for its own links, so Android opens them

@@ -8744,6 +8744,168 @@ public class DexDiff {
             capability(c.callee, asked && told);
         }
 
+        static final String BOARD_RESTRICT = "pinner_actionability_board_restrict",
+                QUICK_SAVE_SWITCH = "ap_android_new_user_disable_quick_save",
+                PICKER_EXTRA = "com.pinterest.EXTRA_BOARD_CREATE_OR_PICKER_NAVIGATION_OBJECT",
+                QUICKSAVE_EXPERIENCE = "ANDROID_QUICKSAVE",
+                FUNCTION0_INVOKE = "Lkotlin/jvm/functions/Function0;->invoke()Ljava/lang/Object;";
+
+        /** True when [owner] declares a field named [name] of its own type, an enum entry. */
+        private static boolean entry(ClassDef owner, String name) {
+            if (owner == null) return false;
+            for (Field f : owner.getFields()) if (f.getName().equals(name) && f.getType().equals(owner.getType())) return true;
+            return false;
+        }
+
+        private static boolean invokes(Method m, String target) {
+            for (Instruction i : instructions(m)) if (reference(i) instanceof MethodReference r && r.toString().equals(target)) return true;
+            return false;
+        }
+
+        /**
+         * Always ask for a board, Board order when saving's second switch. Three spots send a Save to
+         * your profile with no Save to sheet. The save router, the static method logging the quick
+         * save switch that asks the board-restrict test, jumps to its profile save with two if-nez
+         * right in front of the sheet opener's Function0.invoke and return-void: the opener goes to
+         * the hook in front of the two, and a yes jumps to the opener. The grid's save, in the class
+         * holding the picker's extra, compares the test's answer with FULL by an if-ne: the hook asks
+         * in front of it, and a yes lands where that branch does. The static check whether an
+         * experience runs at a spot, taking a String and the experience enum holding ANDROID_QUICKSAVE,
+         * hands the experience to the hook at its start and answers false on a yes. The patch finds
+         * all three before it changes anything, so a build missing any of them gets none of the hooks
+         * and the switch stays out.
+         */
+        void alwaysAsk(Contract c) {
+            String opens = c.strings.get(0), asks = c.strings.get(1), declines = c.strings.get(2);
+            List<Method> restricts = new ArrayList<>();
+            for (Method m : clean.holding(BOARD_RESTRICT))
+                if (!AccessFlags.STATIC.isSet(m.getAccessFlags()) && m.getParameterTypes().isEmpty()
+                        && entry(clean.classes.get(m.getReturnType()), "FULL")) restricts.add(m);
+            Method restrict = uniqueIfAny(restricts, "The board-restrict test");
+
+            // The router.
+            List<Method> routers = new ArrayList<>();
+            List<Integer> routerSpots = new ArrayList<>();
+            for (Method m : restrict == null ? List.<Method>of() : clean.holding(QUICK_SAVE_SWITCH)) {
+                if (!AccessFlags.STATIC.isSet(m.getAccessFlags()) || m.getDefiningClass().startsWith(OWN) || !invokes(m, restrict.toString())) continue;
+                List<Instruction> body = instructions(m);
+                Layout layout = new Layout(m.getImplementation());
+                for (int k = 2; k + 1 < body.size(); k++) {
+                    Instruction call = body.get(k);
+                    if ((call.getOpcode() != Opcode.INVOKE_INTERFACE && call.getOpcode() != Opcode.INVOKE_INTERFACE_RANGE)
+                            || !String.valueOf(reference(call)).equals(FUNCTION0_INVOKE) || body.get(k + 1).getOpcode() != Opcode.RETURN_VOID
+                            || body.get(k - 1).getOpcode() != Opcode.IF_NEZ || body.get(k - 2).getOpcode() != Opcode.IF_NEZ
+                            || branchTarget(layout, k - 1) != branchTarget(layout, k - 2)) continue;
+                    routers.add(m);
+                    routerSpots.add(k - 2);
+                }
+            }
+            Method router = uniqueIfAny(routers, "The save router's sheet opener");
+
+            // The grid's save.
+            String full = restrict == null ? null : restrict.getReturnType() + "->FULL:" + restrict.getReturnType();
+            Set<String> pickers = new TreeSet<>();
+            for (Method m : clean.holding(PICKER_EXTRA)) if (!m.getDefiningClass().startsWith(OWN)) pickers.add(m.getDefiningClass());
+            List<Method> grids = new ArrayList<>();
+            List<Integer> gridSpots = new ArrayList<>();
+            for (Method m : restrict == null ? List.<Method>of() : clean.methods.values()) {
+                if (!pickers.contains(m.getDefiningClass()) || m.getImplementation() == null) continue;
+                List<Instruction> body = instructions(m);
+                for (int k = 3; k < body.size(); k++) {
+                    if (body.get(k).getOpcode() != Opcode.IF_NE || body.get(k - 2).getOpcode() != Opcode.MOVE_RESULT_OBJECT
+                            || body.get(k - 1).getOpcode() != Opcode.SGET_OBJECT || !String.valueOf(reference(body.get(k - 1))).equals(full)
+                            || !String.valueOf(reference(body.get(k - 3))).equals(restrict.toString())) continue;
+                    TwoRegisterInstruction compare = (TwoRegisterInstruction) body.get(k);
+                    if (!new HashSet<>(List.of(compare.getRegisterA(), compare.getRegisterB()))
+                            .equals(new HashSet<>(List.of(firstRegister(body.get(k - 2)), firstRegister(body.get(k - 1)))))) continue;
+                    grids.add(m);
+                    gridSpots.add(k);
+                }
+            }
+            Method grid = uniqueIfAny(grids, "The grid save's board-restrict test");
+
+            // The quick save check.
+            List<Method> checks = new ArrayList<>();
+            for (Method m : clean.methods.values()) {
+                if (m.getDefiningClass().startsWith(OWN) || m.getImplementation() == null || !AccessFlags.STATIC.isSet(m.getAccessFlags())
+                        || !m.getReturnType().equals("Z") || m.getParameterTypes().size() != 2
+                        || !m.getParameterTypes().get(0).toString().equals("Ljava/lang/String;")) continue;
+                String experience = m.getParameterTypes().get(1).toString();
+                if (!entry(clean.classes.get(experience), QUICKSAVE_EXPERIENCE)) continue;
+                boolean parses = false, values = false;
+                for (Instruction i : instructions(m)) if (reference(i) instanceof MethodReference r) {
+                    if (r.getDefiningClass().equals("Ljava/lang/Integer;") && r.getName().equals("parseInt")) parses = true;
+                    if (r.getDefiningClass().equals(experience) && r.getName().equals("value") && r.getReturnType().equals("I")) values = true;
+                }
+                if (parses && values) checks.add(m);
+            }
+            Method check = uniqueIfAny(checks, "The check whether an experience runs at a spot");
+
+            boolean all = router != null && grid != null && check != null;
+            int expected = all ? 1 : 0;
+            Method rm = router == null ? null : actual(router), gm = grid == null ? null : actual(grid), cm = check == null ? null : actual(check);
+            List<Integer> opened = calls(rm, opens, expected), asked = calls(gm, asks, expected), declined = calls(cm, declines, expected);
+            if (!all) { capability(c.callee, false); return; }
+
+            boolean routed = false;
+            if (rm != null && opened.size() == 1) {
+                List<Instruction> was = instructions(router), body = instructions(rm);
+                Layout layout = new Layout(rm.getImplementation());
+                int at = opened.get(0), spot = routerSpots.get(0);
+                List<Integer> opener = arguments(was.get(spot + 2));
+                int answer = at + 6 < body.size() ? firstRegister(body.get(at + 1)) : -1;
+                routed = answer >= 0 && opener.size() == 1 && arguments(body.get(at)).equals(opener) && !opener.contains(answer)
+                        && body.get(at + 1).getOpcode() == Opcode.MOVE_RESULT
+                        && body.get(at + 2).getOpcode() == Opcode.IF_NEZ && firstRegister(body.get(at + 2)) == answer
+                        && branchTarget(layout, at + 2) == at + 5
+                        && body.get(at + 3).getOpcode() == Opcode.IF_NEZ && body.get(at + 4).getOpcode() == Opcode.IF_NEZ
+                        && String.valueOf(reference(body.get(at + 5))).equals(FUNCTION0_INVOKE) && arguments(body.get(at + 5)).equals(opener)
+                        && body.get(at + 6).getOpcode() == Opcode.RETURN_VOID
+                        && onlyFrom(rm, at + 1, at) && onlyFrom(rm, at + 2, at + 1) && onlyFrom(rm, at + 3, at + 2)
+                        && unread(new FeatureFlow(router), was, spot, answer);
+                if (routed) remove(rm, at, at + 3);
+                else fail(opens + " doesn't take the Save to sheet's opener in front of the router's two flags in " + rm);
+            }
+
+            boolean gridded = false;
+            if (gm != null && asked.size() == 1) {
+                List<Instruction> was = instructions(grid), body = instructions(gm);
+                Layout layout = new Layout(gm.getImplementation());
+                int at = asked.get(0), spot = gridSpots.get(0);
+                TwoRegisterInstruction stock = (TwoRegisterInstruction) was.get(spot);
+                int answer = at + 3 < body.size() ? firstRegister(body.get(at + 1)) : -1;
+                gridded = answer >= 0 && arguments(body.get(at)).isEmpty()
+                        && body.get(at + 1).getOpcode() == Opcode.MOVE_RESULT
+                        && body.get(at + 2).getOpcode() == Opcode.IF_NEZ && firstRegister(body.get(at + 2)) == answer
+                        && body.get(at + 3).getOpcode() == Opcode.IF_NE
+                        && ((TwoRegisterInstruction) body.get(at + 3)).getRegisterA() == stock.getRegisterA()
+                        && ((TwoRegisterInstruction) body.get(at + 3)).getRegisterB() == stock.getRegisterB()
+                        && branchTarget(layout, at + 2) >= 0 && branchTarget(layout, at + 2) == branchTarget(layout, at + 3)
+                        && onlyFrom(gm, at + 1, at) && onlyFrom(gm, at + 2, at + 1) && onlyFrom(gm, at + 3, at + 2)
+                        && unread(new FeatureFlow(grid), was, spot, answer);
+                if (gridded) remove(gm, at, at + 3);
+                else fail(asks + " doesn't ask in front of the grid save's board-restrict test in " + gm);
+            }
+
+            boolean turned = false;
+            if (cm != null && declined.size() == 1) {
+                List<Instruction> was = instructions(check), body = instructions(cm);
+                Layout layout = new Layout(cm.getImplementation());
+                int answer = body.size() > 5 ? firstRegister(body.get(1)) : -1;
+                turned = answer >= 0 && declined.get(0) == 0 && arguments(body.get(0)).equals(List.of(parameter(cm, 1)))
+                        && answer < parameter(cm, -1)
+                        && body.get(1).getOpcode() == Opcode.MOVE_RESULT
+                        && body.get(2).getOpcode() == Opcode.IF_EQZ && firstRegister(body.get(2)) == answer && branchTarget(layout, 2) == 5
+                        && body.get(3).getOpcode() == Opcode.CONST_4 && firstRegister(body.get(3)) == answer
+                        && ((NarrowLiteralInstruction) body.get(3)).getNarrowLiteral() == 0
+                        && body.get(4).getOpcode() == Opcode.RETURN && firstRegister(body.get(4)) == answer
+                        && unread(new FeatureFlow(check), was, 0, answer);
+                if (turned) remove(cm, 0, 5);
+                else fail(declines + " doesn't turn down the quick save experience at the start of " + cm);
+            }
+            capability(c.callee, routed && gridded && turned);
+        }
+
         static final String ORGANIC_CLOSEUP = "Lcom/pinterest/feature/pin/closeup/presenter/OrganicPinCloseupPresenter;",
                 PROMOTED_CLOSEUP = "Lcom/pinterest/feature/pin/closeup/presenter/PromotedPinCloseupPresenter;",
                 UNBIND_RESET = "onUnbind$lambda$0",
@@ -11681,6 +11843,7 @@ public class DexDiff {
                     case "boardSavePause": boardSavePause(c); break;
                     case "boardListHeight": boardListHeight(c); break;
                     case "boardOrder": boardOrder(c); break;
+                    case "alwaysAsk": alwaysAsk(c); break;
                     case "pinVideoAutoplay": pinVideoAutoplay(c); break;
                     case "pinVideoSound": pinVideoSound(c); break;
                     case "pinchZoom": pinchZoom(c); break;

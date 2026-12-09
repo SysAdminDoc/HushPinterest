@@ -763,6 +763,41 @@ public class HushPinterestPreferenceFragmentTest {
     }
 
     /**
+     * Always ask for a board follows Board order when saving, starts off, and shows only where its
+     * hooks went in. Board order when saving keeps its row either way.
+     */
+    @Test
+    public void alwaysAskForABoardFollowsBoardOrderOnlyWhereItsHooksWentIn() {
+        PatchFamily.inBuildForTests = EnumSet.allOf(PatchFamily.class);
+        PatchFamily.capabilitiesForTests = EnumSet.allOf(PatchFamily.Capability.class);
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            HushPinterestPreferenceFragment page = pageOf(controller);
+            List<Preference> rows = new ArrayList<>();
+            collect(page.getPreferenceScreen(), rows);
+            SwitchPreference ask = (SwitchPreference) page.findPreference(Settings.ALWAYS_ASK_FOR_BOARD.key);
+            assertEquals("Always ask for a board", String.valueOf(ask.getTitle()));
+            assertFalse("Always ask for a board starts off", ask.isChecked());
+            assertEquals(indexOfKey(rows, Settings.BOARD_ORDER_WHEN_SAVING.key) + 1, indexOfKey(rows, Settings.ALWAYS_ASK_FOR_BOARD.key));
+        }
+        Set<PatchFamily.Capability> without = EnumSet.allOf(PatchFamily.Capability.class);
+        without.remove(PatchFamily.Capability.ALWAYS_ASK_FOR_BOARD);
+        PatchFamily.capabilitiesForTests = without;
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            HushPinterestPreferenceFragment page = pageOf(controller);
+            assertNull(page.findPreference(Settings.ALWAYS_ASK_FOR_BOARD.key));
+            assertNotNull(page.findPreference(Settings.BOARD_ORDER_WHEN_SAVING.key));
+        }
+        Set<PatchFamily> noBoardOrder = EnumSet.allOf(PatchFamily.class);
+        noBoardOrder.remove(PatchFamily.BOARD_ORDER_WHEN_SAVING);
+        PatchFamily.inBuildForTests = noBoardOrder;
+        PatchFamily.capabilitiesForTests = EnumSet.allOf(PatchFamily.Capability.class);
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            HushPinterestPreferenceFragment page = pageOf(controller);
+            assertNull(page.findPreference(Settings.ALWAYS_ASK_FOR_BOARD.key));
+        }
+    }
+
+    /**
      * Copy image has its own switch under the download rows, starts off, and shows only where the
      * pin menu row went in.
      */

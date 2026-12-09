@@ -106,6 +106,8 @@ import app.hushpinterest.extension.pinterest.ui.CustomFontForTests;
 import app.hushpinterest.extension.pinterest.ui.InterfaceControls;
 import app.hushpinterest.extension.pinterest.ui.Experiments;
 import app.hushpinterest.extension.pinterest.ui.PostedDate;
+import app.hushpinterest.extension.pinterest.ui.SaveToBoard;
+import app.hushpinterest.extension.pinterest.ui.SaveToBoardTest;
 import app.hushpinterest.extension.pinterest.ui.SearchSuggestions;
 import app.hushpinterest.extension.pinterest.ui.UiHooks;
 import app.hushpinterest.extension.pinterest.ui.UiHooksForTests;
@@ -755,6 +757,9 @@ public class PausedHooksTest {
             UiHooks.profileBoardSort("custom");
             return !"alphabetical".equals(UiHooks.boardPickerSort("alphabetical"));
         }));
+        probes.put(Settings.ALWAYS_ASK_FOR_BOARD, Arrays.asList(() -> SaveToBoard.opensPicker(new Object()),
+                SaveToBoard::asksForBoard,
+                () -> SaveToBoard.declinesQuicksave(SaveToBoardTest.Experience.ANDROID_QUICKSAVE)));
         probes.put(Settings.NO_PIN_VIDEO_AUTOPLAY, Collections.singletonList(() -> UiHooks.pinVideoWaits() != 0));
         probes.put(Settings.START_PIN_VIDEOS_MUTED, Collections.singletonList(() -> UiHooks.pinVideoStartsMuted() != 0));
         probes.put(Settings.PINCH_TO_ZOOM_ONLY, Collections.singletonList(() -> PinchZoom.pinch(null) != 0));

@@ -206,6 +206,7 @@ public final class SettingsStatus {
     public static boolean boardSavePause() { return false; }
     public static boolean boardOrderWhenSaving() { return false; }
     public static boolean boardPickerSort() { return false; }
+    public static boolean alwaysAskForBoard() { return false; }
     public static boolean pinVideoPlayback() { return false; }
     public static boolean pinVideoAutoplay() { return false; }
     public static boolean pinVideoSound() { return false; }

@@ -417,6 +417,10 @@ public class Settings extends BaseSettings {
     /** #48: the Save to sheet lists your boards in your profile's order instead of A to Z. */
     public static final BooleanSetting BOARD_ORDER_WHEN_SAVING =
             new BooleanSetting("hushpinterest_board_order_when_saving", FALSE);
+    /** A Save that Pinterest would send straight to your profile opens the Save to sheet instead. Board
+     * order when saving's patch, its own switch. Off to start. */
+    public static final BooleanSetting ALWAYS_ASK_FOR_BOARD =
+            new BooleanSetting("hushpinterest_always_ask_for_board", FALSE);
     /** #48: a pin page's video waits for a tap on play instead of starting on its own. */
     public static final BooleanSetting NO_PIN_VIDEO_AUTOPLAY =
             new BooleanSetting("hushpinterest_no_pin_video_autoplay", FALSE);

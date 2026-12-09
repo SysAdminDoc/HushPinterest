@@ -78,7 +78,7 @@
     },
     {
       "name": "Board order when saving",
-      "description": "Lists your boards in the Save to sheet in the order your profile shows them, a custom order included, instead of A to Z. Starts off. Turn it on in HushPinterest settings > Interface.",
+      "description": "Lists your boards in the Save to sheet in the order your profile shows them, a custom order included, instead of A to Z. A second switch opens the Save to sheet for every Save Pinterest would send straight to your profile. Both start off. Turn them on in HushPinterest settings > Interface.",
       "category": "Pin page",
       "use": true,
       "dependencies": [
