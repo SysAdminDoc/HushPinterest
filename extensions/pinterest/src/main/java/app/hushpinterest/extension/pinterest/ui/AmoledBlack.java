@@ -455,6 +455,8 @@ public final class AmoledBlack {
         private boolean navContrast, statusContrast;
         /** Pinterest's light-icon look under the status bar before it changed here, null while unchanged. */
         private Integer lightIcons;
+        /** The status bar's light-icon look needs no change. Both looks are 0 or a positive flag. */
+        private static final int UNCHANGED = -1;
         /** Pinterest's own bands made see-through, each with its alpha before. */
         private final Map<View, Float> navFaded = new WeakHashMap<>(), statusFaded = new WeakHashMap<>();
 
@@ -538,25 +540,42 @@ public final class AmoledBlack {
             if (lightIcons != null) icons(bars, decor, false);
         }
 
-        /** The clock and icons light over a dark page and dark over a light one, or Pinterest's look back. */
+        /**
+         * The clock and icons light over a dark page and dark over a light one, or Pinterest's look back.
+         * Android 11 and up keep the look on the insets controller, Android 10 in the decor's flag. The
+         * controller's calls sit right under their own SDK check: a check kept in a boolean proves nothing
+         * to the device build's host-reference verifier, which refused them on minSdk 29.
+         */
         private void icons(Window bars, View decor, boolean on) {
-            boolean insets = Build.VERSION.SDK_INT >= 30;
-            WindowInsetsController controller = insets ? bars.getInsetsController() : null;
-            if (insets && controller == null) return;
-            int light = insets ? WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS : View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
-            int now = (insets ? controller.getSystemBarsAppearance() : decor.getSystemUiVisibility()) & light;
+            if (Build.VERSION.SDK_INT >= 30) {
+                WindowInsetsController controller = bars.getInsetsController();
+                if (controller == null) return;
+                int light = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS;
+                int want = lookWanted(controller.getSystemBarsAppearance() & light, light, decor, on);
+                if (want != UNCHANGED) controller.setSystemBarsAppearance(want, light);
+                return;
+            }
+            int light = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+            int want = lookWanted(decor.getSystemUiVisibility() & light, light, decor, on);
+            if (want != UNCHANGED) decor.setSystemUiVisibility((decor.getSystemUiVisibility() & ~light) | want);
+        }
+
+        /**
+         * The light-icon bit to give the status bar, from the bit it has now, or UNCHANGED. Turning on
+         * keeps Pinterest's latest look to give back, and turning off hands that look back once.
+         */
+        private int lookWanted(int now, int light, View decor, boolean on) {
             int want;
             if (on) {
                 want = night(decor) ? 0 : light;
-                if (now == want) return;
+                if (now == want) return UNCHANGED;
                 lightIcons = now;
             } else {
                 want = lightIcons;
                 lightIcons = null;
-                if (now == want) return;
+                if (now == want) return UNCHANGED;
             }
-            if (insets) controller.setSystemBarsAppearance(want, light);
-            else decor.setSystemUiVisibility((decor.getSystemUiVisibility() & ~light) | want);
+            return want;
         }
 
         private static void fade(Map<View, Float> faded, View band) {

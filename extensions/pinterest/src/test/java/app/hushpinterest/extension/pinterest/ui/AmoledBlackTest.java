@@ -1228,6 +1228,35 @@ public class AmoledBlackTest {
         assertEquals(0, insets.getSystemBarsAppearance() & light);
     }
 
+    /**
+     * Android 10 has no insets controller, so the icons' look is the decor's flag: light over a dark
+     * page, and off or paused gives Pinterest's back. The decor's other flags are left as they were.
+     */
+    @SuppressWarnings("deprecation") // The decor's light-icon flag is what Android 10 reads.
+    @Test @Config(sdk = 29, qualifiers = "night")
+    public void transparentStatusBarSetsTheIconsThroughTheDecorOnAndroid10() {
+        Settings.TRANSPARENT_STATUS_BAR.save(true);
+        AmoledBlack.gestureStrip = STRIP;
+        AmoledBlack.statusStrip = STATUS_STRIP;
+        MainActivity main = starting(MainActivity.class);
+        View decor = root(main);
+        int light = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+        int other = View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+        decor.setSystemUiVisibility(light | other);
+        AmoledBlack.windowStarting(main);
+        nextFrame(main);
+        assertEquals("light icons over the dark page", other, decor.getSystemUiVisibility() & (light | other));
+        Settings.TRANSPARENT_STATUS_BAR.save(false);
+        nextFrame(main);
+        assertEquals("Pinterest's icons back", light | other, decor.getSystemUiVisibility() & (light | other));
+        Settings.TRANSPARENT_STATUS_BAR.save(true);
+        nextFrame(main);
+        assertEquals(other, decor.getSystemUiVisibility() & (light | other));
+        PauseForTests.pause(HushPinterestPause.Reason.SWITCH);
+        nextFrame(main);
+        assertEquals("paused", light | other, decor.getSystemUiVisibility() & (light | other));
+    }
+
     /** Android's launch screen, which Android 12 and up hands to the main screen's window as Pinterest starts. */
     public static final class SplashScreenView extends FrameLayout {
         public SplashScreenView(Context context) {
