@@ -10,7 +10,8 @@ Every HushPinterest release, newest first.
 * Fix `Transparent gesture bar` under Interface leaving a black bar on Android 11. (#59)
 * Fix the list Save to sheet and the board section picker staying gray with `Black Save to sheet` on under Interface. (#48)
 * Fix the bottom bar flashing gray and a line crossing Pinterest's logo on a cold start with `Black bottom bar` on under Interface. (#48)
-* Fix `Blank Search page` under Interface leaving a black, empty Search tab. (#63)
+* Fix `Blank Search page` under Interface leaving a black, empty Search tab, and leaving the whole Search page in place on phones like the Galaxy S22. (#63)
+* Fix a second quick tap on Search not opening typing on phones like the Galaxy S22. (#59)
 * Fix Pinterest's holiday animation playing with `Custom splash logo` on under Interface. (#66)
 * Fix `Custom splash logo` coming out the wrong size when Morphe Manager patches on a 32-bit phone.
 * New `Hide pins from people you've blocked` switch under Feed, part of Filter feed. Pins saved or made by someone you've blocked leave Home, Search and the pins under a pin. It starts off. (#65)
