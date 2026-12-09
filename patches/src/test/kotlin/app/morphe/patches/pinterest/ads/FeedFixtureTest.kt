@@ -386,6 +386,24 @@ class FeedFixtureTest {
         }
     }
 
+    // #48: Hide ads takes a module of nothing but ads by its story type alone, so every such type a
+    // declared build names (Search's rows, the ones under a pin and the closeup's) has to be one the
+    // extension lists. Pinterest names them <placement>_..._ads_module, _ads_only_module or _ad_only_module.
+    @Test
+    fun `every ad-only module story type in each declared build is one Hide ads takes`() {
+        val adModule = Regex("^(search|related_pins|closeup)_[a-z0-9_]*_ads?(_only)?_module(_[a-z0-9]+)?$")
+        val taken = ExtensionDex.classDef("$EXTENSION_PACKAGE/ads/Ads;").methods.single { it.name == "<clinit>" }
+            .implementation?.instructions?.mapNotNull { ((it as? ReferenceInstruction)?.reference as? StringReference)?.string }
+            .orEmpty().toSet()
+        for (build in Fixtures.declaredBuilds()) {
+            val named = sortedSetOf<String>()
+            FixtureDex.forEach(build) { dex -> dex.stringSection.filterTo(named) { adModule.matches(it) } }
+            // 14.46.0's Search adapter compares this one, so its absence means a broken read, not a clean build.
+            assertTrue("${build.name}: names Search's ad rows", "search_3p_ad_only_module" in named)
+            assertEquals("${build.name}: ad-only module types Hide ads misses", emptyList<String>(), named.filter { it !in taken })
+        }
+    }
+
     // The hooks above can all land while a retyped pin field quietly stops every filter that reads it.
     @Test
     fun `the pin model in each declared build keeps the JSON names and types the feed filters read`() {
