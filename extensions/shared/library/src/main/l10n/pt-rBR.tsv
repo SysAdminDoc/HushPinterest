@@ -1040,6 +1040,11 @@ Pinterest's label	O selo do Pinterest
 AI	IA
 # context: a choice under AI label: the pin page shows no AI label at all.
 No label	Sem selo
+# context: a Feed switch under AI label. With it on, the AI label on a pin page shows as soon as the page opens rather than after the pin's likes and comments load.
+Show the AI label right away	Mostrar o selo de IA na hora
+A pin Pinterest labels as AI shows its label as soon as its page opens, not after the likes load. Restart Pinterest to see the change.	Um pin que o Pinterest marca como IA mostra o selo assim que a página abre, não depois de carregar as curtidas. Reinicie o Pinterest para ver a mudança.
+# context: a short name for the same switch, listed in the settings report among what this build covers.
+AI label with the pin	Selo de IA junto com o pin
 # context: an Interface row under Show image size that opens a choice of what that line shows: the picture's width and height, its file size, or both.
 Image size shows	O que o tamanho da imagem mostra
 %s. The file size is for the copy Pinterest sends the app, which can be smaller than the original upload. HushPinterest asks Pinterest's image server for it once per pin.	%s. O tamanho do arquivo é o da cópia que o Pinterest envia ao app, que pode ser menor que o original enviado. O HushPinterest pede esse dado ao servidor de imagens do Pinterest uma vez por pin.

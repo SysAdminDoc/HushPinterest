@@ -57,6 +57,13 @@ public class Settings extends BaseSettings {
      */
     public static final BooleanSetting HIDE_AI_SELF_DESCRIBED =
             new BooleanSetting("hushpinterest_hide_ai_self_described", FALSE);
+    /**
+     * A pin's AI label shows as soon as its pin page opens (#48): every pin list asks for the label
+     * with the pin, and the pin page puts it in on the first bind instead of after the pin's own
+     * request brings the likes. The lists ask for their fields once, so it takes a restart. Off to start.
+     */
+    public static final BooleanSetting AI_LABEL_FIRST =
+            new BooleanSetting("hushpinterest_early_ai_label", FALSE, true);
 
     public static final BooleanSetting HIDE_SHOPPING =
             new BooleanSetting("hushpinterest_hide_shopping", FALSE);

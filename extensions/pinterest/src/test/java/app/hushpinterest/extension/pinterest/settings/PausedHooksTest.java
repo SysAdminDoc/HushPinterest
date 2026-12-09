@@ -85,6 +85,7 @@ import app.hushpinterest.extension.pinterest.actions.PinDownloads;
 import app.hushpinterest.extension.pinterest.actions.SaveAndDownloadForTests;
 import app.hushpinterest.extension.pinterest.actions.SystemShare;
 import app.hushpinterest.extension.pinterest.ads.Ads;
+import app.hushpinterest.extension.pinterest.ads.AiPins;
 import app.hushpinterest.extension.pinterest.ads.BlockedPeople;
 import app.hushpinterest.extension.pinterest.ads.BlockedPeopleForTests;
 import app.hushpinterest.extension.pinterest.ads.FeedFilter;
@@ -441,6 +442,8 @@ public class PausedHooksTest {
             says.gridTitle = "AI art";
             return filtersOut(says);
         }));
+        // Every pin list asks for the AI label, and the pin page binds it with the pin.
+        probes.put(Settings.AI_LABEL_FIRST, Collections.singletonList(AiPins::labelFirst));
         probes.put(Settings.HIDE_SHOPPING, Arrays.asList(() -> {
             ProbePin product = new ProbePin();
             product.shoppable = true;

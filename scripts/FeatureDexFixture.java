@@ -1071,6 +1071,7 @@ public final class FeatureDexFixture {
             FLAGS.put("feedbackFlyout", false);
             FLAGS.put("feedBlockedPeople", false);
             FLAGS.put("aiLabel", false);
+            FLAGS.put("aiLabelFirst", false);
             FLAGS.put("closeupShopping", false);
             Map<String, List<Method>> classes = new LinkedHashMap<>(settings);
             feed(classes, variant);

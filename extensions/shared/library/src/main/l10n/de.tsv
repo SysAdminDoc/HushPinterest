@@ -1043,6 +1043,11 @@ Pinterest's label	Pinterests Kennzeichnung
 AI	KI
 # context: a choice under AI label: the pin page shows no AI label at all.
 No label	Keine Kennzeichnung
+# context: a Feed switch under AI label. With it on, the AI label on a pin page shows as soon as the page opens rather than after the pin's likes and comments load.
+Show the AI label right away	KI-Kennzeichnung sofort zeigen
+A pin Pinterest labels as AI shows its label as soon as its page opens, not after the likes load. Restart Pinterest to see the change.	Ein Pin, den Pinterest als KI kennzeichnet, zeigt seine Kennzeichnung, sobald sich seine Seite öffnet, nicht erst nach den Likes. Starte Pinterest neu, damit die Änderung greift.
+# context: a short name for the same switch, listed in the settings report among what this build covers.
+AI label with the pin	KI-Kennzeichnung mit dem Pin
 # context: an Interface row under Show image size that opens a choice of what that line shows: the picture's width and height, its file size, or both.
 Image size shows	Angezeigte Bildgröße
 %s. The file size is for the copy Pinterest sends the app, which can be smaller than the original upload. HushPinterest asks Pinterest's image server for it once per pin.	%s. Die Dateigröße gilt für die Kopie, die Pinterest an die App schickt, und die kann kleiner sein als das hochgeladene Original. HushPinterest fragt sie einmal pro Pin beim Bildserver von Pinterest ab.

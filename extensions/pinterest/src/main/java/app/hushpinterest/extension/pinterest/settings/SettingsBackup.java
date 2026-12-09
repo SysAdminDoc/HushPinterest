@@ -88,7 +88,7 @@ public final class SettingsBackup {
      */
     static final List<BooleanSetting> ALLOWLIST = Collections.unmodifiableList(Arrays.asList(
             Settings.HIDE_ADS,
-            Settings.HIDE_AI_PINS, Settings.HIDE_AI_SELF_DESCRIBED,
+            Settings.HIDE_AI_PINS, Settings.HIDE_AI_SELF_DESCRIBED, Settings.AI_LABEL_FIRST,
             Settings.HIDE_SHOPPING, Settings.HIDE_PAID_LINKS, Settings.HIDE_VIDEO_PINS, Settings.HIDE_SAVED_PINS,
             Settings.HIDE_SAVED_PINS_ELSEWHERE,
             Settings.HIDE_SEEN_PINS, Settings.HIDE_SEEN_PINS_SEARCH,

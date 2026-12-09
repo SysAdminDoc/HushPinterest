@@ -39,6 +39,7 @@ public final class SettingsStatus {
     public static boolean hideAiPins() { return false; }
     public static boolean feedAiPins() { return false; }
     public static boolean aiLabel() { return false; }
+    public static boolean aiLabelFirst() { return false; }
 
     public static boolean hideShopping() { return false; }
     public static boolean feedShopping() { return false; }

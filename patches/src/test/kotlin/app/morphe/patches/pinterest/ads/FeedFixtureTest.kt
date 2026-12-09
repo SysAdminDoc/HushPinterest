@@ -17,14 +17,18 @@ import app.morphe.patches.pinterest.misc.extension.HOOK_TARGETS
 import app.morphe.patches.pinterest.misc.extension.PatchLogCapture
 import app.morphe.patches.pinterest.misc.extension.SETTINGS_STATUS
 import app.morphe.patches.pinterest.misc.extension.isAppClass
+import app.morphe.patches.pinterest.ui.PIN_CLOSEUP_BASE_MODULE
+import app.morphe.patches.pinterest.ui.PIN_CLOSEUP_VIDEO_MODULE
 import app.morphe.patches.pinterest.ui.UI_HOOKS
 import app.morphe.patches.pinterest.ui.calls
 import app.morphe.patches.pinterest.ui.mutable
+import app.morphe.patches.pinterest.ui.parameters
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.builder.BuilderOffsetInstruction
 import com.android.tools.smali.dexlib2.iface.ClassDef
 import com.android.tools.smali.dexlib2.iface.Method
+import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.Instruction
 import com.android.tools.smali.dexlib2.iface.instruction.NarrowLiteralInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.OffsetInstruction
@@ -84,7 +88,7 @@ class FeedFixtureTest {
             assertEquals(build.name, 3, feedListHoldersHooked)
             for (flag in listOf("hideAds", "feedAds", "adViews", "googleAds", "metaAds", "interstitialAds", "hideAiPins", "feedAiPins", "hideShopping", "feedShopping", "closeupShopping",
                     "filterFeed", "feedVideoPins", "feedMutedWords", "feedSavedPins", "feedSavedSearch", "feedSavedRelated", "feedSeenPins", "feedHomeSuggestions",
-                    "feedbackFlyout", "feedBlockedPeople", "aiLabel")) assertFlag(context, flag)
+                    "feedbackFlyout", "feedBlockedPeople", "aiLabel", "aiLabelFirst")) assertFlag(context, flag)
             // #6: Shop the look under a pin is a closeup module of its own, and Hide shopping folds it.
             val shopTheLook = classes.filter { it.isShopTheLookModule() }
             assertEquals("${build.name}: $SHOP_THE_LOOK_COMPONENT modules", 1, shopTheLook.size)
@@ -287,6 +291,85 @@ class FeedFixtureTest {
         }
     }
 
+    /**
+     * #48: the AI label comes with the pin. The pin field list every pin list shares asks for the
+     * label's text right where it answers, on the switch's yes, so a pin opened from any list
+     * already has it. The image module makes its view right in front of its label read, when it has
+     * none yet and the module shows for the pin, so the label goes in on the pin's first bind
+     * instead of waiting for the next one. The video module, which hands the pin on before it reads
+     * the label, stays as it was.
+     */
+    @Test
+    fun `the AI label comes with the pin and binds on its first bind in each declared build`() {
+        for (build in Fixtures.declaredBuilds()) {
+            val (classes, _) = read(build)
+            val context = PatchContexts.of(ExtensionDex.classes() + classes)
+            val getter = context.aiLabelGetter()
+            val fields = context.aiLabelFields()
+            val module = context.aiLabelModule(getter)
+            val ancestors = generateSequence(context.classDefBy(module.method.definingClass).superclass) {
+                context.classDefByOrNull(it)?.superclass
+            }.take(16).toList()
+            assertTrue("${build.name}: the image module builds on $PIN_CLOSEUP_BASE_MODULE ($ancestors)",
+                PIN_CLOSEUP_BASE_MODULE in ancestors)
+            assertTrue("${build.name}: the view field is the module's own", module.view.startsWith("${module.method.definingClass}->"))
+            val stockList = fields.method.implementation!!.instructions.toList()
+            val stockModule = module.method.implementation!!.instructions.toList()
+            fun signature(code: List<Instruction>) = code.map { "${it.opcode} ${(it as? ReferenceInstruction)?.reference}" }
+            fun videoBind() = context.mutableClassDefBy(PIN_CLOSEUP_VIDEO_MODULE).methods
+                .single { it.name == "updatePin" && it.parameters() == listOf(getter.definingClass) }.implementation!!.instructions.toList()
+            val stockVideo = signature(videoBind())
+            assertTrue("${build.name}: the video module reads the label after handing the pin on",
+                stockVideo.indexOfFirst { it.endsWith("$getter") } > stockVideo.indexOfFirst { it.startsWith("${Opcode.INVOKE_SUPER} ") })
+
+            context.installAiLabelFirst(getter)
+
+            // The list: the hook in front of its one return, the label's field added to the list it was
+            // handed on yes, and every way that went to the return going through the hook.
+            val list = context.mutable(fields.method).implementation!!.instructions.toList()
+            val at = fields.returnAt
+            assertEquals(build.name, listOf(Opcode.INVOKE_STATIC, Opcode.MOVE_RESULT, Opcode.IF_EQZ, Opcode.CONST_STRING,
+                Opcode.INVOKE_VIRTUAL, Opcode.RETURN_VOID), list.subList(at, at + 6).map { it.opcode })
+            assertEquals(build.name, AI_LABEL_FIRST_HOOK, "${(list[at] as ReferenceInstruction).reference}")
+            assertEquals(build.name, AI_LABEL_FIELD, ((list[at + 3] as ReferenceInstruction).reference as StringReference).string)
+            assertEquals(build.name, fields.add, "${(list[at + 4] as ReferenceInstruction).reference}")
+            val scratch = (list[at + 1] as OneRegisterInstruction).registerA
+            val add = list[at + 4] as FiveRegisterInstruction
+            assertEquals(build.name, listOf(fields.list, scratch), listOf(add.registerC, add.registerD))
+            assertEquals(build.name, scratch, (list[at + 3] as OneRegisterInstruction).registerA)
+            assertTrue(build.name, list[at + 5] === (list[at + 2] as BuilderOffsetInstruction).target.location.instruction)
+            assertEquals("${build.name}: the list is built as before", signature(stockList.take(at)), signature(list.take(at)))
+            val listBranches = list.filterIsInstance<BuilderOffsetInstruction>().filter { it !== list[at + 2] }
+            assertTrue("${build.name}: a way to the list's return skips the hook", listBranches.none { it.target.location.instruction === list[at + 5] })
+            assertTrue("${build.name}: the early return goes through the hook", listBranches.any { it.target.location.instruction === list[at] })
+
+            // The image module: on yes with no view yet, it keeps the pin, asks whether it shows for the
+            // pin and makes its view, all on the base module, then reads the label as before.
+            val bound = context.mutable(module.method).implementation!!.instructions.toList()
+            val label = module.labelAt
+            val self = module.method.implementation!!.registerCount - 2
+            assertEquals(build.name, listOf(Opcode.INVOKE_STATIC, Opcode.MOVE_RESULT, Opcode.IF_EQZ, Opcode.IGET_OBJECT, Opcode.IF_NEZ,
+                Opcode.INVOKE_VIRTUAL, Opcode.INVOKE_VIRTUAL, Opcode.MOVE_RESULT, Opcode.IF_EQZ, Opcode.INVOKE_VIRTUAL, Opcode.INVOKE_VIRTUAL),
+                bound.subList(label, label + 11).map { it.opcode })
+            assertEquals(build.name, listOf(AI_LABEL_FIRST_HOOK, module.view, "$PIN_CLOSEUP_BASE_MODULE->setPin(${getter.definingClass})V",
+                "$PIN_CLOSEUP_BASE_MODULE->shouldShowForPin()Z", "$PIN_CLOSEUP_BASE_MODULE->createViewIfNecessary()V", "$getter"),
+                listOf(0, 3, 5, 6, 9, 10).map { "${(bound[label + it] as ReferenceInstruction).reference}" })
+            assertEquals(build.name, listOf(listOf(self, self + 1), listOf(self), listOf(self)),
+                listOf(5, 6, 9).map { (bound[label + it] as FiveRegisterInstruction).let { call -> listOf(call.registerC, call.registerD).take(call.registerCount) } })
+            assertEquals(build.name, module.scratch, (bound[label + 1] as OneRegisterInstruction).registerA)
+            assertTrue(build.name, module.scratch != self && module.scratch != self + 1)
+            for (branch in listOf(2, 4, 8)) {
+                assertTrue("${build.name}: a no at ${label + branch} skips the label read",
+                    bound[label + 10] === (bound[label + branch] as BuilderOffsetInstruction).target.location.instruction)
+            }
+            assertEquals("${build.name}: the module reads the label as before", signature(stockModule), signature(bound.take(label) + bound.drop(label + 10)))
+            val moduleBranches = bound.filterIsInstance<BuilderOffsetInstruction>().filter { it !in listOf(bound[label + 2], bound[label + 4], bound[label + 8]) }
+            assertTrue("${build.name}: a way to the label read skips the hook", moduleBranches.none { it.target.location.instruction === bound[label + 10] })
+            assertTrue("${build.name}: the content description's ways out go through the hook", moduleBranches.any { it.target.location.instruction === bound[label] })
+            assertEquals("${build.name}: the video module", stockVideo, signature(videoBind()))
+        }
+    }
+
     // #30: the board-tab Home's "More ideas for your board" row is a story of one of these types, which
     // the app's own story binder compares. Hide Home suggestions names them, so a build that renames
     // them would show the row again.
@@ -464,8 +547,11 @@ class FeedFixtureTest {
                 if (BLOCK_REQUEST_STRING in written) blockRequests += classDef.type
                 if (classDef.isBlockedList()) blockedLists += classDef.type
                 val blocking = BLOCK_RESULT_STRINGS.all { it in written } || classDef.type in blockRequests || classDef.type in blockedLists
+                // #48: every class naming the AI kind's request field, and every closeup module binding a pin.
+                val labelFirst = classDef.methods.any { method -> method.name == "updatePin" || method.implementation?.instructions?.any {
+                    ((it as? ReferenceInstruction)?.reference as? StringReference)?.string == AI_TYPE_FIELD } == true }
                 if (matched.isNotEmpty() || classDef.type in AD_ONLY_VIEWS || googleAds || home || interstitial || elsewhere ||
-                    pinCell || blocking || classDef.isShopTheLookModule()) {
+                    pinCell || blocking || labelFirst || classDef.isShopTheLookModule()) {
                     wanted[classDef.type] = ImmutableClassDef.of(classDef)
                 }
             }

@@ -1043,6 +1043,11 @@ Pinterest's label	Label dari Pinterest
 AI	AI
 # context: a choice under AI label: the pin page shows no AI label at all.
 No label	Tanpa label
+# context: a Feed switch under AI label. With it on, the AI label on a pin page shows as soon as the page opens rather than after the pin's likes and comments load.
+Show the AI label right away	Langsung tampilkan label AI
+A pin Pinterest labels as AI shows its label as soon as its page opens, not after the likes load. Restart Pinterest to see the change.	Pin yang dilabeli AI oleh Pinterest menampilkan labelnya begitu halamannya terbuka, bukan setelah suka dimuat. Mulai ulang Pinterest untuk melihat perubahannya.
+# context: a short name for the same switch, listed in the settings report among what this build covers.
+AI label with the pin	Label AI bersama pin
 # context: an Interface row under Show image size that opens a choice of what that line shows: the picture's width and height, its file size, or both.
 Image size shows	Isi ukuran gambar
 %s. The file size is for the copy Pinterest sends the app, which can be smaller than the original upload. HushPinterest asks Pinterest's image server for it once per pin.	%s. Ukuran file adalah ukuran salinan yang dikirim Pinterest ke aplikasi, yang bisa lebih kecil dari unggahan aslinya. HushPinterest menanyakannya ke server gambar Pinterest sekali per pin.

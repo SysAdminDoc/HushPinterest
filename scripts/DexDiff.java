@@ -295,7 +295,7 @@ public class DexDiff {
             Map.entry("firebaseCertificate", 1), Map.entry("closeupButtons", 3), Map.entry("closeupSearchLabel", 1),
             Map.entry("closeupRemix", 2), Map.entry("closeupShuffles", 1), Map.entry("closeupRemixedFrom", 1), Map.entry("closeupActionBar", 2), Map.entry("closeupVisitSite", 2), Map.entry("closeupSaveButton", 1), Map.entry("postedDate", 1),
             Map.entry("saveSheet", 2), Map.entry("suggestedBoard", 3), Map.entry("creatorHub", 3), Map.entry("boardListHeight", 2), Map.entry("boardOrder", 2),
-            Map.entry("aiLabel", 1), Map.entry("gridTitles", 1), Map.entry("gridMenuButton", 1), Map.entry("boardSaveSound", 4), Map.entry("boardSavePause", 1),
+            Map.entry("aiLabel", 1), Map.entry("aiLabelFirst", 1), Map.entry("gridTitles", 1), Map.entry("gridMenuButton", 1), Map.entry("boardSaveSound", 4), Map.entry("boardSavePause", 1),
             Map.entry("pinVideoAutoplay", 1), Map.entry("pinVideoSound", 1), Map.entry("pinchZoom", 1),
             Map.entry("blackSheets", 3), Map.entry("blackBoards", 7),
             Map.entry("longPressChoices", 1), Map.entry("longPressView", 2), Map.entry("longPressStays", 2), Map.entry("savedElsewhere", 3), Map.entry("homeBack", 1), Map.entry("offlineBanner", 1), Map.entry("refreshPill", 1),
@@ -9363,28 +9363,8 @@ public class DexDiff {
          */
         void aiLabel(Contract c) {
             String hook = c.strings.get(0);
-            Set<String> models = new TreeSet<>();
-            for (Method m : clean.holding(AI_LABEL)) {
-                String type = m.getDefiningClass();
-                models.add(type.contains("$") ? type.substring(0, type.indexOf('$')) + ";" : type);
-            }
-            List<Field> fields = new ArrayList<>();
-            for (String model : models) {
-                ClassDef cd = clean.classes.get(model);
-                if (cd != null) for (Field f : cd.getFields()) if (f.getType().equals("Ljava/lang/String;") && jsonNamed(f, AI_LABEL)) fields.add(f);
-            }
-            if (fields.size() != 1) { capability(c.callee, false); return; }
-            Field field = fields.get(0);
-            List<Method> getters = new ArrayList<>();
-            for (Method m : clean.classes.get(field.getDefiningClass()).getMethods()) {
-                if (AccessFlags.STATIC.isSet(m.getAccessFlags()) || !m.getParameterTypes().isEmpty()
-                        || !m.getReturnType().equals("Ljava/lang/String;") || m.getImplementation() == null) continue;
-                for (Instruction i : instructions(m)) if (i.getOpcode() == Opcode.IGET_OBJECT && reference(i) instanceof FieldReference read
-                        && read.getDefiningClass().equals(field.getDefiningClass()) && read.getName().equals(field.getName())
-                        && read.getType().equals(field.getType())) { getters.add(m); break; }
-            }
-            if (getters.size() != 1) { capability(c.callee, false); return; }
-            Method getter = getters.get(0);
+            Method getter = aiLabelGetter();
+            if (getter == null) { capability(c.callee, false); return; }
             List<Instruction> was = instructions(getter);
             List<Integer> returns = new ArrayList<>();
             for (int at = 0; at < was.size(); at++) if (was.get(at).getOpcode() == Opcode.RETURN_OBJECT) returns.add(at);
@@ -9402,6 +9382,160 @@ public class DexDiff {
                 if (!ok) fail(hook + " doesn't take the AI label right in front of its getter's return in " + m);
                 else remove(m, at, at + 2);
             }
+            capability(c.callee, ok);
+        }
+
+        /**
+         * The clean pin model's getter for its AI label: every reader of the label's JSON name sits in
+         * the model or one of its inner classes, the model holds the one String field of that name, and
+         * the getter is the instance method taking nothing that reads it. Null without that shape.
+         */
+        Method aiLabelGetter() {
+            Set<String> models = new TreeSet<>();
+            for (Method m : clean.holding(AI_LABEL)) {
+                String type = m.getDefiningClass();
+                models.add(type.contains("$") ? type.substring(0, type.indexOf('$')) + ";" : type);
+            }
+            List<Field> fields = new ArrayList<>();
+            for (String model : models) {
+                ClassDef cd = clean.classes.get(model);
+                if (cd != null) for (Field f : cd.getFields()) if (f.getType().equals("Ljava/lang/String;") && jsonNamed(f, AI_LABEL)) fields.add(f);
+            }
+            if (fields.size() != 1) return null;
+            Field field = fields.get(0);
+            List<Method> getters = new ArrayList<>();
+            for (Method m : clean.classes.get(field.getDefiningClass()).getMethods()) {
+                if (AccessFlags.STATIC.isSet(m.getAccessFlags()) || !m.getParameterTypes().isEmpty()
+                        || !m.getReturnType().equals("Ljava/lang/String;") || m.getImplementation() == null) continue;
+                for (Instruction i : instructions(m)) if (i.getOpcode() == Opcode.IGET_OBJECT && reference(i) instanceof FieldReference read
+                        && read.getDefiningClass().equals(field.getDefiningClass()) && read.getName().equals(field.getName())
+                        && read.getType().equals(field.getType())) { getters.add(m); break; }
+            }
+            return getters.size() == 1 ? getters.get(0) : null;
+        }
+
+        static final String AI_TYPE_FIELD = "pin.digital_media_source_type", AI_LABEL_FIELD = "pin." + AI_LABEL;
+
+        /**
+         * The AI label with the pin (#48), two places on one hook, both or neither.
+         *
+         * <p>The pin field list every pin list shares (of the static methods taking one object and
+         * answering nothing that load the AI kind's request field, the one calling none of the others,
+         * holding no try block and not yet naming the label's field) asks the hook right in front of its
+         * one return-void, and on yes adds the label's request field to the list it was handed, with the
+         * call it adds the kind's field with, through a register of its own.
+         *
+         * <p>The pin page's image module (the one updatePin taking the pin that reads the label before
+         * handing the pin on to the closeup base module's updatePin) asks the hook right in front of that
+         * read, and on yes, when the field the label code reads the view from is still empty, keeps the
+         * pin, asks whether it shows for the pin and, if so, makes its view, all through the base module,
+         * every no branching to the read. Its scratch register is one nothing reads after the read.
+         */
+        void aiLabelFirst(Contract c) {
+            String hook = c.strings.get(0);
+            Method getter = aiLabelGetter();
+            if (getter == null) { capability(c.callee, false); return; }
+            // The shared pin field list.
+            List<Method> adders = new ArrayList<>();
+            for (Method m : clean.holding(AI_TYPE_FIELD)) {
+                if (AccessFlags.STATIC.isSet(m.getAccessFlags()) && m.getReturnType().equals("V") && m.getParameterTypes().size() == 1
+                        && m.getParameterTypes().get(0).toString().startsWith("L")) adders.add(m);
+            }
+            List<Method> shared = new ArrayList<>();
+            for (Method m : adders) {
+                boolean callsAnother = false;
+                for (Method other : adders) if (!callSites(instructions(m), other.toString()).isEmpty()) callsAnother = true;
+                if (!callsAnother) shared.add(m);
+            }
+            if (shared.size() != 1 || clean.holding(AI_LABEL_FIELD).contains(shared.get(0))
+                    || !shared.get(0).getImplementation().getTryBlocks().isEmpty()) { capability(c.callee, false); return; }
+            Method fieldList = shared.get(0);
+            List<Instruction> list = instructions(fieldList);
+            int listRegister = fieldList.getImplementation().getRegisterCount() - 1, named = -1, returned = -1;
+            for (int k = 0; k < list.size(); k++) {
+                if (reference(list.get(k)) instanceof StringReference s && s.getString().equals(AI_TYPE_FIELD)) named = named == -1 ? k : -2;
+                if (list.get(k).getOpcode() == Opcode.RETURN_VOID) returned = returned == -1 ? k : -2;
+            }
+            if (named < 0 || returned < 0 || named + 1 >= list.size() || list.get(named + 1).getOpcode() != Opcode.INVOKE_VIRTUAL
+                    || !arguments(list.get(named + 1)).equals(List.of(listRegister, firstRegister(list.get(named))))) {
+                capability(c.callee, false); return;
+            }
+            String add = String.valueOf(reference(list.get(named + 1)));
+            // The image module.
+            String pin = getter.getDefiningClass(), read = getter.toString();
+            String handOn = CLOSEUP_MODULE + "->updatePin(" + pin + ")V";
+            List<Method> modules = new ArrayList<>();
+            List<Integer> reads = new ArrayList<>();
+            for (Method m : clean.methods.values()) {
+                if (m.getDefiningClass().startsWith(OWN) || !m.getName().equals("updatePin") || AccessFlags.STATIC.isSet(m.getAccessFlags())
+                        || !m.getReturnType().equals("V") || m.getParameterTypes().size() != 1 || !m.getParameterTypes().get(0).toString().equals(pin)) continue;
+                List<Instruction> body = instructions(m);
+                List<Integer> label = callSites(body, read), handed = callSites(body, handOn);
+                if (!label.isEmpty() && !handed.isEmpty() && body.get(handed.get(0)).getOpcode() == Opcode.INVOKE_SUPER && handed.get(0) > label.get(0)) {
+                    modules.add(m);
+                    reads.add(label.get(0));
+                }
+            }
+            if (modules.size() != 1) { capability(c.callee, false); return; }
+            Method module = modules.get(0);
+            List<Instruction> was = instructions(module);
+            int labelAt = reads.get(0), self = module.getImplementation().getRegisterCount() - 2;
+            String view = null;
+            for (int k = labelAt + 1; k < was.size() && view == null; k++) {
+                if (was.get(k).getOpcode() == Opcode.IGET_OBJECT && ((TwoRegisterInstruction) was.get(k)).getRegisterB() == self)
+                    view = String.valueOf(reference(was.get(k)));
+            }
+            if (view == null) { capability(c.callee, false); return; }
+            boolean ok = true;
+            // The field list's two-way add.
+            Method listed = actual(fieldList);
+            List<Integer> listSites = calls(listed, hook, 1);
+            if (listed != null && listSites.size() == 1) {
+                List<Instruction> body = instructions(listed);
+                Layout code = new Layout(listed.getImplementation());
+                int at = listSites.get(0), scratch = at + 1 < body.size() ? firstRegister(body.get(at + 1)) : -1;
+                boolean shaped = at == returned && at + 5 < body.size() && arguments(body.get(at)).isEmpty()
+                        && body.get(at + 1).getOpcode() == Opcode.MOVE_RESULT && scratch != listRegister
+                        && body.get(at + 2).getOpcode() == Opcode.IF_EQZ && firstRegister(body.get(at + 2)) == scratch && branchTarget(code, at + 2) == at + 5
+                        && body.get(at + 3).getOpcode() == Opcode.CONST_STRING && firstRegister(body.get(at + 3)) == scratch
+                        && reference(body.get(at + 3)) instanceof StringReference s && s.getString().equals(AI_LABEL_FIELD)
+                        && body.get(at + 4).getOpcode() == Opcode.INVOKE_VIRTUAL && String.valueOf(reference(body.get(at + 4))).equals(add)
+                        && arguments(body.get(at + 4)).equals(List.of(listRegister, scratch))
+                        && body.get(at + 5).getOpcode() == Opcode.RETURN_VOID
+                        && onlyFrom(listed, at + 1, at) && onlyFrom(listed, at + 3, at + 2) && onlyFrom(listed, at + 4, at + 3);
+                if (!shaped) { fail(hook + " doesn't add " + AI_LABEL_FIELD + " right in front of the shared pin field list's return in " + listed); ok = false; }
+                else remove(listed, at, at + 5);
+            } else ok = false;
+            // The image module's early view.
+            Method bound = actual(module);
+            List<Integer> moduleSites = calls(bound, hook, 1);
+            if (bound != null && moduleSites.size() == 1) {
+                List<Instruction> body = instructions(bound);
+                Layout code = new Layout(bound.getImplementation());
+                int at = moduleSites.get(0), scratch = at + 1 < body.size() ? firstRegister(body.get(at + 1)) : -1;
+                List<Opcode> shape = List.of(Opcode.INVOKE_STATIC, Opcode.MOVE_RESULT, Opcode.IF_EQZ, Opcode.IGET_OBJECT, Opcode.IF_NEZ,
+                        Opcode.INVOKE_VIRTUAL, Opcode.INVOKE_VIRTUAL, Opcode.MOVE_RESULT, Opcode.IF_EQZ, Opcode.INVOKE_VIRTUAL);
+                boolean shaped = at == labelAt && at + shape.size() < body.size() && scratch != self && scratch != self + 1
+                        && unread(new FeatureFlow(module), was, labelAt, scratch);
+                for (int k = 0; shaped && k < shape.size(); k++) shaped = body.get(at + k).getOpcode() == shape.get(k);
+                shaped = shaped && arguments(body.get(at)).isEmpty()
+                        && firstRegister(body.get(at + 2)) == scratch && branchTarget(code, at + 2) == at + 10
+                        && firstRegister(body.get(at + 3)) == scratch && ((TwoRegisterInstruction) body.get(at + 3)).getRegisterB() == self
+                        && String.valueOf(reference(body.get(at + 3))).equals(view)
+                        && firstRegister(body.get(at + 4)) == scratch && branchTarget(code, at + 4) == at + 10
+                        && String.valueOf(reference(body.get(at + 5))).equals(CLOSEUP_MODULE + "->setPin(" + pin + ")V")
+                        && arguments(body.get(at + 5)).equals(List.of(self, self + 1))
+                        && String.valueOf(reference(body.get(at + 6))).equals(CLOSEUP_MODULE + "->shouldShowForPin()Z")
+                        && arguments(body.get(at + 6)).equals(List.of(self))
+                        && firstRegister(body.get(at + 7)) == scratch
+                        && firstRegister(body.get(at + 8)) == scratch && branchTarget(code, at + 8) == at + 10
+                        && String.valueOf(reference(body.get(at + 9))).equals(CLOSEUP_MODULE + "->createViewIfNecessary()V")
+                        && arguments(body.get(at + 9)).equals(List.of(self))
+                        && String.valueOf(reference(body.get(at + 10))).equals(read);
+                for (int k : List.of(1, 3, 5, 6, 7, 9)) shaped = shaped && onlyFrom(bound, at + k, at + k - 1);
+                if (!shaped) { fail(hook + " doesn't make the image module's view before its AI label read in " + bound); ok = false; }
+                else remove(bound, at, at + 10);
+            } else ok = false;
             capability(c.callee, ok);
         }
 
@@ -11460,6 +11594,7 @@ public class DexDiff {
                     case "suggestedBoard": suggestedBoard(c); break;
                     case "creatorHub": creatorHub(c); break;
                     case "aiLabel": aiLabel(c); break;
+                    case "aiLabelFirst": aiLabelFirst(c); break;
                     case "gridTitles": gridTitles(c); break;
                     case "gridMenuButton": gridMenuButton(c); break;
                     case "boardSaveSound": boardSaveSound(c); break;

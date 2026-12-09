@@ -350,7 +350,8 @@ public class HushPinterestPreferenceFragmentTest {
                             + L10n.join(Arrays.asList("promoted pins in lists", "ad-only views", "Google ad SDK start", "Meta ad SDK",
                                     "full-screen ads when opening a pin")) + ".",
                     String.valueOf(page.findPreference(Settings.HIDE_ADS.key).getSummary()));
-            assertEquals("This build doesn't include the parts that handle AI-labeled pins in lists and AI label.",
+            assertEquals("This build doesn't include the parts that handle "
+                            + L10n.join(Arrays.asList("AI-labeled pins in lists", "AI label", "AI label with the pin")) + ".",
                     String.valueOf(page.findPreference(Settings.HIDE_AI_PINS.key).getSummary()));
         }
     }
@@ -607,6 +608,7 @@ public class HushPinterestPreferenceFragmentTest {
         keyOf.put(PatchFamily.Capability.GRID_TITLES, Settings.HIDE_GRID_TITLES.key);
         keyOf.put(PatchFamily.Capability.GRID_MENU_BUTTON, Settings.HIDE_GRID_MENU_BUTTON.key);
         keyOf.put(PatchFamily.Capability.AI_LABEL, "action_ai_label");
+        keyOf.put(PatchFamily.Capability.AI_LABEL_FIRST, Settings.AI_LABEL_FIRST.key);
         keyOf.put(PatchFamily.Capability.IMAGE_SIZE, "action_image_size_shows");
         for (Map.Entry<PatchFamily.Capability, String> missing : keyOf.entrySet()) {
             Set<PatchFamily.Capability> withoutIt = EnumSet.allOf(PatchFamily.Capability.class);
@@ -630,6 +632,11 @@ public class HushPinterestPreferenceFragmentTest {
             assertEquals(description + 2, indexOfKey(rows, Settings.HIDE_GRID_MENU_BUTTON.key));
             assertEquals(indexOfKey(rows, Settings.SHOW_IMAGE_SIZE.key) + 1, indexOfKey(rows, "action_image_size_shows"));
             assertEquals(indexOfKey(rows, "action_pinterest_ai_setting") + 1, indexOfKey(rows, "action_ai_label"));
+            assertEquals(indexOfKey(rows, "action_ai_label") + 1, indexOfKey(rows, Settings.AI_LABEL_FIRST.key));
+            SwitchPreference first = (SwitchPreference) page.findPreference(Settings.AI_LABEL_FIRST.key);
+            assertEquals("Show the AI label right away", String.valueOf(first.getTitle()));
+            assertTrue(String.valueOf(first.getSummary()), String.valueOf(first.getSummary()).contains("Restart Pinterest"));
+            assertFalse("Show the AI label right away starts off", first.isChecked());
             SwitchPreference titles = (SwitchPreference) page.findPreference(Settings.HIDE_GRID_TITLES.key);
             assertEquals("Hide titles under grid pins", String.valueOf(titles.getTitle()));
             assertFalse("Hide titles under grid pins starts off", titles.isChecked());

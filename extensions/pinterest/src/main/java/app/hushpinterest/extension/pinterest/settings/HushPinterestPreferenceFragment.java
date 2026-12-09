@@ -310,6 +310,12 @@ public final class HushPinterestPreferenceFragment extends AbstractPreferenceFra
                 if (PatchFamily.Capability.AI_LABEL.installed()) {
                     feed.addPreference(mark(new AiLabelPreference(context), SettingsIcons.SETTINGS));
                 }
+                // The label's request field and early bind go in together or not at all (#48).
+                if (PatchFamily.Capability.AI_LABEL_FIRST.installed()) {
+                    feed.addPreference(mark(toggle(context, Settings.AI_LABEL_FIRST, L10n.t("Show the AI label right away"),
+                            L10n.t("A pin Pinterest labels as AI shows its label as soon as its page opens, not after "
+                                + "the likes load. Restart Pinterest to see the change.")), SettingsIcons.OPENING));
+                }
             }
             patchToggle(feed, context, build, PatchFamily.HIDE_SHOPPING, Settings.HIDE_SHOPPING,
                     L10n.t("Hide shopping and product pins"), L10n.t("Hides product pins, shopping stories, other "

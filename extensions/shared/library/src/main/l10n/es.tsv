@@ -1043,6 +1043,11 @@ Pinterest's label	La etiqueta de Pinterest
 AI	IA
 # context: a choice under AI label: the pin page shows no AI label at all.
 No label	Sin etiqueta
+# context: a Feed switch under AI label. With it on, the AI label on a pin page shows as soon as the page opens rather than after the pin's likes and comments load.
+Show the AI label right away	Mostrar la etiqueta de IA al instante
+A pin Pinterest labels as AI shows its label as soon as its page opens, not after the likes load. Restart Pinterest to see the change.	Un pin que Pinterest etiqueta como IA muestra su etiqueta en cuanto se abre su página, no después de que carguen los me gusta. Reinicia Pinterest para ver el cambio.
+# context: a short name for the same switch, listed in the settings report among what this build covers.
+AI label with the pin	Etiqueta de IA con el pin
 # context: an Interface row under Show image size that opens a choice of what that line shows: the picture's width and height, its file size, or both.
 Image size shows	Qué muestra el tamaño de la imagen
 %s. The file size is for the copy Pinterest sends the app, which can be smaller than the original upload. HushPinterest asks Pinterest's image server for it once per pin.	%s. El tamaño del archivo es el de la copia que Pinterest envía a la app, que puede ser menor que el original subido. HushPinterest se lo pide al servidor de imágenes de Pinterest una vez por pin.

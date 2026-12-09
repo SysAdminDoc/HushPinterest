@@ -1043,6 +1043,11 @@ Pinterest's label	Pinterest'in etiketi
 AI	YZ
 # context: a choice under AI label: the pin page shows no AI label at all.
 No label	Etiket yok
+# context: a Feed switch under AI label. With it on, the AI label on a pin page shows as soon as the page opens rather than after the pin's likes and comments load.
+Show the AI label right away	Yapay zeka etiketini hemen göster
+A pin Pinterest labels as AI shows its label as soon as its page opens, not after the likes load. Restart Pinterest to see the change.	Pinterest'in yapay zeka olarak etiketlediği bir pin, etiketini beğeniler yüklendikten sonra değil, sayfası açılır açılmaz gösterir. Değişikliği görmek için Pinterest'i yeniden başlat.
+# context: a short name for the same switch, listed in the settings report among what this build covers.
+AI label with the pin	Pinle birlikte yapay zeka etiketi
 # context: an Interface row under Show image size that opens a choice of what that line shows: the picture's width and height, its file size, or both.
 Image size shows	Görsel boyutunda gösterilen
 %s. The file size is for the copy Pinterest sends the app, which can be smaller than the original upload. HushPinterest asks Pinterest's image server for it once per pin.	%s. Dosya boyutu Pinterest'in uygulamaya gönderdiği kopyanın boyutudur, bu kopya yüklenen orijinalden küçük olabilir. HushPinterest bunu her pin için bir kez Pinterest'in görsel sunucusuna sorar.
