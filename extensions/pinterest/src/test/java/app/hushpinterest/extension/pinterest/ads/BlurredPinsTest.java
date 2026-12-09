@@ -1,0 +1,373 @@
+/*
+ * Original HushPinterest implementation, 2026.
+ * Copyright 2026 HushPinterest contributors
+ * https://github.com/SysAdminDoc/HushPinterest
+ * SPDX-License-Identifier: GPL-3.0-only
+ */
+package app.hushpinterest.extension.pinterest.ads;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertSame;
+import static org.junit.Assert.assertTrue;
+
+import android.app.Activity;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.os.SystemClock;
+import android.view.MotionEvent;
+import android.view.View;
+import android.view.accessibility.AccessibilityNodeInfo;
+
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Rule;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.Robolectric;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.RuntimeEnvironment;
+import org.robolectric.annotation.Config;
+import org.robolectric.annotation.GraphicsMode;
+
+import java.lang.annotation.ElementType;
+import java.lang.annotation.Retention;
+import java.lang.annotation.RetentionPolicy;
+import java.lang.annotation.Target;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.EnumSet;
+import java.util.IdentityHashMap;
+import java.util.List;
+import java.util.Map;
+
+import app.hushpinterest.extension.pinterest.settings.FamilyNames;
+import app.hushpinterest.extension.pinterest.settings.PatchFamily;
+import app.hushpinterest.extension.pinterest.settings.PatchFamilyForTests;
+import app.hushpinterest.extension.pinterest.settings.Settings;
+import app.hushpinterest.extension.shared.SettingsContextRule;
+import app.hushpinterest.extension.shared.diagnostics.HookStatus;
+import app.hushpinterest.extension.shared.settings.HushPinterestPause;
+import app.hushpinterest.extension.shared.settings.PauseForTests;
+
+/**
+ * Blur instead of removing, against stand-in pins and plain Views as grid cells: which pin a cell
+ * shows and the cell's own drawing come from the test host, as the patch's stubs give them in the app.
+ */
+@RunWith(RobolectricTestRunner.class)
+@Config(sdk = 30)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+public class BlurredPinsTest {
+    @Rule public final SettingsContextRule settingsContext = new SettingsContextRule();
+
+    @Retention(RetentionPolicy.RUNTIME)
+    @Target(ElementType.FIELD)
+    @interface Json {
+        String value();
+    }
+
+    static final class Pin {
+        @Json("id") String id;
+        @Json("grid_title") String gridTitle = "";
+        @Json("ai_disclosures") List<Integer> aiDisclosures;
+
+        Pin(String id) {
+            this.id = id;
+        }
+
+        @Override public String toString() {
+            return id;
+        }
+    }
+
+    /** A module like Pinterest's dynamic story, with its pins in a list of their own. */
+    static final class Module {
+        @Json("id") String id = "ideas";
+        @Json("story_type") String storyType = "ideas_for_you";
+        List<Object> objects;
+
+        Module(Object... objects) {
+            this.objects = new ArrayList<>(Arrays.asList(objects));
+        }
+
+        @Override public String toString() {
+            return id + objects;
+        }
+    }
+
+    /** What each cell shows, and how often a cell's own drawing ran. */
+    private final Map<Object, Object> shows = new IdentityHashMap<>();
+    private int pinterestDraws;
+
+    private final Pin labeled = labeled("labeled");
+    private final Pin plain = new Pin("plain");
+    private final Pin says = new Pin("says");
+
+    private static Pin labeled(String id) {
+        Pin pin = new Pin(id);
+        pin.aiDisclosures = Collections.singletonList(1);
+        return pin;
+    }
+
+    @Before
+    public void installed() {
+        says.gridTitle = "My AI art";
+        BlurredPins.clearForTests();
+        PatchFamilyForTests.capabilities(EnumSet.of(PatchFamily.Capability.FEED_AI_PINS, PatchFamily.Capability.BLUR_AI_PINS));
+        BlurredPins.hostForTests = new BlurredPins.Host() {
+            @Override public Object pinOf(Object cell) {
+                return shows.get(cell);
+            }
+
+            @Override public void drawCell(Object cell, Canvas canvas) {
+                pinterestDraws++;
+                canvas.drawColor(0xFFFF0000);
+            }
+        };
+    }
+
+    @After
+    public void restore() {
+        BlurredPins.clearForTests();
+        PatchFamilyForTests.capabilities(null);
+        PauseForTests.resume();
+        Settings.HIDE_AI_PINS.resetToDefault();
+        Settings.HIDE_AI_SELF_DESCRIBED.resetToDefault();
+        Settings.BLUR_AI_PINS.resetToDefault();
+        ModelFields.clearForTests();
+        ModuleItems.clearForTests();
+        HookStatus.clear();
+    }
+
+    private static List<Object> page(Object... items) {
+        return new ArrayList<>(Arrays.asList(items));
+    }
+
+    private View cell(Object pin) {
+        View cell = new View(RuntimeEnvironment.getApplication());
+        cell.layout(0, 0, 200, 300);
+        shows.put(cell, pin);
+        return cell;
+    }
+
+    /** Draws [cell] the way its patched onDraw does: the hook first, then Pinterest's own drawing on a no. */
+    private int draw(View cell) {
+        Bitmap bitmap = Bitmap.createBitmap(200, 300, Bitmap.Config.ARGB_8888);
+        Canvas canvas = new Canvas(bitmap);
+        if (!BlurredPins.draw(cell, canvas)) BlurredPins.hostForTests.drawCell(cell, canvas);
+        return bitmap.getPixel(100, 4);
+    }
+
+    private static boolean touch(View cell, int action, float x, float y) {
+        long now = SystemClock.uptimeMillis();
+        MotionEvent event = MotionEvent.obtain(now, now, action, x, y, 0);
+        try {
+            return BlurredPins.touch(cell, event);
+        } finally {
+            event.recycle();
+        }
+    }
+
+    private static String line(String family) {
+        for (String line : HookStatus.report()) {
+            if (line.startsWith(family + ":")) return line;
+        }
+        return "";
+    }
+
+    @Test
+    public void itStartsOffSoTheFilterStillRemoves() {
+        assertFalse(Settings.BLUR_AI_PINS.get());
+        Settings.HIDE_AI_PINS.save(true);
+        assertEquals("[plain]", FeedFilter.filter(page(labeled, plain)).toString());
+        View cell = cell(labeled);
+        assertEquals(0xFFFF0000, draw(cell));
+        assertFalse(BlurredPins.click(cell));
+        assertFalse(touch(cell, MotionEvent.ACTION_DOWN, 10, 10));
+    }
+
+    /** With Blur AI pins on, the labeled pin keeps its place and is counted as blurred, not removed. */
+    @Test
+    public void blurKeepsTheLabeledPinInItsPlace() {
+        Settings.HIDE_AI_PINS.save(true);
+        Settings.BLUR_AI_PINS.save(true);
+        List<Object> items = page(plain, labeled, new Pin("after"));
+        assertSame(items, FeedFilter.filter(items));
+        String ai = line(FamilyNames.HIDE_AI_PINS);
+        assertTrue(ai, ai.contains("AI-labeled pin blurred 1"));
+        assertFalse(ai, ai.contains("AI-labeled pin removed"));
+    }
+
+    /** Its cell draws a cover over a blur instead of the pin; another cell, or the same cell reused for another pin, draws as before. */
+    @Test
+    public void aBlurredCellDrawsTheCoverAndAReusedCellItsNewPin() {
+        Settings.HIDE_AI_PINS.save(true);
+        Settings.BLUR_AI_PINS.save(true);
+        FeedFilter.filter(page(plain, labeled));
+        View cell = cell(labeled);
+        assertEquals(BlurredPins.SOLID, draw(cell));
+        assertEquals("the pin's own drawing is never shown", 0, pinterestDraws);
+        assertEquals(0xFFFF0000, draw(cell(plain)));
+        shows.put(cell, plain);
+        assertEquals(0xFFFF0000, draw(cell));
+        assertFalse(BlurredPins.click(cell));
+        shows.put(cell, labeled);
+        assertEquals(BlurredPins.SOLID, draw(cell));
+    }
+
+    /**
+     * A press that starts and ends on a blurred cell shows its pin for the rest of the session without
+     * Pinterest seeing the tap, so the pin doesn't open. After that, the cell is Pinterest's again.
+     */
+    @Test
+    public void aTapShowsThePinWithoutOpeningIt() {
+        Settings.HIDE_AI_PINS.save(true);
+        Settings.BLUR_AI_PINS.save(true);
+        FeedFilter.filter(page(labeled));
+        View cell = cell(labeled);
+        assertTrue(touch(cell, MotionEvent.ACTION_DOWN, 50, 50));
+        assertTrue(touch(cell, MotionEvent.ACTION_MOVE, 52, 51));
+        assertEquals(BlurredPins.SOLID, draw(cell));
+        assertTrue(touch(cell, MotionEvent.ACTION_UP, 52, 51));
+        assertEquals(0xFFFF0000, draw(cell));
+        assertFalse(touch(cell, MotionEvent.ACTION_DOWN, 50, 50));
+        assertFalse(BlurredPins.click(cell));
+        assertTrue(line(FamilyNames.HIDE_AI_PINS), line(FamilyNames.HIDE_AI_PINS).contains("blurred pin shown 1"));
+        // Shown stays shown when the same pin comes back on a later page, in a new cell.
+        FeedFilter.filter(page(labeled));
+        assertEquals(0xFFFF0000, draw(cell(labeled)));
+    }
+
+    /** A scroll the grid takes over with a cancel, a press ending off the cell, or one started on another cell shows nothing. */
+    @Test
+    public void onlyATapStartedAndEndedOnTheCellShowsIt() {
+        Settings.HIDE_AI_PINS.save(true);
+        Settings.BLUR_AI_PINS.save(true);
+        Pin other = labeled("other");
+        FeedFilter.filter(page(labeled, other));
+        View cell = cell(labeled);
+        View next = cell(other);
+        assertTrue(touch(cell, MotionEvent.ACTION_DOWN, 50, 50));
+        assertTrue(touch(cell, MotionEvent.ACTION_CANCEL, 50, 50));
+        assertTrue(touch(cell, MotionEvent.ACTION_UP, 50, 50));
+        assertTrue(touch(cell, MotionEvent.ACTION_DOWN, 50, 50));
+        assertTrue(touch(cell, MotionEvent.ACTION_UP, 50, 400));
+        assertTrue(touch(next, MotionEvent.ACTION_DOWN, 50, 50));
+        assertTrue(touch(cell, MotionEvent.ACTION_UP, 50, 50));
+        assertEquals(BlurredPins.SOLID, draw(cell));
+        assertEquals(BlurredPins.SOLID, draw(next));
+    }
+
+    /**
+     * TalkBack reads a blurred cell as blurred with its reason, offers Show pin as its click and no
+     * long press, and its click shows the pin. Once shown, the cell reads as Pinterest made it.
+     */
+    @Test
+    public void talkBackReadsTheReasonAndItsClickShowsThePin() {
+        Settings.HIDE_AI_PINS.save(true);
+        Settings.BLUR_AI_PINS.save(true);
+        FeedFilter.filter(page(labeled));
+        View cell = cell(labeled);
+        // Only a view in a window fills in TalkBack's node from what it was given, as cells on screen do.
+        Robolectric.buildActivity(Activity.class).setup().get().setContentView(cell);
+        cell.setContentDescription("Pinterest's own words");
+        cell.setLongClickable(true);
+        draw(cell);
+        AccessibilityNodeInfo info = cell.createAccessibilityNodeInfo();
+        assertEquals("Blurred pin, AI-labeled pin", String.valueOf(info.getContentDescription()));
+        assertFalse(info.isLongClickable());
+        assertFalse(info.getActionList().contains(AccessibilityNodeInfo.AccessibilityAction.ACTION_LONG_CLICK));
+        AccessibilityNodeInfo.AccessibilityAction click = null;
+        for (AccessibilityNodeInfo.AccessibilityAction action : info.getActionList()) {
+            if (action.getId() == AccessibilityNodeInfo.ACTION_CLICK) click = action;
+        }
+        assertEquals("Show pin", String.valueOf(click == null ? null : click.getLabel()));
+        assertFalse(cell.performAccessibilityAction(AccessibilityNodeInfo.ACTION_LONG_CLICK, null));
+        assertTrue(BlurredPins.click(cell));
+        assertEquals("Pinterest's own words", String.valueOf(cell.createAccessibilityNodeInfo().getContentDescription()));
+        // A cell reused for another blurred pin reads that one.
+        Pin next = labeled("next");
+        FeedFilter.filter(page(next));
+        shows.put(cell, next);
+        assertEquals("Blurred pin, AI-labeled pin", String.valueOf(cell.createAccessibilityNodeInfo().getContentDescription()));
+    }
+
+    /** Hide pins that say they're AI blurs on the same switch, under its own reason and count. */
+    @Test
+    public void aPinThatSaysItsAiBlursOnTheSameSwitch() {
+        Settings.HIDE_AI_SELF_DESCRIBED.save(true);
+        Settings.BLUR_AI_PINS.save(true);
+        List<Object> items = page(says, plain);
+        assertSame(items, FeedFilter.filter(items));
+        View cell = cell(says);
+        draw(cell);
+        assertEquals("Blurred pin, Says it's AI", String.valueOf(cell.createAccessibilityNodeInfo().getContentDescription()));
+        String ai = line(FamilyNames.HIDE_AI_PINS);
+        assertTrue(ai, ai.contains("self-described AI pin blurred 1"));
+    }
+
+    /** A pin inside a module has no cell of its own to blur, so it still goes; so does one with no ID. */
+    @Test
+    public void aPinInsideAModuleOrWithoutAnIdStillGoes() {
+        Settings.HIDE_AI_PINS.save(true);
+        Settings.BLUR_AI_PINS.save(true);
+        Pin noId = labeled(null);
+        Module module = new Module(labeled("inside"), plain);
+        assertEquals("[ideas[plain], labeled]", FeedFilter.filter(page(module, noId, labeled)).toString());
+    }
+
+    /**
+     * Pause, Remove and a filter turned off restore what Pinterest shows today: a pin already kept
+     * blurred draws as itself, and a page filtered with Remove takes the pin out again.
+     */
+    @Test
+    public void pauseRemoveAndAFilterTurnedOffLeaveNoBlur() {
+        Settings.HIDE_AI_PINS.save(true);
+        Settings.BLUR_AI_PINS.save(true);
+        FeedFilter.filter(page(labeled));
+        View cell = cell(labeled);
+        assertEquals(BlurredPins.SOLID, draw(cell));
+
+        PauseForTests.pause(HushPinterestPause.Reason.SWITCH);
+        assertEquals(0xFFFF0000, draw(cell));
+        List<Object> paused = page(labeled, plain);
+        assertSame(paused, FeedFilter.filter(paused));
+        assertFalse(touch(cell, MotionEvent.ACTION_DOWN, 50, 50));
+        PauseForTests.resume();
+        assertEquals(BlurredPins.SOLID, draw(cell));
+
+        Settings.HIDE_AI_PINS.save(false);
+        assertEquals(0xFFFF0000, draw(cell));
+        Settings.HIDE_AI_PINS.save(true);
+
+        Settings.BLUR_AI_PINS.save(false);
+        assertEquals(0xFFFF0000, draw(cell));
+        assertEquals("[plain]", FeedFilter.filter(page(labeled, plain)).toString());
+    }
+
+    /** A build without the cell hooks never keeps a pin to blur. */
+    @Test
+    public void withoutTheCellHooksThePinGoes() {
+        PatchFamilyForTests.capabilities(EnumSet.of(PatchFamily.Capability.FEED_AI_PINS));
+        Settings.HIDE_AI_PINS.save(true);
+        Settings.BLUR_AI_PINS.save(true);
+        assertEquals("[plain]", FeedFilter.filter(page(labeled, plain)).toString());
+        assertEquals(0xFFFF0000, draw(cell(labeled)));
+    }
+
+    /** A pin a later page brings without the label loses its blur, as removing would have kept it then. */
+    @Test
+    public void aPinNoLongerMatchedIsNoLongerBlurred() {
+        Settings.HIDE_AI_PINS.save(true);
+        Settings.BLUR_AI_PINS.save(true);
+        FeedFilter.filter(page(labeled));
+        View cell = cell(labeled);
+        assertEquals(BlurredPins.SOLID, draw(cell));
+        Pin relabeled = new Pin("labeled");
+        FeedFilter.filter(page(relabeled));
+        assertEquals(0xFFFF0000, draw(cell));
+        assertNull(BlurredPins.id(new Module()));
+    }
+}

@@ -27,7 +27,8 @@ import app.hushpinterest.extension.pinterest.settings.PatchFamily;
  * rest in order. A module that stays, such as a row of ideas or a group of products, has the same
  * done to the pins inside it, and goes when none are left ({@link ModuleItems}). A pin of yours, such
  * as one on your own board, and a board of yours on your profile only ever go for being an ad
- * ({@link YourPins}). With every switch off, or paused, the list goes through untouched.
+ * ({@link YourPins}). With every switch off, or paused, the list goes through untouched. A pin
+ * Blur AI pins instead keeps stays in its place, marked for its grid cell to blur ({@link BlurredPins}).
  *
  * <p>Download board reads what's left, untouched, to keep the pins of a board's own pages. It never
  * throws and never changes the list, so the filtering is the same with it or without it.
@@ -104,7 +105,16 @@ public final class FeedFilter {
             int size = items.size();
             for (int i = 0; i < size; i++) {
                 Object item = items.get(i);
+                int counted = removed.size();
                 String family = judge(item, verdict, owner, debug, removed);
+                // Blur AI pins keeps a pin its filter takes out, marked for its grid cell to blur, and
+                // counts it as blurred. A pin kept for any other reason loses an earlier mark.
+                if (family != null && removed.size() == counted + 1 && BlurredPins.keep(item, family)) {
+                    removed.set(counted, new String[]{owner(family), BlurredPins.counted(family)});
+                    family = null;
+                } else if (family == null) {
+                    BlurredPins.unmark(item);
+                }
                 if (family != null) {
                     if (kept == null) kept = new ArrayList<>(items.subList(0, i));
                 } else if (kept != null) {

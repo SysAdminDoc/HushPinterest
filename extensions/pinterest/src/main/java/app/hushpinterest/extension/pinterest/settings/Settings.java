@@ -64,6 +64,14 @@ public class Settings extends BaseSettings {
      */
     public static final BooleanSetting AI_LABEL_FIRST =
             new BooleanSetting("hushpinterest_early_ai_label", FALSE, true);
+    /**
+     * A pin Hide AI-labeled pins or Hide pins that say they're AI would take out stays in its place,
+     * drawn blurred with the reason on top, and a tap shows it until Pinterest restarts
+     * ({@link app.hushpinterest.extension.pinterest.ads.BlurredPins}). Off to start, so the filters
+     * remove as before.
+     */
+    public static final BooleanSetting BLUR_AI_PINS =
+            new BooleanSetting("hushpinterest_blur_ai_pins", FALSE);
 
     public static final BooleanSetting HIDE_SHOPPING =
             new BooleanSetting("hushpinterest_hide_shopping", FALSE);

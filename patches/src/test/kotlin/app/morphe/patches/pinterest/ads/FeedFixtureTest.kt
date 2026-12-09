@@ -88,7 +88,7 @@ class FeedFixtureTest {
             assertEquals(build.name, 3, feedListHoldersHooked)
             for (flag in listOf("hideAds", "feedAds", "adViews", "googleAds", "metaAds", "interstitialAds", "hideAiPins", "feedAiPins", "hideShopping", "feedShopping", "closeupShopping",
                     "filterFeed", "feedVideoPins", "feedMutedWords", "feedSavedPins", "feedSavedSearch", "feedSavedRelated", "feedSeenPins", "feedHomeSuggestions",
-                    "feedbackFlyout", "feedBlockedPeople", "boardsOpenOnSaves", "aiLabel", "aiLabelFirst")) assertFlag(context, flag)
+                    "feedbackFlyout", "feedBlockedPeople", "boardsOpenOnSaves", "aiLabel", "aiLabelFirst", "blurAiPins")) assertFlag(context, flag)
             // #6: Shop the look under a pin is a closeup module of its own, and Hide shopping folds it.
             val shopTheLook = classes.filter { it.isShopTheLookModule() }
             assertEquals("${build.name}: $SHOP_THE_LOOK_COMPONENT modules", 1, shopTheLook.size)
@@ -170,6 +170,24 @@ class FeedFixtureTest {
             val pinOf = context.mutableClassDefBy("$EXTENSION_PACKAGE/ads/SeenPins;").methods.single { it.name == "pinOf" }
             val reads = pinOf.implementation!!.instructions.mapNotNull { (it as? ReferenceInstruction)?.reference?.toString() }
             assertEquals(build.name, cells.pins.flatMap { listOf(it.definingClass, it.definingClass, it.toString()) }, reads)
+            // Blur AI pins: the one whole pin cell (d2y on 14.46.0) hands its draw, touch and click to the
+            // hooks first thing, and the stubs read its pin and draw it through its own methods.
+            val blur = context.blurCells()
+            assertEquals("${build.name}: blurred pin cells", 1, blur.size)
+            for ((method, hook) in blur.flatMap { listOf(it.draw to BLURRED_DRAW_HOOK, it.touch to BLURRED_TOUCH_HOOK, it.click to BLURRED_CLICK_HOOK) }) {
+                val body = context.mutable(method).implementation!!.instructions.toList()
+                assertEquals("${build.name}: ${method.definingClass}->${method.name}", hook, (body[0] as ReferenceInstruction).reference.toString())
+                assertEquals(build.name, 1, context.mutable(method).calls().count { "$it" == hook })
+            }
+            context.installBlurCells(blur)
+            for (method in blur.flatMap { listOf(it.draw, it.touch, it.click) }) {
+                assertEquals("${build.name}: the blur hooks go in once", 1, context.mutable(method).calls().count { it.definingClass == BLURRED_PINS })
+            }
+            val blurred = context.mutableClassDefBy(BLURRED_PINS).methods
+            val pinReads = blurred.single { it.name == "pinOf" }.implementation!!.instructions.mapNotNull { (it as? ReferenceInstruction)?.reference?.toString() }
+            assertEquals(build.name, blur.flatMap { listOf(it.pin.definingClass, it.pin.definingClass, it.pin.toString()) }, pinReads)
+            val draws = blurred.single { it.name == "drawPin" }.implementation!!.instructions.mapNotNull { (it as? ReferenceInstruction)?.reference?.toString() }
+            assertEquals(build.name, blur.flatMap { listOf(it.draw.definingClass, it.draw.definingClass, it.draw.toString()) }, draws)
             assertBlockedPeopleHooked(build, context)
             // #34: every read of search's and More to explore's field lists hands the list through the
             // hook right where it's kept, each search page goes through it first, and so does each item

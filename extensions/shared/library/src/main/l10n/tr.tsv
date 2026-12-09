@@ -156,6 +156,16 @@ Removes pins that Pinterest labels as made or changed with AI from your home fee
 # context: a Feed switch right under Hide AI-labeled pins. It removes pins Pinterest doesn't label as AI when their own title or description says they're AI art, or when they come from a website that only hosts AI images. It has its own switch.
 Hide pins that say they're AI	Yapay zeka olduğunu söyleyen pinleri gizle
 Removes pins without the label whose title or description calls them AI art, or that come from an AI image site. It goes by their words, so some still show.	Etiketi olmayan ama başlığı veya açıklaması kendini yapay zeka sanatı olarak tanıtan ya da bir yapay zeka görsel sitesinden gelen pinleri kaldırır. Kelimelerine göre karar verir, bu yüzden bazıları yine görünür.
+# context: Feed page, the Blur AI pins instead row and what it draws. A blurred pin keeps its place in the grid with the reason (AI-labeled pin, or Says it's AI) and Tap to show over it; TalkBack reads Blurred pin, then the reason.
+Blur AI pins instead	Yapay zeka pinlerini kaldırmak yerine bulanıklaştır
+Pins the two switches above would take out stay in place, blurred, with the reason on top. Tap one to see it until you restart Pinterest.	Yukarıdaki iki anahtarın kaldıracağı pinler yerinde kalır, bulanıklaşır ve üstünde nedeni yazar. Birine dokunursan Pinterest'i yeniden başlatana kadar görünür.
+AI-labeled pin	Yapay zeka etiketli pin
+Says it's AI	Yapay zeka olduğunu söylüyor
+Tap to show	Görmek için dokun
+Blurred pin, %1$s	Bulanık pin, %1$s
+Show pin	Pini göster
+# context: a short name for the Blur AI pins instead switch, listed in the settings report among what this build covers.
+blurred AI pins	bulanıklaştırılmış yapay zeka pinleri
 Promoted and AI-labeled pins	Reklamlı ve yapay zeka etiketli pinler
 Promoted pins	Reklamlı pinler
 Removes promoted pins from your home feed, search, related pins and boards, and hides panels that only hold ads.	Reklamlı pinleri ana akışından, aramadan, ilgili pinlerden ve panolardan kaldırır; yalnızca reklam içeren panelleri gizler.

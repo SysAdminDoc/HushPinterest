@@ -153,6 +153,16 @@ Removes pins that Pinterest labels as made or changed with AI from your home fee
 # context: a Feed switch right under Hide AI-labeled pins. It removes pins Pinterest doesn't label as AI when their own title or description says they're AI art, or when they come from a website that only hosts AI images. It has its own switch.
 Hide pins that say they're AI	Ocultar pins que dizem ser IA
 Removes pins without the label whose title or description calls them AI art, or that come from an AI image site. It goes by their words, so some still show.	Remove pins sem o selo cujo título ou descrição os chama de arte com IA, ou que vêm de um site de imagens de IA. Ele se guia pelas palavras deles, então alguns ainda aparecem.
+# context: Feed page, the Blur AI pins instead row and what it draws. A blurred pin keeps its place in the grid with the reason (AI-labeled pin, or Says it's AI) and Tap to show over it; TalkBack reads Blurred pin, then the reason.
+Blur AI pins instead	Desfocar pins de IA em vez de remover
+Pins the two switches above would take out stay in place, blurred, with the reason on top. Tap one to see it until you restart Pinterest.	Os pins que as duas opções acima removeriam ficam no lugar, desfocados e com o motivo por cima. Toque em um para vê-lo até reiniciar o Pinterest.
+AI-labeled pin	Pin com selo de IA
+Says it's AI	Diz ser IA
+Tap to show	Toque para ver
+Blurred pin, %1$s	Pin desfocado, %1$s
+Show pin	Mostrar pin
+# context: a short name for the Blur AI pins instead switch, listed in the settings report among what this build covers.
+blurred AI pins	pins de IA desfocados
 Promoted and AI-labeled pins	Pins promovidos e com selo de IA
 Promoted pins	Pins promovidos
 Removes promoted pins from your home feed, search, related pins and boards, and hides panels that only hold ads.	Remove os pins promovidos do seu feed inicial, da busca, dos pins relacionados e das pastas, e esconde os painéis que só têm anúncios.

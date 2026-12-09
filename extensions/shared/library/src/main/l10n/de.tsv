@@ -156,6 +156,16 @@ Removes pins that Pinterest labels as made or changed with AI from your home fee
 # context: a Feed switch right under Hide AI-labeled pins. It removes pins Pinterest doesn't label as AI when their own title or description says they're AI art, or when they come from a website that only hosts AI images. It has its own switch.
 Hide pins that say they're AI	Pins ausblenden, die sich KI nennen
 Removes pins without the label whose title or description calls them AI art, or that come from an AI image site. It goes by their words, so some still show.	Entfernt Pins ohne Kennzeichnung, deren Titel oder Beschreibung sie als KI-Kunst bezeichnet oder die von einer KI-Bilderseite stammen. Es geht nach ihren Worten, daher werden manche weiter angezeigt.
+# context: Feed page, the Blur AI pins instead row and what it draws. A blurred pin keeps its place in the grid with the reason (AI-labeled pin, or Says it's AI) and Tap to show over it; TalkBack reads Blurred pin, then the reason.
+Blur AI pins instead	KI-Pins stattdessen weichzeichnen
+Pins the two switches above would take out stay in place, blurred, with the reason on top. Tap one to see it until you restart Pinterest.	Pins, die die beiden Schalter darüber entfernen würden, bleiben an ihrem Platz, weichgezeichnet und mit dem Grund darauf. Tippe auf einen, um ihn bis zum nächsten Neustart von Pinterest zu sehen.
+AI-labeled pin	KI-markierter Pin
+Says it's AI	Nennt sich KI
+Tap to show	Zum Anzeigen tippen
+Blurred pin, %1$s	Weichgezeichneter Pin, %1$s
+Show pin	Pin anzeigen
+# context: a short name for the Blur AI pins instead switch, listed in the settings report among what this build covers.
+blurred AI pins	weichgezeichnete KI-Pins
 Promoted and AI-labeled pins	Beworbene und KI-markierte Pins
 Promoted pins	Beworbene Pins
 Removes promoted pins from your home feed, search, related pins and boards, and hides panels that only hold ads.	Entfernt beworbene Pins aus deinem Startfeed, der Suche, den ähnlichen Pins und den Pinnwänden und blendet Bereiche aus, die nur Werbung enthalten.

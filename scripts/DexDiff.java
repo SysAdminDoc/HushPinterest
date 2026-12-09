@@ -295,7 +295,7 @@ public class DexDiff {
             Map.entry("firebaseCertificate", 1), Map.entry("closeupButtons", 3), Map.entry("closeupSearchLabel", 1),
             Map.entry("closeupRemix", 2), Map.entry("closeupShuffles", 1), Map.entry("closeupRemixedFrom", 1), Map.entry("closeupActionBar", 2), Map.entry("closeupVisitSite", 2), Map.entry("closeupSaveButton", 1), Map.entry("postedDate", 1),
             Map.entry("saveSheet", 2), Map.entry("suggestedBoard", 3), Map.entry("creatorHub", 3), Map.entry("boardListHeight", 2), Map.entry("boardOrder", 2),
-            Map.entry("aiLabel", 1), Map.entry("aiLabelFirst", 1), Map.entry("gridTitles", 1), Map.entry("gridMenuButton", 1), Map.entry("boardSaveSound", 4), Map.entry("boardSavePause", 1),
+            Map.entry("aiLabel", 1), Map.entry("aiLabelFirst", 1), Map.entry("blurredPins", 5), Map.entry("gridTitles", 1), Map.entry("gridMenuButton", 1), Map.entry("boardSaveSound", 4), Map.entry("boardSavePause", 1),
             Map.entry("pinVideoAutoplay", 1), Map.entry("pinVideoSound", 1), Map.entry("pinchZoom", 1),
             Map.entry("blackSheets", 3), Map.entry("blackBoards", 7),
             Map.entry("longPressChoices", 1), Map.entry("longPressView", 2), Map.entry("longPressStays", 2), Map.entry("savedElsewhere", 3), Map.entry("homeBack", 1), Map.entry("offlineBanner", 1), Map.entry("refreshPill", 1),
@@ -11026,6 +11026,104 @@ public class DexDiff {
             capability(c.callee, hooked && read != null);
         }
 
+        /**
+         * Blur AI pins: every public pin grid cell, a class declaring its own public getPin() of a pin
+         * model, markImpressionStart() that isn't the Object bridge, and public onDraw(Canvas),
+         * dispatchTouchEvent(MotionEvent) and performClick(), asks the extension first thing in the last
+         * three, handing over itself and the canvas or event. On yes the method ends there, drawing
+         * nothing more or answering true; on no it runs its own first instruction. The stubs read the
+         * pin through each cell's getter and draw it through each cell's own onDraw, by class name. A
+         * build without such a cell, or where a branch lands on the first instruction of one of those
+         * methods or one has no local register, claims nothing, as the patch leaves the blur out.
+         */
+        void blurredPins(Contract c) {
+            String draw = c.strings.get(0), touch = c.strings.get(1), click = c.strings.get(2), pinOf = c.strings.get(3), drawPin = c.strings.get(4);
+            TreeMap<String, Method[]> cells = new TreeMap<>();
+            boolean fits = true;
+            for (ClassDef owner : clean.classes.values()) {
+                if (owner.getType().startsWith(OWN) || !AccessFlags.PUBLIC.isSet(owner.getAccessFlags())
+                        || AccessFlags.INTERFACE.isSet(owner.getAccessFlags())) continue;
+                Method pin = ownMethod(owner, "getPin", List.of(), m -> appClass(m.getReturnType()));
+                Method start = ownMethod(owner, "markImpressionStart", List.of(), m -> !m.getReturnType().equals("Ljava/lang/Object;"));
+                Method onDraw = ownMethod(owner, "onDraw", List.of("Landroid/graphics/Canvas;"), m -> m.getReturnType().equals("V"));
+                Method onTouch = ownMethod(owner, "dispatchTouchEvent", List.of("Landroid/view/MotionEvent;"), m -> m.getReturnType().equals("Z"));
+                Method onClick = ownMethod(owner, "performClick", List.of(), m -> m.getReturnType().equals("Z"));
+                if (pin == null || start == null || onDraw == null || onTouch == null || onClick == null) continue;
+                for (Method m : List.of(onDraw, onTouch, onClick)) {
+                    FeatureFlow graph = new FeatureFlow(m);
+                    for (int k = 0; k < graph.normal.size(); k++) if (graph.normal.get(k).contains(0) || graph.handlers.get(k).contains(0)) fits = false;
+                    if (parameter(m, -1) < 1) fits = false;
+                }
+                cells.put(owner.getType(), new Method[]{pin, onDraw, onTouch, onClick});
+            }
+            if (cells.isEmpty() || !fits) { capability(c.callee, false); return; }
+            boolean hooked = true;
+            List<Opcode> reads = new ArrayList<>(), draws = new ArrayList<>();
+            List<String> readNames = new ArrayList<>(), drawNames = new ArrayList<>();
+            for (Method[] cell : cells.values()) {
+                Method onDraw = actual(cell[1]), onTouch = actual(cell[2]), onClick = actual(cell[3]);
+                hooked &= onDraw != null && firstGuard(onDraw, draw, List.of(parameter(onDraw, -1), parameter(onDraw, 0)), false);
+                hooked &= onTouch != null && firstGuard(onTouch, touch, List.of(parameter(onTouch, -1), parameter(onTouch, 0)), true);
+                hooked &= onClick != null && firstGuard(onClick, click, List.of(parameter(onClick, -1)), true);
+                String type = cell[0].getDefiningClass();
+                reads.addAll(List.of(Opcode.INSTANCE_OF, Opcode.IF_EQZ, Opcode.CHECK_CAST, Opcode.INVOKE_VIRTUAL,
+                        Opcode.MOVE_RESULT_OBJECT, Opcode.RETURN_OBJECT));
+                readNames.addAll(Arrays.asList(type, null, type, cell[0].toString(), null, null));
+                draws.addAll(List.of(Opcode.INSTANCE_OF, Opcode.IF_EQZ, Opcode.CHECK_CAST, Opcode.INVOKE_VIRTUAL, Opcode.RETURN_VOID));
+                drawNames.addAll(Arrays.asList(type, null, type, cell[1].toString(), null));
+            }
+            reads.addAll(List.of(Opcode.CONST_4, Opcode.RETURN_OBJECT));
+            readNames.addAll(Arrays.asList(null, null));
+            draws.add(Opcode.RETURN_VOID);
+            drawNames.add(null);
+            Method read = hooked ? stub(pinOf, reads, readNames) : null;
+            Method drawn = hooked ? stub(drawPin, draws, drawNames) : null;
+            capability(c.callee, hooked && read != null && drawn != null);
+        }
+
+        /** [owner]'s one public instance method [name] with a body, taking [parameters] and passing [fits], or null. */
+        static Method ownMethod(ClassDef owner, String name, List<String> parameters, Predicate<Method> fits) {
+            Method found = null;
+            for (Method m : owner.getMethods()) {
+                if (!m.getName().equals(name) || m.getImplementation() == null || !AccessFlags.PUBLIC.isSet(m.getAccessFlags())
+                        || AccessFlags.STATIC.isSet(m.getAccessFlags()) || AccessFlags.ABSTRACT.isSet(m.getAccessFlags())) continue;
+                List<String> types = new ArrayList<>();
+                for (CharSequence p : m.getParameterTypes()) types.add(p.toString());
+                if (!types.equals(parameters) || !fits.test(m)) continue;
+                if (found != null) return null;
+                found = m;
+            }
+            return found;
+        }
+
+        /**
+         * [hook] is the first thing [m] does, with [arguments]. Its answer goes to a local register the
+         * if-eqz right after tests: no lands on [m]'s own first instruction, and yes ends [m] there with
+         * return-void or, when [answers], a true from that register.
+         */
+        boolean firstGuard(Method m, String hook, List<Integer> arguments, boolean answers) {
+            List<Integer> sites = calls(m, hook, 1);
+            if (sites.size() != 1) return false;
+            List<Instruction> body = instructions(m);
+            int resume = answers ? 5 : 4;
+            if (sites.get(0) != 0 || body.size() <= resume || !arguments(body.get(0)).equals(arguments)) {
+                fail(hook + " isn't the first thing " + m + " does, with " + arguments); return false;
+            }
+            int answer = firstRegister(body.get(1));
+            boolean ok = body.get(1).getOpcode() == Opcode.MOVE_RESULT && answer < parameter(m, -1)
+                    && body.get(2).getOpcode() == Opcode.IF_EQZ && firstRegister(body.get(2)) == answer
+                    && branchTarget(new Layout(m.getImplementation()), 2) == resume
+                    && (answers
+                        ? body.get(3).getOpcode() == Opcode.CONST_4 && firstRegister(body.get(3)) == answer
+                            && ((NarrowLiteralInstruction) body.get(3)).getNarrowLiteral() == 1
+                            && body.get(4).getOpcode() == Opcode.RETURN && firstRegister(body.get(4)) == answer
+                        : body.get(3).getOpcode() == Opcode.RETURN_VOID)
+                    && onlyFrom(m, 1, 0) && onlyFrom(m, 2, 1) && onlyFrom(m, 3, 2) && (!answers || onlyFrom(m, 4, 3));
+            if (!ok) { fail(hook + " doesn't end " + m + " on yes and run its own code on no"); return false; }
+            remove(m, 0, resume);
+            return true;
+        }
+
         static final List<String> BLOCK_RESULT = List.of("Success(uid=", ", blocked=", ", user="),
                 BLOCK_REQUEST = List.of("BlockReportedUserRequest(creatorId=");
         static final String BLOCKED_LIST = "users/blocked/", NETWORK_RESPONSE = "Lcom/pinterest/api/adapter/coroutine/NetworkResponse;";
@@ -11908,6 +12006,7 @@ public class DexDiff {
                     case "creatorHub": creatorHub(c); break;
                     case "aiLabel": aiLabel(c); break;
                     case "aiLabelFirst": aiLabelFirst(c); break;
+                    case "blurredPins": blurredPins(c); break;
                     case "gridTitles": gridTitles(c); break;
                     case "gridMenuButton": gridMenuButton(c); break;
                     case "boardSaveSound": boardSaveSound(c); break;

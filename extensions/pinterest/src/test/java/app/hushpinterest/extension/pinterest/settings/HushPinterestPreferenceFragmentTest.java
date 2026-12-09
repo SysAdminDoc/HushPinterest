@@ -351,7 +351,7 @@ public class HushPinterestPreferenceFragmentTest {
                                     "full-screen ads when opening a pin")) + ".",
                     String.valueOf(page.findPreference(Settings.HIDE_ADS.key).getSummary()));
             assertEquals("This build doesn't include the parts that handle "
-                            + L10n.join(Arrays.asList("AI-labeled pins in lists", "AI label", "AI label with the pin")) + ".",
+                            + L10n.join(Arrays.asList("AI-labeled pins in lists", "AI label", "AI label with the pin", "blurred AI pins")) + ".",
                     String.valueOf(page.findPreference(Settings.HIDE_AI_PINS.key).getSummary()));
         }
     }
@@ -407,6 +407,35 @@ public class HushPinterestPreferenceFragmentTest {
             List<Preference> rows = new ArrayList<>();
             collect(page.getPreferenceScreen(), rows);
             assertEquals(indexOfKey(rows, Settings.HIDE_AI_PINS.key) + 1, indexOfKey(rows, Settings.HIDE_AI_SELF_DESCRIBED.key));
+        }
+    }
+
+    /**
+     * Blur AI pins has its own hooks, on the pin grid cell, so its row shows only when they went in,
+     * right under the two AI switches it acts for. It starts off, which keeps removing.
+     */
+    @Test
+    public void blurAiPinsShowsOnlyWhereTheCellHooksWentIn() {
+        PatchFamily.inBuildForTests = EnumSet.allOf(PatchFamily.class);
+        Set<PatchFamily.Capability> withoutIt = EnumSet.allOf(PatchFamily.Capability.class);
+        withoutIt.remove(PatchFamily.Capability.BLUR_AI_PINS);
+        PatchFamily.capabilitiesForTests = withoutIt;
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            HushPinterestPreferenceFragment page = pageOf(controller);
+            assertNull(page.findPreference(Settings.BLUR_AI_PINS.key));
+            assertNotNull(page.findPreference(Settings.HIDE_AI_SELF_DESCRIBED.key));
+        }
+        PatchFamily.capabilitiesForTests = EnumSet.allOf(PatchFamily.Capability.class);
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            HushPinterestPreferenceFragment page = pageOf(controller);
+            SwitchPreference row = (SwitchPreference) page.findPreference(Settings.BLUR_AI_PINS.key);
+            assertNotNull(row);
+            assertEquals("Blur AI pins instead", String.valueOf(row.getTitle()));
+            assertTrue(String.valueOf(row.getSummary()), String.valueOf(row.getSummary()).contains("Tap one to see it"));
+            assertFalse("Blur AI pins starts off", row.isChecked());
+            List<Preference> rows = new ArrayList<>();
+            collect(page.getPreferenceScreen(), rows);
+            assertEquals(indexOfKey(rows, Settings.HIDE_AI_SELF_DESCRIBED.key) + 1, indexOfKey(rows, Settings.BLUR_AI_PINS.key));
         }
     }
 
@@ -1381,7 +1410,7 @@ public class HushPinterestPreferenceFragmentTest {
             List<Preference> rows = new ArrayList<>();
             collect(page.getPreferenceScreen(), rows);
             int row = indexOfKey(rows, "action_pinterest_ai_setting");
-            assertEquals(indexOfKey(rows, Settings.HIDE_AI_SELF_DESCRIBED.key) + 1, row);
+            assertEquals(indexOfKey(rows, Settings.BLUR_AI_PINS.key) + 1, row);
             Preference link = rows.get(row);
             assertTrue(String.valueOf(link.getSummary()), String.valueOf(link.getSummary()).contains("neither one catches every AI pin"));
 

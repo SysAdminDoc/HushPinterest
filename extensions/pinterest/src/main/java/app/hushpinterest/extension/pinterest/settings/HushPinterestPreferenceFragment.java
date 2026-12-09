@@ -304,6 +304,12 @@ public final class HushPinterestPreferenceFragment extends AbstractPreferenceFra
                                 + "or that come from an AI image site. It goes by their words, so some still show.")),
                             SettingsIcons.BLOCK));
                 }
+                // The grid cell's draw, touch and click hooks: no row where they didn't go in.
+                if (PatchFamily.Capability.BLUR_AI_PINS.installed()) {
+                    feed.addPreference(mark(toggle(context, Settings.BLUR_AI_PINS, L10n.t("Blur AI pins instead"),
+                            L10n.t("Pins the two switches above would take out stay in place, blurred, with the reason "
+                                + "on top. Tap one to see it until you restart Pinterest.")), SettingsIcons.BLOCK));
+                }
                 // Pinterest's Gen AI interests cut AI pins where they're picked, before any list reaches the hook.
                 feed.addPreference(mark(pinterestAiSetting(context), SettingsIcons.OPENING));
                 // The pin's label getter has a hook of its own, so a build without it has no row for it (#48).
