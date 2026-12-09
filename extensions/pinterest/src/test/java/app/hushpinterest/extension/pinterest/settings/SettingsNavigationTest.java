@@ -1295,6 +1295,7 @@ public class SettingsNavigationTest {
         summaryContains(Settings.BLACK_TOASTS.key, "In dark mode", "save or download a pin", "Light mode stays", "next message");
         summaryContains(Settings.BLACK_BUTTONS.key, "In dark mode", "gray buttons", "keeps their labels", "next time Pinterest draws a button");
         summaryContains(Settings.TRANSPARENT_GESTURE_BAR.key, "gesture bar", "some accounts", "next time Pinterest starts");
+        summaryContains(Settings.TRANSPARENT_STATUS_BAR.key, "status bar", "clock", "stay readable", "next time Pinterest starts");
         summaryContains(Settings.HIDE_DOWNLOAD_TOASTS.key, "started or finished", "Errors still show", "download notification stays");
         summaryContains(Settings.HIDE_CLOSEUP_BACK.key, "back arrow that floats over a pin", "back gesture or button", "next pin you open");
         summaryContains(Settings.HIDE_CLOSEUP_LENS.key, "visual search button", "Search image in the pin menu still works", "next pin you open");

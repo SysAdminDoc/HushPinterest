@@ -294,7 +294,7 @@ public class DexDiff {
             Map.entry("longPress", 4), Map.entry("surveyPrompts", 2), Map.entry("popupBanners", 1), Map.entry("relatedPins", 3), Map.entry("creatorName", 1), Map.entry("saveSound", 1), Map.entry("pinInvites", 2), Map.entry("browserId", 2), Map.entry("likeHistory", 2), Map.entry("commentHistory", 2), Map.entry("signInFailure", 3), Map.entry("saveAndDownload", 3), Map.entry("homePage", 2), Map.entry("seenPins", 3),
             Map.entry("firebaseCertificate", 1), Map.entry("closeupButtons", 3), Map.entry("closeupSearchLabel", 1),
             Map.entry("closeupRemix", 2), Map.entry("closeupShuffles", 1), Map.entry("closeupRemixedFrom", 1), Map.entry("closeupActionBar", 2), Map.entry("closeupVisitSite", 2), Map.entry("closeupSaveButton", 1), Map.entry("postedDate", 1),
-            Map.entry("saveSheet", 1), Map.entry("suggestedBoard", 3), Map.entry("creatorHub", 3), Map.entry("boardListHeight", 2), Map.entry("boardOrder", 2),
+            Map.entry("saveSheet", 2), Map.entry("suggestedBoard", 3), Map.entry("creatorHub", 3), Map.entry("boardListHeight", 2), Map.entry("boardOrder", 2),
             Map.entry("aiLabel", 1), Map.entry("gridTitles", 1), Map.entry("gridMenuButton", 1), Map.entry("boardSaveSound", 2), Map.entry("boardSavePause", 1),
             Map.entry("pinVideoAutoplay", 1), Map.entry("pinVideoSound", 1), Map.entry("pinchZoom", 1),
             Map.entry("blackSheets", 3), Map.entry("blackBoards", 7),
@@ -309,7 +309,7 @@ public class DexDiff {
             Map.entry("boardTabHeader", 1),
             Map.entry("boardTabCovers", 1),
             Map.entry("closeupGate", 1), Map.entry("highlightRing", 1), Map.entry("visualSearchThumbnails", 1), Map.entry("relatedPinsFold", 3), Map.entry("screenSleep", 3), Map.entry("ownAuthorities", 1), Map.entry("reportedPackage", 1),
-            Map.entry("fontResource", 1), Map.entry("holidayLaunch", 1));
+            Map.entry("fontResource", 1), Map.entry("holidayLaunch", 1), Map.entry("windowWatch", 1));
 
     /**
      * A start-call, next-call, sole-call or once-call line: its method reference, the next-call's
@@ -7358,24 +7358,79 @@ public class DexDiff {
             return found;
         }
 
+        /** The extra the sheet for picking a board's section reads its open state from, in its onCreateView only (14.46.0). */
+        static final String SECTION_PICKER_STATE = "com.pinterest.EXTRA_SECTION_PICKER_BOTTOM_SHEET_STATE";
+
         /**
          * Black Save to sheet (#31): the Save to sheet's onViewCreated(View, Bundle) hands the sheet's
-         * view over first, a range call on its first parameter after the fragment.
+         * view over first, a range call on its first parameter after the fragment. The list Save to
+         * sheet and the sheet for picking a board's section (#48) hand the view their onCreateView
+         * answers over in front of each of its returns. A build without one of the three keeps the
+         * others; each one it has must be handed over.
          */
         void saveSheet(Contract c) {
             String hook = c.strings.get(0);
             ClassDef picker = boardPicker();
-            if (picker == null) { capability(c.callee, false); return; }
-            Method m = actual(viewCreated(picker));
-            List<Integer> sites = calls(m, hook, 1);
-            boolean placed = false;
-            if (m != null && sites.size() == 1) {
-                Instruction first = instructions(m).get(0);
-                placed = sites.get(0) == 0 && first.getOpcode() == Opcode.INVOKE_STATIC_RANGE && arguments(first).equals(List.of(parameter(m, 0)));
-                if (!placed) fail(hook + " isn't the first call, on the sheet's view, in " + m);
-                else remove(m, 0, 1);
+            List<Method> lists = listSheetViews();
+            if (picker == null && lists.isEmpty()) { capability(c.callee, false); return; }
+            boolean placed = true;
+            if (picker != null) {
+                Method m = actual(viewCreated(picker));
+                List<Integer> sites = calls(m, hook, 1);
+                placed = false;
+                if (m != null && sites.size() == 1) {
+                    Instruction first = instructions(m).get(0);
+                    placed = sites.get(0) == 0 && first.getOpcode() == Opcode.INVOKE_STATIC_RANGE && arguments(first).equals(List.of(parameter(m, 0)));
+                    if (!placed) fail(hook + " isn't the first call, on the sheet's view, in " + m);
+                    else remove(m, 0, 1);
+                }
             }
-            capability(c.callee, placed);
+            boolean listed = true;
+            for (Method view : lists) listed &= answersHandedOver(view, c.strings.get(1));
+            capability(c.callee, placed && listed);
+        }
+
+        /**
+         * The list Save to sheet's onCreateView (the one loading the full screen extra and making a
+         * bottom sheet from a view) and the section picker's (the one loading its state extra and
+         * answering a view), each a build has.
+         */
+        List<Method> listSheetViews() {
+            List<Method> list = new ArrayList<>(), sections = new ArrayList<>();
+            for (Method m : clean.holding(FULL_SCREEN_EXTRA)) if (m.getName().equals("onCreateView")
+                    && m.getReturnType().equals("Landroid/view/View;") && instructions(m).stream().anyMatch(i ->
+                    reference(i) instanceof MethodReference r && r.getDefiningClass().equals(BOTTOM_SHEET)
+                    && descriptor(r).equals("(Landroid/view/View;)" + BOTTOM_SHEET))) list.add(m);
+            for (Method m : clean.holding(SECTION_PICKER_STATE))
+                if (m.getName().equals("onCreateView") && m.getReturnType().equals("Landroid/view/View;")) sections.add(m);
+            List<Method> views = new ArrayList<>();
+            if (!list.isEmpty()) { Method one = unique(list, "list Save to sheet"); if (one != null) views.add(one); }
+            if (!sections.isEmpty()) { Method one = unique(sections, "board section picker"); if (one != null) views.add(one); }
+            return views;
+        }
+
+        /**
+         * True when every return-object of the view's onCreateView is reached only through a range
+         * call of [hook] right in front of it, on the register it returns, and the method returns
+         * from as many places as it did clean.
+         */
+        boolean answersHandedOver(Method view, String hook) {
+            long was = instructions(view).stream().filter(i -> i.getOpcode() == Opcode.RETURN_OBJECT).count();
+            Method m = actual(view);
+            List<Integer> sites = calls(m, hook, (int) was);
+            if (m == null || was == 0 || sites.size() != was) return false;
+            List<Instruction> body = instructions(m);
+            List<Integer> returns = new ArrayList<>();
+            for (int at = 0; at < body.size(); at++) if (body.get(at).getOpcode() == Opcode.RETURN_OBJECT) returns.add(at);
+            boolean handed = returns.size() == was;
+            for (int n = 0; n < sites.size() && handed; n++) {
+                int at = sites.get(n);
+                handed = returns.contains(at + 1) && body.get(at).getOpcode() == Opcode.INVOKE_STATIC_RANGE
+                        && arguments(body.get(at)).equals(List.of(firstRegister(body.get(at + 1)))) && onlyFrom(m, at + 1, at);
+            }
+            if (!handed) fail(hook + " doesn't take the view " + m + " answers, right in front of each of its returns");
+            else for (int at : sites) remove(m, at, at + 1);
+            return handed;
         }
 
         static final String GESTALT_SHEET_HEADER = "gestalt_sheet_header", GESTALT_SHEET_COORDINATOR = "draggable_sheet_coordinator",
@@ -9766,6 +9821,20 @@ public class DexDiff {
             else for (int at : sites) remove(m, at, at + 2);
         }
 
+        /**
+         * Transparent status bar (#56) changes no bytecode: AMOLED black's extension clears the bar
+         * as each activity starts, from the start-up its settings entry already runs. While the
+         * capability is on, the patched extension must carry that start-up, public and static.
+         */
+        void windowWatch(Contract c) {
+            boolean on = false;
+            for (String cap : c.callee.split(",")) on |= flag(cap);
+            if (!on) return;
+            Method watch = actual(c.strings.get(0));
+            if (watch != null && (!AccessFlags.PUBLIC.isSet(watch.getAccessFlags()) || !AccessFlags.STATIC.isSet(watch.getAccessFlags())))
+                fail(c.strings.get(0) + " is not a public static start-up");
+        }
+
         /** The authority a literal names: a content:// address's host, or the literal itself; null unless it's under Pinterest's package. */
         static String ownAuthority(String literal) {
             String authority = literal;
@@ -11084,6 +11153,7 @@ public class DexDiff {
                     case "reportedPackage": reportedPackage(c); break;
                     case "fontResource": fontResource(c); break;
                     case "holidayLaunch": holidayLaunch(c); break;
+                    case "windowWatch": windowWatch(c); break;
                     case "imageOrder": imageOrder(c); break;
                     case "closeupImage": closeupImage(c); break;
                     case "pageImage": pageImage(c); break;

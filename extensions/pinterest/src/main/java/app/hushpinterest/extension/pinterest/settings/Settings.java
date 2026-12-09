@@ -250,6 +250,12 @@ public class Settings extends BaseSettings {
             new BooleanSetting("hushpinterest_black_buttons", FALSE);
     public static final BooleanSetting TRANSPARENT_GESTURE_BAR =
             new BooleanSetting("hushpinterest_transparent_gesture_bar", FALSE);
+    /**
+     * The band behind the clock and the status icons shows the page under it (#56), with the icons
+     * kept light on dark and dark on light. AMOLED black's patch, its own switch. Off to start.
+     */
+    public static final BooleanSetting TRANSPARENT_STATUS_BAR =
+            new BooleanSetting("hushpinterest_transparent_status_bar", FALSE);
     public static final BooleanSetting HIDE_CLOSEUP_BACK =
             new BooleanSetting("hushpinterest_hide_closeup_back", FALSE);
     public static final BooleanSetting HIDE_CLOSEUP_LENS =

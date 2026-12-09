@@ -461,6 +461,20 @@ public final class UiHooksForTests {
         }
     }
 
+    /**
+     * A window with Pinterest's gray behind the clock, handed over as it starts: true when the band
+     * under the status bar went see-through (#56).
+     */
+    public static boolean clearsStatusBar() {
+        try (org.robolectric.android.controller.ActivityController<android.app.Activity> controller =
+                     org.robolectric.Robolectric.buildActivity(android.app.Activity.class).setup()) {
+            android.view.Window window = controller.get().getWindow();
+            window.setStatusBarColor(0xFF33332E);
+            AmoledBlack.windowStarting(controller.get());
+            return window.getStatusBarColor() == android.graphics.Color.TRANSPARENT;
+        }
+    }
+
     private static boolean hidden(View view, boolean held) {
         return held ? CloseupButtons.visibility(view, View.VISIBLE) != View.VISIBLE : view.getVisibility() == View.GONE;
     }

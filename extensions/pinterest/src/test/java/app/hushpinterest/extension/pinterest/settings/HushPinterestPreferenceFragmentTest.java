@@ -319,6 +319,7 @@ public class HushPinterestPreferenceFragmentTest {
                         assertTrue(other.getKey().label + " was disabled", row.isEnabled());
                         String kept = String.valueOf(row.getSummary());
                         assertTrue(kept, kept.startsWith(other.getValue() == Settings.TRANSPARENT_GESTURE_BAR
+                                || other.getValue() == Settings.TRANSPARENT_STATUS_BAR
                                 ? "Lets the page show through " : "In dark mode, paints "));
                         assertFalse(kept, kept.contains("This build"));
                     }
@@ -1000,6 +1001,7 @@ public class HushPinterestPreferenceFragmentTest {
         barOnly.remove(PatchFamily.Capability.BLACK_SETTINGS_CARD);
         barOnly.remove(PatchFamily.Capability.BLACK_SEARCH_BUBBLES);
         barOnly.remove(PatchFamily.Capability.TRANSPARENT_GESTURE_BAR);
+        barOnly.remove(PatchFamily.Capability.TRANSPARENT_STATUS_BAR);
         PatchFamily.capabilitiesForTests = barOnly;
         try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
             HushPinterestPreferenceFragment page = pageOf(controller);
@@ -1011,6 +1013,7 @@ public class HushPinterestPreferenceFragmentTest {
             assertNull(page.findPreference(Settings.BLACK_TOASTS.key));
             assertNull(page.findPreference(Settings.BLACK_BUTTONS.key));
             assertNull("no see-through navigation check in Pinterest", page.findPreference(Settings.TRANSPARENT_GESTURE_BAR.key));
+            assertNull("no window watch for the status bar", page.findPreference(Settings.TRANSPARENT_STATUS_BAR.key));
             assertNotNull(page.findPreference(Settings.BLACK_BOTTOM_BAR.key));
             assertNotNull("the strip rides on the bar's hook", page.findPreference(Settings.BLACK_GESTURE_STRIP.key));
         }
@@ -1068,6 +1071,11 @@ public class HushPinterestPreferenceFragmentTest {
             assertEquals("Transparent gesture bar", String.valueOf(gestureBar.getTitle()));
             assertFalse("Transparent gesture bar starts off", gestureBar.isChecked());
             assertEquals(bar + 9, indexOfKey(rows, Settings.TRANSPARENT_GESTURE_BAR.key));
+            // #56: the status bar's switch sits right under the gesture bar's and starts off.
+            SwitchPreference statusBar = (SwitchPreference) page.findPreference(Settings.TRANSPARENT_STATUS_BAR.key);
+            assertEquals("Transparent status bar", String.valueOf(statusBar.getTitle()));
+            assertFalse("Transparent status bar starts off", statusBar.isChecked());
+            assertEquals(bar + 10, indexOfKey(rows, Settings.TRANSPARENT_STATUS_BAR.key));
         }
     }
 
@@ -1133,6 +1141,7 @@ public class HushPinterestPreferenceFragmentTest {
         rows.put(PatchFamily.Capability.BLACK_SETTINGS_CARD, Settings.BLACK_BUTTONS);
         rows.put(PatchFamily.Capability.BLACK_SEARCH_BUBBLES, Settings.BLACK_BUTTONS);
         rows.put(PatchFamily.Capability.TRANSPARENT_GESTURE_BAR, Settings.TRANSPARENT_GESTURE_BAR);
+        rows.put(PatchFamily.Capability.TRANSPARENT_STATUS_BAR, Settings.TRANSPARENT_STATUS_BAR);
         return rows;
     }
 

@@ -691,6 +691,8 @@ public class PausedHooksTest {
                 () -> Experiments.group("android_video_remove_track_selector_max_video_size") != null));
         probes.put(Settings.TRANSPARENT_GESTURE_BAR, Collections.singletonList(
                 () -> Experiments.group("hfp_global_nav_transparent_navbar_android") != null));
+        // #56: the band under the clock clears only while running.
+        probes.put(Settings.TRANSPARENT_STATUS_BAR, Collections.singletonList(UiHooksForTests::clearsStatusBar));
         probes.put(Settings.HIDE_HIGHLIGHT_RING, Collections.singletonList(UiHooks::hideHighlightRing));
         probes.put(Settings.HIDE_VISUAL_SEARCH_THUMBNAILS, Collections.singletonList(PausedHooksTest::withholdsVisualSearchCrops));
         probes.put(Settings.FOLD_RELATED_PINS, Collections.singletonList(UiHooksForTests::foldSwitchedOn));

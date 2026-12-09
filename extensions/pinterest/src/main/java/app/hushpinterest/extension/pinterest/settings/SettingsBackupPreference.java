@@ -528,6 +528,7 @@ public class SettingsBackupPreference extends Preference implements ImmediateAct
             case "hushpinterest_black_toasts": return L10n.t("Black toasts");
             case "hushpinterest_black_buttons": return L10n.t("Black buttons");
             case "hushpinterest_transparent_gesture_bar": return L10n.t("Transparent gesture bar");
+            case "hushpinterest_transparent_status_bar": return L10n.t("Transparent status bar");
             case "hushpinterest_hide_closeup_back": return L10n.t("Hide back arrow on pins");
             case "hushpinterest_hide_closeup_lens": return L10n.t("Hide lens button on pins");
             case "hushpinterest_hide_closeup_search_label": return L10n.t("Hide Search image label on pins");
