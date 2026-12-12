@@ -168,7 +168,7 @@ Hide pins that say they're AI	Скрыть пины, которые называ
 Removes pins without the label whose title or description calls them AI art, or that come from an AI image site. It goes by their words, so some still show.	Убирает пины без пометки, если в названии или описании они названы ИИ-артом или взяты с сайта ИИ-изображений. Фильтр смотрит на слова, поэтому часть таких пинов всё равно будет видна.
 # context: Feed page, the Blur AI pins instead row and what it draws. A blurred pin keeps its place in the grid with the reason (AI-labeled pin, or Says it's AI) and Tap to show over it; TalkBack reads Blurred pin, then the reason.
 Blur AI pins instead	Размывать пины ИИ вместо удаления
-Pins the two switches above would take out stay in place, blurred, with the reason on top. Tap one to see it until you restart Pinterest.	Пины, которые убрали бы два переключателя выше, остаются на месте, размытые, с причиной поверх. Нажмите на пин, чтобы видеть его до перезапуска Pinterest.
+Pins the two switches above would take out stay in place, blurred, with the reason on top. Tap one to see it until you restart Pinterest. Video pins still go.	Пины, которые убрали бы два переключателя выше, остаются на месте, размытые, с причиной поверх. Нажмите на пин, чтобы видеть его до перезапуска Pinterest. Видеопины по-прежнему убираются.
 AI-labeled pin	Пин с пометкой ИИ
 Says it's AI	Называет себя ИИ
 Tap to show	Нажмите, чтобы показать
@@ -178,9 +178,9 @@ Show pin	Показать пин
 blurred AI pins	размытые пины ИИ
 # context: Feed page, the two Blur ... instead rows under Muted words and under Hide pins from people you've blocked, and the reason a blurred pin shows (Muted for a muted word or account, Blocked account for someone you've blocked).
 Blur muted pins instead	Размывать скрытые пины вместо удаления
-Pins your muted words would take out stay in place, blurred, with the reason on top. Tap one to see it until you restart Pinterest.	Пины, которые убрали бы ваши скрытые слова, остаются на месте, размытые, с причиной поверх. Нажмите на пин, чтобы видеть его до перезапуска Pinterest.
+Pins your muted words would take out stay in place, blurred, with the reason on top. Tap one to see it until you restart Pinterest. Video pins still go.	Пины, которые убрали бы ваши скрытые слова, остаются на месте, размытые, с причиной поверх. Нажмите на пин, чтобы видеть его до перезапуска Pinterest. Видеопины по-прежнему убираются.
 Blur blocked people's pins instead	Размывать пины заблокированных людей вместо удаления
-Pins from people you've blocked stay in place, blurred, with the reason on top. Tap one to see it until you restart Pinterest.	Пины заблокированных вами людей остаются на месте, размытые, с причиной поверх. Нажмите на пин, чтобы видеть его до перезапуска Pinterest.
+Pins from people you've blocked stay in place, blurred, with the reason on top. Tap one to see it until you restart Pinterest. Video pins still go.	Пины заблокированных вами людей остаются на месте, размытые, с причиной поверх. Нажмите на пин, чтобы видеть его до перезапуска Pinterest. Видеопины по-прежнему убираются.
 Muted	Скрыто
 Blocked account	Заблокированный аккаунт
 # context: a short name for the two Blur ... instead switches under Muted words and Hide pins from people you've blocked, listed in the settings report among what this build covers.

@@ -72,6 +72,7 @@ public class BlurredPinsTest {
         @Json("id") String id;
         @Json("grid_title") String gridTitle = "";
         @Json("ai_disclosures") List<Integer> aiDisclosures;
+        @Json("is_video") Boolean isVideo;
         @Json("pinner") User pinner;
 
         Pin(String id) {
@@ -134,7 +135,7 @@ public class BlurredPinsTest {
         BlockedPeople.clearForTests();
         PatchFamilyForTests.capabilities(EnumSet.of(PatchFamily.Capability.FEED_AI_PINS, PatchFamily.Capability.BLUR_AI_PINS,
                 PatchFamily.Capability.FEED_MUTED_WORDS, PatchFamily.Capability.FEED_BLOCKED_PEOPLE,
-                PatchFamily.Capability.BLUR_FILTERED_PINS));
+                PatchFamily.Capability.BLUR_FILTERED_PINS, PatchFamily.Capability.FEED_VIDEO_PINS));
         BlurredPins.hostForTests = new BlurredPins.Host() {
             @Override public Object pinOf(Object cell) {
                 return shows.get(cell);
@@ -159,6 +160,7 @@ public class BlurredPinsTest {
         Settings.HIDE_BLOCKED_PEOPLE.resetToDefault();
         Settings.BLUR_MUTED_PINS.resetToDefault();
         Settings.BLUR_BLOCKED_PINS.resetToDefault();
+        Settings.HIDE_VIDEO_PINS.resetToDefault();
         BlockedPeople.clearForTests();
         ModelFields.clearForTests();
         ModuleItems.clearForTests();
@@ -340,6 +342,79 @@ public class BlurredPinsTest {
         Pin noId = labeled(null);
         Module module = new Module(labeled("inside"), plain);
         assertEquals("[ideas[plain], labeled]", FeedFilter.filter(page(module, noId, labeled)).toString());
+    }
+
+    /**
+     * A video pin still goes, counted as removed: Pinterest puts its player on top of the grid cell,
+     * where it would play over the blur. The same pin without a video keeps its place.
+     */
+    @Test
+    public void aVideoPinStillGoes() {
+        Settings.HIDE_AI_PINS.save(true);
+        Settings.BLUR_AI_PINS.save(true);
+        Pin video = labeled("video");
+        video.isVideo = true;
+        assertEquals("[plain]", FeedFilter.filter(page(video, plain)).toString());
+        String ai = line(FamilyNames.HIDE_AI_PINS);
+        assertTrue(ai, ai.contains("AI-labeled pin removed 1"));
+        assertFalse(ai, ai.contains("blurred"));
+        assertEquals(0xFFFF0000, draw(cell(video)));
+
+        video.isVideo = false;
+        List<Object> items = page(video, plain);
+        assertSame(items, FeedFilter.filter(items));
+    }
+
+    /**
+     * A pin that another filter takes out for good goes, whatever blurs it: an AI-labeled video with
+     * Hide video pins on is counted as a video pin removed, and never drawn blurred.
+     */
+    @Test
+    public void aPinAnotherFilterRemovesGoesInsteadOfBlurring() {
+        Settings.HIDE_AI_PINS.save(true);
+        Settings.BLUR_AI_PINS.save(true);
+        Settings.HIDE_VIDEO_PINS.save(true);
+        Pin video = labeled("video");
+        video.isVideo = true;
+        List<Object> items = page(video, labeled, plain);
+        assertEquals("[labeled, plain]", FeedFilter.filter(items).toString());
+        String feed = line(FamilyNames.FILTER_FEED);
+        assertTrue(feed, feed.contains("video pin removed 1"));
+        String ai = line(FamilyNames.HIDE_AI_PINS);
+        assertTrue(ai, ai.contains("AI-labeled pin blurred 1"));
+        assertFalse(ai, ai.contains("AI-labeled pin removed"));
+        assertEquals(0xFFFF0000, draw(cell(video)));
+        assertEquals(BlurredPins.SOLID, draw(cell(labeled)));
+    }
+
+    /**
+     * A muted pin from someone you've blocked goes while only Blur muted pins is on, counted as that
+     * person's, since Hide pins from people you've blocked still removes. With both Blur switches on
+     * it keeps its place under the first reason, Muted.
+     */
+    @Test
+    public void aMutedPinFromSomeoneBlockedGoesUnlessBothBlur() {
+        Settings.MUTED_WORDS.save("cake");
+        Settings.BLUR_MUTED_PINS.save(true);
+        Settings.HIDE_BLOCKED_PEOPLE.save(true);
+        BlockedPeople.changed(blocked, blocked.id, 1);
+        cake.pinner = blocked;
+        assertEquals("[plain]", FeedFilter.filter(page(cake, plain)).toString());
+        String feed = line(FamilyNames.FILTER_FEED);
+        assertTrue(feed, feed.contains("blocked account pin removed 1"));
+        assertFalse(feed, feed.contains("blurred"));
+        assertEquals(0xFFFF0000, draw(cell(cake)));
+
+        HookStatus.clear();
+        Settings.BLUR_BLOCKED_PINS.save(true);
+        List<Object> items = page(cake, plain);
+        assertSame(items, FeedFilter.filter(items));
+        feed = line(FamilyNames.FILTER_FEED);
+        assertTrue(feed, feed.contains("muted word pin blurred 1"));
+        assertFalse(feed, feed.contains("removed"));
+        View cell = cell(cake);
+        assertEquals(BlurredPins.SOLID, draw(cell));
+        assertEquals("Blurred pin, Muted", String.valueOf(cell.createAccessibilityNodeInfo().getContentDescription()));
     }
 
     /**

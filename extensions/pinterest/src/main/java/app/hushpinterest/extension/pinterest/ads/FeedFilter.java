@@ -99,6 +99,13 @@ public final class FeedFilter {
         };
         String owner = ads ? FamilyNames.HIDE_ADS : ai || aiWords ? FamilyNames.HIDE_AI_PINS
                 : shopping || paidLinks ? FamilyNames.HIDE_SHOPPING : FamilyNames.FILTER_FEED;
+        // The same switches with every filter that blurs left out: what takes a pin out for good.
+        boolean keepAi = hideAi && BlurredPins.blurs(FamilyNames.HIDE_AI_PINS);
+        boolean keepAiWords = hideAiWords && BlurredPins.blurs(AiPins.SELF_DESCRIBED);
+        List<String> mutedForGood = BlurredPins.blurs(MutedWords.MUTED) ? Collections.<String>emptyList() : muted;
+        List<BlockedPeople.Match> peopleForGood = forGood(people);
+        ModuleItems.Verdict forGood = model -> family(model, hideAds, hideAi && !keepAi, hideAiWords && !keepAiWords,
+                hideShopping, paidLinks, hideVideos, mutedForGood, peopleForGood, hideSuggestions, hideRefine);
         List<?> shown;
         try {
             List<Object> kept = null;
@@ -108,11 +115,17 @@ public final class FeedFilter {
                 int counted = removed.size();
                 String family = judge(item, verdict, owner, debug, removed);
                 // A Blur switch (AI, muted or blocked pins) keeps a pin its filter takes out, marked for
-                // its grid cell to blur, and counts it as blurred. A pin kept for any other reason loses
-                // an earlier mark.
-                if (family != null && removed.size() == counted + 1 && BlurredPins.keep(item, family)) {
-                    removed.set(counted, new String[]{owner(family), BlurredPins.counted(family)});
-                    family = null;
+                // its grid cell to blur, and counts it as blurred. Another filter that takes the same pin
+                // out for good wins, so an AI-labeled video still goes with Hide video pins on. A pin kept
+                // for any other reason loses an earlier mark.
+                if (family != null && removed.size() == counted + 1 && BlurredPins.blurs(family)) {
+                    String gone = forGood.family(item);
+                    if (gone != null) {
+                        removed.set(counted, new String[]{owner(gone), removal(gone)});
+                    } else if (BlurredPins.keep(item, family)) {
+                        removed.set(counted, new String[]{owner(family), BlurredPins.counted(family)});
+                        family = null;
+                    }
                 } else if (family == null) {
                     BlurredPins.unmark(item);
                 }
@@ -193,6 +206,16 @@ public final class FeedFilter {
             HookStatus.threw(FamilyNames.FILTER_FEED, "people read", t);
             return Collections.emptyList();
         }
+    }
+
+    /** Those of [people] whose pins go for good: the ones no Blur switch keeps in place. Never throws. */
+    private static List<BlockedPeople.Match> forGood(List<BlockedPeople.Match> people) {
+        if (people.isEmpty()) return people;
+        List<BlockedPeople.Match> going = new ArrayList<>(people.size());
+        for (BlockedPeople.Match match : people) {
+            if (!BlurredPins.blurs(match.family)) going.add(match);
+        }
+        return going;
     }
 
     /**

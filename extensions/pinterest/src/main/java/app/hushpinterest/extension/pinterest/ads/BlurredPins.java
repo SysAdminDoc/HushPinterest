@@ -49,7 +49,8 @@ import app.hushpinterest.extension.shared.diagnostics.HookStatus;
  * <p>{@link FeedFilter} keeps such a pin and marks it here by its ID. Each pin grid cell asks here
  * every time it draws, is touched or is clicked, reading the pin it shows right then, so a cell
  * Pinterest reuses for another pin never keeps the last one's blur or reveal. A pin inside a module,
- * such as a row of ideas, still goes, since its row has no grid cell of its own to blur.
+ * such as a row of ideas, still goes, since its row has no grid cell of its own to blur. So does a
+ * video pin: Pinterest puts its player on top of the grid cell, where it would play over the blur.
  *
  * <p>On Android 12 and later the cell's own drawing goes through a blur; before that, and wherever
  * the cell is drawn without hardware drawing, a solid cover stands in for it.
@@ -135,7 +136,8 @@ public final class BlurredPins {
         try {
             if (!blurs(family)) return false;
             String id = id(item);
-            if (id == null) return false;
+            // A video pin's player sits on top of its cell and would play over the blur, so it still goes.
+            if (id == null || VideoPins.isVideo(item)) return false;
             synchronized (MARKS) {
                 MARKS.remove(id);
                 MARKS.put(id, family);

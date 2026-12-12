@@ -308,7 +308,7 @@ public final class HushPinterestPreferenceFragment extends AbstractPreferenceFra
                 if (PatchFamily.Capability.BLUR_AI_PINS.installed()) {
                     feed.addPreference(mark(toggle(context, Settings.BLUR_AI_PINS, L10n.t("Blur AI pins instead"),
                             L10n.t("Pins the two switches above would take out stay in place, blurred, with the reason "
-                                + "on top. Tap one to see it until you restart Pinterest.")), SettingsIcons.BLOCK));
+                                + "on top. Tap one to see it until you restart Pinterest. Video pins still go.")), SettingsIcons.BLOCK));
                 }
                 // Pinterest's Gen AI interests cut AI pins where they're picked, before any list reaches the hook.
                 feed.addPreference(mark(pinterestAiSetting(context), SettingsIcons.OPENING));
@@ -390,7 +390,7 @@ public final class HushPinterestPreferenceFragment extends AbstractPreferenceFra
                 if (PatchFamily.Capability.BLUR_FILTERED_PINS.installed()) {
                     feed.addPreference(mark(toggle(context, Settings.BLUR_MUTED_PINS, L10n.t("Blur muted pins instead"),
                             L10n.t("Pins your muted words would take out stay in place, blurred, with the reason on top. "
-                                + "Tap one to see it until you restart Pinterest.")), SettingsIcons.BLOCK));
+                                + "Tap one to see it until you restart Pinterest. Video pins still go.")), SettingsIcons.BLOCK));
                 }
             }
             // Its own hooks, on block results and the Blocked accounts list (#65): no rows where they didn't go in.
@@ -400,7 +400,7 @@ public final class HushPinterestPreferenceFragment extends AbstractPreferenceFra
                 if (PatchFamily.Capability.BLUR_FILTERED_PINS.installed()) {
                     feed.addPreference(mark(toggle(context, Settings.BLUR_BLOCKED_PINS, L10n.t("Blur blocked people's pins instead"),
                             L10n.t("Pins from people you've blocked stay in place, blurred, with the reason on top. "
-                                + "Tap one to see it until you restart Pinterest.")), SettingsIcons.BLOCK));
+                                + "Tap one to see it until you restart Pinterest. Video pins still go.")), SettingsIcons.BLOCK));
                 }
                 feed.addPreference(mark(forgetBlockedPeopleRow(context), SettingsIcons.DELETE));
             }
