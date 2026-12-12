@@ -731,6 +731,7 @@ public class PausedHooksTest {
                 () -> Experiments.group("android_closeup_pull_to_dismiss") != null));
         // #48: a pin page's pager gets its arrows only while running.
         probes.put(Settings.PIN_PAGE_ARROWS, Collections.singletonList(UiHooksForTests::pinPageArrows));
+        probes.put(Settings.PLAIN_ARROWS, Collections.singletonList(UiHooksForTests::plainArrows));
         probes.put(Settings.FULL_SIZE_PROFILE_PHOTOS, Collections.singletonList(
                 () -> Experiments.group("ce_android_enlarge_other_user_profile_pic") != null));
         probes.put(Settings.BEST_VIDEO_QUALITY, Collections.singletonList(

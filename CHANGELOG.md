@@ -30,6 +30,7 @@ Every HushPinterest release, newest first.
 * `Board list height` (under Interface) set to Fit opens the Save to sheet just tall enough for your boards, instead of all the way up. A new `Pinterest's own height` choice leaves the sheet where Pinterest opens it. (#48)
 * With `Pinch to zoom only` (under Interface) on, you can swipe to the next pin again after zooming one. (#48)
 * Fix `View` in the long-press menu showing the pin's title and three-dot button under the picture until the full picture loaded, or for good when it couldn't. It happened opening a pin from Home and moving with the arrows. (#48)
+* You can drag the `Arrows on pin pages` buttons anywhere over a pin, and they stay put on every pin until `Put the arrows back` (right under the switch) returns them to the sides. A new `Plain arrows` switch there draws them without their dark circle. It starts off. (#48)
 * New `Show the AI label right away` switch under Feed, below `AI label`, shows a pin's AI label as soon as its page opens instead of after the likes load. It starts off. (#48)
 * `Hide ads` (under Feed) now also takes the rows of nothing but ads that Pinterest shows under a pin you open, one opened from Search included. (#48)
 * Picking a file under `Custom font` sets your font again. Since 0.0.16 the file was taken as the board save sound instead, and `Custom save sound` came on by itself.

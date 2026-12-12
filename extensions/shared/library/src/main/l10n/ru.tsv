@@ -1008,7 +1008,15 @@ Swipe down to close pins	Закрывать пины жестом вниз
 Close a pin you opened by pulling it down. Pinterest built this gesture but only gives it to some accounts. Back and the back arrow work as before. The change shows on the next pin you open.	Закрывайте открытый пин, потянув его вниз. Этот жест есть в Pinterest, но включён только у некоторых аккаунтов. «Назад» и стрелка «Назад» работают как раньше. Изменение появится на следующем открытом пине.
 # context: Arrows on pin pages, a switch under Swipe down to close pins on the Interface page. With it on, a pin opened from a grid gets two round arrow buttons at its sides that move to the pin before or after it, the way a sideways swipe does. Previous pin and Next pin are what a screen reader says for them.
 Arrows on pin pages	Стрелки на страницах пинов
-Adds arrow buttons to a pin you opened for the pins before and after it, where a sideways swipe would take you. Swiping works either way. The change shows on the next pin you open.	Добавляет к открытому пину кнопки-стрелки для пинов до и после него, туда, куда привело бы пролистывание вбок. Листать можно и так, и так. Изменение появится на следующем открытом пине.
+Adds arrow buttons to a pin you opened for the pins before and after it, where a sideways swipe would take you. Swiping works either way. Drag an arrow to move it anywhere, and it stays there on every pin. The change shows on the next pin you open.	Добавляет к открытому пину кнопки-стрелки для пинов до и после него, туда, куда привело бы пролистывание вбок. Листать можно и так, и так. Перетащите стрелку, чтобы переместить её в любое место, и она останется там на каждом пине. Изменение появится на следующем открытом пине.
+# context: Plain arrows and Put the arrows back sit under Arrows on pin pages. An arrow can be dragged anywhere over the pin and stays there; Plain arrows draws them without the dark circle behind each one; Put the arrows back moves both back to the left and right edges. The last four are its toasts and summaries.
+Plain arrows	Простые стрелки
+Draws the arrows on pin pages without their dark circle, with a soft shadow so they still show on a white picture.	Рисует стрелки на страницах пинов без тёмного круга, с мягкой тенью, чтобы их было видно и на белой картинке.
+Put the arrows back	Вернуть стрелки на место
+The arrows are back at the sides.	Стрелки снова по бокам.
+The arrows are already at the sides.	Стрелки уже по бокам.
+You moved an arrow. Tap to put both back at the sides of the pin.	Вы передвинули стрелку. Нажмите, чтобы вернуть обе по бокам пина.
+Both arrows sit at the sides of the pin. Drag one on a pin page to move it.	Обе стрелки по бокам пина. Перетащите одну на странице пина, чтобы передвинуть её.
 Full-size profile photos	Фото профиля в полном размере
 Tap someone's profile photo on their profile to see it full size. Pinterest already does this for some accounts. The change shows on the next profile you open.	Нажмите на фото профиля в чужом профиле, чтобы увидеть его в полном размере. У некоторых аккаунтов Pinterest уже так делает. Изменение появится в следующем открытом профиле.
 Best video quality	Лучшее качество видео

@@ -65,6 +65,7 @@ import java.util.regex.Pattern;
 
 import app.hushpinterest.extension.pinterest.ads.BlockedPeople;
 import app.hushpinterest.extension.pinterest.ads.SeenPins;
+import app.hushpinterest.extension.pinterest.ui.PinPageArrows;
 import app.hushpinterest.extension.shared.L10n;
 import app.hushpinterest.extension.shared.Logger;
 import app.hushpinterest.extension.shared.Utils;
@@ -828,8 +829,12 @@ public final class HushPinterestPreferenceFragment extends AbstractPreferenceFra
             if (build.contains(PatchFamily.SWIPE_TO_CLOSE_PINS) && PatchFamily.Capability.PIN_PAGE_ARROWS.installed()) {
                 ui.addPreference(mark(toggle(context, Settings.PIN_PAGE_ARROWS, L10n.t("Arrows on pin pages"),
                         L10n.t("Adds arrow buttons to a pin you opened for the pins before and after it, where a sideways "
-                            + "swipe would take you. Swiping works either way. The change shows on the next pin you "
-                            + "open.")), SettingsIcons.TOOLS));
+                            + "swipe would take you. Swiping works either way. Drag an arrow to move it anywhere, and "
+                            + "it stays there on every pin. The change shows on the next pin you open.")), SettingsIcons.TOOLS));
+                ui.addPreference(mark(toggle(context, Settings.PLAIN_ARROWS, L10n.t("Plain arrows"),
+                        L10n.t("Draws the arrows on pin pages without their dark circle, with a soft shadow so they still "
+                            + "show on a white picture.")), SettingsIcons.SETTINGS));
+                ui.addPreference(mark(putArrowsBackRow(context), SettingsIcons.SETTINGS));
             }
             patchToggle(ui, context, build, PatchFamily.FULL_SIZE_PROFILE_PHOTOS, Settings.FULL_SIZE_PROFILE_PHOTOS,
                     L10n.t("Full-size profile photos"),
@@ -1786,6 +1791,34 @@ public final class HushPinterestPreferenceFragment extends AbstractPreferenceFra
         }
         return L10n.t("Hides the comments and comment photos shown under a pin. The comment box and the way into all "
             + "comments stay. The change shows the next time the screen updates.");
+    }
+
+    /**
+     * Put the arrows back (#48): a tap moves both pin page arrows back to the sides, on a pin page
+     * open behind settings too. Nothing opens, so the row goes without a chevron.
+     */
+    private static Preference putArrowsBackRow(Context context) {
+        Row row = new Row(context);
+        row.setKey("action_put_arrows_back");
+        row.setTitle(L10n.t("Put the arrows back"));
+        row.setPersistent(false);
+        row.actsAtOnce = true;
+        row.setSummary(putArrowsBackSummary());
+        row.setOnPreferenceClickListener(tapped -> {
+            boolean moved = PinPageArrows.moved();
+            PinPageArrows.putBack();
+            tapped.setSummary(putArrowsBackSummary());
+            Utils.showToastLong(moved ? L10n.t("The arrows are back at the sides.")
+                    : L10n.t("The arrows are already at the sides."));
+            return true;
+        });
+        return row;
+    }
+
+    static String putArrowsBackSummary() {
+        return PinPageArrows.moved()
+                ? L10n.t("You moved an arrow. Tap to put both back at the sides of the pin.")
+                : L10n.t("Both arrows sit at the sides of the pin. Drag one on a pin page to move it.");
     }
 
     /**

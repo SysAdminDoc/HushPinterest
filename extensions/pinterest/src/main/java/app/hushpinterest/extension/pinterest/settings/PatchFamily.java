@@ -121,7 +121,7 @@ public enum PatchFamily {
             Settings.HIDE_GRID_TITLES, Settings.HIDE_GRID_MENU_BUTTON),
     SHOW_IMAGE_SIZE(FamilyNames.SHOW_IMAGE_SIZE, "showImageSize", null, Settings.SHOW_IMAGE_SIZE),
     SWIPE_TO_CLOSE_PINS(FamilyNames.SWIPE_TO_CLOSE_PINS, "swipeToClosePins", null, Settings.SWIPE_TO_CLOSE_PINS,
-            Settings.PIN_PAGE_ARROWS),
+            Settings.PIN_PAGE_ARROWS, Settings.PLAIN_ARROWS),
     FULL_SIZE_PROFILE_PHOTOS(FamilyNames.FULL_SIZE_PROFILE_PHOTOS, "fullSizeProfilePhotos", null, Settings.FULL_SIZE_PROFILE_PHOTOS),
     BEST_VIDEO_QUALITY(FamilyNames.BEST_VIDEO_QUALITY, "bestVideoQuality", null, Settings.BEST_VIDEO_QUALITY),
     HIDE_HIGHLIGHT_RING(FamilyNames.HIDE_HIGHLIGHT_RING, "hideHighlightRing", null, Settings.HIDE_HIGHLIGHT_RING),

@@ -958,7 +958,15 @@ Swipe down to close pins	Desliza hacia abajo para cerrar pines
 Close a pin you opened by pulling it down. Pinterest built this gesture but only gives it to some accounts. Back and the back arrow work as before. The change shows on the next pin you open.	Cierra un pin que abriste deslizándolo hacia abajo. Pinterest creó este gesto, pero solo se lo da a algunas cuentas. Atrás y la flecha para volver funcionan como antes. El cambio se ve en el próximo pin que abras.
 # context: Arrows on pin pages, a switch under Swipe down to close pins on the Interface page. With it on, a pin opened from a grid gets two round arrow buttons at its sides that move to the pin before or after it, the way a sideways swipe does. Previous pin and Next pin are what a screen reader says for them.
 Arrows on pin pages	Flechas en las páginas de pines
-Adds arrow buttons to a pin you opened for the pins before and after it, where a sideways swipe would take you. Swiping works either way. The change shows on the next pin you open.	Añade botones de flecha a un pin que abriste para los pines anterior y siguiente, a donde te llevaría deslizar de lado. Deslizar también funciona. El cambio se ve en el próximo pin que abras.
+Adds arrow buttons to a pin you opened for the pins before and after it, where a sideways swipe would take you. Swiping works either way. Drag an arrow to move it anywhere, and it stays there on every pin. The change shows on the next pin you open.	Añade botones de flecha a un pin que abriste para los pines anterior y siguiente, a donde te llevaría deslizar de lado. Deslizar también funciona. Arrastra una flecha para moverla a cualquier lugar, y se queda ahí en todos los pines. El cambio se ve en el próximo pin que abras.
+# context: Plain arrows and Put the arrows back sit under Arrows on pin pages. An arrow can be dragged anywhere over the pin and stays there; Plain arrows draws them without the dark circle behind each one; Put the arrows back moves both back to the left and right edges. The last four are its toasts and summaries.
+Plain arrows	Flechas simples
+Draws the arrows on pin pages without their dark circle, with a soft shadow so they still show on a white picture.	Dibuja las flechas de las páginas de pines sin su círculo oscuro, con una sombra suave para que se sigan viendo sobre una imagen blanca.
+Put the arrows back	Devolver las flechas a su sitio
+The arrows are back at the sides.	Las flechas volvieron a los lados.
+The arrows are already at the sides.	Las flechas ya están a los lados.
+You moved an arrow. Tap to put both back at the sides of the pin.	Moviste una flecha. Toca para devolver las dos a los lados del pin.
+Both arrows sit at the sides of the pin. Drag one on a pin page to move it.	Las dos flechas están a los lados del pin. Arrastra una en la página de un pin para moverla.
 Full-size profile photos	Fotos de perfil a tamaño completo
 Tap someone's profile photo on their profile to see it full size. Pinterest already does this for some accounts. The change shows on the next profile you open.	Toca la foto de perfil de alguien en su perfil para verla a tamaño completo. Pinterest ya lo hace para algunas cuentas. El cambio se ve en el próximo perfil que abras.
 Best video quality	Mejor calidad de video

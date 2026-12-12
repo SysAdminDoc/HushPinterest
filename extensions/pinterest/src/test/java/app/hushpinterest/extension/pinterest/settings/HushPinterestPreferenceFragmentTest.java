@@ -35,6 +35,7 @@ import android.text.style.StyleSpan;
 
 import app.hushpinterest.extension.pinterest.ads.BlockedPeople;
 import app.hushpinterest.extension.pinterest.ads.BlockedPeopleForTests;
+import app.hushpinterest.extension.pinterest.ui.PinPageArrows;
 import app.hushpinterest.extension.shared.L10n;
 import app.hushpinterest.extension.shared.SettingsContextRule;
 import app.hushpinterest.extension.shared.settings.BaseSettings;
@@ -1082,6 +1083,8 @@ public class HushPinterestPreferenceFragmentTest {
         try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
             HushPinterestPreferenceFragment page = pageOf(controller);
             assertNull(page.findPreference(Settings.PIN_PAGE_ARROWS.key));
+            assertNull(page.findPreference(Settings.PLAIN_ARROWS.key));
+            assertNull(page.findPreference("action_put_arrows_back"));
             assertNotNull("the pull-down keeps its row", page.findPreference(Settings.SWIPE_TO_CLOSE_PINS.key));
         }
         PatchFamily.capabilitiesForTests = EnumSet.allOf(PatchFamily.Capability.class);
@@ -1094,6 +1097,41 @@ public class HushPinterestPreferenceFragmentTest {
             assertEquals("Arrows on pin pages", String.valueOf(row.getTitle()));
             assertFalse("they start off", row.isChecked());
             assertEquals(indexOfKey(rows, Settings.SWIPE_TO_CLOSE_PINS.key) + 1, indexOfKey(rows, Settings.PIN_PAGE_ARROWS.key));
+            SwitchPreference plain = (SwitchPreference) page.findPreference(Settings.PLAIN_ARROWS.key);
+            assertNotNull(plain);
+            assertEquals("Plain arrows", String.valueOf(plain.getTitle()));
+            assertFalse("the circle stays by default", plain.isChecked());
+            assertEquals(indexOfKey(rows, Settings.PIN_PAGE_ARROWS.key) + 1, indexOfKey(rows, Settings.PLAIN_ARROWS.key));
+            assertEquals(indexOfKey(rows, Settings.PLAIN_ARROWS.key) + 1, indexOfKey(rows, "action_put_arrows_back"));
+        }
+    }
+
+    /** Put the arrows back (#48) clears where either arrow was dragged to, and says so. */
+    @Test
+    public void putTheArrowsBackForgetsWhereTheyWereDragged() {
+        PatchFamily.inBuildForTests = EnumSet.allOf(PatchFamily.class);
+        PatchFamily.capabilitiesForTests = EnumSet.allOf(PatchFamily.Capability.class);
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            HushPinterestPreferenceFragment page = pageOf(controller);
+            Preference back = page.findPreference("action_put_arrows_back");
+            assertNotNull(back);
+            assertEquals("Put the arrows back", String.valueOf(back.getTitle()));
+            assertEquals("Both arrows sit at the sides of the pin. Drag one on a pin page to move it.",
+                    String.valueOf(back.getSummary()));
+            back.getOnPreferenceClickListener().onPreferenceClick(back);
+            assertEquals("The arrows are already at the sides.", ShadowToast.getTextOfLatestToast());
+
+            PinPageArrows.NEXT_SPOT.save("0.5000,0.9000");
+            back.setSummary(HushPinterestPreferenceFragment.putArrowsBackSummary());
+            assertEquals("You moved an arrow. Tap to put both back at the sides of the pin.", String.valueOf(back.getSummary()));
+            back.getOnPreferenceClickListener().onPreferenceClick(back);
+            assertEquals("", PinPageArrows.NEXT_SPOT.get());
+            assertEquals("The arrows are back at the sides.", ShadowToast.getTextOfLatestToast());
+            assertEquals("Both arrows sit at the sides of the pin. Drag one on a pin page to move it.",
+                    String.valueOf(back.getSummary()));
+        } finally {
+            PinPageArrows.PREVIOUS_SPOT.resetToDefault();
+            PinPageArrows.NEXT_SPOT.resetToDefault();
         }
     }
 

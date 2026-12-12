@@ -955,7 +955,15 @@ Swipe down to close pins	Deslize para baixo para fechar pins
 Close a pin you opened by pulling it down. Pinterest built this gesture but only gives it to some accounts. Back and the back arrow work as before. The change shows on the next pin you open.	Feche um pin que você abriu puxando ele para baixo. O Pinterest criou esse gesto, mas só libera para algumas contas. Voltar e a seta de voltar funcionam como antes. A mudança aparece no próximo pin que você abrir.
 # context: Arrows on pin pages, a switch under Swipe down to close pins on the Interface page. With it on, a pin opened from a grid gets two round arrow buttons at its sides that move to the pin before or after it, the way a sideways swipe does. Previous pin and Next pin are what a screen reader says for them.
 Arrows on pin pages	Setas nas páginas de pins
-Adds arrow buttons to a pin you opened for the pins before and after it, where a sideways swipe would take you. Swiping works either way. The change shows on the next pin you open.	Adiciona botões de seta a um pin que você abriu para os pins antes e depois dele, para onde deslizar para o lado levaria. Deslizar também funciona. A mudança aparece no próximo pin que você abrir.
+Adds arrow buttons to a pin you opened for the pins before and after it, where a sideways swipe would take you. Swiping works either way. Drag an arrow to move it anywhere, and it stays there on every pin. The change shows on the next pin you open.	Adiciona botões de seta a um pin que você abriu para os pins antes e depois dele, para onde deslizar para o lado levaria. Deslizar também funciona. Arraste uma seta para movê-la para qualquer lugar, e ela fica lá em todos os pins. A mudança aparece no próximo pin que você abrir.
+# context: Plain arrows and Put the arrows back sit under Arrows on pin pages. An arrow can be dragged anywhere over the pin and stays there; Plain arrows draws them without the dark circle behind each one; Put the arrows back moves both back to the left and right edges. The last four are its toasts and summaries.
+Plain arrows	Setas simples
+Draws the arrows on pin pages without their dark circle, with a soft shadow so they still show on a white picture.	Desenha as setas das páginas de pins sem o círculo escuro, com uma sombra suave para que continuem visíveis numa imagem branca.
+Put the arrows back	Devolver as setas ao lugar
+The arrows are back at the sides.	As setas voltaram para as laterais.
+The arrows are already at the sides.	As setas já estão nas laterais.
+You moved an arrow. Tap to put both back at the sides of the pin.	Você moveu uma seta. Toque para devolver as duas às laterais do pin.
+Both arrows sit at the sides of the pin. Drag one on a pin page to move it.	As duas setas ficam nas laterais do pin. Arraste uma na página de um pin para movê-la.
 Full-size profile photos	Fotos de perfil em tamanho real
 Tap someone's profile photo on their profile to see it full size. Pinterest already does this for some accounts. The change shows on the next profile you open.	Toque na foto de perfil de alguém no perfil dela para ver em tamanho real. O Pinterest já faz isso para algumas contas. A mudança aparece no próximo perfil que você abrir.
 Best video quality	Melhor qualidade de vídeo

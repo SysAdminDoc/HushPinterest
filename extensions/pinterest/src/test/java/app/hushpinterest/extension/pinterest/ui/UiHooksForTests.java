@@ -296,6 +296,11 @@ public final class UiHooksForTests {
         return PinPageArrows.on();
     }
 
+    /** True when the pin page arrows are drawn without their circle (#48). */
+    public static boolean plainArrows() {
+        return PinPageArrows.plain();
+    }
+
     /** True when the hint on the Save button, as the code that shows a tip asks about it, is turned down (#48). */
     public static boolean declinesTip() {
         EducationTips.Names before = EducationTips.namesForTests;

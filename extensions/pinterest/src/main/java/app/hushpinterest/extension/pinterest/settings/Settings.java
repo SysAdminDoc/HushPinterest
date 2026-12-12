@@ -387,6 +387,9 @@ public class Settings extends BaseSettings {
     /** #48: arrow buttons on a pin page to the pin before and after it, the way a sideways swipe moves. Starts off. */
     public static final BooleanSetting PIN_PAGE_ARROWS =
             new BooleanSetting("hushpinterest_pin_page_arrows", FALSE);
+    /** #48: the pin page arrows drawn as bare chevrons, without their dark circle. Starts off. */
+    public static final BooleanSetting PLAIN_ARROWS =
+            new BooleanSetting("hushpinterest_plain_pin_page_arrows", FALSE);
     /** #48: someone else's profile photo opens full size when tapped, kept behind an experiment. */
     public static final BooleanSetting FULL_SIZE_PROFILE_PHOTOS =
             new BooleanSetting("hushpinterest_full_size_profile_photos", FALSE);
