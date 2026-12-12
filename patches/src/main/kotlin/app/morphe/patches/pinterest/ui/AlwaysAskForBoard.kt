@@ -24,6 +24,7 @@ import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
+import com.android.tools.smali.dexlib2.iface.reference.StringReference
 
 private const val WHAT = "Board order when saving: Always ask for a board"
 
@@ -31,6 +32,7 @@ internal const val SAVE_TO_BOARD = "$EXTENSION_PACKAGE/ui/SaveToBoard;"
 internal const val OPENS_PICKER_HOOK = "$SAVE_TO_BOARD->opensPicker(Ljava/lang/Object;)Z"
 internal const val ASKS_FOR_BOARD_HOOK = "$SAVE_TO_BOARD->asksForBoard()Z"
 internal const val DECLINES_QUICKSAVE_HOOK = "$SAVE_TO_BOARD->declinesQuicksave(Ljava/lang/Object;)Z"
+internal const val SKIPS_HOLIDAY_SAVE_HOOK = "$SAVE_TO_BOARD->skipsHolidaySave()Z"
 
 /** The test that sends Save to your profile, read by one method that returns FULL, PARTIAL or CONTROL. */
 internal const val BOARD_RESTRICT = "pinner_actionability_board_restrict"
@@ -43,6 +45,12 @@ internal const val PICKER_EXTRA = "com.pinterest.EXTRA_BOARD_CREATE_OR_PICKER_NA
 
 /** Pinterest's quick save experience, which saves a pin page's pin to your profile with no sheet. */
 internal const val QUICKSAVE_EXPERIENCE = "ANDROID_QUICKSAVE"
+
+/** The feed whose pins the router saves to its featured board with no sheet, when the server says so. */
+internal const val HOLIDAY_FINDS = "feed_holiday_finds"
+
+/** The server's save mode for [HOLIDAY_FINDS] that saves without the sheet. */
+private const val PIN_ICON = "PIN_ICON"
 
 private const val FUNCTION0_INVOKE = "Lkotlin/jvm/functions/Function0;->invoke()Ljava/lang/Object;"
 private const val PICKER_NAVIGATION = "Lcom/pinterest/feature/board/BoardCreateOrPickerNavigation;"
@@ -61,7 +69,8 @@ private val STATIC_CALLS = setOf(Opcode.INVOKE_STATIC, Opcode.INVOKE_STATIC_RANG
  * [gridPicker], which opens the sheet. [quicksave] answers whether an experience runs at a spot; a
  * pin page whose quick save experience runs saves to your profile without either path.
  * [routerFree], [gridFree] and [checkFree] are the scratch registers each spot's answer goes in,
- * picked here so nothing changes when one can't be found.
+ * picked here so nothing changes when one can't be found. [holiday] is the router's save for a pin
+ * from the Holiday finds feed, ahead of [routerAt], or null in a build whose router has none.
  */
 internal class AlwaysAskTargets(
     val router: Method,
@@ -75,7 +84,14 @@ internal class AlwaysAskTargets(
     val routerFree: Int,
     val gridFree: Int,
     val checkFree: Int,
+    val holiday: HolidaySave?,
 )
+
+/**
+ * The router's Holiday finds save: [at] is the `if-eqz` on whether the pin came from [HOLIDAY_FINDS],
+ * [target] where it jumps when it didn't (Pinterest's usual path), and [free] the scratch register.
+ */
+internal class HolidaySave(val at: Int, val target: Int, val free: Int)
 
 private fun Instruction.reference() = (this as? ReferenceInstruction)?.reference
 
@@ -107,6 +123,40 @@ private fun routerSpot(method: Method): Triple<Int, Int, Int>? {
     val call = spots.singleOrNull() ?: return null
     if (!flow.onlyFallsInto(call - 1) || !flow.onlyFallsInto(call)) return null
     return Triple(call - 2, body[call].passed().single(), call)
+}
+
+/**
+ * The router's Holiday finds save: [HOLIDAY_FINDS] loaded and compared by a static call answering a
+ * boolean, then an `if-eqz` on the answer whose fall through reads the server's [PIN_ICON] save mode.
+ * Answers the `if-eqz` and where it jumps, null when the router never names the feed, and throws
+ * when it names it in some other shape, since that save would skip the sheet unasked.
+ */
+private fun holidaySpot(method: Method): Pair<Int, Int>? {
+    val body = method.instructions()
+    val names = body.indices.filter {
+        body[it].opcode in setOf(Opcode.CONST_STRING, Opcode.CONST_STRING_JUMBO) &&
+            (body[it].reference() as? StringReference)?.string == HOLIDAY_FINDS
+    }
+    if (names.isEmpty()) return null
+    val flow = ControlFlow.of(method)
+    val spots = names.filter { k ->
+        val compare = body.getOrNull(k + 1)
+        val asked = compare?.reference() as? MethodReference
+        val result = body.getOrNull(k + 2) as? OneRegisterInstruction
+        val branch = body.getOrNull(k + 3) as? OneRegisterInstruction
+        compare != null && compare.opcode in STATIC_CALLS && asked?.returnType == "Z" && asked.parameterTypes.size == 2 &&
+            (body[k] as OneRegisterInstruction).registerA in compare.passed() &&
+            result != null && body[k + 2].opcode == Opcode.MOVE_RESULT &&
+            branch != null && body[k + 3].opcode == Opcode.IF_EQZ && branch.registerA == result.registerA &&
+            flow.onlyFallsInto(k + 2) && flow.onlyFallsInto(k + 3) &&
+            body.drop(k + 4).take(20).any { it.opcode == Opcode.SGET_OBJECT && (it.reference() as? FieldReference)?.name == PIN_ICON }
+    }
+    val at = (spots.singleOrNull() ?: throw PatchException(
+        "$WHAT: ${method.definingClass}->${method.name} names $HOLIDAY_FINDS but doesn't save its pins the way 14.46.0 does",
+    )) + 3
+    val target = flow.normal[at].singleOrNull { it != at + 1 }
+        ?: throw PatchException("$WHAT: the $HOLIDAY_FINDS check in ${method.definingClass}->${method.name} has nowhere to jump")
+    return at to target
 }
 
 /** True when the code from [start] saves to your profile: a static call into [owner], then BOARDLESS. */
@@ -189,14 +239,21 @@ internal fun BytecodePatchContext.alwaysAskTargets(): AlwaysAskTargets {
         targets = listOf(gridSpot.second), highest = 255).single()
     // const/4 names v15 at most.
     val checkFree = quicksave.freeLocalsAt("$WHAT: the quick save check", 0, 1).single()
+    val holiday = holidaySpot(router)?.let { (at, target) ->
+        // It goes in after the router's own hook, so it has to sit ahead of it.
+        if (at >= routerAt || target >= routerAt) throw PatchException("$WHAT: the router's $HOLIDAY_FINDS save comes after its sheet opener")
+        val free = router.freeLocalsAt("$WHAT: the router's $HOLIDAY_FINDS save", at, 1, targets = listOf(target), highest = 255)
+        HolidaySave(at, target, free.single())
+    }
     return AlwaysAskTargets(router, routerAt, picker, pickerCall, grid, gridSpot.first, gridSpot.second, quicksave,
-        routerFree, gridFree, checkFree)
+        routerFree, gridFree, checkFree, holiday)
 }
 
 /**
  * Asks the extension at each spot. The router and the grid jump to their own sheet code on a yes;
- * the quick save check answers no for [QUICKSAVE_EXPERIENCE] on a yes. Every scratch register is
- * one nothing reads from that spot on.
+ * the quick save check answers no for [QUICKSAVE_EXPERIENCE] on a yes. The router's Holiday finds
+ * save, on a yes, jumps where its check does for any other feed, on to the sheet. Every scratch
+ * register is one nothing reads from that spot on.
  */
 internal fun BytecodePatchContext.installAlwaysAsk(targets: AlwaysAskTargets) {
     val routerFree = targets.routerFree
@@ -211,6 +268,14 @@ internal fun BytecodePatchContext.installAlwaysAsk(targets: AlwaysAskTargets) {
         move-result v$routerFree
         if-nez v$routerFree, :hush_always_ask
     """, ExternalLabel("hush_always_ask", router.getInstruction(targets.pickerCall)))
+    // Ahead of the hook above, so going in second moves nothing it placed.
+    targets.holiday?.let { holiday ->
+        router.addInstructionsAtControlFlowLabel(holiday.at, """
+            invoke-static {}, $SKIPS_HOLIDAY_SAVE_HOOK
+            move-result v${holiday.free}
+            if-nez v${holiday.free}, :hush_holiday_skipped
+        """, ExternalLabel("hush_holiday_skipped", router.getInstruction(holiday.target)))
+    }
 
     val grid = mutable(targets.grid)
     grid.addInstructionsAtControlFlowLabel(targets.gridAt, """

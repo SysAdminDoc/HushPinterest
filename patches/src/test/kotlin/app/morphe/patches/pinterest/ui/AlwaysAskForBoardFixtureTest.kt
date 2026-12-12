@@ -90,10 +90,14 @@ class AlwaysAskForBoardFixtureTest {
             }
 
             // The router: the sheet's opener goes to the extension, and a yes jumps straight to the opener's call.
+            // Its Holiday finds save sits ahead of that, with three instructions of its own.
             val routed = targets.router.instructions()
             val router = PinPageKit.patched(context, targets.router)
-            val at = targets.routerAt
-            assertEquals(build.name, Opcode.IF_NEZ, routed[at].opcode)
+            val holiday = targets.holiday
+            assertTrue("${build.name}: the router still has its Holiday finds save", holiday != null)
+            holiday!!
+            val at = targets.routerAt + 3
+            assertEquals(build.name, Opcode.IF_NEZ, routed[targets.routerAt].opcode)
             assertEquals(build.name, OPENS_PICKER_HOOK, PinPageKit.target(router[at]))
             assertEquals("${build.name}: the opener goes in", listOf(targets.picker), router[at].passed())
             assertEquals(build.name, Opcode.MOVE_RESULT, router[at + 1].opcode)
@@ -101,16 +105,30 @@ class AlwaysAskForBoardFixtureTest {
             assertEquals(build.name, register(router[at + 1]), register(router[at + 2]))
             assertNotEquals("${build.name}: the answer has its own register", targets.picker, register(router[at + 1]))
             assertEquals("${build.name}: the opener is still the call after the two flags",
-                PinPageKit.target(routed[targets.pickerCall]), PinPageKit.target(router[targets.pickerCall + 3]))
+                PinPageKit.target(routed[targets.pickerCall]), PinPageKit.target(router[targets.pickerCall + 6]))
             val routerLands = landings(context, targets.router)
-            assertEquals("${build.name}: a yes opens the sheet", targets.pickerCall + 3, routerLands[at + 2])
-            for (from in jumpsOnto(targets.router, at)) {
-                val moved = if (from < at) from else from + 3
-                assertEquals("${build.name}: what jumped to the flags comes through the hook", at, routerLands[moved])
+            assertEquals("${build.name}: a yes opens the sheet", targets.pickerCall + 6, routerLands[at + 2])
+            fun moved(from: Int) = from + (if (from >= holiday.at) 3 else 0) + (if (from >= targets.routerAt) 3 else 0)
+            for (from in jumpsOnto(targets.router, targets.routerAt)) {
+                assertEquals("${build.name}: what jumped to the flags comes through the hook", at, routerLands[moved(from)])
             }
             assertTrue("${build.name}: nothing skips the hook", routerLands.values.none { it == at + 3 })
+
+            // A Holiday finds pin: a yes jumps where Pinterest's own check goes for any other feed.
+            val h = holiday.at
+            assertEquals(build.name, Opcode.IF_EQZ, routed[h].opcode)
+            assertEquals(build.name, SKIPS_HOLIDAY_SAVE_HOOK, PinPageKit.target(router[h]))
+            assertEquals(build.name, emptyList<Int>(), router[h].passed())
+            assertEquals(build.name, Opcode.MOVE_RESULT, router[h + 1].opcode)
+            assertEquals(build.name, Opcode.IF_NEZ, router[h + 2].opcode)
+            assertEquals(build.name, register(router[h + 1]), register(router[h + 2]))
+            assertEquals("${build.name}: Pinterest's check is untouched", register(routed[h]), register(router[h + 3]))
+            assertNotEquals("${build.name}: the answer has its own register", register(routed[h]), register(router[h + 1]))
+            assertEquals("${build.name}: a yes takes the usual path", moved(holiday.target), routerLands[h + 2])
+            assertEquals("${build.name}: so does any other feed", moved(holiday.target), routerLands[h + 3])
+            assertTrue("${build.name}: nothing skips the Holiday finds hook", routerLands.values.none { it == h + 1 || it == h + 2 })
             assertEquals("${build.name}: the router is otherwise Pinterest's", PinPageKit.kinds(routed),
-                PinPageKit.kinds(router.take(at) + router.drop(at + 3)))
+                PinPageKit.kinds(router.take(h) + router.subList(h + 3, at) + router.drop(at + 3)))
 
             // The grid's save: a yes jumps to its own sheet code instead of the profile save.
             val gridded = targets.grid.instructions()

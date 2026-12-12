@@ -143,7 +143,7 @@ mutation|boardPickerSort|boardOrder|Lapp/hushpinterest/extension/pinterest/ui/Ui
 # Always ask for a board: the save router hands the Save to sheet's opener to the extension in front of its
 # two profile-save flags, the grid's save asks in front of its board-restrict test, and the experience check
 # asks first about the quick save experience. All three or none.
-mutation|alwaysAskForBoard|alwaysAsk|Lapp/hushpinterest/extension/pinterest/ui/SaveToBoard;->opensPicker(Ljava/lang/Object;)Z|Lapp/hushpinterest/extension/pinterest/ui/SaveToBoard;->asksForBoard()Z|Lapp/hushpinterest/extension/pinterest/ui/SaveToBoard;->declinesQuicksave(Ljava/lang/Object;)Z
+mutation|alwaysAskForBoard|alwaysAsk|Lapp/hushpinterest/extension/pinterest/ui/SaveToBoard;->opensPicker(Ljava/lang/Object;)Z|Lapp/hushpinterest/extension/pinterest/ui/SaveToBoard;->asksForBoard()Z|Lapp/hushpinterest/extension/pinterest/ui/SaveToBoard;->declinesQuicksave(Ljava/lang/Object;)Z|Lapp/hushpinterest/extension/pinterest/ui/SaveToBoard;->skipsHolidaySave()Z
 mutation|pinVideoAutoplay|pinVideoAutoplay|Lapp/hushpinterest/extension/pinterest/ui/UiHooks;->pinVideoWaits()I
 mutation|pinVideoSound|pinVideoSound|Lapp/hushpinterest/extension/pinterest/ui/UiHooks;->pinVideoStartsMuted()I
 mutation|pinchZoomViewer|pinchZoom|Lapp/hushpinterest/extension/pinterest/actions/PinchZoom;->pinch(Ljava/lang/Object;)I

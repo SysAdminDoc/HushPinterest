@@ -776,7 +776,7 @@ public class PausedHooksTest {
             return !"alphabetical".equals(UiHooks.boardPickerSort("alphabetical"));
         }));
         probes.put(Settings.ALWAYS_ASK_FOR_BOARD, Arrays.asList(() -> SaveToBoard.opensPicker(new Object()),
-                SaveToBoard::asksForBoard,
+                SaveToBoard::asksForBoard, SaveToBoard::skipsHolidaySave,
                 () -> SaveToBoard.declinesQuicksave(SaveToBoardTest.Experience.ANDROID_QUICKSAVE)));
         probes.put(Settings.NO_PIN_VIDEO_AUTOPLAY, Collections.singletonList(() -> UiHooks.pinVideoWaits() != 0));
         probes.put(Settings.START_PIN_VIDEOS_MUTED, Collections.singletonList(() -> UiHooks.pinVideoStartsMuted() != 0));

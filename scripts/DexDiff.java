@@ -309,7 +309,7 @@ public class DexDiff {
             Map.entry("boardTabHeader", 1),
             Map.entry("boardTabCovers", 1),
             Map.entry("closeupGate", 1), Map.entry("highlightRing", 1), Map.entry("visualSearchThumbnails", 1), Map.entry("relatedPinsFold", 3), Map.entry("screenSleep", 3), Map.entry("ownAuthorities", 1), Map.entry("reportedPackage", 1),
-            Map.entry("fontResource", 1), Map.entry("holidayLaunch", 1), Map.entry("alwaysAsk", 3), Map.entry("savesFirst", 1), Map.entry("windowWatch", 4));
+            Map.entry("fontResource", 1), Map.entry("holidayLaunch", 1), Map.entry("alwaysAsk", 4), Map.entry("savesFirst", 1), Map.entry("windowWatch", 4));
 
     /**
      * A start-call, next-call, sole-call or once-call line: its method reference, the next-call's
@@ -8798,10 +8798,13 @@ public class DexDiff {
          * experience runs at a spot, taking a String and the experience enum holding ANDROID_QUICKSAVE,
          * hands the experience to the hook at its start and answers false on a yes. The patch finds
          * all three before it changes anything, so a build missing any of them gets none of the hooks
-         * and the switch stays out.
+         * and the switch stays out. Where the router loads feed_holiday_finds, compares it by a static
+         * call answering a boolean and branches with if-eqz into code reading PIN_ICON, the fourth hook
+         * asks in front of that if-eqz and a yes lands where it does. A router naming the feed in some
+         * other shape keeps the switch out too.
          */
         void alwaysAsk(Contract c) {
-            String opens = c.strings.get(0), asks = c.strings.get(1), declines = c.strings.get(2);
+            String opens = c.strings.get(0), asks = c.strings.get(1), declines = c.strings.get(2), skips = c.strings.get(3);
             List<Method> restricts = new ArrayList<>();
             for (Method m : clean.holding(BOARD_RESTRICT))
                 if (!AccessFlags.STATIC.isSet(m.getAccessFlags()) && m.getParameterTypes().isEmpty()
@@ -8866,11 +8869,31 @@ public class DexDiff {
             }
             Method check = uniqueIfAny(checks, "The check whether an experience runs at a spot");
 
-            boolean all = router != null && grid != null && check != null;
+            // The router's Holiday finds save: -1 when it never names the feed, -2 in a shape the patch refuses.
+            int holiday = router == null ? -1 : holidaySave(router);
+            boolean all = router != null && grid != null && check != null && holiday != -2;
             int expected = all ? 1 : 0;
             Method rm = router == null ? null : actual(router), gm = grid == null ? null : actual(grid), cm = check == null ? null : actual(check);
             List<Integer> opened = calls(rm, opens, expected), asked = calls(gm, asks, expected), declined = calls(cm, declines, expected);
+            List<Integer> skipped = calls(rm, skips, all && holiday >= 0 ? 1 : 0);
             if (!all) { capability(c.callee, false); return; }
+
+            boolean holidayed = holiday < 0;
+            if (rm != null && holiday >= 0 && skipped.size() == 1) {
+                List<Instruction> was = instructions(router), body = instructions(rm);
+                Layout layout = new Layout(rm.getImplementation());
+                int at = skipped.get(0);
+                int answer = at + 3 < body.size() ? firstRegister(body.get(at + 1)) : -1;
+                holidayed = answer >= 0 && arguments(body.get(at)).isEmpty()
+                        && body.get(at + 1).getOpcode() == Opcode.MOVE_RESULT
+                        && body.get(at + 2).getOpcode() == Opcode.IF_NEZ && firstRegister(body.get(at + 2)) == answer
+                        && body.get(at + 3).getOpcode() == Opcode.IF_EQZ && firstRegister(body.get(at + 3)) == firstRegister(was.get(holiday))
+                        && branchTarget(layout, at + 2) >= 0 && branchTarget(layout, at + 2) == branchTarget(layout, at + 3)
+                        && onlyFrom(rm, at + 1, at) && onlyFrom(rm, at + 2, at + 1) && onlyFrom(rm, at + 3, at + 2)
+                        && unread(new FeatureFlow(router), was, holiday, answer);
+                if (holidayed) remove(rm, at, at + 3);
+                else fail(skips + " doesn't ask in front of the router's Holiday finds check in " + rm);
+            }
 
             boolean routed = false;
             if (rm != null && opened.size() == 1) {
@@ -8928,7 +8951,39 @@ public class DexDiff {
                 if (turned) remove(cm, 0, 5);
                 else fail(declines + " doesn't turn down the quick save experience at the start of " + cm);
             }
-            capability(c.callee, routed && gridded && turned);
+            capability(c.callee, routed && gridded && turned && holidayed);
+        }
+
+        /**
+         * The router's if-eqz on whether a pin came from feed_holiday_finds, the code it falls into
+         * reading PIN_ICON: its index, -1 when the router never loads the feed's name, -2 when it
+         * loads it in any other shape.
+         */
+        static int holidaySave(Method router) {
+            List<Instruction> body = instructions(router);
+            List<Integer> spots = new ArrayList<>();
+            boolean named = false;
+            // Its own graph: the cache keys by signature, which the patched router shares.
+            FeatureFlow graph = new FeatureFlow(router);
+            for (int k = 0; k < body.size(); k++) {
+                if (!"feed_holiday_finds".equals(loadedString(body.get(k)))) continue;
+                named = true;
+                if (k + 4 >= body.size()) continue;
+                Instruction compare = body.get(k + 1);
+                if ((compare.getOpcode() != Opcode.INVOKE_STATIC && compare.getOpcode() != Opcode.INVOKE_STATIC_RANGE)
+                        || !(reference(compare) instanceof MethodReference r) || !r.getReturnType().equals("Z")
+                        || r.getParameterTypes().size() != 2 || !arguments(compare).contains(firstRegister(body.get(k)))
+                        || body.get(k + 2).getOpcode() != Opcode.MOVE_RESULT || body.get(k + 3).getOpcode() != Opcode.IF_EQZ
+                        || firstRegister(body.get(k + 3)) != firstRegister(body.get(k + 2))
+                        || !onlyFrom(graph, k + 2, k + 1) || !onlyFrom(graph, k + 3, k + 2)) continue;
+                boolean pinIcon = false;
+                for (int j = k + 4; j < Math.min(body.size(), k + 24); j++) {
+                    if (body.get(j).getOpcode() == Opcode.SGET_OBJECT && reference(body.get(j)) instanceof FieldReference f
+                            && f.getName().equals("PIN_ICON")) pinIcon = true;
+                }
+                if (pinIcon) spots.add(k + 3);
+            }
+            return !named ? -1 : spots.size() == 1 ? spots.get(0) : -2;
         }
 
         /**

@@ -16,7 +16,8 @@ import app.hushpinterest.extension.shared.diagnostics.HookStatus;
  * Always ask for a board, a switch of Board order when saving. Pinterest sends some Saves straight
  * to your profile without the Save to sheet: a pin page's Save and a repin when its board-restrict
  * test or the account's save setting says so, the grid's and long press's Save when the test does,
- * and a pin page whose server-side quick save experience runs. While the switch is on, each of those
+ * a pin page whose server-side quick save experience runs, and a pin from the Holiday finds feed
+ * when the server saves those to the feed's featured board. While the switch is on, each of those
  * opens the Save to sheet instead, through the sheet code Pinterest already has at that spot, so
  * choosing a board saves there and the sheet's own Profile row still saves to your profile.
  *
@@ -48,6 +49,15 @@ public final class SaveToBoard {
         if (!on()) return false;
         HookStatus.counted(FamilyNames.BOARD_ORDER_WHEN_SAVING, "Save to sheet opened instead of a profile save");
         return true;
+    }
+
+    /**
+     * Called by the save router where a pin from the Holiday finds feed would save to that feed's
+     * featured board with no sheet: true takes Pinterest's usual path instead, the one that reaches
+     * the sheet, where the router's own hook counts it. Never throws.
+     */
+    public static boolean skipsHolidaySave() {
+        return on();
     }
 
     /**

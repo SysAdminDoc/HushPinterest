@@ -53,12 +53,14 @@ public class SaveToBoardTest {
         assertFalse(Settings.ALWAYS_ASK_FOR_BOARD.get());
         assertFalse(SaveToBoard.opensPicker(PICKER));
         assertFalse(SaveToBoard.asksForBoard());
+        assertFalse(SaveToBoard.skipsHolidaySave());
         assertFalse(SaveToBoard.declinesQuicksave(Experience.ANDROID_QUICKSAVE));
     }
 
     @Test public void onEverySaveThatSkipsThePickerOpensItInstead() {
         assertTrue("a pin page Save goes to the sheet", SaveToBoard.opensPicker(PICKER));
         assertTrue("a grid or long-press Save goes to the sheet", SaveToBoard.asksForBoard());
+        assertTrue("a Holiday finds pin takes the path to the sheet", SaveToBoard.skipsHolidaySave());
         assertTrue("the server's quick save is turned down", SaveToBoard.declinesQuicksave(Experience.ANDROID_QUICKSAVE));
     }
 
@@ -66,6 +68,7 @@ public class SaveToBoardTest {
         Settings.BOARD_ORDER_WHEN_SAVING.save(false);
         assertTrue(SaveToBoard.opensPicker(PICKER));
         assertTrue(SaveToBoard.asksForBoard());
+        assertTrue(SaveToBoard.skipsHolidaySave());
         assertTrue(SaveToBoard.declinesQuicksave(Experience.ANDROID_QUICKSAVE));
     }
 
@@ -85,11 +88,13 @@ public class SaveToBoardTest {
         Settings.ALWAYS_ASK_FOR_BOARD.save(false);
         assertFalse(SaveToBoard.opensPicker(PICKER));
         assertFalse(SaveToBoard.asksForBoard());
+        assertFalse(SaveToBoard.skipsHolidaySave());
         assertFalse(SaveToBoard.declinesQuicksave(Experience.ANDROID_QUICKSAVE));
         Settings.ALWAYS_ASK_FOR_BOARD.save(true);
         PauseForTests.pause(HushPinterestPause.Reason.SWITCH);
         assertFalse(SaveToBoard.opensPicker(PICKER));
         assertFalse(SaveToBoard.asksForBoard());
+        assertFalse(SaveToBoard.skipsHolidaySave());
         assertFalse(SaveToBoard.declinesQuicksave(Experience.ANDROID_QUICKSAVE));
     }
 }
