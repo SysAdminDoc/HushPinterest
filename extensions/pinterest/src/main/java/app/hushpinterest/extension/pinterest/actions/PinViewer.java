@@ -372,14 +372,17 @@ final class PinViewer {
             return true;
         }
 
-        /** A copy of the picture [pin]'s cell shows now, or null when its cell is gone or shows another pin. */
+        /**
+         * A copy of the picture [pin]'s cell shows now, without the title and three-dot button the
+         * cell paints under it, or null when its cell is gone or shows another pin.
+         */
         @Nullable
         Bitmap preview(@Nullable Object pin) {
             String id = PinMedia.id(pin);
             WeakReference<View> held = id == null ? null : cells.get(id);
             View cell = held == null ? null : held.get();
             if (cell == null || !cell.isAttachedToWindow() || !id.equals(PinMedia.id(PinDownloads.cellPin(cell)))) return null;
-            return GridDownloads.thumbnail(cell, PREVIEW_SIDE);
+            return GridDownloads.picture(cell, PREVIEW_SIDE, PinFacts.imageSize(pin));
         }
     }
 
