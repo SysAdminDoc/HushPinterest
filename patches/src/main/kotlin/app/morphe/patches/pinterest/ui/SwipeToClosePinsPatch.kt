@@ -44,7 +44,8 @@ internal const val PIN_PAGER_LOCATION = "Lcom/pinterest/closeup/screens/PinFeatu
 val swipeToClosePinsPatch = bytecodePatch(
     name = SWIPE_PATCH,
     description = "Lets you close a pin you opened by pulling it down, a gesture Pinterest has built but only gives " +
-        "some accounts, and can add arrows to a pin page for the pins before and after it. Back and the back arrow " +
+        "some accounts, and can add arrows to a pin page for the pins before and after it, which you can drag " +
+        "anywhere. Back and the back arrow " +
         "work as before. Both start off. Turn them on in HushPinterest settings > Interface.",
 ) {
     category("Pin page")
