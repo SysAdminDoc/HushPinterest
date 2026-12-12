@@ -710,12 +710,17 @@ public final class HushPinterestPreferenceFragment extends AbstractPreferenceFra
                         SettingsIcons.DARK_MODE));
             }
             // The band behind the clock, cleared the same way, with the icons kept readable, and an
-            // open pin scrolling up under it (#56).
+            // open pin scrolling up under it (#56). A build whose pin pages weren't found keeps pins
+            // below the status bar, and its row doesn't promise otherwise.
             if (build.contains(PatchFamily.AMOLED_BLACK) && PatchFamily.Capability.TRANSPARENT_STATUS_BAR.installed()) {
                 ui.addPreference(mark(toggle(context, Settings.TRANSPARENT_STATUS_BAR, L10n.t("Transparent status bar"),
-                        L10n.t("Lets the page show through behind the status bar at the top of the screen, where the clock "
-                            + "sits. An open pin scrolls up under it. The clock and icons stay readable on light and dark "
-                            + "pages. A change applies the next time Pinterest starts.")),
+                        PatchFamily.Capability.PIN_UNDER_STATUS_BAR.installed()
+                            ? L10n.t("Lets the page show through behind the status bar at the top of the screen, where the "
+                                + "clock sits. An open pin scrolls up under it. The clock and icons stay readable on light "
+                                + "and dark pages. A change applies the next time Pinterest starts.")
+                            : L10n.t("Lets the page show through behind the status bar at the top of the screen, where the "
+                                + "clock sits. The clock and icons stay readable on light and dark pages. A change applies "
+                                + "the next time Pinterest starts.")),
                         SettingsIcons.DARK_MODE));
             }
             patchToggle(ui, context, build, PatchFamily.HIDE_CLOSEUP_BUTTONS, Settings.HIDE_CLOSEUP_BACK,

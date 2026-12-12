@@ -27,6 +27,7 @@ import android.view.ViewGroup;
 import android.view.ViewParent;
 import android.view.ViewTreeObserver;
 import android.view.Window;
+import android.view.WindowInsets;
 import android.view.WindowInsetsController;
 import android.widget.Button;
 import android.widget.ImageView;
@@ -607,6 +608,9 @@ public final class AmoledBlack {
     static int pinOverflowStub = -1;
     static int pinOverflow = -1;
 
+    /** The window's top inset as a test sets it, or below zero to read the window's own. */
+    static int pinWindowTopForTests = -1;
+
     /** The pin pages watched so far. */
     private static final Map<View, PinPage> pinPages = new WeakHashMap<>();
 
@@ -654,7 +658,9 @@ public final class AmoledBlack {
      * taken off again and held by the list and the floating pieces instead, and a frame that would
      * still show Pinterest's padding is skipped for the next one. Pinterest's own padding on the
      * list and margins on the pieces are kept under it. Off or paused, Pinterest's padding goes back
-     * where Pinterest put it, and the list and the pieces lose what was added.
+     * where Pinterest put it, and the list and the pieces lose what was added. In a window with no
+     * inset at its top (full screen, the lower half of a split screen) Pinterest pads by nothing,
+     * so nothing is held there either.
      */
     private static final class PinPage implements View.OnAttachStateChangeListener, ViewTreeObserver.OnPreDrawListener {
         private final WeakReference<View> page, pin, list;
@@ -730,6 +736,11 @@ public final class AmoledBlack {
                         frame.setLayoutParams(margins);
                     }
                     changed = true;
+                } else if ((padInset != 0 || marginInset != 0) && noTopInset(root)) {
+                    // The window lost its top inset since, and Pinterest padded by nothing: the
+                    // list and the pieces give up what they held for the last one.
+                    padInset = 0;
+                    marginInset = 0;
                 }
             } else if (padInset != 0 || marginInset != 0) {
                 if (padInset != 0 && root.getPaddingTop() == padTop) topPadding(root, padTop + padInset);
@@ -752,6 +763,18 @@ public final class AmoledBlack {
                 }
             }
             return changed;
+        }
+
+        /** True when the window [view] is in has no inset at its top. Not known yet counts as having one. */
+        @SuppressWarnings("deprecation")
+        private static boolean noTopInset(View view) {
+            if (pinWindowTopForTests >= 0) return pinWindowTopForTests == 0;
+            WindowInsets insets = view.getRootWindowInsets();
+            if (insets == null) return false;
+            int top = Build.VERSION.SDK_INT >= 30
+                    ? insets.getInsets(WindowInsets.Type.statusBars() | WindowInsets.Type.displayCutout()).top
+                    : insets.getSystemWindowInsetTop();
+            return top == 0;
         }
 
         /** The list that scrolls gets its own top padding plus [inset]. Pinterest's list view draws it past its padding. */

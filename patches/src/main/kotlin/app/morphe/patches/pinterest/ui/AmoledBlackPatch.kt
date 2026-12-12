@@ -166,6 +166,7 @@ val amoledBlackPatch = bytecodePatch(
         requireStatusMethod("blackSearchBubbles")
         requireStatusMethod("transparentGestureBar")
         requireStatusMethod("transparentStatusBar")
+        requireStatusMethod("pinUnderStatusBar")
         var sheets = false
         var boards = false
         val surfaces = listOf("bottom bar", "comments screen", "pin menu", "Save to sheet", "list Save to sheet", "sheets",
@@ -270,6 +271,7 @@ val amoledBlackPatch = bytecodePatch(
                             page.requireParameterIntact(PATCH, 0, listOf(0))
                         }
                         pages.forEach { it.addInstructions(0, "invoke-static/range { p1 .. p1 }, $PIN_PAGE_HOOK") }
+                        enableCapability("pinUnderStatusBar")
                     }
                     "comments screen" -> {
                         handOver(commentsScreen(), surface, COMMENTS_HOOK)

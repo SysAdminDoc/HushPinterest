@@ -78,6 +78,7 @@ class UiFixtureTest {
         "amoledBlack" to "blackButtons", "amoledBlack" to "blackSearchGuides",
         "amoledBlack" to "blackSettingsCard", "amoledBlack" to "blackSearchBubbles",
         "amoledBlack" to "transparentGestureBar", "amoledBlack" to "transparentStatusBar",
+        "amoledBlack" to "pinUnderStatusBar",
         "hideSearchHistory" to "recentSearchRows", "hideSearchHistory" to "recentSearchHeading",
         "hideComments" to "suggestedReplies", "hideComments" to "commentPreviews",
         "hideNavigationButtons" to "homeTabs", "hideSearchHistory" to "searchLanding",
@@ -629,6 +630,7 @@ class UiFixtureTest {
             val warnings = PatchLogCapture.warnings { amoledBlackPatch.execute(context) }
             assertEquals("${build.name}: $warnings", emptyList<String>(), warnings)
             assertFlag(context, "transparentStatusBar", true)
+            assertFlag(context, "pinUnderStatusBar", true)
             for (page in PIN_PAGES) {
                 val what = "${build.name}: $page"
                 val stock = classes.pinPageViewCreated(page)
@@ -653,6 +655,8 @@ class UiFixtureTest {
             assertEquals("$gone: $warnings", 1, warnings.size)
             assertTrue(warnings.single(), warnings.single().contains("pin page"))
             assertFlag(context, "transparentStatusBar", true)
+            // The settings row reads this one to leave out that an open pin scrolls under the bar.
+            assertFlag(context, "pinUnderStatusBar", false)
             assertFlag(context, "amoledBlack", true)
             val kept = PIN_PAGES.single { it != gone }
             val stock = classes.pinPageViewCreated(kept)

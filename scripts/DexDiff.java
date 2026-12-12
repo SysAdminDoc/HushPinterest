@@ -10421,11 +10421,18 @@ public class DexDiff {
          * bar. While the capability is on, the patched extension must carry that start-up, public
          * and static, and each pin page class named here that the clean build has must start its
          * one onViewCreated with the hand-over, on the view. A build without a page lets it go: the
-         * patch leaves both pages as they are then.
+         * patch leaves both pages as they are then. The second capability the rule names is the
+         * pin pages' own, on only for a clean build that has every page.
          */
         void windowWatch(Contract c) {
+            String[] caps = c.callee.split(",");
+            boolean every = true;
+            for (String page : c.strings.subList(2, c.strings.size())) {
+                every &= clean.methods.get(page + "->onViewCreated(Landroid/view/View;Landroid/os/Bundle;)V") != null;
+            }
+            if (caps.length > 1) capability(caps[1], every);
             boolean on = false;
-            for (String cap : c.callee.split(",")) on |= flag(cap);
+            for (String cap : caps) on |= flag(cap);
             if (!on) return;
             Method watch = actual(c.strings.get(0));
             if (watch != null && (!AccessFlags.PUBLIC.isSet(watch.getAccessFlags()) || !AccessFlags.STATIC.isSet(watch.getAccessFlags())))

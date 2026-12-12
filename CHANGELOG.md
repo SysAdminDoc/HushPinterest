@@ -5,7 +5,7 @@ Every HushPinterest release, newest first.
 ## Unreleased
 
 * `Download pins` saves a video's biggest MP4 now. Pinterest lists every MP4 of a video at the same size, so the 360p copy used to win over the 720p one. (#58)
-* New `Transparent status bar` switch under Interface, part of AMOLED black, shows the page behind the clock and keeps the icons readable. It starts off. (#56)
+* New `Transparent status bar` switch under Interface, part of AMOLED black, shows the page behind the clock and keeps the icons readable. An open pin scrolls up under it. It starts off. (#56)
 * Saving a pin with several pictures takes the one on screen now, from Download, a long press, Copy image and Share image. Grid and board downloads save every picture, numbered `_slide1` and up. They all used to save the first one.
 * New `Hide Save button hint` switch under Interface, part of Hide pop-up banners, takes away the save-for-later hint Pinterest pins to the Save button, and leaves every other tip alone. It starts off.
 * Fix the strip behind the bottom buttons staying filled with `Transparent gesture bar` on under Interface. (#64)

@@ -307,6 +307,14 @@ public class HushPinterestPreferenceFragmentTest {
             try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
                 HushPinterestPreferenceFragment page = pageOf(controller);
                 Map<PatchFamily.Capability, BooleanSetting> own = blackSurfaceRows();
+                if (missing == PatchFamily.Capability.PIN_UNDER_STATUS_BAR) {
+                    // No switch of its own: the status bar's row stays, and says only what the bar does.
+                    String kept = String.valueOf(page.findPreference(Settings.TRANSPARENT_STATUS_BAR.key).getSummary());
+                    assertTrue(kept, kept.startsWith("Lets the page show through "));
+                    assertFalse(kept, kept.contains("scrolls up under it"));
+                    assertFalse(kept, kept.contains("This build"));
+                    continue;
+                }
                 if (own.containsKey(missing)) {
                     // A surface with a switch to itself promises nothing for the others, so no row
                     // is rewritten: its own row goes unless another hook still backs it, and each
@@ -1229,6 +1237,35 @@ public class HushPinterestPreferenceFragmentTest {
             assertEquals("Transparent status bar", String.valueOf(statusBar.getTitle()));
             assertFalse("Transparent status bar starts off", statusBar.isChecked());
             assertEquals(bar + 10, indexOfKey(rows, Settings.TRANSPARENT_STATUS_BAR.key));
+        }
+    }
+
+    /**
+     * #56: Transparent status bar's row says an open pin scrolls up under the bar only in a build
+     * whose pin pages took the hook. Without it the switch still clears the bar, and the row says
+     * only that.
+     */
+    @Test
+    public void theStatusBarRowPromisesPinScrollingOnlyWhereThePinPagesWereFound() {
+        PatchFamily.inBuildForTests = EnumSet.allOf(PatchFamily.class);
+        Set<PatchFamily.Capability> every = EnumSet.allOf(PatchFamily.Capability.class);
+        PatchFamily.capabilitiesForTests = every;
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            String summary = String.valueOf(pageOf(controller).findPreference(Settings.TRANSPARENT_STATUS_BAR.key).getSummary());
+            assertTrue(summary, summary.contains("An open pin scrolls up under it."));
+            assertTrue(summary, summary.contains("stay readable"));
+        }
+        Set<PatchFamily.Capability> barOnly = EnumSet.copyOf(every);
+        barOnly.remove(PatchFamily.Capability.PIN_UNDER_STATUS_BAR);
+        PatchFamily.capabilitiesForTests = barOnly;
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            Preference row = pageOf(controller).findPreference(Settings.TRANSPARENT_STATUS_BAR.key);
+            assertNotNull("the bar still clears without the pin pages", row);
+            String summary = String.valueOf(row.getSummary());
+            assertFalse(summary, summary.contains("scrolls up under it"));
+            assertTrue(summary, summary.contains("status bar at the top of the screen"));
+            assertTrue(summary, summary.contains("stay readable"));
+            assertTrue(summary, summary.contains("next time Pinterest starts"));
         }
     }
 

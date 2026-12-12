@@ -90,6 +90,7 @@ public class AmoledBlackTest {
         Settings.BLACK_GESTURE_STRIP.resetToDefault();
         Settings.TRANSPARENT_GESTURE_BAR.resetToDefault();
         Settings.TRANSPARENT_STATUS_BAR.resetToDefault();
+        AmoledBlack.pinWindowTopForTests = -1;
         Settings.BLACK_COMMENTS.resetToDefault();
         Settings.BLACK_PIN_MENU.resetToDefault();
         Settings.BLACK_SAVE_SHEET.resetToDefault();
@@ -1282,8 +1283,12 @@ public class AmoledBlackTest {
     private static final int MATCH = ViewGroup.LayoutParams.MATCH_PARENT;
     private static final int WRAP = ViewGroup.LayoutParams.WRAP_CONTENT;
 
-    /** Pinterest's main screen started with the bars' switches as saved, the pin page ids known. */
+    /**
+     * Pinterest's main screen started with the bars' switches as saved, the pin page ids known, in
+     * a window with a status bar at its top.
+     */
     private static MainActivity pinWindow() {
+        AmoledBlack.pinWindowTopForTests = CLOCK;
         AmoledBlack.gestureStrip = STRIP;
         AmoledBlack.statusStrip = STATUS_STRIP;
         AmoledBlack.pinFrame = PIN_FRAME;
@@ -1457,6 +1462,59 @@ public class AmoledBlackTest {
         assertEquals(0, scroller.getPaddingTop());
         assertEquals(0, margins(bar).topMargin);
         assertFalse(skipped(main));
+    }
+
+    /**
+     * A window that loses its top inset, full screen or the lower half of a split screen, is padded
+     * by nothing: Pinterest sets the page's padding to none, and the list and the floating pieces
+     * give up the status bar's height they held, on one skipped frame, rather than leave a gap at
+     * the top. When the status bar is back, Pinterest pads again and the height moves again.
+     */
+    @Test @Config(sdk = {29, 30, 36})
+    public void aPinPageHoldsNoInsetInAWindowWithoutOne() {
+        Settings.TRANSPARENT_STATUS_BAR.save(true);
+        MainActivity main = pinWindow();
+        FrameLayout page = pinPage(main, false);
+        View scroller = page.findViewById(PIN_SCROLLER), bar = page.findViewById(PIN_TOP_BAR);
+        View gradient = page.findViewById(PIN_GRADIENT);
+        AmoledBlack.pinPage(page);
+        page.setPaddingRelative(0, CLOCK, 0, 48);
+        show(main, page);
+        assertTrue(skipped(main));
+        assertEquals(CLOCK, scroller.getPaddingTop());
+        assertFalse(skipped(main));
+        // Full screen: the window has no top inset, and Pinterest pads the page by nothing.
+        AmoledBlack.pinWindowTopForTests = 0;
+        page.setPaddingRelative(0, 0, 0, 48);
+        assertTrue("the frame that still held the old height is skipped", skipped(main));
+        assertEquals(0, page.getPaddingTop());
+        assertEquals(0, scroller.getPaddingTop());
+        assertEquals(0, margins(bar).topMargin);
+        assertEquals(0, margins(gradient).topMargin);
+        assertFalse("nothing more moves", skipped(main));
+        // The status bar is back.
+        AmoledBlack.pinWindowTopForTests = CLOCK;
+        page.setPaddingRelative(0, CLOCK, 0, 48);
+        assertTrue(skipped(main));
+        assertEquals(0, page.getPaddingTop());
+        assertEquals(CLOCK, scroller.getPaddingTop());
+        assertEquals(CLOCK, margins(bar).topMargin);
+        assertFalse(skipped(main));
+        // Under the swipe-down-to-close layout the height sat on fragment_pin's margin, and goes the same way.
+        MainActivity other = pinWindow();
+        FrameLayout pulled = pinPage(other, true);
+        View pin = pulled.findViewById(PIN_FRAME), pulledScroller = pulled.findViewById(PIN_SCROLLER);
+        AmoledBlack.pinPage(pulled);
+        margins(pin).topMargin = CLOCK;
+        show(other, pulled);
+        assertTrue(skipped(other));
+        assertEquals(CLOCK, pulledScroller.getPaddingTop());
+        assertFalse(skipped(other));
+        AmoledBlack.pinWindowTopForTests = 0;
+        assertTrue(skipped(other));
+        assertEquals(0, margins(pin).topMargin);
+        assertEquals(0, pulledScroller.getPaddingTop());
+        assertFalse(skipped(other));
     }
 
     /** Off, or on but paused, a pin page keeps Pinterest's padding and nothing in it moves. */
