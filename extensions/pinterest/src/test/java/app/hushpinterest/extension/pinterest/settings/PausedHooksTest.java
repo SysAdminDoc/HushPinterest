@@ -517,12 +517,19 @@ public class PausedHooksTest {
             List<Object> page = new ArrayList<>(Arrays.asList(new ProbeRefineStory(), new ProbePin()));
             return FeedFilter.filter(page).size() != page.size();
         }));
-        // A block that went through is noted, and that person's pin leaves the page (#65).
+        // A block that went through is noted, and that person's pin leaves the page (#65). Blur blocked
+        // people's pins would keep it in place instead, and has its own probe, so it's off for this one.
         probes.put(Settings.HIDE_BLOCKED_PEOPLE, Arrays.asList(() -> {
-            BlockedPeopleForTests.clear();
-            BlockedPeople.changed(new ProbeBlockedUser(), "6565", 1);
-            List<Object> page = new ArrayList<>(Arrays.asList(new ProbeBlockedPin(), new ProbePin()));
-            return FeedFilter.filter(page).size() != page.size();
+            boolean blur = Settings.BLUR_BLOCKED_PINS.savedValue();
+            Settings.BLUR_BLOCKED_PINS.save(false);
+            try {
+                BlockedPeopleForTests.clear();
+                BlockedPeople.changed(new ProbeBlockedUser(), "6565", 1);
+                List<Object> page = new ArrayList<>(Arrays.asList(new ProbeBlockedPin(), new ProbePin()));
+                return FeedFilter.filter(page).size() != page.size();
+            } finally {
+                Settings.BLUR_BLOCKED_PINS.save(blur);
+            }
         }));
         // A board Pinterest would move to its recommendations tab stays on All saves.
         probes.put(Settings.BOARDS_OPEN_ON_SAVES, Collections.singletonList(() -> SavesFirst.staysOnSaves(SavesFirstTest.Tab.Ideas)));
