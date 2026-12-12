@@ -390,6 +390,9 @@ public class Settings extends BaseSettings {
     /** #48: the pin page arrows drawn as bare chevrons, without their dark circle. Starts off. */
     public static final BooleanSetting PLAIN_ARROWS =
             new BooleanSetting("hushpinterest_plain_pin_page_arrows", FALSE);
+    /** #48: volume down and up move a pin page, or View, to the next and previous pin. Starts off. */
+    public static final BooleanSetting VOLUME_KEYS_CHANGE_PINS =
+            new BooleanSetting("hushpinterest_volume_keys_change_pins", FALSE);
     /** #48: someone else's profile photo opens full size when tapped, kept behind an experiment. */
     public static final BooleanSetting FULL_SIZE_PROFILE_PHOTOS =
             new BooleanSetting("hushpinterest_full_size_profile_photos", FALSE);

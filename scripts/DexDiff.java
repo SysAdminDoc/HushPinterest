@@ -302,7 +302,7 @@ public class DexDiff {
             Map.entry("downloadToasts", 1),
             Map.entry("blackToasts", 1), Map.entry("blackButtons", 1), Map.entry("blackSearchGuides", 1), Map.entry("blackSettingsCard", 1), Map.entry("blackSearchBubbles", 1),
             Map.entry("homeTabs", 1),
-            Map.entry("searchLanding", 2), Map.entry("searchSuggestions", 1), Map.entry("experimentGroup", 1), Map.entry("pinPageArrows", 2),
+            Map.entry("searchLanding", 2), Map.entry("searchSuggestions", 1), Map.entry("experimentGroup", 1), Map.entry("pinPageArrows", 2), Map.entry("volumeKeys", 3),
             Map.entry("searchKeyboard", 1),
             Map.entry("navBadge", 1), Map.entry("tips", 2), Map.entry("landingTab", 1),
             Map.entry("pinMenuRows", 2),
@@ -3843,6 +3843,45 @@ public class DexDiff {
             for (Method original : created) {
                 Method m = actual(original);
                 if (m != null) prefix(m, hook, List.of(parameter(m, 0)), false);
+            }
+            capability(c.callee, true);
+        }
+
+        /**
+         * Volume buttons change pins (#48): the onKeyDown and onKeyUp the main activity runs, each the
+         * nearest with a body at or above it, ask their hook first with this, the key code and the
+         * event, keep its answer as the key code, go on to their own first instruction for an answer
+         * of zero or more, and return true otherwise. A main activity with neither leaves the switch out.
+         */
+        void volumeKeys(Contract c) {
+            List<Method> stock = new ArrayList<>();
+            for (String name : List.of("onKeyDown", "onKeyUp")) {
+                Method found = null;
+                for (ClassDef cd = clean.classes.get(c.strings.get(2)); cd != null && found == null; cd = clean.classes.get(cd.getSuperclass()))
+                    for (Method m : cd.getMethods())
+                        if (m.getName().equals(name) && descriptor(m).equals("(ILandroid/view/KeyEvent;)Z")
+                                && !AccessFlags.STATIC.isSet(m.getAccessFlags())) found = m;
+                if (found == null || found.getImplementation() == null) { capability(c.callee, false); return; }
+                stock.add(found);
+            }
+            for (int k = 0; k < stock.size(); k++) {
+                String hook = c.strings.get(k);
+                Method m = actual(stock.get(k));
+                List<Integer> sites = calls(m, hook, 1);
+                if (m == null || sites.size() != 1) continue;
+                List<Instruction> body = instructions(m);
+                Layout layout = new Layout(m.getImplementation());
+                int self = parameter(m, -1), code = parameter(m, 0);
+                boolean placed = sites.get(0) == 0 && body.size() > 5
+                        && arguments(body.get(0)).equals(List.of(self, code, parameter(m, 1)))
+                        && body.get(1).getOpcode() == Opcode.MOVE_RESULT && firstRegister(body.get(1)) == code
+                        && body.get(2).getOpcode() == Opcode.IF_GEZ && firstRegister(body.get(2)) == code
+                        && layout.addresses.get(2) + ((OffsetInstruction) body.get(2)).getCodeOffset() == layout.addresses.get(5)
+                        && body.get(3) instanceof WideLiteralInstruction && ((WideLiteralInstruction) body.get(3)).getWideLiteral() == 1
+                        && firstRegister(body.get(3)) == code
+                        && body.get(4).getOpcode() == Opcode.RETURN && firstRegister(body.get(4)) == code;
+                if (placed) remove(m, 0, 5);
+                else fail(hook + " doesn't ask first and go on to the original key handling in " + m);
             }
             capability(c.callee, true);
         }
@@ -12098,6 +12137,7 @@ public class DexDiff {
                     case "searchSuggestions": searchSuggestions(c); break;
                     case "experimentGroup": experimentGroup(c); break;
                     case "pinPageArrows": pinPageArrows(c); break;
+                    case "volumeKeys": volumeKeys(c); break;
                     case "searchKeyboard": searchKeyboard(c); break;
                     case "navBadge": navBadge(c); break;
                     case "landingTab": landingTab(c); break;

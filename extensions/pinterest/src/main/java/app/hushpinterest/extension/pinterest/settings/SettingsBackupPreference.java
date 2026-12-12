@@ -573,6 +573,7 @@ public class SettingsBackupPreference extends Preference implements ImmediateAct
             case "hushpinterest_swipe_to_close_pins": return L10n.t("Swipe down to close pins");
             case "hushpinterest_pin_page_arrows": return L10n.t("Arrows on pin pages");
             case "hushpinterest_plain_pin_page_arrows": return L10n.t("Plain arrows");
+            case "hushpinterest_volume_keys_change_pins": return L10n.t("Volume buttons change pins");
             case "hushpinterest_full_size_profile_photos": return L10n.t("Full-size profile photos");
             case "hushpinterest_best_video_quality": return L10n.t("Best video quality");
             case "hushpinterest_hide_highlight_ring": return L10n.t("Hide blue highlight ring");

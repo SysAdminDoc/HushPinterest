@@ -1106,6 +1106,44 @@ public class HushPinterestPreferenceFragmentTest {
         }
     }
 
+    /**
+     * Volume buttons change pins (#48) follows the arrows' rows, starts off, and shows only where its
+     * own hook went in, which the arrows don't need.
+     */
+    @Test
+    public void volumeButtonsShowOnlyWhereTheirHookWentIn() {
+        PatchFamily.inBuildForTests = EnumSet.allOf(PatchFamily.class);
+        Set<PatchFamily.Capability> withoutIt = EnumSet.allOf(PatchFamily.Capability.class);
+        withoutIt.remove(PatchFamily.Capability.VOLUME_KEYS);
+        PatchFamily.capabilitiesForTests = withoutIt;
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            HushPinterestPreferenceFragment page = pageOf(controller);
+            assertNull(page.findPreference(Settings.VOLUME_KEYS_CHANGE_PINS.key));
+            assertNotNull("the arrows keep their row", page.findPreference(Settings.PIN_PAGE_ARROWS.key));
+        }
+        Set<PatchFamily.Capability> withoutArrows = EnumSet.allOf(PatchFamily.Capability.class);
+        withoutArrows.remove(PatchFamily.Capability.PIN_PAGE_ARROWS);
+        PatchFamily.capabilitiesForTests = withoutArrows;
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            HushPinterestPreferenceFragment page = pageOf(controller);
+            List<Preference> rows = new ArrayList<>();
+            collect(page.getPreferenceScreen(), rows);
+            assertNotNull("View still takes the buttons", page.findPreference(Settings.VOLUME_KEYS_CHANGE_PINS.key));
+            assertEquals(indexOfKey(rows, Settings.SWIPE_TO_CLOSE_PINS.key) + 1, indexOfKey(rows, Settings.VOLUME_KEYS_CHANGE_PINS.key));
+        }
+        PatchFamily.capabilitiesForTests = EnumSet.allOf(PatchFamily.Capability.class);
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            HushPinterestPreferenceFragment page = pageOf(controller);
+            List<Preference> rows = new ArrayList<>();
+            collect(page.getPreferenceScreen(), rows);
+            SwitchPreference row = (SwitchPreference) page.findPreference(Settings.VOLUME_KEYS_CHANGE_PINS.key);
+            assertNotNull(row);
+            assertEquals("Volume buttons change pins", String.valueOf(row.getTitle()));
+            assertFalse("it starts off", row.isChecked());
+            assertEquals(indexOfKey(rows, "action_put_arrows_back") + 1, indexOfKey(rows, Settings.VOLUME_KEYS_CHANGE_PINS.key));
+        }
+    }
+
     /** Put the arrows back (#48) clears where either arrow was dragged to, and says so. */
     @Test
     public void putTheArrowsBackForgetsWhereTheyWereDragged() {

@@ -301,6 +301,11 @@ public final class UiHooksForTests {
         return PinPageArrows.plain();
     }
 
+    /** True when the volume buttons would change pins instead of the volume (#48). Nothing pages. */
+    public static boolean volumeKeys() {
+        return VolumeKeys.on();
+    }
+
     /** True when the hint on the Save button, as the code that shows a tip asks about it, is turned down (#48). */
     public static boolean declinesTip() {
         EducationTips.Names before = EducationTips.namesForTests;

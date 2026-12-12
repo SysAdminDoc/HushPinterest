@@ -836,6 +836,13 @@ public final class HushPinterestPreferenceFragment extends AbstractPreferenceFra
                             + "show on a white picture.")), SettingsIcons.SETTINGS));
                 ui.addPreference(mark(putArrowsBackRow(context), SettingsIcons.SETTINGS));
             }
+            // Its own hook in Pinterest's activity: a build where that wasn't found has no row.
+            if (build.contains(PatchFamily.SWIPE_TO_CLOSE_PINS) && PatchFamily.Capability.VOLUME_KEYS.installed()) {
+                ui.addPreference(mark(toggle(context, Settings.VOLUME_KEYS_CHANGE_PINS, L10n.t("Volume buttons change pins"),
+                        L10n.t("On a pin you opened, and in View, volume down goes to the next pin and volume up to the "
+                            + "one before. While it's on, the volume buttons don't change the volume there, videos "
+                            + "included. Everywhere else they work as always.")), SettingsIcons.TOOLS));
+            }
             patchToggle(ui, context, build, PatchFamily.FULL_SIZE_PROFILE_PHOTOS, Settings.FULL_SIZE_PROFILE_PHOTOS,
                     L10n.t("Full-size profile photos"),
                     L10n.t("Tap someone's profile photo on their profile to see it full size. Pinterest already does this "

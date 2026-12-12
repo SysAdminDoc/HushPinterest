@@ -967,6 +967,9 @@ The arrows are back at the sides.	Oklar yeniden kenarlarda.
 The arrows are already at the sides.	Oklar zaten kenarlarda.
 You moved an arrow. Tap to put both back at the sides of the pin.	Bir oku taşıdın. İkisini de pinin kenarlarına geri koymak için dokun.
 Both arrows sit at the sides of the pin. Drag one on a pin page to move it.	İki ok da pinin kenarlarında. Taşımak için bir pin sayfasında birini sürükle.
+# context: Volume buttons change pins, a switch under the arrows rows on the Interface page. With it on, volume down shows the next pin and volume up the one before, on a pin page and in View (the long-press full-screen picture); the phone's volume doesn't change there.
+Volume buttons change pins	Ses tuşları pin değiştirir
+On a pin you opened, and in View, volume down goes to the next pin and volume up to the one before. While it's on, the volume buttons don't change the volume there, videos included. Everywhere else they work as always.	Açtığın bir pinde ve Görüntüle'de ses kısma bir sonraki pine, ses açma bir öncekine geçer. Bu açıkken ses tuşları orada sesi değiştirmez, videolarda da. Başka her yerde her zamanki gibi çalışırlar.
 Full-size profile photos	Tam boyutlu profil fotoğrafları
 Tap someone's profile photo on their profile to see it full size. Pinterest already does this for some accounts. The change shows on the next profile you open.	Birinin profilinde profil fotoğrafına dokunarak onu tam boyutta gör. Pinterest bunu bazı hesaplar için zaten yapıyor. Değişiklik açtığın bir sonraki profilde görünür.
 Best video quality	En iyi video kalitesi

@@ -6,6 +6,7 @@
  */
 package app.hushpinterest.extension.pinterest.ui;
 
+import android.app.Activity;
 import android.content.Context;
 import android.os.Handler;
 import android.os.Looper;
@@ -73,6 +74,8 @@ public final class PinPageArrows {
      */
     private static final Map<View, WeakReference<Arrows>> HELD = new WeakHashMap<>();
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
+    /** Counts pagers coming on the screen, so the newest pin page is known. Main thread only. */
+    private static long attaches;
 
     /** True when the arrows show: their hook went in and their switch is on. */
     static boolean on() {
@@ -158,6 +161,24 @@ public final class PinPageArrows {
         return held == null ? null : held.get();
     }
 
+    /**
+     * The arrows of the pin page in front in [activity]: a pager on its screen, the one that came on
+     * last when more than one is. They work with their switch off too, since paging needs no arrow
+     * drawn. Null with no pin page showing there.
+     */
+    @Nullable
+    static Arrows inFront(@Nullable Activity activity) {
+        View decor = activity == null || activity.getWindow() == null ? null : activity.getWindow().peekDecorView();
+        if (decor == null) return null;
+        Arrows front = null;
+        for (WeakReference<Arrows> held : new ArrayList<>(HELD.values())) {
+            Arrows arrows = held.get();
+            if (arrows == null || !arrows.pager.isShown() || arrows.pager.getRootView() != decor) continue;
+            if (front == null || arrows.attached > front.attached) front = arrows;
+        }
+        return front;
+    }
+
     /** [view] itself when it's a pager, or the first pager a few levels under it. */
     @Nullable
     static ViewGroup find(@Nullable View view) {
@@ -203,6 +224,8 @@ public final class PinPageArrows {
         private boolean pending;
         private int side;
         private int margin;
+        /** When the pager last came on the screen, in [attaches]. */
+        long attached;
 
         Arrows(ViewGroup pager) {
             this.pager = pager;
@@ -210,6 +233,7 @@ public final class PinPageArrows {
 
         @Override
         public void onViewAttachedToWindow(View view) {
+            attached = ++attaches;
             if (pending || previous != null) return;
             pending = true;
             pager.post(() -> {

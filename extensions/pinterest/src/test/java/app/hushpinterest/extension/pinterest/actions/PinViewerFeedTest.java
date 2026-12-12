@@ -14,6 +14,8 @@ import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.drawable.BitmapDrawable;
 import android.os.Looper;
+import android.os.SystemClock;
+import android.view.KeyEvent;
 import android.view.View;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
@@ -96,6 +98,7 @@ public class PinViewerFeedTest {
         settle();
         CopyImage.connection = previousConnection;
         Settings.VIEWER_ARROWS.resetToDefault();
+        Settings.VOLUME_KEYS_CHANGE_PINS.resetToDefault();
         PatchFamilyForTests.capabilities(null);
         PauseForTests.resume();
         Utils.setActivity(null);
@@ -387,6 +390,49 @@ public class PinViewerFeedTest {
         grid.removeAllViews();
         assertTrue("a pin with no grid around it still opens", PinViewer.open(picture("1"), activity));
         assertNull("with nothing to move to, no arrows", screen().next);
+    }
+
+    private static boolean key(PinViewer.Screen screen, int code, int repeat) {
+        long now = SystemClock.uptimeMillis();
+        return screen.onKeyDown(code, new KeyEvent(now, now, KeyEvent.ACTION_DOWN, code, repeat));
+    }
+
+    private static boolean keyUp(PinViewer.Screen screen, int code) {
+        long now = SystemClock.uptimeMillis();
+        return screen.onKeyUp(code, new KeyEvent(now, now, KeyEvent.ACTION_UP, code, 0));
+    }
+
+    @Test public void volumeButtonsMoveTheViewerOnlyWithTheirSwitch() throws Exception {
+        int down = KeyEvent.KEYCODE_VOLUME_DOWN, up = KeyEvent.KEYCODE_VOLUME_UP;
+        PatchFamilyForTests.capabilities(EnumSet.of(PatchFamily.Capability.LONG_PRESS_MENU,
+                PatchFamily.Capability.LONG_PRESS_VIEW, PatchFamily.Capability.VOLUME_KEYS));
+        fourCells();
+        assertTrue(PinViewer.open(picture("1"), activity));
+        PinViewer.Screen off = screen();
+        assertFalse("off, the press goes on to change the volume", key(off, down, 0));
+        assertFalse(keyUp(off, down));
+        assertEquals("1", shownId(off));
+        off.dismiss();
+        settle();
+        restack();
+
+        Settings.VOLUME_KEYS_CHANGE_PINS.save(true);
+        assertTrue(PinViewer.open(picture("1"), activity));
+        PinViewer.Screen screen = screen();
+        assertTrue(key(screen, down, 0));
+        assertTrue("a held button moves one pin", key(screen, down, 1));
+        assertTrue(keyUp(screen, down));
+        assertEquals("volume down passes the video over like a swipe", "3", shownId(screen));
+        assertTrue(key(screen, up, 0));
+        assertTrue(keyUp(screen, up));
+        assertEquals("1", shownId(screen));
+        assertFalse("other keys go on as always", key(screen, KeyEvent.KEYCODE_MEDIA_NEXT, 0));
+        screen.dismiss();
+        settle();
+
+        grid.removeAllViews();
+        assertTrue(PinViewer.open(picture("1"), activity));
+        assertFalse("with no grid to move through, the volume changes", key(screen(), down, 0));
     }
 
     /** The order of the grid's pins, kept as the viewer scrolls it and reads it again. */
