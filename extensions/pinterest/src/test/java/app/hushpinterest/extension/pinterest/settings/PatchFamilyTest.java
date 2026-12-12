@@ -131,6 +131,8 @@ public class PatchFamilyTest {
                 PatchFamily.Capability.AI_LABEL_FIRST, PatchFamily.Capability.BLUR_AI_PINS),
                 PatchFamily.HIDE_AI_PINS.expectedCapabilities());
         assertTrue(PatchFamily.HIDE_AI_PINS.installedCapabilities().isEmpty());
+        assertTrue("Filter feed blurs muted and blocked pins on cell hooks of its own",
+                PatchFamily.FILTER_FEED.expectedCapabilities().contains(PatchFamily.Capability.BLUR_FILTERED_PINS));
         assertThrows(UnsupportedOperationException.class, () -> PatchFamily.HIDE_ADS.expectedCapabilities().clear());
         assertThrows(UnsupportedOperationException.class, () -> PatchFamily.HIDE_ADS.installedCapabilities().clear());
 
@@ -387,18 +389,21 @@ public class PatchFamilyTest {
             assertEquals("Filter feed: disabled by its switch (hushpinterest_hide_video_pins=off, hushpinterest_hide_saved_pins=off, "
                     + "hushpinterest_hide_saved_pins_elsewhere=off, hushpinterest_hide_seen_pins=off, hushpinterest_hide_seen_pins_search=off, "
                     + "hushpinterest_hide_home_suggestions=off, "
-                    + "hushpinterest_hide_refine_search=off, hushpinterest_hide_blocked_people=off, hushpinterest_muted_words=0)", PatchFamily.reportLines(build, false).get(0));
+                    + "hushpinterest_hide_refine_search=off, hushpinterest_hide_blocked_people=off, hushpinterest_blur_muted_pins=off, "
+                    + "hushpinterest_blur_blocked_pins=off, hushpinterest_muted_words=0)", PatchFamily.reportLines(build, false).get(0));
             Settings.MUTED_WORDS.save("cake\nwedding dress");
             String line = PatchFamily.reportLines(build, false).get(0);
             assertEquals("Filter feed: on (hushpinterest_hide_video_pins=off, hushpinterest_hide_saved_pins=off, "
                     + "hushpinterest_hide_saved_pins_elsewhere=off, hushpinterest_hide_seen_pins=off, hushpinterest_hide_seen_pins_search=off, "
                     + "hushpinterest_hide_home_suggestions=off, "
-                    + "hushpinterest_hide_refine_search=off, hushpinterest_hide_blocked_people=off, hushpinterest_muted_words=2)", line);
+                    + "hushpinterest_hide_refine_search=off, hushpinterest_hide_blocked_people=off, hushpinterest_blur_muted_pins=off, "
+                    + "hushpinterest_blur_blocked_pins=off, hushpinterest_muted_words=2)", line);
             assertFalse(line, line.contains("cake") || line.contains("wedding"));
             assertEquals("Filter feed: disabled while paused (saved hushpinterest_hide_video_pins=off, hushpinterest_hide_saved_pins=off, "
                     + "hushpinterest_hide_saved_pins_elsewhere=off, hushpinterest_hide_seen_pins=off, hushpinterest_hide_seen_pins_search=off, "
                     + "hushpinterest_hide_home_suggestions=off, "
-                    + "hushpinterest_hide_refine_search=off, hushpinterest_hide_blocked_people=off, hushpinterest_muted_words=2)", PatchFamily.reportLines(build, true).get(0));
+                    + "hushpinterest_hide_refine_search=off, hushpinterest_hide_blocked_people=off, hushpinterest_blur_muted_pins=off, "
+                    + "hushpinterest_blur_blocked_pins=off, hushpinterest_muted_words=2)", PatchFamily.reportLines(build, true).get(0));
         } finally {
             Settings.MUTED_WORDS.resetToDefault();
         }

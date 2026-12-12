@@ -32,15 +32,27 @@ public final class BlurredPinsForTests {
         String value();
     }
 
-    /** A pin with an ID, which a blurred cell is told apart by, and Pinterest's AI label. */
+    /** A pin with an ID, which a blurred cell is told apart by, Pinterest's AI label and who saved it. */
     static final class Pin {
         @Json("id") String id;
         @Json("grid_title") String gridTitle = "";
         @Json("ai_disclosures") List<Integer> aiDisclosures;
+        @Json("pinner") User pinner;
 
         Pin(String id, boolean labeled) {
             this.id = id;
             this.aiDisclosures = labeled ? Collections.singletonList(1) : null;
+        }
+    }
+
+    /** Someone who saves pins. */
+    static final class User {
+        @Json("id") String id;
+        @Json("username") String username;
+
+        User(String id, String username) {
+            this.id = id;
+            this.username = username;
         }
     }
 
@@ -57,14 +69,58 @@ public final class BlurredPinsForTests {
     public static boolean blursAiPin() {
         boolean hide = Settings.HIDE_AI_PINS.savedValue();
         if (!hide) Settings.HIDE_AI_PINS.save(true);
+        try {
+            return blursOnTap(new Pin("4848", true));
+        } finally {
+            if (!hide) Settings.HIDE_AI_PINS.save(false);
+        }
+    }
+
+    /**
+     * The same for a pin a muted word takes out. Blur muted pins only acts on what the muted words
+     * take out, so a word is muted for the run.
+     */
+    public static boolean blursMutedPin() {
+        String muted = Settings.MUTED_WORDS.savedValue();
+        Settings.MUTED_WORDS.save("cake");
+        try {
+            Pin cake = new Pin("5050", false);
+            cake.gridTitle = "Wedding Cake Ideas";
+            return blursOnTap(cake);
+        } finally {
+            Settings.MUTED_WORDS.save(muted);
+        }
+    }
+
+    /**
+     * The same for a pin saved by someone you've blocked. Blur blocked people's pins only acts on what
+     * Hide pins from people you've blocked takes out, so that switch is on and the block noted for the run.
+     */
+    public static boolean blursBlockedPin() {
+        boolean hide = Settings.HIDE_BLOCKED_PEOPLE.savedValue();
+        if (!hide) Settings.HIDE_BLOCKED_PEOPLE.save(true);
+        BlockedPeople.clearForTests();
+        try {
+            User blocked = new User("7070", "probe_blurred");
+            BlockedPeople.changed(blocked, blocked.id, 1);
+            Pin theirs = new Pin("7071", false);
+            theirs.pinner = blocked;
+            return blursOnTap(theirs);
+        } finally {
+            BlockedPeople.clearForTests();
+            if (!hide) Settings.HIDE_BLOCKED_PEOPLE.save(false);
+        }
+    }
+
+    /** Filters a page of [pin] and a plain one, then taps a cell showing [pin]: true when the tap showed it. */
+    private static boolean blursOnTap(Pin pin) {
         BlurredPins.clearForTests();
         try {
-            Pin labeled = new Pin("4848", true);
-            FeedFilter.filter(new ArrayList<>(Arrays.asList(labeled, new Pin("4949", false))));
+            FeedFilter.filter(new ArrayList<>(Arrays.asList(pin, new Pin("4949", false))));
             View cell = new View(RuntimeEnvironment.getApplication());
             BlurredPins.hostForTests = new BlurredPins.Host() {
                 @Override public Object pinOf(Object asked) {
-                    return asked == cell ? labeled : null;
+                    return asked == cell ? pin : null;
                 }
 
                 @Override public void drawCell(Object asked, Canvas canvas) {}
@@ -72,7 +128,6 @@ public final class BlurredPinsForTests {
             return BlurredPins.click(cell);
         } finally {
             BlurredPins.clearForTests();
-            if (!hide) Settings.HIDE_AI_PINS.save(false);
         }
     }
 }

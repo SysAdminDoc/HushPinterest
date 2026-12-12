@@ -72,6 +72,7 @@ public class BlurredPinsTest {
         @Json("id") String id;
         @Json("grid_title") String gridTitle = "";
         @Json("ai_disclosures") List<Integer> aiDisclosures;
+        @Json("pinner") User pinner;
 
         Pin(String id) {
             this.id = id;
@@ -79,6 +80,16 @@ public class BlurredPinsTest {
 
         @Override public String toString() {
             return id;
+        }
+    }
+
+    static final class User {
+        @Json("id") String id;
+        @Json("username") String username;
+
+        User(String id, String username) {
+            this.id = id;
+            this.username = username;
         }
     }
 
@@ -104,6 +115,9 @@ public class BlurredPinsTest {
     private final Pin labeled = labeled("labeled");
     private final Pin plain = new Pin("plain");
     private final Pin says = new Pin("says");
+    private final Pin cake = new Pin("cake");
+    private final User blocked = new User("77", "someone_blocked");
+    private final Pin theirs = new Pin("theirs");
 
     private static Pin labeled(String id) {
         Pin pin = new Pin(id);
@@ -114,8 +128,13 @@ public class BlurredPinsTest {
     @Before
     public void installed() {
         says.gridTitle = "My AI art";
+        cake.gridTitle = "Wedding Cake Ideas";
+        theirs.pinner = blocked;
         BlurredPins.clearForTests();
-        PatchFamilyForTests.capabilities(EnumSet.of(PatchFamily.Capability.FEED_AI_PINS, PatchFamily.Capability.BLUR_AI_PINS));
+        BlockedPeople.clearForTests();
+        PatchFamilyForTests.capabilities(EnumSet.of(PatchFamily.Capability.FEED_AI_PINS, PatchFamily.Capability.BLUR_AI_PINS,
+                PatchFamily.Capability.FEED_MUTED_WORDS, PatchFamily.Capability.FEED_BLOCKED_PEOPLE,
+                PatchFamily.Capability.BLUR_FILTERED_PINS));
         BlurredPins.hostForTests = new BlurredPins.Host() {
             @Override public Object pinOf(Object cell) {
                 return shows.get(cell);
@@ -136,6 +155,11 @@ public class BlurredPinsTest {
         Settings.HIDE_AI_PINS.resetToDefault();
         Settings.HIDE_AI_SELF_DESCRIBED.resetToDefault();
         Settings.BLUR_AI_PINS.resetToDefault();
+        Settings.MUTED_WORDS.resetToDefault();
+        Settings.HIDE_BLOCKED_PEOPLE.resetToDefault();
+        Settings.BLUR_MUTED_PINS.resetToDefault();
+        Settings.BLUR_BLOCKED_PINS.resetToDefault();
+        BlockedPeople.clearForTests();
         ModelFields.clearForTests();
         ModuleItems.clearForTests();
         HookStatus.clear();
@@ -369,5 +393,98 @@ public class BlurredPinsTest {
         FeedFilter.filter(page(relabeled));
         assertEquals(0xFFFF0000, draw(cell));
         assertNull(BlurredPins.id(new Module()));
+    }
+
+    /**
+     * A pin a muted word takes out blurs on Blur muted pins alone, under its own reason and count.
+     * Blur AI pins doesn't reach it, and with its own switch off it goes as before.
+     */
+    @Test
+    public void aMutedPinBlursOnItsOwnSwitch() {
+        Settings.MUTED_WORDS.save("cake");
+        Settings.BLUR_AI_PINS.save(true);
+        assertEquals("[plain]", FeedFilter.filter(page(cake, plain)).toString());
+        assertEquals(0xFFFF0000, draw(cell(cake)));
+
+        HookStatus.clear();
+        Settings.BLUR_MUTED_PINS.save(true);
+        List<Object> items = page(cake, plain);
+        assertSame(items, FeedFilter.filter(items));
+        String feed = line(FamilyNames.FILTER_FEED);
+        assertTrue(feed, feed.contains("muted word pin blurred 1"));
+        assertFalse(feed, feed.contains("muted word pin removed"));
+        View cell = cell(cake);
+        assertEquals(BlurredPins.SOLID, draw(cell));
+        assertEquals("Blurred pin, Muted", String.valueOf(cell.createAccessibilityNodeInfo().getContentDescription()));
+        assertTrue(BlurredPins.click(cell));
+        assertEquals(0xFFFF0000, draw(cell));
+        feed = line(FamilyNames.FILTER_FEED);
+        assertTrue(feed, feed.contains("blurred pin shown 1"));
+        assertFalse(line(FamilyNames.HIDE_AI_PINS), line(FamilyNames.HIDE_AI_PINS).contains("blurred pin shown"));
+    }
+
+    /**
+     * A pin from someone you've blocked blurs on Blur blocked people's pins alone, under its own reason
+     * and count, and goes as before with that switch off.
+     */
+    @Test
+    public void aBlockedPersonsPinBlursOnItsOwnSwitch() {
+        Settings.HIDE_BLOCKED_PEOPLE.save(true);
+        BlockedPeople.changed(blocked, blocked.id, 1);
+        Settings.BLUR_MUTED_PINS.save(true);
+        assertEquals("[plain]", FeedFilter.filter(page(theirs, plain)).toString());
+
+        Settings.BLUR_BLOCKED_PINS.save(true);
+        List<Object> items = page(theirs, plain);
+        assertSame(items, FeedFilter.filter(items));
+        String feed = line(FamilyNames.FILTER_FEED);
+        assertTrue(feed, feed.contains("blocked account pin blurred 1"));
+        View cell = cell(theirs);
+        assertEquals(BlurredPins.SOLID, draw(cell));
+        assertEquals("Blurred pin, Blocked account", String.valueOf(cell.createAccessibilityNodeInfo().getContentDescription()));
+        assertTrue(touch(cell, MotionEvent.ACTION_DOWN, 50, 50));
+        assertTrue(touch(cell, MotionEvent.ACTION_UP, 50, 50));
+        assertEquals(0xFFFF0000, draw(cell));
+    }
+
+    /**
+     * Emptying the muted words or turning Hide pins from people you've blocked off shows a pin already
+     * kept blurred as Pinterest would, and so does Pause; turning them back on blurs it again.
+     */
+    @Test
+    public void aFilterTurnedOffShowsMutedAndBlockedPinsAgain() {
+        Settings.MUTED_WORDS.save("cake");
+        Settings.BLUR_MUTED_PINS.save(true);
+        Settings.HIDE_BLOCKED_PEOPLE.save(true);
+        BlockedPeople.changed(blocked, blocked.id, 1);
+        Settings.BLUR_BLOCKED_PINS.save(true);
+        FeedFilter.filter(page(cake, theirs, plain));
+        View muted = cell(cake);
+        View theirCell = cell(theirs);
+        assertEquals(BlurredPins.SOLID, draw(muted));
+        assertEquals(BlurredPins.SOLID, draw(theirCell));
+
+        PauseForTests.pause(HushPinterestPause.Reason.SWITCH);
+        assertEquals(0xFFFF0000, draw(muted));
+        assertEquals(0xFFFF0000, draw(theirCell));
+        PauseForTests.resume();
+
+        Settings.MUTED_WORDS.save("");
+        assertEquals(0xFFFF0000, draw(muted));
+        assertEquals(BlurredPins.SOLID, draw(theirCell));
+        Settings.HIDE_BLOCKED_PEOPLE.save(false);
+        assertEquals(0xFFFF0000, draw(theirCell));
+        Settings.HIDE_BLOCKED_PEOPLE.save(true);
+        assertEquals(BlurredPins.SOLID, draw(theirCell));
+    }
+
+    /** A build where Filter feed's cell hooks didn't go in never keeps a muted or blocked pin to blur. */
+    @Test
+    public void withoutFilterFeedsCellHooksMutedPinsGo() {
+        PatchFamilyForTests.capabilities(EnumSet.of(PatchFamily.Capability.FEED_MUTED_WORDS, PatchFamily.Capability.BLUR_AI_PINS));
+        Settings.MUTED_WORDS.save("cake");
+        Settings.BLUR_MUTED_PINS.save(true);
+        assertEquals("[plain]", FeedFilter.filter(page(cake, plain)).toString());
+        assertEquals(0xFFFF0000, draw(cell(cake)));
     }
 }

@@ -49,7 +49,7 @@ public final class L10nTranslations {
     }
 
     private static Map<String, String> buildDe() {
-        Map<String, String> table = new HashMap<>(1898);
+        Map<String, String> table = new HashMap<>(1912);
         fillDe0(table);
         fillDe1(table);
         fillDe2(table);
@@ -307,15 +307,21 @@ public final class L10nTranslations {
                 "Leere Suchseite");
         table.put("Block Store browser ID",
                 "Browser-ID im Block Store");
+        table.put("Blocked account",
+                "Gesperrtes Konto");
         table.put("Blur AI pins instead",
                 "KI-Pins stattdessen weichzeichnen");
+        table.put("Blur blocked people's pins instead",
+                "Pins gesperrter Personen stattdessen weichzeichnen");
+    }
+
+    private static void fillDe2(Map<String, String> table) {
+        table.put("Blur muted pins instead",
+                "Stummgeschaltete Pins stattdessen weichzeichnen");
         table.put("Blurred pin, %1$s",
                 "Weichgezeichneter Pin, %1$s");
         table.put("Board list height",
                 "H\u00f6he der Pinnwandliste");
-    }
-
-    private static void fillDe2(Map<String, String> table) {
         table.put("Board name position",
                 "Position des Pinnwand-Namens");
         table.put("Board order when saving",
@@ -430,15 +436,15 @@ public final class L10nTranslations {
                 "Die Datei konnte nicht gepr\u00fcft werden, deshalb stehen hier weiter die Angaben von Pinterest.");
         table.put("Couldn't clear the list. Try again.",
                 "Die Liste konnte nicht geleert werden. Versuche es erneut.");
+    }
+
+    private static void fillDe3(Map<String, String> table) {
         table.put("Couldn't copy the image. Check your connection and try again.",
                 "Bild nicht kopiert. Pr\u00fcfe deine Verbindung und versuch es erneut.");
         table.put("Couldn't copy the media link. Open the pin again, then retry.",
                 "Medienlink nicht kopiert. \u00d6ffne den Pin erneut und versuch es noch mal.");
         table.put("Couldn't import or put back your old switches. Check them here.",
                 "Import fehlgeschlagen, alte Schalter nicht wiederhergestellt. Pr\u00fcfe sie hier.");
-    }
-
-    private static void fillDe3(Map<String, String> table) {
         table.put("Couldn't import the settings. Nothing was changed.",
                 "Die Einstellungen lie\u00dfen sich nicht importieren. Es wurde nichts ge\u00e4ndert.");
         table.put("Couldn't open Downloads.",
@@ -553,15 +559,15 @@ public final class L10nTranslations {
                 "Diagnosedaten wiederhergestellt.");
         table.put("Diagnostic report copied to the clipboard.",
                 "Diagnosebericht in die Zwischenablage kopiert.");
+    }
+
+    private static void fillDe4(Map<String, String> table) {
         table.put("Disable analytics",
                 "Analyse deaktivieren");
         table.put("Disable update nag",
                 "Update-Aufforderung ausblenden");
         table.put("Dismisses the optional reminder to confirm your email. A reminder that's already open stays. Account checks and sign-in still work as usual.",
                 "Schlie\u00dft die optionale Erinnerung, deine E-Mail zu best\u00e4tigen. Eine bereits offene Erinnerung bleibt. Kontopr\u00fcfungen und Anmeldung funktionieren wie gewohnt.");
-    }
-
-    private static void fillDe4(Map<String, String> table) {
         table.put("Don't autoplay pin videos",
                 "Pin-Videos nicht automatisch abspielen");
         table.put("Download a pin, or select several pins in a grid. Saves videos and original images, or the largest size Pinterest has.",
@@ -676,15 +682,15 @@ public final class L10nTranslations {
                 "Ein gesperrtes Konto wurde vergessen.");
         table.put("Forgot one pin you've seen.",
                 "Ein gesehener Pin wurde vergessen.");
+    }
+
+    private static void fillDe5(Map<String, String> table) {
         table.put("Forgot one pin. Tap again to bring it back.",
                 "Ein Pin wurde vergessen. Tippe noch einmal, um ihn zur\u00fcckzuholen.");
         table.put("Full",
                 "Voll");
         table.put("Full report saved to %1$s",
                 "Vollst\u00e4ndiger Bericht gespeichert unter %1$s");
-    }
-
-    private static void fillDe5(Map<String, String> table) {
         table.put("Full screen",
                 "Ganzer Bildschirm");
         table.put("Full-size profile photos",
@@ -799,15 +805,15 @@ public final class L10nTranslations {
                 "Kommentare ausblenden ist an und blendet schon den ganzen Kommentarbereich aus, Vorschauen eingeschlossen. Dieser Schalter beh\u00e4lt seine Einstellung f\u00fcr den Fall, dass Kommentare ausblenden aus ist.");
         table.put("Hide creator name on pins",
                 "Namen der Ersteller auf Pins ausblenden");
+    }
+
+    private static void fillDe6(Map<String, String> table) {
         table.put("Hide download toasts",
                 "Download-Hinweise ausblenden");
         table.put("Hide header buttons",
                 "Kopfzeilenschaltfl\u00e4chen ausblenden");
         table.put("Hide lens button on pins",
                 "Lens-Schaltfl\u00e4che auf Pins ausblenden");
-    }
-
-    private static void fillDe6(Map<String, String> table) {
         table.put("Hide like button on pins",
                 "Like-Schaltfl\u00e4che auf Pins ausblenden");
         table.put("Hide more button on pins",
@@ -922,15 +928,15 @@ public final class L10nTranslations {
                 "Blendet die kleinen Symbolschaltfl\u00e4chen am Ende der oberen Leiste aus. Zur\u00fcck, Textschaltfl\u00e4chen und Kontosteuerung bleiben. Die \u00c4nderung zeigt sich, wenn sich die Leiste das n\u00e4chste Mal aktualisiert.");
         table.put("Hides the three dots under a pin you open. Their menu, Download pin included, can't be opened from that page while this is on. The change shows on the next pin you open.",
                 "Blendet die drei Punkte unter einem ge\u00f6ffneten Pin aus. Ihr Men\u00fc, Pin herunterladen eingeschlossen, l\u00e4sst sich auf dieser Seite dann nicht \u00f6ffnen. Die \u00c4nderung zeigt sich beim n\u00e4chsten Pin, den du \u00f6ffnest.");
+    }
+
+    private static void fillDe7(Map<String, String> table) {
         table.put("Hides the visual search button in the corner of a pin you open. Search image in the pin menu still works. The change shows on the next pin you open.",
                 "Blendet die Schaltfl\u00e4che f\u00fcr die visuelle Suche in der Ecke eines ge\u00f6ffneten Pins aus. Bild suchen im Pin-Men\u00fc funktioniert weiterhin. Die \u00c4nderung zeigt sich beim n\u00e4chsten Pin, den du \u00f6ffnest.");
         table.put("Hides your recent searches. It doesn't delete your account's search history. The change shows the next time the screen updates.",
                 "Blendet deine letzten Suchanfragen aus. Der Suchverlauf deines Kontos wird nicht gel\u00f6scht. Die \u00c4nderung zeigt sich, wenn sich der Bildschirm das n\u00e4chste Mal aktualisiert.");
         table.put("Hiding pins that mention %1$d word or phrase. Tap to change the list.",
                 "Pins mit %1$d Wort oder Wortgruppe werden ausgeblendet. Tippe, um die Liste zu \u00e4ndern.");
-    }
-
-    private static void fillDe7(Map<String, String> table) {
         table.put("Hiding pins that mention any of %1$d words or phrases. Tap to change the list.",
                 "Pins mit einem von %1$d W\u00f6rtern oder Wortgruppen werden ausgeblendet. Tippe, um die Liste zu \u00e4ndern.");
         table.put("History removed. Files and active downloads were kept.",
@@ -1045,15 +1051,15 @@ public final class L10nTranslations {
                 "L\u00e4sst den Bereich \u201eAktualisierungen\u201c in deinem Posteingang weg, und Pinterest l\u00e4dt ihn nicht. Deine Nachrichten bleiben. Die \u00c4nderung zeigt sich, wenn du den Posteingang das n\u00e4chste Mal \u00f6ffnest.");
         table.put("Leaves the grid of more pins out from under a pin you open, so it doesn't load. The change shows on the next pin you open.",
                 "L\u00e4sst das Raster mit weiteren Pins unter einem ge\u00f6ffneten Pin weg, damit es nicht l\u00e4dt. Die \u00c4nderung zeigt sich beim n\u00e4chsten Pin, den du \u00f6ffnest.");
+    }
+
+    private static void fillDe8(Map<String, String> table) {
         table.put("Let the screen sleep",
                 "Bildschirm ausgehen lassen");
         table.put("Lets a patched Pinterest sign up for push notifications, which it can't do on its own. A change applies the next time Pinterest starts.",
                 "L\u00e4sst ein gepatchtes Pinterest sich f\u00fcr Push-Benachrichtigungen anmelden. Allein kann es das nicht. Eine \u00c4nderung gilt beim n\u00e4chsten Start von Pinterest.");
         table.put("Lets the page show through behind the gesture bar or navigation buttons at the bottom of the screen. Pinterest already does this for some accounts. Its bottom bar moves up to stay clear of the gesture bar. A change applies the next time Pinterest starts.",
                 "L\u00e4sst die Seite hinter der Gestenleiste oder den Navigationstasten unten auf dem Bildschirm durchscheinen. Pinterest macht das schon f\u00fcr manche Konten. Die untere Leiste r\u00fcckt nach oben, damit die Gestenleiste frei bleibt. Eine \u00c4nderung gilt beim n\u00e4chsten Start von Pinterest.");
-    }
-
-    private static void fillDe8(Map<String, String> table) {
         table.put("Lets the page show through behind the status bar at the top of the screen, where the clock sits. An open pin scrolls up under it. The clock and icons stay readable on light and dark pages. A change applies the next time Pinterest starts.",
                 "L\u00e4sst die Seite hinter der Statusleiste oben auf dem Bildschirm durchscheinen, wo die Uhr steht. Ein ge\u00f6ffneter Pin scrollt bis unter die Statusleiste. Uhr und Symbole bleiben auf hellen und dunklen Seiten gut lesbar. Eine \u00c4nderung gilt beim n\u00e4chsten Start von Pinterest.");
         table.put("Licenses",
@@ -1094,6 +1100,8 @@ public final class L10nTranslations {
                 "Nicht vorhanden");
         table.put("More settings",
                 "Weitere Einstellungen");
+        table.put("Muted",
+                "Stummgeschaltet");
         table.put("Muted words",
                 "Stummgeschaltete W\u00f6rter");
         table.put("New downloads avoid roaming data. They wait for Wi-Fi or your home mobile network. Queued downloads keep their original rule.",
@@ -1166,6 +1174,9 @@ public final class L10nTranslations {
                 "Nur einige Webadressen von Pinterest sind f\u00fcr diese App ausgew\u00e4hlt, und Links zu den \u00fcbrigen \u00f6ffnen sich woanders. Tippe, um sie in den Android-Einstellungen auszuw\u00e4hlen.");
         table.put("Only the 32 most recent HushPinterest requests are listed. Manage active downloads in Downloads.",
                 "Nur die 32 neuesten HushPinterest-Anfragen werden angezeigt. Verwalte laufende Downloads unter Downloads.");
+    }
+
+    private static void fillDe9(Map<String, String> table) {
         table.put("Only the 32 most recent downloads and selection results are listed. Saved files are kept.",
                 "Nur die 32 neuesten Downloads und Auswahlergebnisse werden angezeigt. Gespeicherte Dateien bleiben erhalten.");
         table.put("Only the pins Pinterest has loaded for this board so far are included, up to %d. To include more, scroll further down the board first.",
@@ -1174,9 +1185,6 @@ public final class L10nTranslations {
                 "Nur der Hinweis zum Merken f\u00fcr sp\u00e4ter, den Pinterest an der Merken-Schaltfl\u00e4che zeigt, wird abgelehnt. Alle anderen Tipps erscheinen weiter. Ein bereits offener Hinweis bleibt.");
         table.put("Open Downloads",
                 "Downloads \u00f6ffnen");
-    }
-
-    private static void fillDe9(Map<String, String> table) {
         table.put("Open Pinterest's settings from the gear on your Saved tab. HushPinterest doesn't change any of these.",
                 "\u00d6ffne Pinterests Einstellungen \u00fcber das Zahnrad im Tab Gemerkt. HushPinterest \u00e4ndert keine davon.");
         table.put("Open a pin's menu and pick Use as tab cover.",
@@ -1273,8 +1281,12 @@ public final class L10nTranslations {
                 "Mit zwei Fingern nur zoomen");
         table.put("Pinching a pin's picture opens it full screen, where you can zoom in and drag it around, instead of loading pins that look like it. The change shows the next time you pinch a pin.",
                 "Wenn du das Bild eines Pins mit zwei Fingern aufziehst, \u00f6ffnet es sich im Vollbild, wo du hineinzoomen und es verschieben kannst, statt \u00e4hnliche Pins zu laden. Die \u00c4nderung zeigt sich, wenn du das n\u00e4chste Mal einen Pin aufziehst.");
+        table.put("Pins from people you've blocked stay in place, blurred, with the reason on top. Tap one to see it until you restart Pinterest.",
+                "Pins von Personen, die du gesperrt hast, bleiben an ihrem Platz, weichgezeichnet und mit dem Grund darauf. Tippe auf einen, um ihn bis zum n\u00e4chsten Neustart von Pinterest zu sehen.");
         table.put("Pins the two switches above would take out stay in place, blurred, with the reason on top. Tap one to see it until you restart Pinterest.",
                 "Pins, die die beiden Schalter dar\u00fcber entfernen w\u00fcrden, bleiben an ihrem Platz, weichgezeichnet und mit dem Grund darauf. Tippe auf einen, um ihn bis zum n\u00e4chsten Neustart von Pinterest zu sehen.");
+        table.put("Pins your muted words would take out stay in place, blurred, with the reason on top. Tap one to see it until you restart Pinterest.",
+                "Pins, die deine stummgeschalteten W\u00f6rter entfernen w\u00fcrden, bleiben an ihrem Platz, weichgezeichnet und mit dem Grund darauf. Tippe auf einen, um ihn bis zum n\u00e4chsten Neustart von Pinterest zu sehen.");
         table.put("Pinterest can no longer use Google's ad ID permission or Android's ad services. This was set when you patched. Patch again without it to bring them back.",
                 "Pinterest kann die Werbe-ID-Berechtigung von Google und die Werbedienste von Android nicht mehr nutzen. Das wurde beim Patchen festgelegt. Patche erneut ohne diesen Patch, um sie zur\u00fcckzubekommen.");
         table.put("Pinterest can show you fewer AI pins among the ones it picks for you. It works alongside the switches above, and neither one catches every AI pin. Tap to open it.",
@@ -1285,6 +1297,9 @@ public final class L10nTranslations {
                 "Pinterest konnte diese Seite nicht \u00f6ffnen.");
         table.put("Pinterest crashed or froze within a minute of starting three times in a row, so HushPinterest paused itself.",
                 "Pinterest ist dreimal hintereinander innerhalb einer Minute nach dem Start abgest\u00fcrzt oder h\u00e4ngen geblieben, deshalb hat sich HushPinterest selbst pausiert.");
+    }
+
+    private static void fillDe10(Map<String, String> table) {
         table.put("Pinterest data export help",
                 "Pinterest-Hilfe zum Datenexport");
         table.put("Pinterest didn't offer a downloadable video file for this pin.",
@@ -1297,9 +1312,6 @@ public final class L10nTranslations {
                 "Pinterest hat kein Bild zum Herunterladen bereitgestellt.");
         table.put("Pinterest keeps the screen on while a video is on it, playing or not, so an open pin can keep the phone awake. With this on, the screen turns off after your phone's usual timeout, videos included. The change shows on the next pin you open.",
                 "Pinterest l\u00e4sst den Bildschirm an, solange ein Video darauf zu sehen ist, ob es l\u00e4uft oder nicht. So kann ein offener Pin das Handy wach halten. Ist das hier an, geht der Bildschirm nach der \u00fcblichen Zeit deines Handys aus, auch bei Videos. Die \u00c4nderung zeigt sich beim n\u00e4chsten Pin, den du \u00f6ffnest.");
-    }
-
-    private static void fillDe10(Map<String, String> table) {
         table.put("Pinterest only streams this video. There's no file to download.",
                 "Pinterest streamt dieses Video nur. Es gibt keine Datei zum Herunterladen.");
         table.put("Pinterest password help",
@@ -1408,6 +1420,9 @@ public final class L10nTranslations {
                 "Entfernt Pins ohne Kennzeichnung, deren Titel oder Beschreibung sie als KI-Kunst bezeichnet oder die von einer KI-Bilderseite stammen. Es geht nach ihren Worten, daher werden manche weiter angezeigt.");
         table.put("Removes promoted pins from your home feed, search, related pins and boards, and hides panels that only hold ads.",
                 "Entfernt beworbene Pins aus deinem Startfeed, der Suche, den \u00e4hnlichen Pins und den Pinnw\u00e4nden und blendet Bereiche aus, die nur Werbung enthalten.");
+    }
+
+    private static void fillDe11(Map<String, String> table) {
         table.put("Removes the creator's whole row, picture and name included, from under a pin you open. The change shows on the next pin you open.",
                 "Entfernt die ganze Zeile des Erstellers mit Bild und Namen unter einem ge\u00f6ffneten Pin. Die \u00c4nderung zeigt sich beim n\u00e4chsten Pin, den du \u00f6ffnest.");
         table.put("Removes the title and description under a pin you open. The likes and comments bar stays, and so do the posted date and image size when they're on. The change shows on the next pin you open.",
@@ -1420,9 +1435,6 @@ public final class L10nTranslations {
                 "Entfernt Tracking-Zus\u00e4tze aus kopierten und geteilten Links. Kurze pin.it-Links bleiben unver\u00e4ndert.");
         table.put("Replaces short and country-site pin links with pinterest.com links that don't identify who shared them. Unknown copied short links change only if a background check finds the pin. Sharing doesn't wait for that check.",
                 "Ersetzt kurze Pin-Links und solche von L\u00e4nderseiten durch pinterest.com-Links, die nicht verraten, wer sie geteilt hat. Unbekannte kopierte Kurzlinks \u00e4ndern sich nur, wenn eine Hintergrundabfrage den Pin findet. Teilen wartet nicht darauf.");
-    }
-
-    private static void fillDe11(Map<String, String> table) {
         table.put("Replied",
                 "Geantwortet");
         table.put("Report a problem",
@@ -1531,6 +1543,9 @@ public final class L10nTranslations {
                 "Suchergebnisse lassen Pins weg, die du schon gesehen hast, und Pins, an denen du in der Suche vorbeiscrollst, z\u00e4hlen auch als gesehen.");
         table.put("Search settings",
                 "Einstellungen suchen");
+    }
+
+    private static void fillDe12(Map<String, String> table) {
         table.put("Second Search tap opens the keyboard",
                 "Zweites Tippen auf Suche \u00f6ffnet die Tastatur");
         table.put("See more like this? bubble",
@@ -1543,9 +1558,6 @@ public final class L10nTranslations {
                 "Sichtbare Pins ausw\u00e4hlen (bis zu %d)");
         table.put("Selected: %1$d (unsupported: %2$d)",
                 "Ausgew\u00e4hlt: %1$d (nicht unterst\u00fctzt: %2$d)");
-    }
-
-    private static void fillDe12(Map<String, String> table) {
         table.put("Selecting links by hand",
                 "Links von Hand ausw\u00e4hlen");
         table.put("Sends the saved file to another app.",
@@ -1654,6 +1666,9 @@ public final class L10nTranslations {
                 "Link-Tracking entfernen");
         table.put("Strips tracking from links and stops usage reports and the ad ID.",
                 "Entfernt Tracking aus Links und stoppt Nutzungsberichte und die Werbe-ID.");
+    }
+
+    private static void fillDe13(Map<String, String> table) {
         table.put("Support HushPinterest",
                 "HushPinterest unterst\u00fctzen");
         table.put("Supported links",
@@ -1666,9 +1681,6 @@ public final class L10nTranslations {
                 "Systemschrift gew\u00e4hlt. Starte Pinterest neu, um sie zu sehen.");
         table.put("System share sheet",
                 "Systemmen\u00fc zum Teilen");
-    }
-
-    private static void fillDe13(Map<String, String> table) {
         table.put("Takes More ideas for and any other small text off that picture, so only the board name is left. The change shows the next time the tab opens.",
                 "Entfernt Mehr Ideen f\u00fcr und anderen kleinen Text von diesem Bild, sodass nur der Name der Pinnwand bleibt. Die \u00c4nderung zeigt sich, wenn der Tab das n\u00e4chste Mal ge\u00f6ffnet wird.");
         table.put("Takes Pinterest's AI Assistant out of search, boards and pins. Search works as usual. The change shows the next time the screen updates.",
@@ -1777,6 +1789,9 @@ public final class L10nTranslations {
                 "Die gespeicherte Liste ist fehlerhaft. Speichere sie als neue Datei.");
         table.put("The setting couldn't finish updating. Its saved value is shown.",
                 "Aktualisierung unvollst\u00e4ndig. Der gespeicherte Wert wird angezeigt.");
+    }
+
+    private static void fillDe14(Map<String, String> table) {
         table.put("The system font is picked. Tap to pick a font file instead.",
                 "Die Systemschrift ist ausgew\u00e4hlt. Tippe, um stattdessen eine Schriftdatei zu w\u00e4hlen.");
         table.put("There's no diagnostic data to clear.",
@@ -1789,9 +1804,6 @@ public final class L10nTranslations {
                 "Diese Angaben stammen aus dem Link und den Dateiinformationen, die Pinterest der App gegeben hat. HushPinterest hat die Datei nicht ge\u00f6ffnet, um sie zu pr\u00fcfen.");
         table.put("These details were checked from the first part of the file. HushPinterest didn't download the whole file.",
                 "Diese Angaben wurden anhand des ersten Teils der Datei gepr\u00fcft. HushPinterest hat nicht die ganze Datei heruntergeladen.");
-    }
-
-    private static void fillDe14(Map<String, String> table) {
         table.put("This board's pins haven't loaded yet. Scroll it and try again.",
                 "Noch keine Pins dieser Pinnwand geladen. Scrolle und versuch es erneut.");
         table.put("This build doesn't include the parts that handle %1$s.",
@@ -1900,6 +1912,9 @@ public final class L10nTranslations {
                 "Nutze die E-Mail-Adresse deines Pinterest-Kontos und ein Pinterest-Passwort. Die Google-Anmeldung funktioniert nicht mit den normalen Google Play-Diensten, weil diese gepatchte App mit einem anderen Schl\u00fcssel signiert ist. Pinterest bietet kein Facebook-Login mehr an. Der standardm\u00e4\u00dfig eingeschaltete Patch \u201ePush-Benachrichtigungen reparieren\u201c l\u00e4sst diese App sich f\u00fcr Push-Benachrichtigungen anmelden.");
         table.put("Use the sound above again",
                 "Wieder den Ton oben nutzen");
+    }
+
+    private static void fillDe15(Map<String, String> table) {
         table.put("Version",
                 "Version");
         table.put("Video",
@@ -1912,9 +1927,6 @@ public final class L10nTranslations {
                 "Wartet auf nicht getaktetes WLAN. Ein Hotspot z\u00e4hlt nicht.");
         table.put("Waiting for a network connection this download can use.",
                 "Wartet auf eine Netzwerkverbindung, die dieser Download nutzen darf.");
-    }
-
-    private static void fillDe15(Map<String, String> table) {
         table.put("When you save a pin, hides the board Pinterest suggests under your own boards. Your own boards stay. The change shows the next time you save a pin.",
                 "Blendet beim Speichern eines Pins die Pinnwand aus, die Pinterest unter deinen eigenen Pinnw\u00e4nden vorschl\u00e4gt. Deine eigenen Pinnw\u00e4nde bleiben. Die \u00c4nderung zeigt sich, wenn du das n\u00e4chste Mal einen Pin speicherst.");
         table.put("When you save from a pin you opened, Pinterest waits a moment after you tap a board before it saves. With this on, it saves and closes the sheet at once. A save that fails still tells you.",
@@ -1969,6 +1981,8 @@ public final class L10nTranslations {
                 "reine Werbeansichten");
         table.put("blurred AI pins",
                 "weichgezeichnete KI-Pins");
+        table.put("blurred muted and blocked pins",
+                "weichgezeichnete stummgeschaltete und gesperrte Pins");
         table.put("board menus",
                 "Pinnwand-Men\u00fcs");
         table.put("cake, wedding dress",
@@ -2016,7 +2030,7 @@ public final class L10nTranslations {
     }
 
     private static Map<String, String> buildEs() {
-        Map<String, String> table = new HashMap<>(1898);
+        Map<String, String> table = new HashMap<>(1912);
         fillEs0(table);
         fillEs1(table);
         fillEs2(table);
@@ -2274,15 +2288,21 @@ public final class L10nTranslations {
                 "P\u00e1gina de b\u00fasqueda en blanco");
         table.put("Block Store browser ID",
                 "ID de navegador en Block Store");
+        table.put("Blocked account",
+                "Cuenta bloqueada");
         table.put("Blur AI pins instead",
                 "Difuminar pines de IA en vez de quitarlos");
+        table.put("Blur blocked people's pins instead",
+                "Difuminar pines de personas bloqueadas en vez de quitarlos");
+    }
+
+    private static void fillEs2(Map<String, String> table) {
+        table.put("Blur muted pins instead",
+                "Difuminar pines silenciados en vez de quitarlos");
         table.put("Blurred pin, %1$s",
                 "Pin difuminado, %1$s");
         table.put("Board list height",
                 "Altura de la lista de tableros");
-    }
-
-    private static void fillEs2(Map<String, String> table) {
         table.put("Board name position",
                 "Posici\u00f3n del nombre del tablero");
         table.put("Board order when saving",
@@ -2397,15 +2417,15 @@ public final class L10nTranslations {
                 "No se pudo comprobar el archivo, as\u00ed que estos siguen siendo los datos que dio Pinterest.");
         table.put("Couldn't clear the list. Try again.",
                 "No se pudo borrar la lista. Int\u00e9ntalo de nuevo.");
+    }
+
+    private static void fillEs3(Map<String, String> table) {
         table.put("Couldn't copy the image. Check your connection and try again.",
                 "No se pudo copiar la imagen. Revisa tu conexi\u00f3n y reintenta.");
         table.put("Couldn't copy the media link. Open the pin again, then retry.",
                 "No se pudo copiar el enlace del archivo. Vuelve a abrir el Pin y reint\u00e9ntalo.");
         table.put("Couldn't import or put back your old switches. Check them here.",
                 "No se pudieron importar ni restaurar tus ajustes anteriores. Rev\u00edsalos aqu\u00ed.");
-    }
-
-    private static void fillEs3(Map<String, String> table) {
         table.put("Couldn't import the settings. Nothing was changed.",
                 "No se pudo importar la configuraci\u00f3n. No se cambi\u00f3 nada.");
         table.put("Couldn't open Downloads.",
@@ -2520,15 +2540,15 @@ public final class L10nTranslations {
                 "Se restauraron los datos de diagn\u00f3stico.");
         table.put("Diagnostic report copied to the clipboard.",
                 "Informe de diagn\u00f3stico copiado en el portapapeles.");
+    }
+
+    private static void fillEs4(Map<String, String> table) {
         table.put("Disable analytics",
                 "Desactivar estad\u00edsticas");
         table.put("Disable update nag",
                 "Ocultar aviso de actualizaci\u00f3n");
         table.put("Dismisses the optional reminder to confirm your email. A reminder that's already open stays. Account checks and sign-in still work as usual.",
                 "Descarta el aviso opcional para confirmar tu correo. Un aviso que ya est\u00e1 abierto se queda. Las comprobaciones de la cuenta y el inicio de sesi\u00f3n funcionan como siempre.");
-    }
-
-    private static void fillEs4(Map<String, String> table) {
         table.put("Don't autoplay pin videos",
                 "No reproducir solos los videos de pines");
         table.put("Download a pin, or select several pins in a grid. Saves videos and original images, or the largest size Pinterest has.",
@@ -2643,15 +2663,15 @@ public final class L10nTranslations {
                 "Se olvid\u00f3 una cuenta bloqueada.");
         table.put("Forgot one pin you've seen.",
                 "Se olvid\u00f3 un pin que ya viste.");
+    }
+
+    private static void fillEs5(Map<String, String> table) {
         table.put("Forgot one pin. Tap again to bring it back.",
                 "Se olvid\u00f3 un pin. Toca otra vez para recuperarlo.");
         table.put("Full",
                 "Completo");
         table.put("Full report saved to %1$s",
                 "Informe completo guardado en %1$s");
-    }
-
-    private static void fillEs5(Map<String, String> table) {
         table.put("Full screen",
                 "Pantalla completa");
         table.put("Full-size profile photos",
@@ -2766,15 +2786,15 @@ public final class L10nTranslations {
                 "Ocultar comentarios est\u00e1 activado y ya oculta toda la secci\u00f3n de comentarios, vistas previas incluidas. Este interruptor guarda su ajuste para cuando Ocultar comentarios est\u00e9 desactivado.");
         table.put("Hide creator name on pins",
                 "Ocultar el nombre del creador en los pines");
+    }
+
+    private static void fillEs6(Map<String, String> table) {
         table.put("Hide download toasts",
                 "Ocultar avisos de descarga");
         table.put("Hide header buttons",
                 "Ocultar botones del encabezado");
         table.put("Hide lens button on pins",
                 "Ocultar bot\u00f3n Lens en los pines");
-    }
-
-    private static void fillEs6(Map<String, String> table) {
         table.put("Hide like button on pins",
                 "Ocultar bot\u00f3n de me gusta en los pines");
         table.put("Hide more button on pins",
@@ -2889,15 +2909,15 @@ public final class L10nTranslations {
                 "Oculta los botones peque\u00f1os con icono al final de la barra superior. Atr\u00e1s, los botones de texto y los controles de la cuenta se quedan. El cambio se ve la pr\u00f3xima vez que se actualice la barra.");
         table.put("Hides the three dots under a pin you open. Their menu, Download pin included, can't be opened from that page while this is on. The change shows on the next pin you open.",
                 "Oculta los tres puntos debajo de un pin que abres. Su men\u00fa, incluido Descargar pin, no se puede abrir desde esa p\u00e1gina mientras est\u00e9 activado. El cambio se ve en el siguiente pin que abras.");
+    }
+
+    private static void fillEs7(Map<String, String> table) {
         table.put("Hides the visual search button in the corner of a pin you open. Search image in the pin menu still works. The change shows on the next pin you open.",
                 "Oculta el bot\u00f3n de b\u00fasqueda visual en la esquina de un pin que abres. Buscar imagen en el men\u00fa del pin sigue funcionando. El cambio se ve en el siguiente pin que abras.");
         table.put("Hides your recent searches. It doesn't delete your account's search history. The change shows the next time the screen updates.",
                 "Oculta tus b\u00fasquedas recientes. No borra el historial de b\u00fasqueda de tu cuenta. El cambio se ve la pr\u00f3xima vez que se actualice la pantalla.");
         table.put("Hiding pins that mention %1$d word or phrase. Tap to change the list.",
                 "Ocultando pines que mencionan %1$d palabra o frase. Toca para cambiar la lista.");
-    }
-
-    private static void fillEs7(Map<String, String> table) {
         table.put("Hiding pins that mention any of %1$d words or phrases. Tap to change the list.",
                 "Ocultando pines que mencionan alguna de %1$d palabras o frases. Toca para cambiar la lista.");
         table.put("History removed. Files and active downloads were kept.",
@@ -3012,15 +3032,15 @@ public final class L10nTranslations {
                 "Deja fuera de tu buz\u00f3n de entrada la secci\u00f3n Actualizaciones, y Pinterest no la carga. Tus mensajes se quedan. El cambio se ve la pr\u00f3xima vez que abras el buz\u00f3n de entrada.");
         table.put("Leaves the grid of more pins out from under a pin you open, so it doesn't load. The change shows on the next pin you open.",
                 "Quita la cuadr\u00edcula de m\u00e1s pines debajo de un pin que abres, as\u00ed no se carga. El cambio se ve en el siguiente pin que abras.");
+    }
+
+    private static void fillEs8(Map<String, String> table) {
         table.put("Let the screen sleep",
                 "Dejar que la pantalla se apague");
         table.put("Lets a patched Pinterest sign up for push notifications, which it can't do on its own. A change applies the next time Pinterest starts.",
                 "Permite que un Pinterest parcheado se registre para recibir notificaciones push, algo que no puede hacer por s\u00ed solo. Un cambio se aplica la pr\u00f3xima vez que Pinterest se inicie.");
         table.put("Lets the page show through behind the gesture bar or navigation buttons at the bottom of the screen. Pinterest already does this for some accounts. Its bottom bar moves up to stay clear of the gesture bar. A change applies the next time Pinterest starts.",
                 "Deja que la p\u00e1gina se vea por detr\u00e1s de la barra de gestos o de los botones de navegaci\u00f3n en la parte inferior de la pantalla. Pinterest ya lo hace para algunas cuentas. Su barra inferior sube para no tapar la barra de gestos. Un cambio se aplica la pr\u00f3xima vez que Pinterest se inicie.");
-    }
-
-    private static void fillEs8(Map<String, String> table) {
         table.put("Lets the page show through behind the status bar at the top of the screen, where the clock sits. An open pin scrolls up under it. The clock and icons stay readable on light and dark pages. A change applies the next time Pinterest starts.",
                 "Deja que la p\u00e1gina se vea por detr\u00e1s de la barra de estado en la parte superior de la pantalla, donde est\u00e1 el reloj. Un pin abierto se desplaza por debajo de ella. El reloj y los iconos siguen siendo legibles en p\u00e1ginas claras y oscuras. Un cambio se aplica la pr\u00f3xima vez que Pinterest se inicie.");
         table.put("Licenses",
@@ -3061,6 +3081,8 @@ public final class L10nTranslations {
                 "No encontrado");
         table.put("More settings",
                 "M\u00e1s ajustes");
+        table.put("Muted",
+                "Silenciado");
         table.put("Muted words",
                 "Palabras silenciadas");
         table.put("New downloads avoid roaming data. They wait for Wi-Fi or your home mobile network. Queued downloads keep their original rule.",
@@ -3133,6 +3155,9 @@ public final class L10nTranslations {
                 "Solo algunas direcciones web de Pinterest est\u00e1n seleccionadas para esta app, y los enlaces a las dem\u00e1s se abren en otro sitio. Toca para seleccionarlas en los ajustes de Android.");
         table.put("Only the 32 most recent HushPinterest requests are listed. Manage active downloads in Downloads.",
                 "Solo se muestran las 32 solicitudes m\u00e1s recientes de HushPinterest. Gestiona las descargas activas en Descargas.");
+    }
+
+    private static void fillEs9(Map<String, String> table) {
         table.put("Only the 32 most recent downloads and selection results are listed. Saved files are kept.",
                 "Solo se muestran las 32 descargas y resultados de selecci\u00f3n m\u00e1s recientes. Se conservan los archivos guardados.");
         table.put("Only the pins Pinterest has loaded for this board so far are included, up to %d. To include more, scroll further down the board first.",
@@ -3141,9 +3166,6 @@ public final class L10nTranslations {
                 "Solo se rechaza la pista de guardar para m\u00e1s tarde que Pinterest muestra en el bot\u00f3n Guardar. Los dem\u00e1s consejos se siguen mostrando. Una pista que ya est\u00e1 abierta se queda.");
         table.put("Open Downloads",
                 "Abrir Descargas");
-    }
-
-    private static void fillEs9(Map<String, String> table) {
         table.put("Open Pinterest's settings from the gear on your Saved tab. HushPinterest doesn't change any of these.",
                 "Abre la configuraci\u00f3n de Pinterest desde el engranaje de tu pesta\u00f1a Guardado. HushPinterest no cambia ninguna de estas opciones.");
         table.put("Open a pin's menu and pick Use as tab cover.",
@@ -3240,8 +3262,12 @@ public final class L10nTranslations {
                 "Pellizcar solo para hacer zoom");
         table.put("Pinching a pin's picture opens it full screen, where you can zoom in and drag it around, instead of loading pins that look like it. The change shows the next time you pinch a pin.",
                 "Al pellizcar la imagen de un pin, se abre en pantalla completa, donde puedes acercarla y moverla, en vez de cargar pines parecidos. El cambio se ve la pr\u00f3xima vez que pellizques un pin.");
+        table.put("Pins from people you've blocked stay in place, blurred, with the reason on top. Tap one to see it until you restart Pinterest.",
+                "Los pines de personas que bloqueaste se quedan en su sitio, difuminados y con el motivo encima. Toca uno para verlo hasta que reinicies Pinterest.");
         table.put("Pins the two switches above would take out stay in place, blurred, with the reason on top. Tap one to see it until you restart Pinterest.",
                 "Los pines que quitar\u00edan los dos interruptores de arriba se quedan en su sitio, difuminados y con el motivo encima. Toca uno para verlo hasta que reinicies Pinterest.");
+        table.put("Pins your muted words would take out stay in place, blurred, with the reason on top. Tap one to see it until you restart Pinterest.",
+                "Los pines que quitar\u00edan tus palabras silenciadas se quedan en su sitio, difuminados y con el motivo encima. Toca uno para verlo hasta que reinicies Pinterest.");
         table.put("Pinterest can no longer use Google's ad ID permission or Android's ad services. This was set when you patched. Patch again without it to bring them back.",
                 "Pinterest ya no puede usar el permiso de ID de publicidad de Google ni los servicios de anuncios de Android. Esto se defini\u00f3 al parchear. Vuelve a parchear sin \u00e9l para recuperarlos.");
         table.put("Pinterest can show you fewer AI pins among the ones it picks for you. It works alongside the switches above, and neither one catches every AI pin. Tap to open it.",
@@ -3252,6 +3278,9 @@ public final class L10nTranslations {
                 "Pinterest no pudo abrir esa p\u00e1gina.");
         table.put("Pinterest crashed or froze within a minute of starting three times in a row, so HushPinterest paused itself.",
                 "Tres veces seguidas, Pinterest fall\u00f3 o se congel\u00f3 durante el primer minuto tras iniciarse, as\u00ed que HushPinterest se paus\u00f3 solo.");
+    }
+
+    private static void fillEs10(Map<String, String> table) {
         table.put("Pinterest data export help",
                 "Ayuda de Pinterest para exportar datos");
         table.put("Pinterest didn't offer a downloadable video file for this pin.",
@@ -3264,9 +3293,6 @@ public final class L10nTranslations {
                 "Pinterest no ha proporcionado una imagen para descargar.");
         table.put("Pinterest keeps the screen on while a video is on it, playing or not, so an open pin can keep the phone awake. With this on, the screen turns off after your phone's usual timeout, videos included. The change shows on the next pin you open.",
                 "Pinterest mantiene la pantalla encendida mientras haya un video en ella, se reproduzca o no, as\u00ed que un pin abierto puede mantener el tel\u00e9fono despierto. Con esto activado, la pantalla se apaga tras el tiempo de espera habitual de tu tel\u00e9fono, tambi\u00e9n con videos. El cambio se ve en el siguiente pin que abras.");
-    }
-
-    private static void fillEs10(Map<String, String> table) {
         table.put("Pinterest only streams this video. There's no file to download.",
                 "Pinterest solo transmite este video. No hay archivo para descargar.");
         table.put("Pinterest password help",
@@ -3375,6 +3401,9 @@ public final class L10nTranslations {
                 "Elimina pines sin la etiqueta cuyo t\u00edtulo o descripci\u00f3n los llama arte con IA, o que vienen de un sitio de im\u00e1genes con IA. Se gu\u00eda por sus palabras, as\u00ed que algunos se siguen mostrando.");
         table.put("Removes promoted pins from your home feed, search, related pins and boards, and hides panels that only hold ads.",
                 "Quita los pines promocionados de tu feed de inicio, la b\u00fasqueda, los pines relacionados y los tableros, y oculta los paneles que solo tienen anuncios.");
+    }
+
+    private static void fillEs11(Map<String, String> table) {
         table.put("Removes the creator's whole row, picture and name included, from under a pin you open. The change shows on the next pin you open.",
                 "Quita toda la fila del creador, con su foto y su nombre, de debajo del pin que abres. El cambio se ve en el siguiente pin que abras.");
         table.put("Removes the title and description under a pin you open. The likes and comments bar stays, and so do the posted date and image size when they're on. The change shows on the next pin you open.",
@@ -3387,9 +3416,6 @@ public final class L10nTranslations {
                 "Quita etiquetas de seguimiento de enlaces copiados y compartidos. Los enlaces cortos pin.it no cambian.");
         table.put("Replaces short and country-site pin links with pinterest.com links that don't identify who shared them. Unknown copied short links change only if a background check finds the pin. Sharing doesn't wait for that check.",
                 "Cambia enlaces cortos de pines y de sitios de otros pa\u00edses por enlaces de pinterest.com que no identifican qui\u00e9n los comparti\u00f3. Los enlaces cortos copiados desconocidos solo cambian si una consulta en segundo plano encuentra el pin. Compartir no espera esa consulta.");
-    }
-
-    private static void fillEs11(Map<String, String> table) {
         table.put("Replied",
                 "Respondiste");
         table.put("Report a problem",
@@ -3498,6 +3524,9 @@ public final class L10nTranslations {
                 "Los resultados de b\u00fasqueda dejan fuera los pines que ya viste, y los pines que pasas en la b\u00fasqueda tambi\u00e9n cuentan como vistos.");
         table.put("Search settings",
                 "Buscar ajustes");
+    }
+
+    private static void fillEs12(Map<String, String> table) {
         table.put("Second Search tap opens the keyboard",
                 "Segundo toque en Buscar abre el teclado");
         table.put("See more like this? bubble",
@@ -3510,9 +3539,6 @@ public final class L10nTranslations {
                 "Seleccionar pines visibles (hasta %d)");
         table.put("Selected: %1$d (unsupported: %2$d)",
                 "Seleccionados: %1$d (no compatibles: %2$d)");
-    }
-
-    private static void fillEs12(Map<String, String> table) {
         table.put("Selecting links by hand",
                 "Seleccionar enlaces a mano");
         table.put("Sends the saved file to another app.",
@@ -3621,6 +3647,9 @@ public final class L10nTranslations {
                 "Quitar rastreo de enlaces");
         table.put("Strips tracking from links and stops usage reports and the ad ID.",
                 "Quita el seguimiento de los enlaces y detiene los informes de uso y el ID de publicidad.");
+    }
+
+    private static void fillEs13(Map<String, String> table) {
         table.put("Support HushPinterest",
                 "Apoya HushPinterest");
         table.put("Supported links",
@@ -3633,9 +3662,6 @@ public final class L10nTranslations {
                 "Fuente del sistema elegida. Reinicia Pinterest para verla.");
         table.put("System share sheet",
                 "Men\u00fa de compartir del sistema");
-    }
-
-    private static void fillEs13(Map<String, String> table) {
         table.put("Takes More ideas for and any other small text off that picture, so only the board name is left. The change shows the next time the tab opens.",
                 "Quita M\u00e1s ideas para y cualquier otro texto peque\u00f1o de esa imagen, as\u00ed solo queda el nombre del tablero. El cambio se ve la pr\u00f3xima vez que se abra la pesta\u00f1a.");
         table.put("Takes Pinterest's AI Assistant out of search, boards and pins. Search works as usual. The change shows the next time the screen updates.",
@@ -3744,6 +3770,9 @@ public final class L10nTranslations {
                 "La lista guardada no se lee bien. Gu\u00e1rdala como un archivo nuevo.");
         table.put("The setting couldn't finish updating. Its saved value is shown.",
                 "No se pudo terminar de actualizar el ajuste. Se muestra su valor guardado.");
+    }
+
+    private static void fillEs14(Map<String, String> table) {
         table.put("The system font is picked. Tap to pick a font file instead.",
                 "La fuente del sistema est\u00e1 elegida. Toca para elegir un archivo de fuente en su lugar.");
         table.put("There's no diagnostic data to clear.",
@@ -3756,9 +3785,6 @@ public final class L10nTranslations {
                 "Estos datos vienen del enlace y la informaci\u00f3n del archivo que Pinterest dio a la app. HushPinterest no ha abierto el archivo para comprobarlos.");
         table.put("These details were checked from the first part of the file. HushPinterest didn't download the whole file.",
                 "Estos datos se comprobaron con la primera parte del archivo. HushPinterest no descarg\u00f3 el archivo completo.");
-    }
-
-    private static void fillEs14(Map<String, String> table) {
         table.put("This board's pins haven't loaded yet. Scroll it and try again.",
                 "Los pines de este tablero a\u00fan no cargaron. Despl\u00e1zate y reint\u00e9ntalo.");
         table.put("This build doesn't include the parts that handle %1$s.",
@@ -3867,6 +3893,9 @@ public final class L10nTranslations {
                 "Usa el correo de tu cuenta de Pinterest y una contrase\u00f1a de Pinterest. El inicio de sesi\u00f3n con Google no funciona con los servicios de Google Play normales, porque esta app parcheada est\u00e1 firmada con otra clave. Pinterest ya no ofrece inicio de sesi\u00f3n con Facebook. El parche \u00abArreglar notificaciones push\u00bb, activado de forma predeterminada, permite que esta app se registre para recibir notificaciones push.");
         table.put("Use the sound above again",
                 "Volver al sonido de arriba");
+    }
+
+    private static void fillEs15(Map<String, String> table) {
         table.put("Version",
                 "Versi\u00f3n");
         table.put("Video",
@@ -3879,9 +3908,6 @@ public final class L10nTranslations {
                 "Esperando Wi-Fi sin uso medido. Un punto de acceso no cuenta.");
         table.put("Waiting for a network connection this download can use.",
                 "Esperando una conexi\u00f3n de red que esta descarga pueda usar.");
-    }
-
-    private static void fillEs15(Map<String, String> table) {
         table.put("When you save a pin, hides the board Pinterest suggests under your own boards. Your own boards stay. The change shows the next time you save a pin.",
                 "Al guardar un pin, oculta el tablero que Pinterest sugiere debajo de tus propios tableros. Tus tableros se quedan. El cambio se ve la pr\u00f3xima vez que guardes un pin.");
         table.put("When you save from a pin you opened, Pinterest waits a moment after you tap a board before it saves. With this on, it saves and closes the sheet at once. A save that fails still tells you.",
@@ -3936,6 +3962,8 @@ public final class L10nTranslations {
                 "vistas solo de anuncios");
         table.put("blurred AI pins",
                 "pines de IA difuminados");
+        table.put("blurred muted and blocked pins",
+                "pines silenciados y bloqueados difuminados");
         table.put("board menus",
                 "men\u00fas de tableros");
         table.put("cake, wedding dress",
@@ -3983,7 +4011,7 @@ public final class L10nTranslations {
     }
 
     private static Map<String, String> buildIn() {
-        Map<String, String> table = new HashMap<>(1898);
+        Map<String, String> table = new HashMap<>(1912);
         fillIn0(table);
         fillIn1(table);
         fillIn2(table);
@@ -4241,15 +4269,21 @@ public final class L10nTranslations {
                 "Halaman Cari kosong");
         table.put("Block Store browser ID",
                 "ID browser di Block Store");
+        table.put("Blocked account",
+                "Akun diblokir");
         table.put("Blur AI pins instead",
                 "Buramkan pin AI, jangan dihapus");
+        table.put("Blur blocked people's pins instead",
+                "Buramkan pin dari orang yang diblokir, jangan dihapus");
+    }
+
+    private static void fillIn2(Map<String, String> table) {
+        table.put("Blur muted pins instead",
+                "Buramkan pin yang dibisukan, jangan dihapus");
         table.put("Blurred pin, %1$s",
                 "Pin diburamkan, %1$s");
         table.put("Board list height",
                 "Tinggi daftar papan");
-    }
-
-    private static void fillIn2(Map<String, String> table) {
         table.put("Board name position",
                 "Posisi nama papan");
         table.put("Board order when saving",
@@ -4364,15 +4398,15 @@ public final class L10nTranslations {
                 "File tidak dapat diperiksa, jadi ini masih detail yang diberikan Pinterest.");
         table.put("Couldn't clear the list. Try again.",
                 "Tidak dapat menghapus daftar. Coba lagi.");
+    }
+
+    private static void fillIn3(Map<String, String> table) {
         table.put("Couldn't copy the image. Check your connection and try again.",
                 "Tidak bisa menyalin gambar. Periksa koneksi lalu coba lagi.");
         table.put("Couldn't copy the media link. Open the pin again, then retry.",
                 "Tautan media tidak dapat disalin. Buka Pin lagi, lalu coba kembali.");
         table.put("Couldn't import or put back your old switches. Check them here.",
                 "Tidak dapat mengimpor atau memulihkan sakelar lama. Periksa di sini.");
-    }
-
-    private static void fillIn3(Map<String, String> table) {
         table.put("Couldn't import the settings. Nothing was changed.",
                 "Pengaturan tidak dapat diimpor. Tidak ada yang diubah.");
         table.put("Couldn't open Downloads.",
@@ -4487,15 +4521,15 @@ public final class L10nTranslations {
                 "Data diagnostik dikembalikan.");
         table.put("Diagnostic report copied to the clipboard.",
                 "Laporan diagnostik disalin ke papan klip.");
+    }
+
+    private static void fillIn4(Map<String, String> table) {
         table.put("Disable analytics",
                 "Nonaktifkan analitik");
         table.put("Disable update nag",
                 "Sembunyikan pemberitahuan pembaruan");
         table.put("Dismisses the optional reminder to confirm your email. A reminder that's already open stays. Account checks and sign-in still work as usual.",
                 "Menutup pengingat opsional untuk mengonfirmasi email Anda. Pengingat yang sudah terbuka tetap ada. Pemeriksaan akun dan masuk tetap berjalan seperti biasa.");
-    }
-
-    private static void fillIn4(Map<String, String> table) {
         table.put("Don't autoplay pin videos",
                 "Jangan putar otomatis video pin");
         table.put("Download a pin, or select several pins in a grid. Saves videos and original images, or the largest size Pinterest has.",
@@ -4610,15 +4644,15 @@ public final class L10nTranslations {
                 "Satu akun yang diblokir dilupakan.");
         table.put("Forgot one pin you've seen.",
                 "Satu pin yang sudah dilihat dilupakan.");
+    }
+
+    private static void fillIn5(Map<String, String> table) {
         table.put("Forgot one pin. Tap again to bring it back.",
                 "Satu pin dilupakan. Ketuk lagi untuk mengembalikannya.");
         table.put("Full",
                 "Penuh");
         table.put("Full report saved to %1$s",
                 "Laporan lengkap disimpan ke %1$s");
-    }
-
-    private static void fillIn5(Map<String, String> table) {
         table.put("Full screen",
                 "Layar penuh");
         table.put("Full-size profile photos",
@@ -4733,15 +4767,15 @@ public final class L10nTranslations {
                 "Sembunyikan komentar sedang aktif dan sudah menyembunyikan seluruh bagian komentar, termasuk pratinjaunya. Sakelar ini menyimpan pengaturannya untuk saat Sembunyikan komentar mati.");
         table.put("Hide creator name on pins",
                 "Sembunyikan nama kreator di pin");
+    }
+
+    private static void fillIn6(Map<String, String> table) {
         table.put("Hide download toasts",
                 "Sembunyikan notifikasi unduhan");
         table.put("Hide header buttons",
                 "Sembunyikan tombol header");
         table.put("Hide lens button on pins",
                 "Sembunyikan tombol Lens di pin");
-    }
-
-    private static void fillIn6(Map<String, String> table) {
         table.put("Hide like button on pins",
                 "Sembunyikan tombol suka di pin");
         table.put("Hide more button on pins",
@@ -4856,15 +4890,15 @@ public final class L10nTranslations {
                 "Menyembunyikan tombol ikon kecil di ujung bilah atas. Kembali, tombol teks, dan kontrol akun tetap ada. Perubahan terlihat saat bilah diperbarui berikutnya.");
         table.put("Hides the three dots under a pin you open. Their menu, Download pin included, can't be opened from that page while this is on. The change shows on the next pin you open.",
                 "Menyembunyikan tiga titik di bawah pin yang Anda buka. Menunya, termasuk Unduh Pin, tidak bisa dibuka dari halaman itu selama ini aktif. Perubahan terlihat pada pin berikutnya yang Anda buka.");
+    }
+
+    private static void fillIn7(Map<String, String> table) {
         table.put("Hides the visual search button in the corner of a pin you open. Search image in the pin menu still works. The change shows on the next pin you open.",
                 "Menyembunyikan tombol pencarian visual di sudut pin yang Anda buka. Cari gambar di menu pin tetap berfungsi. Perubahan terlihat pada pin berikutnya yang Anda buka.");
         table.put("Hides your recent searches. It doesn't delete your account's search history. The change shows the next time the screen updates.",
                 "Menyembunyikan pencarian terbaru Anda. Riwayat pencarian akun Anda tidak dihapus. Perubahan terlihat saat layar diperbarui berikutnya.");
         table.put("Hiding pins that mention %1$d word or phrase. Tap to change the list.",
                 "Menyembunyikan pin yang menyebut %1$d kata atau frasa. Ketuk untuk mengubah daftar.");
-    }
-
-    private static void fillIn7(Map<String, String> table) {
         table.put("Hiding pins that mention any of %1$d words or phrases. Tap to change the list.",
                 "Menyembunyikan pin yang menyebut salah satu dari %1$d kata atau frasa. Ketuk untuk mengubah daftar.");
         table.put("History removed. Files and active downloads were kept.",
@@ -4979,15 +5013,15 @@ public final class L10nTranslations {
                 "Menghilangkan bagian Pembaruan dari Kotak Masuk Anda, dan Pinterest tidak memuatnya. Pesan Anda tetap ada. Perubahan terlihat saat Anda membuka Kotak Masuk berikutnya.");
         table.put("Leaves the grid of more pins out from under a pin you open, so it doesn't load. The change shows on the next pin you open.",
                 "Menghilangkan kisi pin lainnya di bawah pin yang Anda buka, sehingga tidak dimuat. Perubahan terlihat pada pin berikutnya yang Anda buka.");
+    }
+
+    private static void fillIn8(Map<String, String> table) {
         table.put("Let the screen sleep",
                 "Biarkan layar mati");
         table.put("Lets a patched Pinterest sign up for push notifications, which it can't do on its own. A change applies the next time Pinterest starts.",
                 "Memungkinkan Pinterest yang ditambal mendaftar untuk notifikasi push, yang tidak bisa dilakukannya sendiri. Perubahan berlaku saat Pinterest dimulai berikutnya.");
         table.put("Lets the page show through behind the gesture bar or navigation buttons at the bottom of the screen. Pinterest already does this for some accounts. Its bottom bar moves up to stay clear of the gesture bar. A change applies the next time Pinterest starts.",
                 "Membuat halaman terlihat tembus di balik bilah gestur atau tombol navigasi di bagian bawah layar. Pinterest sudah melakukan ini untuk sebagian akun. Bilah bawahnya bergeser naik agar tidak menutupi bilah gestur. Perubahan berlaku saat Pinterest dimulai berikutnya.");
-    }
-
-    private static void fillIn8(Map<String, String> table) {
         table.put("Lets the page show through behind the status bar at the top of the screen, where the clock sits. An open pin scrolls up under it. The clock and icons stay readable on light and dark pages. A change applies the next time Pinterest starts.",
                 "Membuat halaman terlihat tembus di balik bilah status di bagian atas layar, tempat jam berada. Pin yang dibuka bisa digulir hingga ke bawahnya. Jam dan ikon tetap mudah dibaca di halaman terang maupun gelap. Perubahan berlaku saat Pinterest dimulai berikutnya.");
         table.put("Licenses",
@@ -5028,6 +5062,8 @@ public final class L10nTranslations {
                 "Tidak ditemukan");
         table.put("More settings",
                 "Pengaturan lainnya");
+        table.put("Muted",
+                "Dibisukan");
         table.put("Muted words",
                 "Kata yang dibisukan");
         table.put("New downloads avoid roaming data. They wait for Wi-Fi or your home mobile network. Queued downloads keep their original rule.",
@@ -5100,6 +5136,9 @@ public final class L10nTranslations {
                 "Hanya sebagian alamat web Pinterest yang dipilih untuk aplikasi ini, dan tautan ke alamat lainnya terbuka di tempat lain. Ketuk untuk memilihnya di pengaturan Android.");
         table.put("Only the 32 most recent HushPinterest requests are listed. Manage active downloads in Downloads.",
                 "Hanya 32 permintaan HushPinterest terbaru yang ditampilkan. Kelola unduhan aktif di Unduhan.");
+    }
+
+    private static void fillIn9(Map<String, String> table) {
         table.put("Only the 32 most recent downloads and selection results are listed. Saved files are kept.",
                 "Hanya 32 unduhan dan hasil pilihan terbaru yang ditampilkan. File yang tersimpan tetap disimpan.");
         table.put("Only the pins Pinterest has loaded for this board so far are included, up to %d. To include more, scroll further down the board first.",
@@ -5108,9 +5147,6 @@ public final class L10nTranslations {
                 "Hanya petunjuk simpan untuk nanti yang ditampilkan Pinterest di tombol Simpan yang ditolak. Tips lainnya tetap muncul. Petunjuk yang sudah terbuka tetap ada.");
         table.put("Open Downloads",
                 "Buka Unduhan");
-    }
-
-    private static void fillIn9(Map<String, String> table) {
         table.put("Open Pinterest's settings from the gear on your Saved tab. HushPinterest doesn't change any of these.",
                 "Buka pengaturan Pinterest dari ikon roda gigi di tab Disimpan. HushPinterest tidak mengubah satu pun pengaturan ini.");
         table.put("Open a pin's menu and pick Use as tab cover.",
@@ -5207,8 +5243,12 @@ public final class L10nTranslations {
                 "Cubit hanya untuk zoom");
         table.put("Pinching a pin's picture opens it full screen, where you can zoom in and drag it around, instead of loading pins that look like it. The change shows the next time you pinch a pin.",
                 "Mencubit gambar pin akan membukanya dalam layar penuh, tempat kamu bisa memperbesar dan menggesernya, bukan memuat pin yang mirip. Perubahannya terlihat saat kamu mencubit pin berikutnya.");
+        table.put("Pins from people you've blocked stay in place, blurred, with the reason on top. Tap one to see it until you restart Pinterest.",
+                "Pin dari orang yang Anda blokir tetap di tempatnya, diburamkan dengan alasannya di atasnya. Ketuk salah satunya untuk melihatnya sampai Anda memulai ulang Pinterest.");
         table.put("Pins the two switches above would take out stay in place, blurred, with the reason on top. Tap one to see it until you restart Pinterest.",
                 "Pin yang akan dihapus oleh dua sakelar di atas tetap di tempatnya, diburamkan dengan alasannya di atasnya. Ketuk salah satunya untuk melihatnya sampai Anda memulai ulang Pinterest.");
+        table.put("Pins your muted words would take out stay in place, blurred, with the reason on top. Tap one to see it until you restart Pinterest.",
+                "Pin yang akan dihapus oleh kata yang dibisukan tetap di tempatnya, diburamkan dengan alasannya di atasnya. Ketuk salah satunya untuk melihatnya sampai Anda memulai ulang Pinterest.");
         table.put("Pinterest can no longer use Google's ad ID permission or Android's ad services. This was set when you patched. Patch again without it to bring them back.",
                 "Pinterest tidak lagi bisa memakai izin ID iklan Google atau layanan iklan Android. Ini diatur saat Anda menambal. Tambal ulang tanpanya untuk mengembalikannya.");
         table.put("Pinterest can show you fewer AI pins among the ones it picks for you. It works alongside the switches above, and neither one catches every AI pin. Tap to open it.",
@@ -5219,6 +5259,9 @@ public final class L10nTranslations {
                 "Pinterest tidak bisa membuka halaman itu.");
         table.put("Pinterest crashed or froze within a minute of starting three times in a row, so HushPinterest paused itself.",
                 "Pinterest berhenti mendadak atau macet dalam satu menit setelah dibuka, tiga kali berturut-turut, jadi HushPinterest menjeda dirinya sendiri.");
+    }
+
+    private static void fillIn10(Map<String, String> table) {
         table.put("Pinterest data export help",
                 "Bantuan ekspor data Pinterest");
         table.put("Pinterest didn't offer a downloadable video file for this pin.",
@@ -5231,9 +5274,6 @@ public final class L10nTranslations {
                 "Pinterest belum memberikan gambar untuk diunduh.");
         table.put("Pinterest keeps the screen on while a video is on it, playing or not, so an open pin can keep the phone awake. With this on, the screen turns off after your phone's usual timeout, videos included. The change shows on the next pin you open.",
                 "Pinterest membuat layar tetap menyala selama ada video di layar, diputar atau tidak, jadi pin yang terbuka bisa membuat ponsel tidak pernah tidur. Jika ini aktif, layar mati setelah batas waktu layar ponsel Anda yang biasa, termasuk saat ada video. Perubahan terlihat pada pin berikutnya yang Anda buka.");
-    }
-
-    private static void fillIn10(Map<String, String> table) {
         table.put("Pinterest only streams this video. There's no file to download.",
                 "Pinterest hanya menayangkan video ini. Tidak ada file untuk diunduh.");
         table.put("Pinterest password help",
@@ -5342,6 +5382,9 @@ public final class L10nTranslations {
                 "Menghapus pin tanpa label yang judul atau deskripsinya menyebutnya seni AI, atau yang berasal dari situs gambar AI. Ini berpatokan pada kata-katanya, jadi sebagian masih muncul.");
         table.put("Removes promoted pins from your home feed, search, related pins and boards, and hides panels that only hold ads.",
                 "Menghapus pin promosi dari beranda, pencarian, pin terkait, dan papan Anda, serta menyembunyikan panel yang hanya berisi iklan.");
+    }
+
+    private static void fillIn11(Map<String, String> table) {
         table.put("Removes the creator's whole row, picture and name included, from under a pin you open. The change shows on the next pin you open.",
                 "Menghapus seluruh baris kreator, termasuk foto dan namanya, dari bawah pin yang Anda buka. Perubahan terlihat pada pin berikutnya yang Anda buka.");
         table.put("Removes the title and description under a pin you open. The likes and comments bar stays, and so do the posted date and image size when they're on. The change shows on the next pin you open.",
@@ -5354,9 +5397,6 @@ public final class L10nTranslations {
                 "Menghapus tag pelacakan dari tautan yang disalin dan dibagikan. Tautan pendek pin.it tetap sama.");
         table.put("Replaces short and country-site pin links with pinterest.com links that don't identify who shared them. Unknown copied short links change only if a background check finds the pin. Sharing doesn't wait for that check.",
                 "Mengganti tautan pin pendek dan situs negara dengan tautan pinterest.com tanpa identitas pembagi. Tautan pendek yang disalin dan belum dikenal hanya berubah jika pemeriksaan latar belakang menemukan pin. Berbagi tidak menunggu pemeriksaan itu.");
-    }
-
-    private static void fillIn11(Map<String, String> table) {
         table.put("Replied",
                 "Membalas");
         table.put("Report a problem",
@@ -5465,6 +5505,9 @@ public final class L10nTranslations {
                 "Hasil pencarian tidak menampilkan pin yang sudah Anda lihat, dan pin yang Anda gulir lewat di pencarian juga dihitung sudah dilihat.");
         table.put("Search settings",
                 "Cari pengaturan");
+    }
+
+    private static void fillIn12(Map<String, String> table) {
         table.put("Second Search tap opens the keyboard",
                 "Ketuk Cari kedua kali membuka keyboard");
         table.put("See more like this? bubble",
@@ -5477,9 +5520,6 @@ public final class L10nTranslations {
                 "Pilih Pin yang terlihat (maksimal %d)");
         table.put("Selected: %1$d (unsupported: %2$d)",
                 "Dipilih: %1$d (tidak didukung: %2$d)");
-    }
-
-    private static void fillIn12(Map<String, String> table) {
         table.put("Selecting links by hand",
                 "Memilih tautan secara manual");
         table.put("Sends the saved file to another app.",
@@ -5588,6 +5628,9 @@ public final class L10nTranslations {
                 "Hapus pelacakan tautan");
         table.put("Strips tracking from links and stops usage reports and the ad ID.",
                 "Menghapus pelacakan dari tautan serta menghentikan laporan penggunaan dan ID iklan.");
+    }
+
+    private static void fillIn13(Map<String, String> table) {
         table.put("Support HushPinterest",
                 "Dukung HushPinterest");
         table.put("Supported links",
@@ -5600,9 +5643,6 @@ public final class L10nTranslations {
                 "Font sistem dipilih. Mulai ulang Pinterest untuk melihatnya.");
         table.put("System share sheet",
                 "Menu berbagi sistem");
-    }
-
-    private static void fillIn13(Map<String, String> table) {
         table.put("Takes More ideas for and any other small text off that picture, so only the board name is left. The change shows the next time the tab opens.",
                 "Menghapus Ide lainnya untuk dan teks kecil lain dari gambar itu, sehingga hanya nama papan yang tersisa. Perubahan terlihat saat tab dibuka berikutnya.");
         table.put("Takes Pinterest's AI Assistant out of search, boards and pins. Search works as usual. The change shows the next time the screen updates.",
@@ -5711,6 +5751,9 @@ public final class L10nTranslations {
                 "Daftar yang disimpan tidak cocok. Simpan lagi sebagai file baru.");
         table.put("The setting couldn't finish updating. Its saved value is shown.",
                 "Pengaturan ini tidak dapat selesai diperbarui. Nilai yang tersimpan ditampilkan.");
+    }
+
+    private static void fillIn14(Map<String, String> table) {
         table.put("The system font is picked. Tap to pick a font file instead.",
                 "Font sistem dipilih. Ketuk untuk memilih file font sebagai gantinya.");
         table.put("There's no diagnostic data to clear.",
@@ -5723,9 +5766,6 @@ public final class L10nTranslations {
                 "Detail ini berasal dari tautan dan informasi file yang diberikan Pinterest kepada aplikasi. HushPinterest belum membuka file untuk memeriksanya.");
         table.put("These details were checked from the first part of the file. HushPinterest didn't download the whole file.",
                 "Detail ini diperiksa dari bagian awal file. HushPinterest tidak mengunduh seluruh file.");
-    }
-
-    private static void fillIn14(Map<String, String> table) {
         table.put("This board's pins haven't loaded yet. Scroll it and try again.",
                 "Pin dari papan ini belum dimuat. Gulir papan, lalu coba lagi.");
         table.put("This build doesn't include the parts that handle %1$s.",
@@ -5834,6 +5874,9 @@ public final class L10nTranslations {
                 "Gunakan email akun Pinterest Anda dan kata sandi Pinterest. Masuk dengan Google tidak berfungsi dengan layanan Google Play biasa, karena aplikasi yang ditambal ini ditandatangani dengan kunci yang berbeda. Pinterest tidak lagi menawarkan login Facebook. Patch \"Perbaiki notifikasi push\", yang aktif secara default, memungkinkan aplikasi ini mendaftar untuk notifikasi push.");
         table.put("Use the sound above again",
                 "Gunakan suara di atas lagi");
+    }
+
+    private static void fillIn15(Map<String, String> table) {
         table.put("Version",
                 "Versi");
         table.put("Video",
@@ -5846,9 +5889,6 @@ public final class L10nTranslations {
                 "Menunggu Wi-Fi yang tidak terukur. Hotspot tidak dihitung.");
         table.put("Waiting for a network connection this download can use.",
                 "Menunggu koneksi jaringan yang boleh dipakai unduhan ini.");
-    }
-
-    private static void fillIn15(Map<String, String> table) {
         table.put("When you save a pin, hides the board Pinterest suggests under your own boards. Your own boards stay. The change shows the next time you save a pin.",
                 "Saat menyimpan pin, menyembunyikan papan yang disarankan Pinterest di bawah papan Anda sendiri. Papan Anda tetap ada. Perubahan terlihat saat Anda menyimpan pin berikutnya.");
         table.put("When you save from a pin you opened, Pinterest waits a moment after you tap a board before it saves. With this on, it saves and closes the sheet at once. A save that fails still tells you.",
@@ -5903,6 +5943,8 @@ public final class L10nTranslations {
                 "tampilan khusus iklan");
         table.put("blurred AI pins",
                 "pin AI yang diburamkan");
+        table.put("blurred muted and blocked pins",
+                "pin yang dibisukan dan diblokir yang diburamkan");
         table.put("board menus",
                 "menu papan");
         table.put("cake, wedding dress",
@@ -5950,7 +5992,7 @@ public final class L10nTranslations {
     }
 
     private static Map<String, String> buildPt_rBR() {
-        Map<String, String> table = new HashMap<>(1898);
+        Map<String, String> table = new HashMap<>(1912);
         fillPt_rBR0(table);
         fillPt_rBR1(table);
         fillPt_rBR2(table);
@@ -6208,15 +6250,21 @@ public final class L10nTranslations {
                 "P\u00e1gina de pesquisa em branco");
         table.put("Block Store browser ID",
                 "ID de navegador no Block Store");
+        table.put("Blocked account",
+                "Conta bloqueada");
         table.put("Blur AI pins instead",
                 "Desfocar pins de IA em vez de remover");
+        table.put("Blur blocked people's pins instead",
+                "Desfocar pins de pessoas bloqueadas em vez de remover");
+    }
+
+    private static void fillPt_rBR2(Map<String, String> table) {
+        table.put("Blur muted pins instead",
+                "Desfocar pins silenciados em vez de remover");
         table.put("Blurred pin, %1$s",
                 "Pin desfocado, %1$s");
         table.put("Board list height",
                 "Altura da lista de pastas");
-    }
-
-    private static void fillPt_rBR2(Map<String, String> table) {
         table.put("Board name position",
                 "Posi\u00e7\u00e3o do nome da pasta");
         table.put("Board order when saving",
@@ -6331,15 +6379,15 @@ public final class L10nTranslations {
                 "N\u00e3o foi poss\u00edvel conferir o arquivo, ent\u00e3o estes ainda s\u00e3o os detalhes fornecidos pelo Pinterest.");
         table.put("Couldn't clear the list. Try again.",
                 "N\u00e3o foi poss\u00edvel limpar a lista. Tente novamente.");
+    }
+
+    private static void fillPt_rBR3(Map<String, String> table) {
         table.put("Couldn't copy the image. Check your connection and try again.",
                 "Imagem n\u00e3o copiada. Verifique a conex\u00e3o e tente de novo.");
         table.put("Couldn't copy the media link. Open the pin again, then retry.",
                 "N\u00e3o foi poss\u00edvel copiar o link da m\u00eddia. Abra o Pin de novo e tente outra vez.");
         table.put("Couldn't import or put back your old switches. Check them here.",
                 "N\u00e3o foi poss\u00edvel importar nem restaurar suas op\u00e7\u00f5es. Confira aqui.");
-    }
-
-    private static void fillPt_rBR3(Map<String, String> table) {
         table.put("Couldn't import the settings. Nothing was changed.",
                 "N\u00e3o foi poss\u00edvel importar as configura\u00e7\u00f5es. Nada foi alterado.");
         table.put("Couldn't open Downloads.",
@@ -6454,15 +6502,15 @@ public final class L10nTranslations {
                 "Dados de diagn\u00f3stico restaurados.");
         table.put("Diagnostic report copied to the clipboard.",
                 "Relat\u00f3rio de diagn\u00f3stico copiado para a \u00e1rea de transfer\u00eancia.");
+    }
+
+    private static void fillPt_rBR4(Map<String, String> table) {
         table.put("Disable analytics",
                 "Desativar an\u00e1lises");
         table.put("Disable update nag",
                 "Ocultar aviso de atualiza\u00e7\u00e3o");
         table.put("Dismisses the optional reminder to confirm your email. A reminder that's already open stays. Account checks and sign-in still work as usual.",
                 "Dispensa o lembrete opcional para confirmar seu e-mail. Um lembrete j\u00e1 aberto continua. As verifica\u00e7\u00f5es da conta e o login funcionam como de costume.");
-    }
-
-    private static void fillPt_rBR4(Map<String, String> table) {
         table.put("Don't autoplay pin videos",
                 "N\u00e3o reproduzir v\u00eddeos de pins sozinhos");
         table.put("Download a pin, or select several pins in a grid. Saves videos and original images, or the largest size Pinterest has.",
@@ -6577,15 +6625,15 @@ public final class L10nTranslations {
                 "Uma conta bloqueada foi esquecida.");
         table.put("Forgot one pin you've seen.",
                 "Um pin que voc\u00ea j\u00e1 viu foi esquecido.");
+    }
+
+    private static void fillPt_rBR5(Map<String, String> table) {
         table.put("Forgot one pin. Tap again to bring it back.",
                 "Um pin foi esquecido. Toque de novo para traz\u00ea-lo de volta.");
         table.put("Full",
                 "Total");
         table.put("Full report saved to %1$s",
                 "Relat\u00f3rio completo salvo em %1$s");
-    }
-
-    private static void fillPt_rBR5(Map<String, String> table) {
         table.put("Full screen",
                 "Tela cheia");
         table.put("Full-size profile photos",
@@ -6700,15 +6748,15 @@ public final class L10nTranslations {
                 "Ocultar coment\u00e1rios est\u00e1 ativado e j\u00e1 oculta toda a se\u00e7\u00e3o de coment\u00e1rios, incluindo as pr\u00e9vias. Esta op\u00e7\u00e3o guarda a pr\u00f3pria escolha para quando Ocultar coment\u00e1rios estiver desativado.");
         table.put("Hide creator name on pins",
                 "Ocultar nome do criador nos pins");
+    }
+
+    private static void fillPt_rBR6(Map<String, String> table) {
         table.put("Hide download toasts",
                 "Ocultar avisos de download");
         table.put("Hide header buttons",
                 "Ocultar bot\u00f5es do cabe\u00e7alho");
         table.put("Hide lens button on pins",
                 "Ocultar bot\u00e3o Lens nos pins");
-    }
-
-    private static void fillPt_rBR6(Map<String, String> table) {
         table.put("Hide like button on pins",
                 "Ocultar bot\u00e3o de curtir nos pins");
         table.put("Hide more button on pins",
@@ -6823,15 +6871,15 @@ public final class L10nTranslations {
                 "Oculta os bot\u00f5es de \u00edcone pequenos no fim da barra superior. Voltar, bot\u00f5es de texto e controles da conta continuam. A mudan\u00e7a aparece na pr\u00f3xima vez que a barra for atualizada.");
         table.put("Hides the three dots under a pin you open. Their menu, Download pin included, can't be opened from that page while this is on. The change shows on the next pin you open.",
                 "Oculta os tr\u00eas pontos embaixo de um pin que voc\u00ea abre. O menu deles, incluindo Baixar Pin, n\u00e3o abre nessa p\u00e1gina enquanto isto estiver ligado. A mudan\u00e7a aparece no pr\u00f3ximo pin que voc\u00ea abrir.");
+    }
+
+    private static void fillPt_rBR7(Map<String, String> table) {
         table.put("Hides the visual search button in the corner of a pin you open. Search image in the pin menu still works. The change shows on the next pin you open.",
                 "Oculta o bot\u00e3o de pesquisa visual no canto de um pin que voc\u00ea abre. Pesquisar imagem no menu do pin continua funcionando. A mudan\u00e7a aparece no pr\u00f3ximo pin que voc\u00ea abrir.");
         table.put("Hides your recent searches. It doesn't delete your account's search history. The change shows the next time the screen updates.",
                 "Oculta suas buscas recentes. N\u00e3o apaga o hist\u00f3rico de busca da sua conta. A mudan\u00e7a aparece na pr\u00f3xima vez que a tela for atualizada.");
         table.put("Hiding pins that mention %1$d word or phrase. Tap to change the list.",
                 "Ocultando pins que mencionam %1$d palavra ou frase. Toque para mudar a lista.");
-    }
-
-    private static void fillPt_rBR7(Map<String, String> table) {
         table.put("Hiding pins that mention any of %1$d words or phrases. Tap to change the list.",
                 "Ocultando pins que mencionam alguma de %1$d palavras ou frases. Toque para mudar a lista.");
         table.put("History removed. Files and active downloads were kept.",
@@ -6946,15 +6994,15 @@ public final class L10nTranslations {
                 "Deixa a se\u00e7\u00e3o Atualiza\u00e7\u00f5es fora da sua caixa de entrada, e o Pinterest n\u00e3o a carrega. Suas mensagens continuam. A mudan\u00e7a aparece na pr\u00f3xima vez que voc\u00ea abrir a caixa de entrada.");
         table.put("Leaves the grid of more pins out from under a pin you open, so it doesn't load. The change shows on the next pin you open.",
                 "Tira a grade de mais pins de baixo de um pin que voc\u00ea abre, ent\u00e3o ela n\u00e3o carrega. A mudan\u00e7a aparece no pr\u00f3ximo pin que voc\u00ea abrir.");
+    }
+
+    private static void fillPt_rBR8(Map<String, String> table) {
         table.put("Let the screen sleep",
                 "Deixar a tela apagar");
         table.put("Lets a patched Pinterest sign up for push notifications, which it can't do on its own. A change applies the next time Pinterest starts.",
                 "Permite que um Pinterest com patches se cadastre para receber notifica\u00e7\u00f5es push, o que ele n\u00e3o consegue fazer sozinho. Uma mudan\u00e7a vale na pr\u00f3xima vez que o Pinterest abrir.");
         table.put("Lets the page show through behind the gesture bar or navigation buttons at the bottom of the screen. Pinterest already does this for some accounts. Its bottom bar moves up to stay clear of the gesture bar. A change applies the next time Pinterest starts.",
                 "Deixa a p\u00e1gina aparecer por tr\u00e1s da barra de gestos ou dos bot\u00f5es de navega\u00e7\u00e3o na parte de baixo da tela. O Pinterest j\u00e1 faz isso para algumas contas. A barra inferior dele sobe para n\u00e3o ficar em cima da barra de gestos. Uma mudan\u00e7a vale na pr\u00f3xima vez que o Pinterest abrir.");
-    }
-
-    private static void fillPt_rBR8(Map<String, String> table) {
         table.put("Lets the page show through behind the status bar at the top of the screen, where the clock sits. An open pin scrolls up under it. The clock and icons stay readable on light and dark pages. A change applies the next time Pinterest starts.",
                 "Deixa a p\u00e1gina aparecer por tr\u00e1s da barra de status na parte de cima da tela, onde fica o rel\u00f3gio. Um pin aberto rola por baixo dela. O rel\u00f3gio e os \u00edcones continuam leg\u00edveis em p\u00e1ginas claras e escuras. Uma mudan\u00e7a vale na pr\u00f3xima vez que o Pinterest abrir.");
         table.put("Licenses",
@@ -6995,6 +7043,8 @@ public final class L10nTranslations {
                 "N\u00e3o encontrado");
         table.put("More settings",
                 "Mais configura\u00e7\u00f5es");
+        table.put("Muted",
+                "Silenciado");
         table.put("Muted words",
                 "Palavras silenciadas");
         table.put("New downloads avoid roaming data. They wait for Wi-Fi or your home mobile network. Queued downloads keep their original rule.",
@@ -7067,6 +7117,9 @@ public final class L10nTranslations {
                 "S\u00f3 alguns endere\u00e7os web do Pinterest est\u00e3o selecionados para este app, e os links para os outros abrem em outro lugar. Toque para selecion\u00e1-los nas configura\u00e7\u00f5es do Android.");
         table.put("Only the 32 most recent HushPinterest requests are listed. Manage active downloads in Downloads.",
                 "S\u00f3 aparecem as 32 solicita\u00e7\u00f5es mais recentes do HushPinterest. Gerencie os downloads ativos em Downloads.");
+    }
+
+    private static void fillPt_rBR9(Map<String, String> table) {
         table.put("Only the 32 most recent downloads and selection results are listed. Saved files are kept.",
                 "Apenas os 32 downloads e resultados de sele\u00e7\u00e3o mais recentes s\u00e3o listados. Os arquivos salvos s\u00e3o mantidos.");
         table.put("Only the pins Pinterest has loaded for this board so far are included, up to %d. To include more, scroll further down the board first.",
@@ -7075,9 +7128,6 @@ public final class L10nTranslations {
                 "S\u00f3 a dica de salvar para depois que o Pinterest mostra no bot\u00e3o Salvar \u00e9 recusada. As outras dicas continuam aparecendo. Uma dica que j\u00e1 est\u00e1 aberta continua.");
         table.put("Open Downloads",
                 "Abrir Downloads");
-    }
-
-    private static void fillPt_rBR9(Map<String, String> table) {
         table.put("Open Pinterest's settings from the gear on your Saved tab. HushPinterest doesn't change any of these.",
                 "Abra as configura\u00e7\u00f5es do Pinterest pela engrenagem na sua aba Salvos. O HushPinterest n\u00e3o muda nenhuma delas.");
         table.put("Open a pin's menu and pick Use as tab cover.",
@@ -7174,8 +7224,12 @@ public final class L10nTranslations {
                 "Pin\u00e7a s\u00f3 para zoom");
         table.put("Pinching a pin's picture opens it full screen, where you can zoom in and drag it around, instead of loading pins that look like it. The change shows the next time you pinch a pin.",
                 "Fazer o movimento de pin\u00e7a na imagem de um pin a abre em tela cheia, onde voc\u00ea pode ampliar e arrastar, em vez de carregar pins parecidos. A mudan\u00e7a aparece na pr\u00f3xima vez que voc\u00ea fizer isso em um pin.");
+        table.put("Pins from people you've blocked stay in place, blurred, with the reason on top. Tap one to see it until you restart Pinterest.",
+                "Os pins de pessoas que voc\u00ea bloqueou ficam no lugar, desfocados e com o motivo por cima. Toque em um para v\u00ea-lo at\u00e9 reiniciar o Pinterest.");
         table.put("Pins the two switches above would take out stay in place, blurred, with the reason on top. Tap one to see it until you restart Pinterest.",
                 "Os pins que as duas op\u00e7\u00f5es acima removeriam ficam no lugar, desfocados e com o motivo por cima. Toque em um para v\u00ea-lo at\u00e9 reiniciar o Pinterest.");
+        table.put("Pins your muted words would take out stay in place, blurred, with the reason on top. Tap one to see it until you restart Pinterest.",
+                "Os pins que suas palavras silenciadas removeriam ficam no lugar, desfocados e com o motivo por cima. Toque em um para v\u00ea-lo at\u00e9 reiniciar o Pinterest.");
         table.put("Pinterest can no longer use Google's ad ID permission or Android's ad services. This was set when you patched. Patch again without it to bring them back.",
                 "O Pinterest n\u00e3o pode mais usar a permiss\u00e3o de ID de publicidade do Google nem os servi\u00e7os de an\u00fancios do Android. Isso foi definido ao aplicar os patches. Aplique de novo sem ele para recuper\u00e1-los.");
         table.put("Pinterest can show you fewer AI pins among the ones it picks for you. It works alongside the switches above, and neither one catches every AI pin. Tap to open it.",
@@ -7186,6 +7240,9 @@ public final class L10nTranslations {
                 "O Pinterest n\u00e3o conseguiu abrir essa p\u00e1gina.");
         table.put("Pinterest crashed or froze within a minute of starting three times in a row, so HushPinterest paused itself.",
                 "O Pinterest fechou com erro ou travou no primeiro minuto ap\u00f3s iniciar, tr\u00eas vezes seguidas, ent\u00e3o o HushPinterest foi pausado automaticamente.");
+    }
+
+    private static void fillPt_rBR10(Map<String, String> table) {
         table.put("Pinterest data export help",
                 "Ajuda do Pinterest para exportar dados");
         table.put("Pinterest didn't offer a downloadable video file for this pin.",
@@ -7198,9 +7255,6 @@ public final class L10nTranslations {
                 "O Pinterest n\u00e3o forneceu uma imagem para download.");
         table.put("Pinterest keeps the screen on while a video is on it, playing or not, so an open pin can keep the phone awake. With this on, the screen turns off after your phone's usual timeout, videos included. The change shows on the next pin you open.",
                 "O Pinterest mant\u00e9m a tela ligada enquanto houver um v\u00eddeo nela, tocando ou n\u00e3o, ent\u00e3o um pin aberto pode manter o celular acordado. Com isto ligado, a tela apaga depois do tempo normal do seu celular, inclusive com v\u00eddeos. A mudan\u00e7a aparece no pr\u00f3ximo pin que voc\u00ea abrir.");
-    }
-
-    private static void fillPt_rBR10(Map<String, String> table) {
         table.put("Pinterest only streams this video. There's no file to download.",
                 "O Pinterest s\u00f3 transmite este v\u00eddeo. N\u00e3o h\u00e1 arquivo para baixar.");
         table.put("Pinterest password help",
@@ -7309,6 +7363,9 @@ public final class L10nTranslations {
                 "Remove pins sem o selo cujo t\u00edtulo ou descri\u00e7\u00e3o os chama de arte com IA, ou que v\u00eam de um site de imagens de IA. Ele se guia pelas palavras deles, ent\u00e3o alguns ainda aparecem.");
         table.put("Removes promoted pins from your home feed, search, related pins and boards, and hides panels that only hold ads.",
                 "Remove os pins promovidos do seu feed inicial, da busca, dos pins relacionados e das pastas, e esconde os pain\u00e9is que s\u00f3 t\u00eam an\u00fancios.");
+    }
+
+    private static void fillPt_rBR11(Map<String, String> table) {
         table.put("Removes the creator's whole row, picture and name included, from under a pin you open. The change shows on the next pin you open.",
                 "Remove toda a linha do criador, com foto e nome, de baixo do pin que voc\u00ea abre. A mudan\u00e7a aparece no pr\u00f3ximo pin que voc\u00ea abrir.");
         table.put("Removes the title and description under a pin you open. The likes and comments bar stays, and so do the posted date and image size when they're on. The change shows on the next pin you open.",
@@ -7321,9 +7378,6 @@ public final class L10nTranslations {
                 "Remove c\u00f3digos de rastreamento de links copiados e compartilhados. Links curtos pin.it n\u00e3o mudam.");
         table.put("Replaces short and country-site pin links with pinterest.com links that don't identify who shared them. Unknown copied short links change only if a background check finds the pin. Sharing doesn't wait for that check.",
                 "Troca links curtos de pins e de sites de outros pa\u00edses por links do pinterest.com que n\u00e3o identificam quem os compartilhou. Links curtos copiados desconhecidos s\u00f3 mudam se uma consulta em segundo plano encontrar o pin. Compartilhar n\u00e3o espera essa consulta.");
-    }
-
-    private static void fillPt_rBR11(Map<String, String> table) {
         table.put("Replied",
                 "Respondeu");
         table.put("Report a problem",
@@ -7432,6 +7486,9 @@ public final class L10nTranslations {
                 "Os resultados da pesquisa deixam de fora os pins que voc\u00ea j\u00e1 viu, e os pins que voc\u00ea passa na pesquisa tamb\u00e9m contam como vistos.");
         table.put("Search settings",
                 "Buscar configura\u00e7\u00f5es");
+    }
+
+    private static void fillPt_rBR12(Map<String, String> table) {
         table.put("Second Search tap opens the keyboard",
                 "Segundo toque em Pesquisar abre o teclado");
         table.put("See more like this? bubble",
@@ -7444,9 +7501,6 @@ public final class L10nTranslations {
                 "Selecionar Pins vis\u00edveis (at\u00e9 %d)");
         table.put("Selected: %1$d (unsupported: %2$d)",
                 "Selecionados: %1$d (n\u00e3o compat\u00edveis: %2$d)");
-    }
-
-    private static void fillPt_rBR12(Map<String, String> table) {
         table.put("Selecting links by hand",
                 "Selecionar links manualmente");
         table.put("Sends the saved file to another app.",
@@ -7555,6 +7609,9 @@ public final class L10nTranslations {
                 "Remover rastreamento de links");
         table.put("Strips tracking from links and stops usage reports and the ad ID.",
                 "Remove o rastreamento dos links e para os relat\u00f3rios de uso e o ID de publicidade.");
+    }
+
+    private static void fillPt_rBR13(Map<String, String> table) {
         table.put("Support HushPinterest",
                 "Apoie o HushPinterest");
         table.put("Supported links",
@@ -7567,9 +7624,6 @@ public final class L10nTranslations {
                 "Fonte do sistema escolhida. Reinicie o Pinterest para ver.");
         table.put("System share sheet",
                 "Menu de compartilhamento do sistema");
-    }
-
-    private static void fillPt_rBR13(Map<String, String> table) {
         table.put("Takes More ideas for and any other small text off that picture, so only the board name is left. The change shows the next time the tab opens.",
                 "Tira Mais ideias para e qualquer outro texto pequeno dessa imagem, deixando s\u00f3 o nome da pasta. A mudan\u00e7a aparece na pr\u00f3xima vez que a aba for aberta.");
         table.put("Takes Pinterest's AI Assistant out of search, boards and pins. Search works as usual. The change shows the next time the screen updates.",
@@ -7678,6 +7732,9 @@ public final class L10nTranslations {
                 "A lista salva n\u00e3o confere. Salve de novo como um arquivo novo.");
         table.put("The setting couldn't finish updating. Its saved value is shown.",
                 "A configura\u00e7\u00e3o n\u00e3o terminou de atualizar. O valor salvo aparece.");
+    }
+
+    private static void fillPt_rBR14(Map<String, String> table) {
         table.put("The system font is picked. Tap to pick a font file instead.",
                 "A fonte do sistema est\u00e1 escolhida. Toque para escolher um arquivo de fonte no lugar.");
         table.put("There's no diagnostic data to clear.",
@@ -7690,9 +7747,6 @@ public final class L10nTranslations {
                 "Estes detalhes v\u00eam do link e das informa\u00e7\u00f5es do arquivo que o Pinterest deu ao app. O HushPinterest n\u00e3o abriu o arquivo para conferi-los.");
         table.put("These details were checked from the first part of the file. HushPinterest didn't download the whole file.",
                 "Estes detalhes foram conferidos na primeira parte do arquivo. O HushPinterest n\u00e3o baixou o arquivo inteiro.");
-    }
-
-    private static void fillPt_rBR14(Map<String, String> table) {
         table.put("This board's pins haven't loaded yet. Scroll it and try again.",
                 "Os Pins desta pasta ainda n\u00e3o carregaram. Role e tente de novo.");
         table.put("This build doesn't include the parts that handle %1$s.",
@@ -7801,6 +7855,9 @@ public final class L10nTranslations {
                 "Use o e-mail da sua conta do Pinterest e uma senha do Pinterest. O login com Google n\u00e3o funciona com os servi\u00e7os normais do Google Play, porque este app com patches \u00e9 assinado com outra chave. O Pinterest n\u00e3o oferece mais login com o Facebook. O patch \"Corrigir notifica\u00e7\u00f5es push\", ativado por padr\u00e3o, permite que este app se cadastre para receber notifica\u00e7\u00f5es push.");
         table.put("Use the sound above again",
                 "Voltar a usar o som acima");
+    }
+
+    private static void fillPt_rBR15(Map<String, String> table) {
         table.put("Version",
                 "Vers\u00e3o");
         table.put("Video",
@@ -7813,9 +7870,6 @@ public final class L10nTranslations {
                 "Aguardando um Wi-Fi ilimitado. Um ponto de acesso n\u00e3o conta.");
         table.put("Waiting for a network connection this download can use.",
                 "Aguardando uma conex\u00e3o de rede que este download possa usar.");
-    }
-
-    private static void fillPt_rBR15(Map<String, String> table) {
         table.put("When you save a pin, hides the board Pinterest suggests under your own boards. Your own boards stay. The change shows the next time you save a pin.",
                 "Quando voc\u00ea salva um pin, oculta a pasta que o Pinterest sugere abaixo das suas pastas. As suas pastas continuam. A mudan\u00e7a aparece na pr\u00f3xima vez que voc\u00ea salvar um pin.");
         table.put("When you save from a pin you opened, Pinterest waits a moment after you tap a board before it saves. With this on, it saves and closes the sheet at once. A save that fails still tells you.",
@@ -7870,6 +7924,8 @@ public final class L10nTranslations {
                 "telas s\u00f3 de an\u00fancios");
         table.put("blurred AI pins",
                 "pins de IA desfocados");
+        table.put("blurred muted and blocked pins",
+                "pins silenciados e bloqueados desfocados");
         table.put("board menus",
                 "menus de pastas");
         table.put("cake, wedding dress",
@@ -7917,7 +7973,7 @@ public final class L10nTranslations {
     }
 
     private static Map<String, String> buildRu() {
-        Map<String, String> table = new HashMap<>(2030);
+        Map<String, String> table = new HashMap<>(2044);
         fillRu0(table);
         fillRu1(table);
         fillRu2(table);
@@ -7935,6 +7991,7 @@ public final class L10nTranslations {
         fillRu14(table);
         fillRu15(table);
         fillRu16(table);
+        fillRu17(table);
         return table;
     }
 
@@ -8227,8 +8284,14 @@ public final class L10nTranslations {
                 "\u041f\u0443\u0441\u0442\u0430\u044f \u0441\u0442\u0440\u0430\u043d\u0438\u0446\u0430 \u043f\u043e\u0438\u0441\u043a\u0430");
         table.put("Block Store browser ID",
                 "\u0411\u043b\u043e\u043a\u0438\u0440\u043e\u0432\u0430\u0442\u044c ID \u0431\u0440\u0430\u0443\u0437\u0435\u0440\u0430 \u0432 Block Store");
+        table.put("Blocked account",
+                "\u0417\u0430\u0431\u043b\u043e\u043a\u0438\u0440\u043e\u0432\u0430\u043d\u043d\u044b\u0439 \u0430\u043a\u043a\u0430\u0443\u043d\u0442");
         table.put("Blur AI pins instead",
                 "\u0420\u0430\u0437\u043c\u044b\u0432\u0430\u0442\u044c \u043f\u0438\u043d\u044b \u0418\u0418 \u0432\u043c\u0435\u0441\u0442\u043e \u0443\u0434\u0430\u043b\u0435\u043d\u0438\u044f");
+        table.put("Blur blocked people's pins instead",
+                "\u0420\u0430\u0437\u043c\u044b\u0432\u0430\u0442\u044c \u043f\u0438\u043d\u044b \u0437\u0430\u0431\u043b\u043e\u043a\u0438\u0440\u043e\u0432\u0430\u043d\u043d\u044b\u0445 \u043b\u044e\u0434\u0435\u0439 \u0432\u043c\u0435\u0441\u0442\u043e \u0443\u0434\u0430\u043b\u0435\u043d\u0438\u044f");
+        table.put("Blur muted pins instead",
+                "\u0420\u0430\u0437\u043c\u044b\u0432\u0430\u0442\u044c \u0441\u043a\u0440\u044b\u0442\u044b\u0435 \u043f\u0438\u043d\u044b \u0432\u043c\u0435\u0441\u0442\u043e \u0443\u0434\u0430\u043b\u0435\u043d\u0438\u044f");
         table.put("Blurred pin, %1$s",
                 "\u0420\u0430\u0437\u043c\u044b\u0442\u044b\u0439 \u043f\u0438\u043d, %1$s");
         table.put("Board list height",
@@ -8299,15 +8362,15 @@ public final class L10nTranslations {
                 "\u0418\u0437\u043c\u0435\u043d\u0435\u043d\u043e %1$d \u043d\u0430\u0441\u0442\u0440\u043e\u0435\u043a");
         table.put("Check Downloads for the saved file.",
                 "\u0421\u043e\u0445\u0440\u0430\u043d\u0451\u043d\u043d\u044b\u0439 \u0444\u0430\u0439\u043b \u0438\u0449\u0438\u0442\u0435 \u0432 \u00ab\u0417\u0430\u0433\u0440\u0443\u0437\u043a\u0430\u0445\u00bb.");
+    }
+
+    private static void fillRu3(Map<String, String> table) {
         table.put("Check for new HushPinterest releases",
                 "\u041f\u0440\u043e\u0432\u0435\u0440\u044f\u0442\u044c \u043d\u0430\u043b\u0438\u0447\u0438\u0435 \u043d\u043e\u0432\u044b\u0445 \u0432\u0435\u0440\u0441\u0438\u0439 HushPinterest");
         table.put("Check now",
                 "\u041f\u0440\u043e\u0432\u0435\u0440\u0438\u0442\u044c \u0441\u0435\u0439\u0447\u0430\u0441");
         table.put("Check recent downloads started by HushPinterest.",
                 "\u041f\u043e\u0441\u043b\u0435\u0434\u043d\u0438\u0435 \u0441\u043a\u0430\u0447\u0438\u0432\u0430\u043d\u0438\u044f, \u0437\u0430\u043f\u0443\u0449\u0435\u043d\u043d\u044b\u0435 HushPinterest.");
-    }
-
-    private static void fillRu3(Map<String, String> table) {
         table.put("Check the file",
                 "\u041f\u0440\u043e\u0432\u0435\u0440\u0438\u0442\u044c \u0444\u0430\u0439\u043b");
         table.put("Checked file: the %s size Pinterest supplied",
@@ -8422,15 +8485,15 @@ public final class L10nTranslations {
                 "\u041d\u0435 \u0443\u0434\u0430\u043b\u043e\u0441\u044c \u0443\u0434\u0430\u043b\u0438\u0442\u044c \u044d\u0442\u0443 \u0437\u0430\u043f\u0438\u0441\u044c \u0438\u0441\u0442\u043e\u0440\u0438\u0438. \u041f\u043e\u043f\u0440\u043e\u0431\u0443\u0439\u0442\u0435 \u0435\u0449\u0451 \u0440\u0430\u0437.");
         table.put("Couldn't save history for %1$d results. Check %2$s.",
                 "\u041d\u0435 \u0443\u0434\u0430\u043b\u043e\u0441\u044c \u0441\u043e\u0445\u0440\u0430\u043d\u0438\u0442\u044c \u0438\u0441\u0442\u043e\u0440\u0438\u044e \u0434\u043b\u044f %1$d \u0440\u0435\u0437\u0443\u043b\u044c\u0442\u0430\u0442\u043e\u0432. \u041f\u0440\u043e\u0432\u0435\u0440\u044c\u0442\u0435 \u043f\u0430\u043f\u043a\u0443 %2$s.");
+    }
+
+    private static void fillRu4(Map<String, String> table) {
         table.put("Couldn't save history for %1$d results. Check %2$s.|few",
                 "\u041d\u0435 \u0443\u0434\u0430\u043b\u043e\u0441\u044c \u0441\u043e\u0445\u0440\u0430\u043d\u0438\u0442\u044c \u0438\u0441\u0442\u043e\u0440\u0438\u044e \u0434\u043b\u044f %1$d \u0440\u0435\u0437\u0443\u043b\u044c\u0442\u0430\u0442\u043e\u0432. \u041f\u0440\u043e\u0432\u0435\u0440\u044c\u0442\u0435 \u043f\u0430\u043f\u043a\u0443 %2$s.");
         table.put("Couldn't save history for %1$d results. Check %2$s.|many",
                 "\u041d\u0435 \u0443\u0434\u0430\u043b\u043e\u0441\u044c \u0441\u043e\u0445\u0440\u0430\u043d\u0438\u0442\u044c \u0438\u0441\u0442\u043e\u0440\u0438\u044e \u0434\u043b\u044f %1$d \u0440\u0435\u0437\u0443\u043b\u044c\u0442\u0430\u0442\u043e\u0432. \u041f\u0440\u043e\u0432\u0435\u0440\u044c\u0442\u0435 \u043f\u0430\u043f\u043a\u0443 %2$s.");
         table.put("Couldn't save history for %1$d results. Check %2$s.|one",
                 "\u041d\u0435 \u0443\u0434\u0430\u043b\u043e\u0441\u044c \u0441\u043e\u0445\u0440\u0430\u043d\u0438\u0442\u044c \u0438\u0441\u0442\u043e\u0440\u0438\u044e \u0434\u043b\u044f %1$d \u0440\u0435\u0437\u0443\u043b\u044c\u0442\u0430\u0442\u0430. \u041f\u0440\u043e\u0432\u0435\u0440\u044c\u0442\u0435 \u043f\u0430\u043f\u043a\u0443 %2$s.");
-    }
-
-    private static void fillRu4(Map<String, String> table) {
         table.put("Couldn't save history for %1$d results. Check Downloads.",
                 "\u041d\u0435 \u0443\u0434\u0430\u043b\u043e\u0441\u044c \u0441\u043e\u0445\u0440\u0430\u043d\u0438\u0442\u044c \u0438\u0441\u0442\u043e\u0440\u0438\u044e \u0434\u043b\u044f %1$d \u0440\u0435\u0437\u0443\u043b\u044c\u0442\u0430\u0442\u043e\u0432. \u041f\u0440\u043e\u0432\u0435\u0440\u044c\u0442\u0435 \u00ab\u0417\u0430\u0433\u0440\u0443\u0437\u043a\u0438\u00bb.");
         table.put("Couldn't save history for %1$d results. Check Downloads.|few",
@@ -8545,15 +8608,15 @@ public final class L10nTranslations {
                 "\u0421\u043a\u0430\u0447\u0438\u0432\u0430\u043d\u0438\u0435");
         table.put("Downloading a pin from its menu also saves it to your profile, unless it's saved already. Grid and board downloads aren't saved. Needs Download pins on.",
                 "\u0421\u043a\u0430\u0447\u0438\u0432\u0430\u043d\u0438\u0435 \u043f\u0438\u043d\u0430 \u0438\u0437 \u0435\u0433\u043e \u043c\u0435\u043d\u044e \u0442\u0430\u043a\u0436\u0435 \u0441\u043e\u0445\u0440\u0430\u043d\u044f\u0435\u0442 \u0435\u0433\u043e \u0432 \u0432\u0430\u0448 \u043f\u0440\u043e\u0444\u0438\u043b\u044c, \u0435\u0441\u043b\u0438 \u043e\u043d \u0435\u0449\u0451 \u043d\u0435 \u0441\u043e\u0445\u0440\u0430\u043d\u0451\u043d. \u041f\u0438\u043d\u044b, \u0441\u043a\u0430\u0447\u0430\u043d\u043d\u044b\u0435 \u0438\u0437 \u0441\u0435\u0442\u043a\u0438 \u0438 \u0441 \u0434\u043e\u0441\u043e\u043a, \u043d\u0435 \u0441\u043e\u0445\u0440\u0430\u043d\u044f\u044e\u0442\u0441\u044f. \u041d\u0443\u0436\u043d\u043e \u0432\u043a\u043b\u044e\u0447\u0438\u0442\u044c \u0441\u043a\u0430\u0447\u0438\u0432\u0430\u043d\u0438\u0435 \u043f\u0438\u043d\u043e\u0432.");
+    }
+
+    private static void fillRu5(Map<String, String> table) {
         table.put("Downloading a pin no longer shows the message that it started or finished. Errors still show, and Android's own download notification stays.",
                 "\u041f\u0440\u0438 \u0441\u043a\u0430\u0447\u0438\u0432\u0430\u043d\u0438\u0438 \u043f\u0438\u043d\u0430 \u0431\u043e\u043b\u044c\u0448\u0435 \u043d\u0435 \u043f\u043e\u044f\u0432\u043b\u044f\u0435\u0442\u0441\u044f \u0441\u043e\u043e\u0431\u0449\u0435\u043d\u0438\u0435 \u043e \u043d\u0430\u0447\u0430\u043b\u0435 \u0438\u043b\u0438 \u0437\u0430\u0432\u0435\u0440\u0448\u0435\u043d\u0438\u0438. \u041e\u0448\u0438\u0431\u043a\u0438 \u043f\u043e-\u043f\u0440\u0435\u0436\u043d\u0435\u043c\u0443 \u043f\u043e\u043a\u0430\u0437\u044b\u0432\u0430\u044e\u0442\u0441\u044f, \u0430 \u0443\u0432\u0435\u0434\u043e\u043c\u043b\u0435\u043d\u0438\u0435 Android \u043e \u0441\u043a\u0430\u0447\u0438\u0432\u0430\u043d\u0438\u0438 \u043e\u0441\u0442\u0430\u0451\u0442\u0441\u044f.");
         table.put("Downloads up to 500 loaded pins, skipping those in Download history. Needs Download pins on. Scroll the board to load more.",
                 "\u0421\u043a\u0430\u0447\u0438\u0432\u0430\u0435\u0442 \u0434\u043e 500 \u0437\u0430\u0433\u0440\u0443\u0436\u0435\u043d\u043d\u044b\u0445 \u043f\u0438\u043d\u043e\u0432, \u043f\u0440\u043e\u043f\u0443\u0441\u043a\u0430\u044f \u0442\u0435, \u0447\u0442\u043e \u0443\u0436\u0435 \u0435\u0441\u0442\u044c \u0432 \u0438\u0441\u0442\u043e\u0440\u0438\u0438 \u0441\u043a\u0430\u0447\u0438\u0432\u0430\u043d\u0438\u0439. \u041d\u0443\u0436\u043d\u043e \u0432\u043a\u043b\u044e\u0447\u0438\u0442\u044c \u0441\u043a\u0430\u0447\u0438\u0432\u0430\u043d\u0438\u0435 \u043f\u0438\u043d\u043e\u0432. \u041f\u0440\u043e\u043a\u0440\u0443\u0442\u0438\u0442\u0435 \u0434\u043e\u0441\u043a\u0443, \u0447\u0442\u043e\u0431\u044b \u0437\u0430\u0433\u0440\u0443\u0437\u0438\u0442\u044c \u0431\u043e\u043b\u044c\u0448\u0435.");
         table.put("Downloads will be saved in %s.",
                 "\u0421\u043a\u0430\u0447\u0430\u043d\u043d\u043e\u0435 \u0431\u0443\u0434\u0435\u0442 \u0441\u043e\u0445\u0440\u0430\u043d\u044f\u0442\u044c\u0441\u044f \u0432 %s.");
-    }
-
-    private static void fillRu5(Map<String, String> table) {
         table.put("Downloads will be saved in the Download folder.",
                 "\u0421\u043a\u0430\u0447\u0430\u043d\u043d\u043e\u0435 \u0431\u0443\u0434\u0435\u0442 \u0441\u043e\u0445\u0440\u0430\u043d\u044f\u0442\u044c\u0441\u044f \u0432 \u043f\u0430\u043f\u043a\u0443 Download.");
         table.put("English",
@@ -8668,15 +8731,15 @@ public final class L10nTranslations {
                 "GitHub \u0432\u0435\u0440\u043d\u0443\u043b \u043e\u0442\u0432\u0435\u0442, \u043a\u043e\u0442\u043e\u0440\u044b\u0439 HushPinterest \u043d\u0435 \u0441\u043c\u043e\u0433 \u043f\u0440\u043e\u0447\u0438\u0442\u0430\u0442\u044c. \u041f\u043e\u043f\u0440\u043e\u0431\u0443\u0439\u0442\u0435 \u043f\u043e\u0437\u0436\u0435.");
         table.put("GmsCore support",
                 "\u041f\u043e\u0434\u0434\u0435\u0440\u0436\u043a\u0430 GmsCore");
+    }
+
+    private static void fillRu6(Map<String, String> table) {
         table.put("Go straight to one group of settings. Back returns to where you were.",
                 "\u041e\u0442\u043a\u0440\u044b\u0432\u0430\u0435\u0442 \u0441\u0440\u0430\u0437\u0443 \u043d\u0443\u0436\u043d\u0443\u044e \u0433\u0440\u0443\u043f\u043f\u0443 \u043d\u0430\u0441\u0442\u0440\u043e\u0435\u043a. \u041a\u043d\u043e\u043f\u043a\u0430 \u00ab\u041d\u0430\u0437\u0430\u0434\u00bb \u0432\u043e\u0437\u0432\u0440\u0430\u0449\u0430\u0435\u0442 \u043d\u0430 \u043f\u0440\u0435\u0436\u043d\u044e\u044e \u0441\u0442\u0440\u0430\u043d\u0438\u0446\u0443.");
         table.put("Google ad SDK start",
                 "\u0437\u0430\u043f\u0443\u0441\u043a \u0440\u0435\u043a\u043b\u0430\u043c\u043d\u043e\u0433\u043e SDK Google");
         table.put("Google sign-in and push notifications go through microG-RE",
                 "\u0412\u0445\u043e\u0434 \u0447\u0435\u0440\u0435\u0437 Google \u0438 push-\u0443\u0432\u0435\u0434\u043e\u043c\u043b\u0435\u043d\u0438\u044f \u0438\u0434\u0443\u0442 \u0447\u0435\u0440\u0435\u0437 microG-RE");
-    }
-
-    private static void fillRu6(Map<String, String> table) {
         table.put("Google sign-in and push notifications go through microG-RE instead of Google Play services, so microG-RE has to stay installed. Set when patching. Patch again without it to go back.",
                 "\u0412\u0445\u043e\u0434 \u0447\u0435\u0440\u0435\u0437 Google \u0438 push-\u0443\u0432\u0435\u0434\u043e\u043c\u043b\u0435\u043d\u0438\u044f \u0438\u0434\u0443\u0442 \u0447\u0435\u0440\u0435\u0437 microG-RE, \u0430 \u043d\u0435 \u0447\u0435\u0440\u0435\u0437 \u0441\u0435\u0440\u0432\u0438\u0441\u044b Google Play, \u043f\u043e\u044d\u0442\u043e\u043c\u0443 microG-RE \u0434\u043e\u043b\u0436\u0435\u043d \u043e\u0441\u0442\u0430\u0432\u0430\u0442\u044c\u0441\u044f \u0443\u0441\u0442\u0430\u043d\u043e\u0432\u043b\u0435\u043d\u043d\u044b\u043c. \u0417\u0430\u0434\u0430\u0451\u0442\u0441\u044f \u043f\u0440\u0438 \u043f\u0430\u0442\u0447\u0438\u043d\u0433\u0435. \u0427\u0442\u043e\u0431\u044b \u0432\u0435\u0440\u043d\u0443\u0442\u044c\u0441\u044f, \u043f\u0440\u043e\u043f\u0430\u0442\u0447\u0438\u0442\u0435 \u0437\u0430\u043d\u043e\u0432\u043e \u0431\u0435\u0437 \u044d\u0442\u043e\u0433\u043e \u043f\u0430\u0442\u0447\u0430.");
         table.put("Google sign-in failure message",
@@ -8791,15 +8854,15 @@ public final class L10nTranslations {
                 "\u0421\u043a\u0440\u044b\u0442\u044c \u0430\u0432\u0442\u043e\u0440\u0430 \u043f\u0438\u043d\u0430");
         table.put("Hide pin menu rows",
                 "\u0421\u043a\u0440\u044b\u0442\u044c \u043f\u0443\u043d\u043a\u0442\u044b \u043c\u0435\u043d\u044e \u043f\u0438\u043d\u0430");
+    }
+
+    private static void fillRu7(Map<String, String> table) {
         table.put("Hide pin title and description",
                 "\u0421\u043a\u0440\u044b\u0442\u044c \u043d\u0430\u0437\u0432\u0430\u043d\u0438\u0435 \u0438 \u043e\u043f\u0438\u0441\u0430\u043d\u0438\u0435 \u043f\u0438\u043d\u0430");
         table.put("Hide pins from people you've blocked",
                 "\u0421\u043a\u0440\u044b\u0442\u044c \u043f\u0438\u043d\u044b \u043e\u0442 \u0437\u0430\u0431\u043b\u043e\u043a\u0438\u0440\u043e\u0432\u0430\u043d\u043d\u044b\u0445 \u0432\u0430\u043c\u0438 \u043b\u044e\u0434\u0435\u0439");
         table.put("Hide pins that say they're AI",
                 "\u0421\u043a\u0440\u044b\u0442\u044c \u043f\u0438\u043d\u044b, \u043a\u043e\u0442\u043e\u0440\u044b\u0435 \u043d\u0430\u0437\u044b\u0432\u0430\u044e\u0442 \u0441\u0435\u0431\u044f \u0418\u0418");
-    }
-
-    private static void fillRu7(Map<String, String> table) {
         table.put("Hide pins you've already saved",
                 "\u0421\u043a\u0440\u044b\u0442\u044c \u0443\u0436\u0435 \u0441\u043e\u0445\u0440\u0430\u043d\u0451\u043d\u043d\u044b\u0435 \u043f\u0438\u043d\u044b");
         table.put("Hide pins you've already seen",
@@ -8914,15 +8977,15 @@ public final class L10nTranslations {
                 "\u0413\u043b\u0430\u0432\u043d\u0430\u044f \u0431\u043e\u043b\u044c\u0448\u0435 \u043d\u0435 \u043f\u043e\u043a\u0430\u0437\u044b\u0432\u0430\u0435\u0442 \u043a\u043d\u043e\u043f\u043a\u0443 \u0441 \u043d\u043e\u0432\u044b\u043c\u0438 \u043f\u0438\u043d\u0430\u043c\u0438 \u043f\u043e\u0441\u043b\u0435 \u0432\u0430\u0448\u0435\u0433\u043e \u043e\u0442\u0441\u0443\u0442\u0441\u0442\u0432\u0438\u044f. \u041f\u043e\u0442\u044f\u043d\u0438\u0442\u0435 \u0433\u043b\u0430\u0432\u043d\u0443\u044e \u043b\u0435\u043d\u0442\u0443 \u0432\u043d\u0438\u0437, \u043a\u043e\u0433\u0434\u0430 \u043e\u043d\u0438 \u043f\u043e\u043d\u0430\u0434\u043e\u0431\u044f\u0442\u0441\u044f.");
         table.put("HushPinterest %1$s is out. Update it in Morphe Manager.",
                 "\u0412\u044b\u0448\u043b\u0430 \u0432\u0435\u0440\u0441\u0438\u044f HushPinterest %1$s. \u041e\u0431\u043d\u043e\u0432\u0438\u0442\u0435 \u0435\u0435 \u0447\u0435\u0440\u0435\u0437 Morphe Manager.");
+    }
+
+    private static void fillRu8(Map<String, String> table) {
         table.put("HushPinterest %1$s on Pinterest %2$s",
                 "HushPinterest %1$s \u0434\u043b\u044f Pinterest %2$s");
         table.put("HushPinterest %1$s supports Pinterest %2$s.",
                 "HushPinterest %1$s \u043f\u043e\u0434\u0434\u0435\u0440\u0436\u0438\u0432\u0430\u0435\u0442 Pinterest %2$s.");
         table.put("HushPinterest can't download this type of image.",
                 "HushPinterest \u043d\u0435 \u043c\u043e\u0436\u0435\u0442 \u0441\u043a\u0430\u0447\u0430\u0442\u044c \u0438\u0437\u043e\u0431\u0440\u0430\u0436\u0435\u043d\u0438\u0435 \u044d\u0442\u043e\u0433\u043e \u0442\u0438\u043f\u0430.");
-    }
-
-    private static void fillRu8(Map<String, String> table) {
         table.put("HushPinterest closed with the picker open. Pick and save again.",
                 "HushPinterest \u0437\u0430\u043a\u0440\u044b\u043b\u0441\u044f \u043f\u0440\u0438 \u0432\u044b\u0431\u043e\u0440\u0435 \u0444\u0430\u0439\u043b\u0430. \u0412\u044b\u0431\u0435\u0440\u0438\u0442\u0435 \u0438 \u0441\u043e\u0445\u0440\u0430\u043d\u0438\u0442\u0435 \u0441\u043d\u043e\u0432\u0430.");
         table.put("HushPinterest closed, so the batch results are gone.",
@@ -9037,15 +9100,15 @@ public final class L10nTranslations {
                 "\u0421\u0442\u0440\u0430\u043d\u0438\u0446\u0430 \u0432\u0438\u0434\u043d\u0430 \u0437\u0430 \u0441\u0442\u0440\u043e\u043a\u043e\u0439 \u0441\u043e\u0441\u0442\u043e\u044f\u043d\u0438\u044f \u0432\u0432\u0435\u0440\u0445\u0443 \u044d\u043a\u0440\u0430\u043d\u0430, \u0433\u0434\u0435 \u043d\u0430\u0445\u043e\u0434\u044f\u0442\u0441\u044f \u0447\u0430\u0441\u044b. \u041e\u0442\u043a\u0440\u044b\u0442\u044b\u0439 \u043f\u0438\u043d \u043f\u0440\u043e\u043a\u0440\u0443\u0447\u0438\u0432\u0430\u0435\u0442\u0441\u044f \u043f\u043e\u0434 \u043d\u0435\u0439. \u0427\u0430\u0441\u044b \u0438 \u0437\u043d\u0430\u0447\u043a\u0438 \u043e\u0441\u0442\u0430\u044e\u0442\u0441\u044f \u0447\u0438\u0442\u0430\u0435\u043c\u044b\u043c\u0438 \u043d\u0430 \u0441\u0432\u0435\u0442\u043b\u044b\u0445 \u0438 \u0442\u0451\u043c\u043d\u044b\u0445 \u0441\u0442\u0440\u0430\u043d\u0438\u0446\u0430\u0445. \u0418\u0437\u043c\u0435\u043d\u0435\u043d\u0438\u0435 \u043f\u0440\u0438\u043c\u0435\u043d\u0438\u0442\u0441\u044f \u043f\u0440\u0438 \u0441\u043b\u0435\u0434\u0443\u044e\u0449\u0435\u043c \u0437\u0430\u043f\u0443\u0441\u043a\u0435 Pinterest.");
         table.put("Licenses",
                 "\u041b\u0438\u0446\u0435\u043d\u0437\u0438\u0438");
+    }
+
+    private static void fillRu9(Map<String, String> table) {
         table.put("Lifting your finger off a grid pin's long-press menu without choosing leaves it open, so you can tap a button. Tap outside it or press Back to close it.",
                 "\u0415\u0441\u043b\u0438 \u043e\u0442\u043f\u0443\u0441\u0442\u0438\u0442\u044c \u043f\u0430\u043b\u0435\u0446 \u0441 \u043c\u0435\u043d\u044e \u0434\u043e\u043b\u0433\u043e\u0433\u043e \u043d\u0430\u0436\u0430\u0442\u0438\u044f \u043d\u0430 \u043f\u0438\u043d \u0432 \u0441\u0435\u0442\u043a\u0435, \u043d\u0438\u0447\u0435\u0433\u043e \u043d\u0435 \u0432\u044b\u0431\u0440\u0430\u0432, \u043c\u0435\u043d\u044e \u043e\u0441\u0442\u0430\u043d\u0435\u0442\u0441\u044f \u043e\u0442\u043a\u0440\u044b\u0442\u044b\u043c \u0438 \u043c\u043e\u0436\u043d\u043e \u0431\u0443\u0434\u0435\u0442 \u043d\u0430\u0436\u0430\u0442\u044c \u043a\u043d\u043e\u043f\u043a\u0443. \u0427\u0442\u043e\u0431\u044b \u0437\u0430\u043a\u0440\u044b\u0442\u044c \u0435\u0433\u043e, \u043d\u0430\u0436\u043c\u0438\u0442\u0435 \u0437\u0430 \u0435\u0433\u043e \u043f\u0440\u0435\u0434\u0435\u043b\u0430\u043c\u0438 \u0438\u043b\u0438 \u00ab\u041d\u0430\u0437\u0430\u0434\u00bb.");
         table.put("Like and comment history",
                 "\u0418\u0441\u0442\u043e\u0440\u0438\u044f \u043e\u0442\u043c\u0435\u0442\u043e\u043a \u00ab\u041d\u0440\u0430\u0432\u0438\u0442\u0441\u044f\u00bb \u0438 \u043a\u043e\u043c\u043c\u0435\u043d\u0442\u0430\u0440\u0438\u0435\u0432");
         table.put("Liked",
                 "\u041f\u043e\u043d\u0440\u0430\u0432\u0438\u043b\u043e\u0441\u044c");
-    }
-
-    private static void fillRu9(Map<String, String> table) {
         table.put("Likes",
                 "\u041b\u0430\u0439\u043a\u0438");
         table.put("Link type: %s",
@@ -9076,6 +9139,8 @@ public final class L10nTranslations {
                 "\u041e\u0442\u0441\u0443\u0442\u0441\u0442\u0432\u0443\u0435\u0442");
         table.put("More settings",
                 "\u0414\u0440\u0443\u0433\u0438\u0435 \u043d\u0430\u0441\u0442\u0440\u043e\u0439\u043a\u0438");
+        table.put("Muted",
+                "\u0421\u043a\u0440\u044b\u0442\u043e");
         table.put("Muted words",
                 "\u0421\u043a\u0440\u044b\u0442\u044b\u0435 \u0441\u043b\u043e\u0432\u0430");
         table.put("New downloads avoid roaming data. They wait for Wi-Fi or your home mobile network. Queued downloads keep their original rule.",
@@ -9158,6 +9223,9 @@ public final class L10nTranslations {
                 "\u041e\u0442\u043a\u0440\u044b\u0442\u044c \u00ab\u0417\u0430\u0433\u0440\u0443\u0437\u043a\u0438\u00bb");
         table.put("Open Pinterest's settings from the gear on your Saved tab. HushPinterest doesn't change any of these.",
                 "\u041e\u0442\u043a\u0440\u043e\u0439\u0442\u0435 \u043d\u0430\u0441\u0442\u0440\u043e\u0439\u043a\u0438 Pinterest \u0437\u043d\u0430\u0447\u043a\u043e\u043c \u0448\u0435\u0441\u0442\u0435\u0440\u0451\u043d\u043a\u0438 \u043d\u0430 \u0432\u043a\u043b\u0430\u0434\u043a\u0435 \u00ab\u0421\u043e\u0445\u0440\u0430\u043d\u0451\u043d\u043d\u043e\u0435\u00bb. HushPinterest \u043d\u0438\u0447\u0435\u0433\u043e \u0438\u0437 \u044d\u0442\u043e\u0433\u043e \u043d\u0435 \u043c\u0435\u043d\u044f\u0435\u0442.");
+    }
+
+    private static void fillRu10(Map<String, String> table) {
         table.put("Open a pin's menu and pick Use as tab cover.",
                 "\u041e\u0442\u043a\u0440\u043e\u0439\u0442\u0435 \u043c\u0435\u043d\u044e \u043f\u0438\u043d\u0430 \u0438 \u0432\u044b\u0431\u0435\u0440\u0438\u0442\u0435 \u00ab\u0421\u0434\u0435\u043b\u0430\u0442\u044c \u043e\u0431\u043b\u043e\u0436\u043a\u043e\u0439 \u0432\u043a\u043b\u0430\u0434\u043a\u0438\u00bb.");
         table.put("Open boards on All saves",
@@ -9166,9 +9234,6 @@ public final class L10nTranslations {
                 "\u041e\u0442\u043a\u0440\u044b\u0442\u044c \u0444\u0430\u0439\u043b");
         table.put("Open link settings",
                 "\u041e\u0442\u043a\u0440\u044b\u0442\u044c \u043d\u0430\u0441\u0442\u0440\u043e\u0439\u043a\u0438 \u0441\u0441\u044b\u043b\u043e\u043a");
-    }
-
-    private static void fillRu10(Map<String, String> table) {
         table.put("Open links in your browser",
                 "\u041e\u0442\u043a\u0440\u044b\u0432\u0430\u0442\u044c \u0441\u0441\u044b\u043b\u043a\u0438 \u0432 \u0431\u0440\u0430\u0443\u0437\u0435\u0440\u0435");
         table.put("Open pin",
@@ -9255,8 +9320,12 @@ public final class L10nTranslations {
                 "\u0422\u043e\u043b\u044c\u043a\u043e \u043c\u0430\u0441\u0448\u0442\u0430\u0431\u0438\u0440\u043e\u0432\u0430\u043d\u0438\u0435 \u0449\u0438\u043f\u043a\u043e\u043c");
         table.put("Pinching a pin's picture opens it full screen, where you can zoom in and drag it around, instead of loading pins that look like it. The change shows the next time you pinch a pin.",
                 "\u0415\u0441\u043b\u0438 \u0441\u0432\u0435\u0441\u0442\u0438 \u0438\u043b\u0438 \u0440\u0430\u0437\u0432\u0435\u0441\u0442\u0438 \u043f\u0430\u043b\u044c\u0446\u044b \u043d\u0430 \u043a\u0430\u0440\u0442\u0438\u043d\u043a\u0435 \u043f\u0438\u043d\u0430, \u043e\u043d\u0430 \u043e\u0442\u043a\u0440\u043e\u0435\u0442\u0441\u044f \u043d\u0430 \u0432\u0435\u0441\u044c \u044d\u043a\u0440\u0430\u043d, \u0433\u0434\u0435 \u0435\u0451 \u043c\u043e\u0436\u043d\u043e \u0443\u0432\u0435\u043b\u0438\u0447\u0438\u0442\u044c \u0438 \u0434\u0432\u0438\u0433\u0430\u0442\u044c, \u0432\u043c\u0435\u0441\u0442\u043e \u0437\u0430\u0433\u0440\u0443\u0437\u043a\u0438 \u043f\u043e\u0445\u043e\u0436\u0438\u0445 \u043f\u0438\u043d\u043e\u0432. \u0418\u0437\u043c\u0435\u043d\u0435\u043d\u0438\u0435 \u043f\u043e\u044f\u0432\u0438\u0442\u0441\u044f, \u043a\u043e\u0433\u0434\u0430 \u0432\u044b \u0432 \u0441\u043b\u0435\u0434\u0443\u044e\u0449\u0438\u0439 \u0440\u0430\u0437 \u0441\u0434\u0435\u043b\u0430\u0435\u0442\u0435 \u044d\u0442\u043e \u043d\u0430 \u043f\u0438\u043d\u0435.");
+        table.put("Pins from people you've blocked stay in place, blurred, with the reason on top. Tap one to see it until you restart Pinterest.",
+                "\u041f\u0438\u043d\u044b \u0437\u0430\u0431\u043b\u043e\u043a\u0438\u0440\u043e\u0432\u0430\u043d\u043d\u044b\u0445 \u0432\u0430\u043c\u0438 \u043b\u044e\u0434\u0435\u0439 \u043e\u0441\u0442\u0430\u044e\u0442\u0441\u044f \u043d\u0430 \u043c\u0435\u0441\u0442\u0435, \u0440\u0430\u0437\u043c\u044b\u0442\u044b\u0435, \u0441 \u043f\u0440\u0438\u0447\u0438\u043d\u043e\u0439 \u043f\u043e\u0432\u0435\u0440\u0445. \u041d\u0430\u0436\u043c\u0438\u0442\u0435 \u043d\u0430 \u043f\u0438\u043d, \u0447\u0442\u043e\u0431\u044b \u0432\u0438\u0434\u0435\u0442\u044c \u0435\u0433\u043e \u0434\u043e \u043f\u0435\u0440\u0435\u0437\u0430\u043f\u0443\u0441\u043a\u0430 Pinterest.");
         table.put("Pins the two switches above would take out stay in place, blurred, with the reason on top. Tap one to see it until you restart Pinterest.",
                 "\u041f\u0438\u043d\u044b, \u043a\u043e\u0442\u043e\u0440\u044b\u0435 \u0443\u0431\u0440\u0430\u043b\u0438 \u0431\u044b \u0434\u0432\u0430 \u043f\u0435\u0440\u0435\u043a\u043b\u044e\u0447\u0430\u0442\u0435\u043b\u044f \u0432\u044b\u0448\u0435, \u043e\u0441\u0442\u0430\u044e\u0442\u0441\u044f \u043d\u0430 \u043c\u0435\u0441\u0442\u0435, \u0440\u0430\u0437\u043c\u044b\u0442\u044b\u0435, \u0441 \u043f\u0440\u0438\u0447\u0438\u043d\u043e\u0439 \u043f\u043e\u0432\u0435\u0440\u0445. \u041d\u0430\u0436\u043c\u0438\u0442\u0435 \u043d\u0430 \u043f\u0438\u043d, \u0447\u0442\u043e\u0431\u044b \u0432\u0438\u0434\u0435\u0442\u044c \u0435\u0433\u043e \u0434\u043e \u043f\u0435\u0440\u0435\u0437\u0430\u043f\u0443\u0441\u043a\u0430 Pinterest.");
+        table.put("Pins your muted words would take out stay in place, blurred, with the reason on top. Tap one to see it until you restart Pinterest.",
+                "\u041f\u0438\u043d\u044b, \u043a\u043e\u0442\u043e\u0440\u044b\u0435 \u0443\u0431\u0440\u0430\u043b\u0438 \u0431\u044b \u0432\u0430\u0448\u0438 \u0441\u043a\u0440\u044b\u0442\u044b\u0435 \u0441\u043b\u043e\u0432\u0430, \u043e\u0441\u0442\u0430\u044e\u0442\u0441\u044f \u043d\u0430 \u043c\u0435\u0441\u0442\u0435, \u0440\u0430\u0437\u043c\u044b\u0442\u044b\u0435, \u0441 \u043f\u0440\u0438\u0447\u0438\u043d\u043e\u0439 \u043f\u043e\u0432\u0435\u0440\u0445. \u041d\u0430\u0436\u043c\u0438\u0442\u0435 \u043d\u0430 \u043f\u0438\u043d, \u0447\u0442\u043e\u0431\u044b \u0432\u0438\u0434\u0435\u0442\u044c \u0435\u0433\u043e \u0434\u043e \u043f\u0435\u0440\u0435\u0437\u0430\u043f\u0443\u0441\u043a\u0430 Pinterest.");
         table.put("Pinterest can no longer use Google's ad ID permission or Android's ad services. This was set when you patched. Patch again without it to bring them back.",
                 "Pinterest \u0431\u043e\u043b\u044c\u0448\u0435 \u043d\u0435 \u043c\u043e\u0436\u0435\u0442 \u0438\u0441\u043f\u043e\u043b\u044c\u0437\u043e\u0432\u0430\u0442\u044c \u0440\u0430\u0437\u0440\u0435\u0448\u0435\u043d\u0438\u0435 \u043d\u0430 \u0440\u0435\u043a\u043b\u0430\u043c\u043d\u044b\u0439 ID Google \u0438 \u0440\u0435\u043a\u043b\u0430\u043c\u043d\u044b\u0435 \u0441\u0435\u0440\u0432\u0438\u0441\u044b Android. \u042d\u0442\u043e \u0437\u0430\u0434\u0430\u043d\u043e \u043f\u0440\u0438 \u043f\u0430\u0442\u0447\u0438\u043d\u0433\u0435. \u0427\u0442\u043e\u0431\u044b \u0432\u0435\u0440\u043d\u0443\u0442\u044c \u0438\u0445, \u043f\u0440\u043e\u043f\u0430\u0442\u0447\u0438\u0442\u0435 \u0437\u0430\u043d\u043e\u0432\u043e \u0431\u0435\u0437 \u044d\u0442\u043e\u0433\u043e \u043f\u0430\u0442\u0447\u0430.");
         table.put("Pinterest can show you fewer AI pins among the ones it picks for you. It works alongside the switches above, and neither one catches every AI pin. Tap to open it.",
@@ -9277,6 +9346,9 @@ public final class L10nTranslations {
                 "Pinterest \u043d\u0435 \u043f\u0440\u0435\u0434\u043e\u0441\u0442\u0430\u0432\u0438\u043b \u043f\u043e\u0434\u0434\u0435\u0440\u0436\u0438\u0432\u0430\u0435\u043c\u043e\u0435 \u043c\u0435\u0434\u0438\u0430 \u0434\u043b\u044f \u044d\u0442\u043e\u0433\u043e \u043f\u0438\u043d\u0430.");
         table.put("Pinterest hasn't supplied an image to download.",
                 "Pinterest \u043d\u0435 \u043f\u0440\u0435\u0434\u043e\u0441\u0442\u0430\u0432\u0438\u043b \u0438\u0437\u043e\u0431\u0440\u0430\u0436\u0435\u043d\u0438\u0435 \u0434\u043b\u044f \u0441\u043a\u0430\u0447\u0438\u0432\u0430\u043d\u0438\u044f.");
+    }
+
+    private static void fillRu11(Map<String, String> table) {
         table.put("Pinterest keeps the screen on while a video is on it, playing or not, so an open pin can keep the phone awake. With this on, the screen turns off after your phone's usual timeout, videos included. The change shows on the next pin you open.",
                 "Pinterest \u043d\u0435 \u0434\u0430\u0451\u0442 \u044d\u043a\u0440\u0430\u043d\u0443 \u043f\u043e\u0433\u0430\u0441\u043d\u0443\u0442\u044c, \u043f\u043e\u043a\u0430 \u043d\u0430 \u043d\u0451\u043c \u0435\u0441\u0442\u044c \u0432\u0438\u0434\u0435\u043e, \u0434\u0430\u0436\u0435 \u043d\u0430 \u043f\u0430\u0443\u0437\u0435, \u043f\u043e\u044d\u0442\u043e\u043c\u0443 \u043e\u0442\u043a\u0440\u044b\u0442\u044b\u0439 \u043f\u0438\u043d \u043c\u043e\u0436\u0435\u0442 \u043d\u0435 \u0434\u0430\u0432\u0430\u0442\u044c \u0442\u0435\u043b\u0435\u0444\u043e\u043d\u0443 \u0443\u0441\u043d\u0443\u0442\u044c. \u0415\u0441\u043b\u0438 \u044d\u0442\u043e \u0432\u043a\u043b\u044e\u0447\u0435\u043d\u043e, \u044d\u043a\u0440\u0430\u043d \u0433\u0430\u0441\u043d\u0435\u0442 \u0447\u0435\u0440\u0435\u0437 \u043e\u0431\u044b\u0447\u043d\u044b\u0439 \u0442\u0430\u0439\u043c-\u0430\u0443\u0442 \u0442\u0435\u043b\u0435\u0444\u043e\u043d\u0430, \u0432 \u0442\u043e\u043c \u0447\u0438\u0441\u043b\u0435 \u043f\u0440\u0438 \u0432\u0438\u0434\u0435\u043e. \u0418\u0437\u043c\u0435\u043d\u0435\u043d\u0438\u0435 \u043f\u043e\u044f\u0432\u0438\u0442\u0441\u044f \u043d\u0430 \u0441\u043b\u0435\u0434\u0443\u044e\u0449\u0435\u043c \u043e\u0442\u043a\u0440\u044b\u0442\u043e\u043c \u043f\u0438\u043d\u0435.");
         table.put("Pinterest only streams this video. There's no file to download.",
@@ -9289,9 +9361,6 @@ public final class L10nTranslations {
                 "\u041d\u0430\u0441\u0442\u0440\u043e\u0439\u043a\u0438 \u043f\u0435\u0440\u0441\u043e\u043d\u0430\u043b\u0438\u0437\u0430\u0446\u0438\u0438 \u0440\u0435\u043a\u043b\u0430\u043c\u044b \u0438 \u0434\u0430\u043d\u043d\u044b\u0445 \u0432\u0430\u0448\u0435\u0433\u043e \u0430\u043a\u043a\u0430\u0443\u043d\u0442\u0430 \u0432 Pinterest. \u00ab\u041e\u0442\u043a\u043b\u044e\u0447\u0438\u0442\u044c \u0430\u043d\u0430\u043b\u0438\u0442\u0438\u043a\u0443\u00bb \u0438\u0445 \u043d\u0435 \u043c\u0435\u043d\u044f\u0435\u0442.");
         table.put("Pinterest's choice",
                 "\u041d\u0430 \u0432\u044b\u0431\u043e\u0440 Pinterest");
-    }
-
-    private static void fillRu11(Map<String, String> table) {
         table.put("Pinterest's choice of a light or dark look, or the one your phone uses.",
                 "\u0412\u044b\u0431\u043e\u0440 Pinterest \u043c\u0435\u0436\u0434\u0443 \u0441\u0432\u0435\u0442\u043b\u044b\u043c \u0438 \u0442\u0451\u043c\u043d\u044b\u043c \u043e\u0444\u043e\u0440\u043c\u043b\u0435\u043d\u0438\u0435\u043c \u0438\u043b\u0438 \u0442\u0435\u043c, \u0447\u0442\u043e \u0438\u0441\u043f\u043e\u043b\u044c\u0437\u0443\u0435\u0442 \u0442\u0435\u043b\u0435\u0444\u043e\u043d.");
         table.put("Pinterest's data export is separate from Export settings. Pinterest's help page explains how to request your personal data from the account you're already using.",
@@ -9400,6 +9469,9 @@ public final class L10nTranslations {
                 "\u0423\u0431\u0438\u0440\u0430\u0435\u0442 \u043f\u043e\u0434 \u043e\u0442\u043a\u0440\u044b\u0442\u044b\u043c \u043f\u0438\u043d\u043e\u043c \u0432\u0441\u044e \u0441\u0442\u0440\u043e\u043a\u0443 \u0430\u0432\u0442\u043e\u0440\u0430 \u0432\u043c\u0435\u0441\u0442\u0435 \u0441 \u0444\u043e\u0442\u043e \u0438 \u0438\u043c\u0435\u043d\u0435\u043c. \u0418\u0437\u043c\u0435\u043d\u0435\u043d\u0438\u0435 \u043f\u043e\u044f\u0432\u0438\u0442\u0441\u044f \u043d\u0430 \u0441\u043b\u0435\u0434\u0443\u044e\u0449\u0435\u043c \u043e\u0442\u043a\u0440\u044b\u0442\u043e\u043c \u043f\u0438\u043d\u0435.");
         table.put("Removes the title and description under a pin you open. The likes and comments bar stays, and so do the posted date and image size when they're on. The change shows on the next pin you open.",
                 "\u0423\u0431\u0438\u0440\u0430\u0435\u0442 \u043d\u0430\u0437\u0432\u0430\u043d\u0438\u0435 \u0438 \u043e\u043f\u0438\u0441\u0430\u043d\u0438\u0435 \u043f\u043e\u0434 \u043e\u0442\u043a\u0440\u044b\u0442\u044b\u043c \u043f\u0438\u043d\u043e\u043c. \u041f\u0430\u043d\u0435\u043b\u044c \u043e\u0442\u043c\u0435\u0442\u043e\u043a \u00ab\u041d\u0440\u0430\u0432\u0438\u0442\u0441\u044f\u00bb \u0438 \u043a\u043e\u043c\u043c\u0435\u043d\u0442\u0430\u0440\u0438\u0435\u0432 \u043e\u0441\u0442\u0430\u0451\u0442\u0441\u044f, \u043a\u0430\u043a \u0438 \u0434\u0430\u0442\u0430 \u043f\u0443\u0431\u043b\u0438\u043a\u0430\u0446\u0438\u0438 \u0438 \u0440\u0430\u0437\u043c\u0435\u0440 \u0438\u0437\u043e\u0431\u0440\u0430\u0436\u0435\u043d\u0438\u044f, \u0435\u0441\u043b\u0438 \u043e\u043d\u0438 \u0432\u043a\u043b\u044e\u0447\u0435\u043d\u044b. \u0418\u0437\u043c\u0435\u043d\u0435\u043d\u0438\u0435 \u043f\u043e\u044f\u0432\u0438\u0442\u0441\u044f \u043d\u0430 \u0441\u043b\u0435\u0434\u0443\u044e\u0449\u0435\u043c \u043e\u0442\u043a\u0440\u044b\u0442\u043e\u043c \u043f\u0438\u043d\u0435.");
+    }
+
+    private static void fillRu12(Map<String, String> table) {
         table.put("Removes this history entry. Files and active downloads are kept.",
                 "\u0423\u0434\u0430\u043b\u044f\u0435\u0442 \u044d\u0442\u0443 \u0437\u0430\u043f\u0438\u0441\u044c \u0438\u0437 \u0438\u0441\u0442\u043e\u0440\u0438\u0438. \u0424\u0430\u0439\u043b\u044b \u0438 \u0442\u0435\u043a\u0443\u0449\u0438\u0435 \u0441\u043a\u0430\u0447\u0438\u0432\u0430\u043d\u0438\u044f \u0441\u043e\u0445\u0440\u0430\u043d\u044f\u044e\u0442\u0441\u044f.");
         table.put("Removes tracking tags from copied and shared links. Short pin.it links stay unchanged unless Plain pin links is on.",
@@ -9412,9 +9484,6 @@ public final class L10nTranslations {
                 "\u041e\u0442\u0432\u0435\u0442");
         table.put("Report a problem",
                 "\u0421\u043e\u043e\u0431\u0449\u0438\u0442\u044c \u043e \u043f\u0440\u043e\u0431\u043b\u0435\u043c\u0435");
-    }
-
-    private static void fillRu12(Map<String, String> table) {
         table.put("Restart Pinterest to apply %1$d changes",
                 "\u041f\u0435\u0440\u0435\u0437\u0430\u043f\u0443\u0441\u0442\u0438\u0442\u0435 Pinterest, \u0447\u0442\u043e\u0431\u044b \u043f\u0440\u0438\u043c\u0435\u043d\u0438\u0442\u044c \u0438\u0437\u043c\u0435\u043d\u0435\u043d\u0438\u044f: %1$d");
         table.put("Restart Pinterest to apply %1$d changes|few",
@@ -9523,6 +9592,9 @@ public final class L10nTranslations {
                 "\u041f\u0440\u0438 \u0441\u043e\u0445\u0440\u0430\u043d\u0435\u043d\u0438\u0438 \u043d\u0430 \u0434\u043e\u0441\u043a\u0443 \u0431\u0443\u0434\u0435\u0442 \u0438\u0433\u0440\u0430\u0442\u044c \u0432\u044b\u0431\u0440\u0430\u043d\u043d\u044b\u0439 \u0432\u0430\u043c\u0438 \u0437\u0432\u0443\u043a.");
         table.put("Saving the settings file",
                 "\u0421\u043e\u0445\u0440\u0430\u043d\u0435\u043d\u0438\u0435 \u0444\u0430\u0439\u043b\u0430 \u043d\u0430\u0441\u0442\u0440\u043e\u0435\u043a");
+    }
+
+    private static void fillRu13(Map<String, String> table) {
         table.put("Says it's AI",
                 "\u041d\u0430\u0437\u044b\u0432\u0430\u0435\u0442 \u0441\u0435\u0431\u044f \u0418\u0418");
         table.put("Search",
@@ -9535,9 +9607,6 @@ public final class L10nTranslations {
                 "\u041f\u043e\u0432\u0442\u043e\u0440\u043d\u043e\u0435 \u043d\u0430\u0436\u0430\u0442\u0438\u0435 \u00ab\u041f\u043e\u0438\u0441\u043a\u0430\u00bb \u043e\u0442\u043a\u0440\u044b\u0432\u0430\u0435\u0442 \u043a\u043b\u0430\u0432\u0438\u0430\u0442\u0443\u0440\u0443");
         table.put("See more like this? bubble",
                 "\u041e\u0431\u043b\u0430\u0447\u043a\u043e \u00ab\u041f\u043e\u043a\u0430\u0437\u044b\u0432\u0430\u0442\u044c \u0431\u043e\u043b\u044c\u0448\u0435 \u043f\u043e\u0445\u043e\u0436\u0435\u0433\u043e?\u00bb");
-    }
-
-    private static void fillRu13(Map<String, String> table) {
         table.put("See the pins you liked and commented on, newest first. The list keeps the newest 500.",
                 "\u041f\u0438\u043d\u044b, \u043a\u043e\u0442\u043e\u0440\u044b\u0435 \u0432\u0430\u043c \u043f\u043e\u043d\u0440\u0430\u0432\u0438\u043b\u0438\u0441\u044c \u0438 \u043a\u043e\u0442\u043e\u0440\u044b\u0435 \u0432\u044b \u043f\u0440\u043e\u043a\u043e\u043c\u043c\u0435\u043d\u0442\u0438\u0440\u043e\u0432\u0430\u043b\u0438, \u0441\u043d\u0430\u0447\u0430\u043b\u0430 \u043d\u043e\u0432\u044b\u0435. \u0412 \u0441\u043f\u0438\u0441\u043a\u0435 \u0445\u0440\u0430\u043d\u044f\u0442\u0441\u044f \u043f\u043e\u0441\u043b\u0435\u0434\u043d\u0438\u0435 500.");
         table.put("Seen pins to remember",
@@ -9646,6 +9715,9 @@ public final class L10nTranslations {
                 "\u041f\u0440\u0435\u0434\u044b\u0434\u0443\u0449\u0435\u0435 \u0438\u0437\u043e\u0431\u0440\u0430\u0436\u0435\u043d\u0438\u0435 \u0435\u0449\u0451 \u0433\u043e\u0442\u043e\u0432\u0438\u0442\u0441\u044f.");
         table.put("Stop selection",
                 "\u041e\u0441\u0442\u0430\u043d\u043e\u0432\u0438\u0442\u044c \u0432\u044b\u0431\u043e\u0440");
+    }
+
+    private static void fillRu14(Map<String, String> table) {
         table.put("Stopping keeps downloads already started. Unstarted selections end when Pinterest closes.",
                 "\u041f\u043e\u0441\u043b\u0435 \u043e\u0441\u0442\u0430\u043d\u043e\u0432\u043a\u0438 \u0443\u0436\u0435 \u043d\u0430\u0447\u0430\u0442\u044b\u0435 \u0441\u043a\u0430\u0447\u0438\u0432\u0430\u043d\u0438\u044f \u043f\u0440\u043e\u0434\u043e\u043b\u0436\u0430\u0442\u0441\u044f. \u041d\u0435\u043d\u0430\u0447\u0430\u0442\u044b\u0435 \u0437\u0430\u043a\u043e\u043d\u0447\u0430\u0442\u0441\u044f, \u043a\u043e\u0433\u0434\u0430 Pinterest \u0437\u0430\u043a\u0440\u043e\u0435\u0442\u0441\u044f.");
         table.put("Stops Pinterest from suggesting you share a screenshot. Screenshots still work. Restart Pinterest to see the change.",
@@ -9658,9 +9730,6 @@ public final class L10nTranslations {
                 "\u0423\u0431\u0440\u0430\u0442\u044c \u043e\u0442\u0441\u043b\u0435\u0436\u0438\u0432\u0430\u043d\u0438\u0435 \u0438\u0437 \u0441\u0441\u044b\u043b\u043e\u043a");
         table.put("Strips tracking from links and stops usage reports and the ad ID.",
                 "\u0423\u0431\u0438\u0440\u0430\u0435\u0442 \u043e\u0442\u0441\u043b\u0435\u0436\u0438\u0432\u0430\u043d\u0438\u0435 \u0438\u0437 \u0441\u0441\u044b\u043b\u043e\u043a \u0438 \u043e\u0442\u043a\u043b\u044e\u0447\u0430\u0435\u0442 \u043e\u0442\u0447\u0451\u0442\u044b \u043e\u0431 \u0438\u0441\u043f\u043e\u043b\u044c\u0437\u043e\u0432\u0430\u043d\u0438\u0438 \u0438 \u0440\u0435\u043a\u043b\u0430\u043c\u043d\u044b\u0439 ID.");
-    }
-
-    private static void fillRu14(Map<String, String> table) {
         table.put("Support HushPinterest",
                 "\u041f\u043e\u0434\u0434\u0435\u0440\u0436\u0430\u0442\u044c HushPinterest");
         table.put("Supported links",
@@ -9769,6 +9838,9 @@ public final class L10nTranslations {
                 "\u0421\u0435\u0440\u0432\u0435\u0440 \u043d\u0435 \u0441\u043c\u043e\u0433 \u0432\u044b\u043f\u043e\u043b\u043d\u0438\u0442\u044c \u0437\u0430\u043f\u0440\u043e\u0441 \u043d\u0430 \u0441\u043a\u0430\u0447\u0438\u0432\u0430\u043d\u0438\u0435.");
         table.put("The file already exists.",
                 "\u0424\u0430\u0439\u043b \u0443\u0436\u0435 \u0441\u0443\u0449\u0435\u0441\u0442\u0432\u0443\u0435\u0442.");
+    }
+
+    private static void fillRu15(Map<String, String> table) {
         table.put("The file's app is too slow. Check the file before you use it.",
                 "\u041f\u0440\u0438\u043b\u043e\u0436\u0435\u043d\u0438\u0435 \u0441 \u0444\u0430\u0439\u043b\u043e\u043c \u0441\u043b\u0438\u0448\u043a\u043e\u043c \u043c\u0435\u0434\u043b\u0435\u043d\u043d\u043e\u0435. \u041f\u0440\u043e\u0432\u0435\u0440\u044c\u0442\u0435 \u0444\u0430\u0439\u043b \u043f\u0435\u0440\u0435\u0434 \u0438\u0441\u043f\u043e\u043b\u044c\u0437\u043e\u0432\u0430\u043d\u0438\u0435\u043c.");
         table.put("The file's app is too slow. Nothing was changed.",
@@ -9781,9 +9853,6 @@ public final class L10nTranslations {
                 "\u0421\u043e\u0445\u0440\u0430\u043d\u0451\u043d\u043d\u044b\u0439 \u0441\u043f\u0438\u0441\u043e\u043a \u0447\u0438\u0442\u0430\u0435\u0442\u0441\u044f \u0441 \u043e\u0448\u0438\u0431\u043a\u0430\u043c\u0438. \u0421\u043e\u0445\u0440\u0430\u043d\u0438\u0442\u0435 \u0435\u0433\u043e \u0435\u0449\u0451 \u0440\u0430\u0437 \u043a\u0430\u043a \u043d\u043e\u0432\u044b\u0439 \u0444\u0430\u0439\u043b.");
         table.put("The setting couldn't finish updating. Its saved value is shown.",
                 "\u041d\u0430\u0441\u0442\u0440\u043e\u0439\u043a\u0430 \u043d\u0435 \u0441\u043c\u043e\u0433\u043b\u0430 \u043f\u043e\u043b\u043d\u043e\u0441\u0442\u044c\u044e \u043e\u0431\u043d\u043e\u0432\u0438\u0442\u044c\u0441\u044f. \u041f\u043e\u043a\u0430\u0437\u0430\u043d\u043e \u0435\u0451 \u0441\u043e\u0445\u0440\u0430\u043d\u0451\u043d\u043d\u043e\u0435 \u0437\u043d\u0430\u0447\u0435\u043d\u0438\u0435.");
-    }
-
-    private static void fillRu15(Map<String, String> table) {
         table.put("The system font is picked. Tap to pick a font file instead.",
                 "\u0412\u044b\u0431\u0440\u0430\u043d \u0441\u0438\u0441\u0442\u0435\u043c\u043d\u044b\u0439 \u0448\u0440\u0438\u0444\u0442. \u041d\u0430\u0436\u043c\u0438\u0442\u0435, \u0447\u0442\u043e\u0431\u044b \u0432\u044b\u0431\u0440\u0430\u0442\u044c \u0444\u0430\u0439\u043b \u0448\u0440\u0438\u0444\u0442\u0430.");
         table.put("There's no diagnostic data to clear.",
@@ -9892,6 +9961,9 @@ public final class L10nTranslations {
                 "\u0414\u043e %1$s \u043f\u0438\u043d\u043e\u0432, \u043e\u043a\u043e\u043b\u043e %2$s \u043d\u0430 \u0442\u0435\u043b\u0435\u0444\u043e\u043d\u0435. \u0421\u0432\u0435\u0440\u0445 \u044d\u0442\u043e\u0433\u043e \u0441\u043d\u0430\u0447\u0430\u043b\u0430 \u0437\u0430\u0431\u044b\u0432\u0430\u044e\u0442\u0441\u044f \u0441\u0430\u043c\u044b\u0435 \u0441\u0442\u0430\u0440\u044b\u0435 \u043f\u0440\u043e\u0441\u043c\u043e\u0442\u0440\u0435\u043d\u043d\u044b\u0435.");
         table.put("Update instructions",
                 "\u041a\u0430\u043a \u043e\u0431\u043d\u043e\u0432\u0438\u0442\u044c");
+    }
+
+    private static void fillRu16(Map<String, String> table) {
         table.put("Updates",
                 "\u041e\u0431\u043d\u043e\u0432\u043b\u0435\u043d\u0438\u044f");
         table.put("Use Download again",
@@ -9904,9 +9976,6 @@ public final class L10nTranslations {
                 "\u0418\u0441\u043f\u043e\u043b\u044c\u0437\u0443\u0439\u0442\u0435 \u043f\u043e\u0447\u0442\u0443 \u0441\u0432\u043e\u0435\u0433\u043e \u0430\u043a\u043a\u0430\u0443\u043d\u0442\u0430 Pinterest \u0438 \u043f\u0430\u0440\u043e\u043b\u044c Pinterest. \u0412\u0445\u043e\u0434 \u0447\u0435\u0440\u0435\u0437 Google \u043d\u0435 \u0440\u0430\u0431\u043e\u0442\u0430\u0435\u0442 \u0441 \u043e\u0431\u044b\u0447\u043d\u044b\u043c\u0438 \u0441\u0435\u0440\u0432\u0438\u0441\u0430\u043c\u0438 Google Play, \u043f\u043e\u0442\u043e\u043c\u0443 \u0447\u0442\u043e \u044d\u0442\u043e \u043f\u0440\u043e\u043f\u0430\u0442\u0447\u0435\u043d\u043d\u043e\u0435 \u043f\u0440\u0438\u043b\u043e\u0436\u0435\u043d\u0438\u0435 \u043f\u043e\u0434\u043f\u0438\u0441\u0430\u043d\u043e \u0434\u0440\u0443\u0433\u0438\u043c \u043a\u043b\u044e\u0447\u043e\u043c. Pinterest \u0431\u043e\u043b\u044c\u0448\u0435 \u043d\u0435 \u043f\u0440\u0435\u0434\u043b\u0430\u0433\u0430\u0435\u0442 \u0432\u0445\u043e\u0434 \u0447\u0435\u0440\u0435\u0437 Facebook. \u041f\u0430\u0442\u0447 \u00ab\u0418\u0441\u043f\u0440\u0430\u0432\u0438\u0442\u044c push-\u0443\u0432\u0435\u0434\u043e\u043c\u043b\u0435\u043d\u0438\u044f\u00bb, \u0432\u043a\u043b\u044e\u0447\u0451\u043d\u043d\u044b\u0439 \u043f\u043e \u0443\u043c\u043e\u043b\u0447\u0430\u043d\u0438\u044e, \u043f\u043e\u0437\u0432\u043e\u043b\u044f\u0435\u0442 \u044d\u0442\u043e\u043c\u0443 \u043f\u0440\u0438\u043b\u043e\u0436\u0435\u043d\u0438\u044e \u043f\u043e\u0434\u043f\u0438\u0441\u0430\u0442\u044c\u0441\u044f \u043d\u0430 push-\u0443\u0432\u0435\u0434\u043e\u043c\u043b\u0435\u043d\u0438\u044f.");
         table.put("Use the sound above again",
                 "\u0421\u043d\u043e\u0432\u0430 \u0438\u0441\u043f\u043e\u043b\u044c\u0437\u043e\u0432\u0430\u0442\u044c \u0437\u0432\u0443\u043a \u0432\u044b\u0448\u0435");
-    }
-
-    private static void fillRu16(Map<String, String> table) {
         table.put("Version",
                 "\u0412\u0435\u0440\u0441\u0438\u044f");
         table.put("Video",
@@ -9973,6 +10042,8 @@ public final class L10nTranslations {
                 "\u0431\u043b\u043e\u043a\u0438 \u0442\u043e\u043b\u044c\u043a\u043e \u0441 \u0440\u0435\u043a\u043b\u0430\u043c\u043e\u0439");
         table.put("blurred AI pins",
                 "\u0440\u0430\u0437\u043c\u044b\u0442\u044b\u0435 \u043f\u0438\u043d\u044b \u0418\u0418");
+        table.put("blurred muted and blocked pins",
+                "\u0440\u0430\u0437\u043c\u044b\u0442\u044b\u0435 \u0441\u043a\u0440\u044b\u0442\u044b\u0435 \u0438 \u0437\u0430\u0431\u043b\u043e\u043a\u0438\u0440\u043e\u0432\u0430\u043d\u043d\u044b\u0435 \u043f\u0438\u043d\u044b");
         table.put("board menus",
                 "\u043c\u0435\u043d\u044e \u0434\u043e\u0441\u043e\u043a");
         table.put("cake, wedding dress",
@@ -10013,6 +10084,9 @@ public final class L10nTranslations {
                 "\u0441\u043e\u0445\u0440\u0430\u043d\u0451\u043d\u043d\u044b\u0435 \u043f\u0438\u043d\u044b \u0432 \u00ab\u0411\u043e\u043b\u044c\u0448\u0435 \u0438\u0434\u0435\u0439\u00bb");
         table.put("saved pins in search",
                 "\u0441\u043e\u0445\u0440\u0430\u043d\u0451\u043d\u043d\u044b\u0435 \u043f\u0438\u043d\u044b \u0432 \u043f\u043e\u0438\u0441\u043a\u0435");
+    }
+
+    private static void fillRu17(Map<String, String> table) {
         table.put("sponsor credits on boards",
                 "\u0443\u043f\u043e\u043c\u0438\u043d\u0430\u043d\u0438\u044f \u0441\u043f\u043e\u043d\u0441\u043e\u0440\u043e\u0432 \u043d\u0430 \u0434\u043e\u0441\u043a\u0430\u0445");
         table.put("text ads",
@@ -10020,7 +10094,7 @@ public final class L10nTranslations {
     }
 
     private static Map<String, String> buildTr() {
-        Map<String, String> table = new HashMap<>(1898);
+        Map<String, String> table = new HashMap<>(1912);
         fillTr0(table);
         fillTr1(table);
         fillTr2(table);
@@ -10278,15 +10352,21 @@ public final class L10nTranslations {
                 "Bo\u015f Arama sayfas\u0131");
         table.put("Block Store browser ID",
                 "Block Store taray\u0131c\u0131 kimli\u011fi");
+        table.put("Blocked account",
+                "Engellenen hesap");
         table.put("Blur AI pins instead",
                 "Yapay zeka pinlerini kald\u0131rmak yerine bulan\u0131kla\u015ft\u0131r");
+        table.put("Blur blocked people's pins instead",
+                "Engellenen ki\u015filerin pinlerini kald\u0131rmak yerine bulan\u0131kla\u015ft\u0131r");
+    }
+
+    private static void fillTr2(Map<String, String> table) {
+        table.put("Blur muted pins instead",
+                "Sessize al\u0131nan pinleri kald\u0131rmak yerine bulan\u0131kla\u015ft\u0131r");
         table.put("Blurred pin, %1$s",
                 "Bulan\u0131k pin, %1$s");
         table.put("Board list height",
                 "Pano listesi y\u00fcksekli\u011fi");
-    }
-
-    private static void fillTr2(Map<String, String> table) {
         table.put("Board name position",
                 "Pano ad\u0131n\u0131n konumu");
         table.put("Board order when saving",
@@ -10401,15 +10481,15 @@ public final class L10nTranslations {
                 "Dosya denetlenemedi, bu y\u00fczden bunlar h\u00e2l\u00e2 Pinterest'in sa\u011flad\u0131\u011f\u0131 ayr\u0131nt\u0131lar.");
         table.put("Couldn't clear the list. Try again.",
                 "Liste temizlenemedi. Yeniden dene.");
+    }
+
+    private static void fillTr3(Map<String, String> table) {
         table.put("Couldn't copy the image. Check your connection and try again.",
                 "G\u00f6rsel kopyalanamad\u0131. Ba\u011flant\u0131n\u0131 kontrol edip tekrar dene.");
         table.put("Couldn't copy the media link. Open the pin again, then retry.",
                 "Medya ba\u011flant\u0131s\u0131 kopyalanamad\u0131. Pin'i yeniden a\u00e7, sonra tekrar dene.");
         table.put("Couldn't import or put back your old switches. Check them here.",
                 "\u0130\u00e7e aktar\u0131lamad\u0131 ve eski anahtarlar geri y\u00fcklenemedi. Burada kontrol et.");
-    }
-
-    private static void fillTr3(Map<String, String> table) {
         table.put("Couldn't import the settings. Nothing was changed.",
                 "Ayarlar i\u00e7e aktar\u0131lamad\u0131. Hi\u00e7bir \u015fey de\u011fi\u015ftirilmedi.");
         table.put("Couldn't open Downloads.",
@@ -10524,15 +10604,15 @@ public final class L10nTranslations {
                 "Tan\u0131lama verileri geri getirildi.");
         table.put("Diagnostic report copied to the clipboard.",
                 "Tan\u0131lama raporu panoya kopyaland\u0131.");
+    }
+
+    private static void fillTr4(Map<String, String> table) {
         table.put("Disable analytics",
                 "Analizleri devre d\u0131\u015f\u0131 b\u0131rak");
         table.put("Disable update nag",
                 "G\u00fcncelleme uyar\u0131s\u0131n\u0131 kapat");
         table.put("Dismisses the optional reminder to confirm your email. A reminder that's already open stays. Account checks and sign-in still work as usual.",
                 "E-postan\u0131 do\u011frulaman\u0131 isteyen iste\u011fe ba\u011fl\u0131 hat\u0131rlatmay\u0131 kapat\u0131r. Zaten a\u00e7\u0131k olan hat\u0131rlatma kal\u0131r. Hesap kontrolleri ve giri\u015f her zamanki gibi \u00e7al\u0131\u015f\u0131r.");
-    }
-
-    private static void fillTr4(Map<String, String> table) {
         table.put("Don't autoplay pin videos",
                 "Pin videolar\u0131n\u0131 otomatik oynatma");
         table.put("Download a pin, or select several pins in a grid. Saves videos and original images, or the largest size Pinterest has.",
@@ -10647,15 +10727,15 @@ public final class L10nTranslations {
                 "Bir engellenmi\u015f hesap unutuldu.");
         table.put("Forgot one pin you've seen.",
                 "G\u00f6rd\u00fc\u011f\u00fcn bir pin unutuldu.");
+    }
+
+    private static void fillTr5(Map<String, String> table) {
         table.put("Forgot one pin. Tap again to bring it back.",
                 "Bir pin unutuldu. Geri getirmek i\u00e7in yeniden dokun.");
         table.put("Full",
                 "Tam");
         table.put("Full report saved to %1$s",
                 "Tam rapor \u015furaya kaydedildi: %1$s");
-    }
-
-    private static void fillTr5(Map<String, String> table) {
         table.put("Full screen",
                 "Tam ekran");
         table.put("Full-size profile photos",
@@ -10770,15 +10850,15 @@ public final class L10nTranslations {
                 "Yorumlar\u0131 gizle a\u00e7\u0131k ve \u00f6nizlemeler dahil t\u00fcm yorum b\u00f6l\u00fcm\u00fcn\u00fc zaten gizliyor. Bu anahtar, Yorumlar\u0131 gizle kapal\u0131yken kullan\u0131lmak \u00fczere ayar\u0131n\u0131 saklar.");
         table.put("Hide creator name on pins",
                 "Pinlerde i\u00e7erik \u00fcreticisinin ad\u0131n\u0131 gizle");
+    }
+
+    private static void fillTr6(Map<String, String> table) {
         table.put("Hide download toasts",
                 "\u0130ndirme bildirimlerini gizle");
         table.put("Hide header buttons",
                 "Ba\u015fl\u0131k d\u00fc\u011fmelerini gizle");
         table.put("Hide lens button on pins",
                 "Pinlerde Lens d\u00fc\u011fmesini gizle");
-    }
-
-    private static void fillTr6(Map<String, String> table) {
         table.put("Hide like button on pins",
                 "Pinlerde be\u011fen d\u00fc\u011fmesini gizle");
         table.put("Hide more button on pins",
@@ -10893,15 +10973,15 @@ public final class L10nTranslations {
                 "\u00dcst \u00e7ubu\u011fun sonundaki k\u00fc\u00e7\u00fck simge d\u00fc\u011fmelerini gizler. Geri, metin d\u00fc\u011fmeleri ve hesap denetimleri kal\u0131r. De\u011fi\u015fiklik \u00e7ubuk bir sonraki g\u00fcncelleni\u015finde g\u00f6r\u00fcn\u00fcr.");
         table.put("Hides the three dots under a pin you open. Their menu, Download pin included, can't be opened from that page while this is on. The change shows on the next pin you open.",
                 "A\u00e7t\u0131\u011f\u0131n bir pinin alt\u0131ndaki \u00fc\u00e7 noktay\u0131 gizler. Bu a\u00e7\u0131kken men\u00fcs\u00fc, Pini indir de dahil, o sayfadan a\u00e7\u0131lamaz. De\u011fi\u015fiklik a\u00e7t\u0131\u011f\u0131n bir sonraki pinde g\u00f6r\u00fcn\u00fcr.");
+    }
+
+    private static void fillTr7(Map<String, String> table) {
         table.put("Hides the visual search button in the corner of a pin you open. Search image in the pin menu still works. The change shows on the next pin you open.",
                 "A\u00e7t\u0131\u011f\u0131n bir pinin k\u00f6\u015fesindeki g\u00f6rsel arama d\u00fc\u011fmesini gizler. Pin men\u00fcs\u00fcndeki G\u00f6r\u00fcnt\u00fc ara \u00e7al\u0131\u015fmaya devam eder. De\u011fi\u015fiklik a\u00e7t\u0131\u011f\u0131n bir sonraki pinde g\u00f6r\u00fcn\u00fcr.");
         table.put("Hides your recent searches. It doesn't delete your account's search history. The change shows the next time the screen updates.",
                 "Son aramalar\u0131n\u0131 gizler. Hesab\u0131n\u0131n arama ge\u00e7mi\u015fini silmez. De\u011fi\u015fiklik ekran bir sonraki g\u00fcncelleni\u015finde g\u00f6r\u00fcn\u00fcr.");
         table.put("Hiding pins that mention %1$d word or phrase. Tap to change the list.",
                 "%1$d kelime veya ifade ge\u00e7en pinler gizleniyor. Listeyi de\u011fi\u015ftirmek i\u00e7in dokun.");
-    }
-
-    private static void fillTr7(Map<String, String> table) {
         table.put("Hiding pins that mention any of %1$d words or phrases. Tap to change the list.",
                 "%1$d kelime veya ifadeden birinin ge\u00e7ti\u011fi pinler gizleniyor. Listeyi de\u011fi\u015ftirmek i\u00e7in dokun.");
         table.put("History removed. Files and active downloads were kept.",
@@ -11016,15 +11096,15 @@ public final class L10nTranslations {
                 "Gelen Kutusu'ndaki G\u00fcncellemeler b\u00f6l\u00fcm\u00fcn\u00fc d\u0131\u015far\u0131da b\u0131rak\u0131r ve Pinterest onu y\u00fcklemez. Mesajlar\u0131n yerinde kal\u0131r. De\u011fi\u015fiklik Gelen Kutusu'nu bir sonraki a\u00e7\u0131\u015f\u0131nda g\u00f6r\u00fcn\u00fcr.");
         table.put("Leaves the grid of more pins out from under a pin you open, so it doesn't load. The change shows on the next pin you open.",
                 "A\u00e7t\u0131\u011f\u0131n bir pinin alt\u0131ndaki di\u011fer pinler \u0131zgaras\u0131n\u0131 kald\u0131r\u0131r, b\u00f6ylece y\u00fcklenmez. De\u011fi\u015fiklik a\u00e7t\u0131\u011f\u0131n bir sonraki pinde g\u00f6r\u00fcn\u00fcr.");
+    }
+
+    private static void fillTr8(Map<String, String> table) {
         table.put("Let the screen sleep",
                 "Ekran\u0131n kapanmas\u0131na izin ver");
         table.put("Lets a patched Pinterest sign up for push notifications, which it can't do on its own. A change applies the next time Pinterest starts.",
                 "Yamal\u0131 Pinterest'in anl\u0131k bildirimlere kaydolmas\u0131n\u0131 sa\u011flar. Bunu kendi ba\u015f\u0131na yapamaz. De\u011fi\u015fiklik, Pinterest bir sonraki a\u00e7\u0131l\u0131\u015f\u0131nda ge\u00e7erli olur.");
         table.put("Lets the page show through behind the gesture bar or navigation buttons at the bottom of the screen. Pinterest already does this for some accounts. Its bottom bar moves up to stay clear of the gesture bar. A change applies the next time Pinterest starts.",
                 "Ekran\u0131n alt\u0131ndaki hareket \u00e7ubu\u011funun veya gezinme d\u00fc\u011fmelerinin arkas\u0131nda sayfan\u0131n g\u00f6r\u00fcnmesini sa\u011flar. Pinterest bunu baz\u0131 hesaplar i\u00e7in zaten yap\u0131yor. Alt \u00e7ubu\u011fu, hareket \u00e7ubu\u011funu kapatmamak i\u00e7in yukar\u0131 kayar. De\u011fi\u015fiklik, Pinterest bir sonraki a\u00e7\u0131l\u0131\u015f\u0131nda ge\u00e7erli olur.");
-    }
-
-    private static void fillTr8(Map<String, String> table) {
         table.put("Lets the page show through behind the status bar at the top of the screen, where the clock sits. An open pin scrolls up under it. The clock and icons stay readable on light and dark pages. A change applies the next time Pinterest starts.",
                 "Ekran\u0131n \u00fcst\u00fcnde saatin bulundu\u011fu durum \u00e7ubu\u011funun arkas\u0131nda sayfan\u0131n g\u00f6r\u00fcnmesini sa\u011flar. A\u00e7\u0131k bir pin kayd\u0131r\u0131ld\u0131\u011f\u0131nda onun alt\u0131na ge\u00e7er. Saat ve simgeler a\u00e7\u0131k ve koyu sayfalarda okunakl\u0131 kal\u0131r. De\u011fi\u015fiklik, Pinterest bir sonraki a\u00e7\u0131l\u0131\u015f\u0131nda ge\u00e7erli olur.");
         table.put("Licenses",
@@ -11065,6 +11145,8 @@ public final class L10nTranslations {
                 "Bulunamad\u0131");
         table.put("More settings",
                 "Di\u011fer ayarlar");
+        table.put("Muted",
+                "Sessize al\u0131nd\u0131");
         table.put("Muted words",
                 "Sessize al\u0131nan kelimeler");
         table.put("New downloads avoid roaming data. They wait for Wi-Fi or your home mobile network. Queued downloads keep their original rule.",
@@ -11137,6 +11219,9 @@ public final class L10nTranslations {
                 "Pinterest'\u0131n web adreslerinden yaln\u0131zca baz\u0131lar\u0131 bu uygulama i\u00e7in se\u00e7ili ve di\u011ferlerinin ba\u011flant\u0131lar\u0131 ba\u015fka yerde a\u00e7\u0131l\u0131r. Android ayarlar\u0131nda se\u00e7mek i\u00e7in dokun.");
         table.put("Only the 32 most recent HushPinterest requests are listed. Manage active downloads in Downloads.",
                 "Yaln\u0131zca HushPinterest'in son 32 iste\u011fi listelenir. Etkin indirmeleri \u0130ndirilenler'de y\u00f6net.");
+    }
+
+    private static void fillTr9(Map<String, String> table) {
         table.put("Only the 32 most recent downloads and selection results are listed. Saved files are kept.",
                 "Yaln\u0131zca en son 32 indirme ve se\u00e7im sonucu listelenir. Kaydedilen dosyalar korunur.");
         table.put("Only the pins Pinterest has loaded for this board so far are included, up to %d. To include more, scroll further down the board first.",
@@ -11145,9 +11230,6 @@ public final class L10nTranslations {
                 "Yaln\u0131zca Pinterest'in Kaydet d\u00fc\u011fmesinde g\u00f6sterdi\u011fi sonra kaydet ipucu reddedilir. Di\u011fer t\u00fcm ipu\u00e7lar\u0131 g\u00f6r\u00fcnmeye devam eder. Zaten a\u00e7\u0131k olan bir ipucu kal\u0131r.");
         table.put("Open Downloads",
                 "\u0130ndirilenler'i a\u00e7");
-    }
-
-    private static void fillTr9(Map<String, String> table) {
         table.put("Open Pinterest's settings from the gear on your Saved tab. HushPinterest doesn't change any of these.",
                 "Pinterest ayarlar\u0131n\u0131 Kaydedilenler sekmendeki di\u015fli simgesinden a\u00e7. HushPinterest bunlar\u0131n hi\u00e7birini de\u011fi\u015ftirmez.");
         table.put("Open a pin's menu and pick Use as tab cover.",
@@ -11244,8 +11326,12 @@ public final class L10nTranslations {
                 "S\u0131k\u0131\u015ft\u0131r\u0131nca yaln\u0131zca yak\u0131nla\u015ft\u0131r");
         table.put("Pinching a pin's picture opens it full screen, where you can zoom in and drag it around, instead of loading pins that look like it. The change shows the next time you pinch a pin.",
                 "Bir pinin resmini iki parmakla s\u0131k\u0131\u015ft\u0131rmak, benzer pinleri y\u00fcklemek yerine resmi tam ekranda a\u00e7ar. Orada yak\u0131nla\u015ft\u0131r\u0131p s\u00fcr\u00fckleyebilirsin. De\u011fi\u015fiklik bir pini bir sonraki s\u0131k\u0131\u015ft\u0131r\u0131\u015f\u0131nda g\u00f6r\u00fcn\u00fcr.");
+        table.put("Pins from people you've blocked stay in place, blurred, with the reason on top. Tap one to see it until you restart Pinterest.",
+                "Engelledi\u011fin ki\u015filerin pinleri yerinde kal\u0131r, bulan\u0131kla\u015f\u0131r ve \u00fcst\u00fcnde nedeni yazar. Birine dokunursan Pinterest'i yeniden ba\u015flatana kadar g\u00f6r\u00fcn\u00fcr.");
         table.put("Pins the two switches above would take out stay in place, blurred, with the reason on top. Tap one to see it until you restart Pinterest.",
                 "Yukar\u0131daki iki anahtar\u0131n kald\u0131raca\u011f\u0131 pinler yerinde kal\u0131r, bulan\u0131kla\u015f\u0131r ve \u00fcst\u00fcnde nedeni yazar. Birine dokunursan Pinterest'i yeniden ba\u015flatana kadar g\u00f6r\u00fcn\u00fcr.");
+        table.put("Pins your muted words would take out stay in place, blurred, with the reason on top. Tap one to see it until you restart Pinterest.",
+                "Sessize ald\u0131\u011f\u0131n kelimelerin kald\u0131raca\u011f\u0131 pinler yerinde kal\u0131r, bulan\u0131kla\u015f\u0131r ve \u00fcst\u00fcnde nedeni yazar. Birine dokunursan Pinterest'i yeniden ba\u015flatana kadar g\u00f6r\u00fcn\u00fcr.");
         table.put("Pinterest can no longer use Google's ad ID permission or Android's ad services. This was set when you patched. Patch again without it to bring them back.",
                 "Pinterest art\u0131k Google'\u0131n reklam kimli\u011fi iznini veya Android'in reklam hizmetlerini kullanamaz. Bu, yamalarken ayarland\u0131. Geri getirmek i\u00e7in bu yama olmadan yeniden yamala.");
         table.put("Pinterest can show you fewer AI pins among the ones it picks for you. It works alongside the switches above, and neither one catches every AI pin. Tap to open it.",
@@ -11256,6 +11342,9 @@ public final class L10nTranslations {
                 "Pinterest bu sayfay\u0131 a\u00e7amad\u0131.");
         table.put("Pinterest crashed or froze within a minute of starting three times in a row, so HushPinterest paused itself.",
                 "Pinterest a\u00e7\u0131ld\u0131ktan sonraki bir dakika i\u00e7inde \u00fcst \u00fcste \u00fc\u00e7 kez \u00e7\u00f6kt\u00fc veya dondu, bu y\u00fczden HushPinterest kendini duraklatt\u0131.");
+    }
+
+    private static void fillTr10(Map<String, String> table) {
         table.put("Pinterest data export help",
                 "Pinterest veri d\u0131\u015fa aktar\u0131m yard\u0131m\u0131");
         table.put("Pinterest didn't offer a downloadable video file for this pin.",
@@ -11268,9 +11357,6 @@ public final class L10nTranslations {
                 "Pinterest indirilecek bir g\u00f6rsel sa\u011flamad\u0131.");
         table.put("Pinterest keeps the screen on while a video is on it, playing or not, so an open pin can keep the phone awake. With this on, the screen turns off after your phone's usual timeout, videos included. The change shows on the next pin you open.",
                 "Pinterest, ekranda bir video oldu\u011fu s\u00fcrece, oynas\u0131n ya da oynamas\u0131n, ekran\u0131 a\u00e7\u0131k tutar. Bu y\u00fczden a\u00e7\u0131k bir pin telefonu uyan\u0131k tutabilir. Bu a\u00e7\u0131kken ekran, videolarda da telefonunun her zamanki s\u00fcresi dolunca kapan\u0131r. De\u011fi\u015fiklik a\u00e7t\u0131\u011f\u0131n bir sonraki pinde g\u00f6r\u00fcn\u00fcr.");
-    }
-
-    private static void fillTr10(Map<String, String> table) {
         table.put("Pinterest only streams this video. There's no file to download.",
                 "Pinterest bu videoyu yaln\u0131zca ak\u0131\u015fla sunuyor. \u0130ndirilecek dosya yok.");
         table.put("Pinterest password help",
@@ -11379,6 +11465,9 @@ public final class L10nTranslations {
                 "Etiketi olmayan ama ba\u015fl\u0131\u011f\u0131 veya a\u00e7\u0131klamas\u0131 kendini yapay zeka sanat\u0131 olarak tan\u0131tan ya da bir yapay zeka g\u00f6rsel sitesinden gelen pinleri kald\u0131r\u0131r. Kelimelerine g\u00f6re karar verir, bu y\u00fczden baz\u0131lar\u0131 yine g\u00f6r\u00fcn\u00fcr.");
         table.put("Removes promoted pins from your home feed, search, related pins and boards, and hides panels that only hold ads.",
                 "Reklaml\u0131 pinleri ana ak\u0131\u015f\u0131ndan, aramadan, ilgili pinlerden ve panolardan kald\u0131r\u0131r; yaln\u0131zca reklam i\u00e7eren panelleri gizler.");
+    }
+
+    private static void fillTr11(Map<String, String> table) {
         table.put("Removes the creator's whole row, picture and name included, from under a pin you open. The change shows on the next pin you open.",
                 "A\u00e7t\u0131\u011f\u0131n pinin alt\u0131ndaki i\u00e7erik \u00fcreticisi sat\u0131r\u0131n\u0131, foto\u011fraf\u0131 ve ad\u0131yla birlikte tamamen kald\u0131r\u0131r. De\u011fi\u015fiklik a\u00e7t\u0131\u011f\u0131n bir sonraki pinde g\u00f6r\u00fcn\u00fcr.");
         table.put("Removes the title and description under a pin you open. The likes and comments bar stays, and so do the posted date and image size when they're on. The change shows on the next pin you open.",
@@ -11391,9 +11480,6 @@ public final class L10nTranslations {
                 "Kopyalanan ve payla\u015f\u0131lan ba\u011flant\u0131lardan takip etiketlerini kald\u0131r\u0131r. K\u0131sa pin.it ba\u011flant\u0131lar\u0131 de\u011fi\u015fmez.");
         table.put("Replaces short and country-site pin links with pinterest.com links that don't identify who shared them. Unknown copied short links change only if a background check finds the pin. Sharing doesn't wait for that check.",
                 "K\u0131sa pin ba\u011flant\u0131lar\u0131n\u0131 ve \u00fclke sitelerindeki pin ba\u011flant\u0131lar\u0131n\u0131, kimin payla\u015ft\u0131\u011f\u0131n\u0131 g\u00f6stermeyen pinterest.com ba\u011flant\u0131lar\u0131na d\u00f6n\u00fc\u015ft\u00fcr\u00fcr. Tan\u0131nmayan kopyalanm\u0131\u015f k\u0131sa ba\u011flant\u0131lar yaln\u0131zca arka plan sorgusu pini bulursa de\u011fi\u015fir. Payla\u015f\u0131m bu sorguyu beklemez.");
-    }
-
-    private static void fillTr11(Map<String, String> table) {
         table.put("Replied",
                 "Yan\u0131tlad\u0131n");
         table.put("Report a problem",
@@ -11502,6 +11588,9 @@ public final class L10nTranslations {
                 "Arama sonu\u00e7lar\u0131 g\u00f6rd\u00fc\u011f\u00fcn pinleri d\u0131\u015far\u0131da b\u0131rak\u0131r, aramada kayd\u0131r\u0131p ge\u00e7ti\u011fin pinler de g\u00f6r\u00fclm\u00fc\u015f say\u0131l\u0131r.");
         table.put("Search settings",
                 "Ayarlarda ara");
+    }
+
+    private static void fillTr12(Map<String, String> table) {
         table.put("Second Search tap opens the keyboard",
                 "Ara'ya ikinci dokunu\u015f klavyeyi a\u00e7ar");
         table.put("See more like this? bubble",
@@ -11514,9 +11603,6 @@ public final class L10nTranslations {
                 "G\u00f6r\u00fcnen Pinleri se\u00e7 (en fazla %d)");
         table.put("Selected: %1$d (unsupported: %2$d)",
                 "Se\u00e7ilen: %1$d (desteklenmeyen: %2$d)");
-    }
-
-    private static void fillTr12(Map<String, String> table) {
         table.put("Selecting links by hand",
                 "Ba\u011flant\u0131lar\u0131 elle se\u00e7me");
         table.put("Sends the saved file to another app.",
@@ -11625,6 +11711,9 @@ public final class L10nTranslations {
                 "Ba\u011flant\u0131 takibini kald\u0131r");
         table.put("Strips tracking from links and stops usage reports and the ad ID.",
                 "Ba\u011flant\u0131lardaki takibi kald\u0131r\u0131r, kullan\u0131m raporlar\u0131n\u0131 ve reklam kimli\u011fini durdurur.");
+    }
+
+    private static void fillTr13(Map<String, String> table) {
         table.put("Support HushPinterest",
                 "HushPinterest'i destekle");
         table.put("Supported links",
@@ -11637,9 +11726,6 @@ public final class L10nTranslations {
                 "Sistem yaz\u0131 tipi se\u00e7ildi. G\u00f6rmek i\u00e7in Pinterest'i yeniden ba\u015flat.");
         table.put("System share sheet",
                 "Sistem payla\u015f\u0131m men\u00fcs\u00fc");
-    }
-
-    private static void fillTr13(Map<String, String> table) {
         table.put("Takes More ideas for and any other small text off that picture, so only the board name is left. The change shows the next time the tab opens.",
                 "Bu resimden daha fazla fikir yaz\u0131s\u0131n\u0131 ve di\u011fer k\u00fc\u00e7\u00fck yaz\u0131lar\u0131 kald\u0131r\u0131r, yaln\u0131zca pano ad\u0131 kal\u0131r. De\u011fi\u015fiklik sekme bir sonraki a\u00e7\u0131l\u0131\u015f\u0131nda g\u00f6r\u00fcn\u00fcr.");
         table.put("Takes Pinterest's AI Assistant out of search, boards and pins. Search works as usual. The change shows the next time the screen updates.",
@@ -11748,6 +11834,9 @@ public final class L10nTranslations {
                 "Kaydedilen liste yanl\u0131\u015f okunuyor. Yeni bir dosya olarak tekrar kaydet.");
         table.put("The setting couldn't finish updating. Its saved value is shown.",
                 "Ayar\u0131n g\u00fcncellenmesi tamamlanamad\u0131. Kay\u0131tl\u0131 de\u011feri g\u00f6steriliyor.");
+    }
+
+    private static void fillTr14(Map<String, String> table) {
         table.put("The system font is picked. Tap to pick a font file instead.",
                 "Sistem yaz\u0131 tipi se\u00e7ili. Bunun yerine bir yaz\u0131 tipi dosyas\u0131 se\u00e7mek i\u00e7in dokun.");
         table.put("There's no diagnostic data to clear.",
@@ -11760,9 +11849,6 @@ public final class L10nTranslations {
                 "Bu ayr\u0131nt\u0131lar, Pinterest'in uygulamaya verdi\u011fi ba\u011flant\u0131dan ve dosya bilgisinden gelir. HushPinterest bunlar\u0131 denetlemek i\u00e7in dosyay\u0131 a\u00e7mad\u0131.");
         table.put("These details were checked from the first part of the file. HushPinterest didn't download the whole file.",
                 "Bu ayr\u0131nt\u0131lar dosyan\u0131n ilk k\u0131sm\u0131ndan denetlendi. HushPinterest dosyan\u0131n tamam\u0131n\u0131 indirmedi.");
-    }
-
-    private static void fillTr14(Map<String, String> table) {
         table.put("This board's pins haven't loaded yet. Scroll it and try again.",
                 "Bu panonun Pinleri hen\u00fcz y\u00fcklenmedi. Biraz kayd\u0131r ve tekrar dene.");
         table.put("This build doesn't include the parts that handle %1$s.",
@@ -11871,6 +11957,9 @@ public final class L10nTranslations {
                 "Pinterest hesab\u0131ndaki e-postay\u0131 ve bir Pinterest parolas\u0131n\u0131 kullan. Bu yamal\u0131 uygulama farkl\u0131 bir anahtarla imzaland\u0131\u011f\u0131 i\u00e7in Google ile giri\u015f normal Google Play hizmetleriyle \u00e7al\u0131\u015fmaz. Pinterest art\u0131k Facebook giri\u015fi sunmuyor. Varsay\u0131lan olarak a\u00e7\u0131k olan \"Anl\u0131k bildirimleri d\u00fczelt\" yamas\u0131 bu uygulaman\u0131n anl\u0131k bildirimlere kaydolmas\u0131n\u0131 sa\u011flar.");
         table.put("Use the sound above again",
                 "Yeniden yukar\u0131daki sesi kullan");
+    }
+
+    private static void fillTr15(Map<String, String> table) {
         table.put("Version",
                 "S\u00fcr\u00fcm");
         table.put("Video",
@@ -11883,9 +11972,6 @@ public final class L10nTranslations {
                 "Saya\u00e7s\u0131z Wi-Fi bekleniyor. Hotspot say\u0131lmaz.");
         table.put("Waiting for a network connection this download can use.",
                 "Bu indirmenin kullanabilece\u011fi bir a\u011f ba\u011flant\u0131s\u0131 bekleniyor.");
-    }
-
-    private static void fillTr15(Map<String, String> table) {
         table.put("When you save a pin, hides the board Pinterest suggests under your own boards. Your own boards stay. The change shows the next time you save a pin.",
                 "Bir pini kaydederken Pinterest'in kendi panolar\u0131n\u0131n alt\u0131nda \u00f6nerdi\u011fi panoyu gizler. Kendi panolar\u0131n kal\u0131r. De\u011fi\u015fiklik bir sonraki pin kaydedi\u015finde g\u00f6r\u00fcn\u00fcr.");
         table.put("When you save from a pin you opened, Pinterest waits a moment after you tap a board before it saves. With this on, it saves and closes the sheet at once. A save that fails still tells you.",
@@ -11940,6 +12026,8 @@ public final class L10nTranslations {
                 "yaln\u0131zca reklam g\u00f6r\u00fcn\u00fcmleri");
         table.put("blurred AI pins",
                 "bulan\u0131kla\u015ft\u0131r\u0131lm\u0131\u015f yapay zeka pinleri");
+        table.put("blurred muted and blocked pins",
+                "bulan\u0131kla\u015ft\u0131r\u0131lm\u0131\u015f sessize al\u0131nan ve engellenen pinler");
         table.put("board menus",
                 "pano men\u00fcleri");
         table.put("cake, wedding dress",

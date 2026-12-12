@@ -166,6 +166,15 @@ Blurred pin, %1$s	Bulanık pin, %1$s
 Show pin	Pini göster
 # context: a short name for the Blur AI pins instead switch, listed in the settings report among what this build covers.
 blurred AI pins	bulanıklaştırılmış yapay zeka pinleri
+# context: Feed page, the two Blur ... instead rows under Muted words and under Hide pins from people you've blocked, and the reason a blurred pin shows (Muted for a muted word or account, Blocked account for someone you've blocked).
+Blur muted pins instead	Sessize alınan pinleri kaldırmak yerine bulanıklaştır
+Pins your muted words would take out stay in place, blurred, with the reason on top. Tap one to see it until you restart Pinterest.	Sessize aldığın kelimelerin kaldıracağı pinler yerinde kalır, bulanıklaşır ve üstünde nedeni yazar. Birine dokunursan Pinterest'i yeniden başlatana kadar görünür.
+Blur blocked people's pins instead	Engellenen kişilerin pinlerini kaldırmak yerine bulanıklaştır
+Pins from people you've blocked stay in place, blurred, with the reason on top. Tap one to see it until you restart Pinterest.	Engellediğin kişilerin pinleri yerinde kalır, bulanıklaşır ve üstünde nedeni yazar. Birine dokunursan Pinterest'i yeniden başlatana kadar görünür.
+Muted	Sessize alındı
+Blocked account	Engellenen hesap
+# context: a short name for the two Blur ... instead switches under Muted words and Hide pins from people you've blocked, listed in the settings report among what this build covers.
+blurred muted and blocked pins	bulanıklaştırılmış sessize alınan ve engellenen pinler
 Promoted and AI-labeled pins	Reklamlı ve yapay zeka etiketli pinler
 Promoted pins	Reklamlı pinler
 Removes promoted pins from your home feed, search, related pins and boards, and hides panels that only hold ads.	Reklamlı pinleri ana akışından, aramadan, ilgili pinlerden ve panolardan kaldırır; yalnızca reklam içeren panelleri gizler.

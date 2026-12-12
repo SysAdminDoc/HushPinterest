@@ -144,6 +144,15 @@ public class Settings extends BaseSettings {
      */
     public static final BooleanSetting BOARDS_OPEN_ON_SAVES =
             new BooleanSetting("hushpinterest_boards_open_on_saves", FALSE);
+    /**
+     * Pins the muted words take out stay in place with their grid cell blurred until a tap shows them,
+     * the same way Blur AI pins does. Off to start, so muted pins go as before.
+     */
+    public static final BooleanSetting BLUR_MUTED_PINS =
+            new BooleanSetting("hushpinterest_blur_muted_pins", FALSE);
+    /** The same for pins Hide pins from people you've blocked takes out. Off to start. */
+    public static final BooleanSetting BLUR_BLOCKED_PINS =
+            new BooleanSetting("hushpinterest_blur_blocked_pins", FALSE);
     /** Home keeps its pins when you come back to it. Pull-to-refresh still loads new ones. Off to start. */
     public static final BooleanSetting KEEP_HOME_FEED =
             new BooleanSetting("hushpinterest_keep_home_feed", FALSE);

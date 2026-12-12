@@ -57,6 +57,7 @@ public final class SettingsStatus {
     public static boolean feedBlockedPeople() { return false; }
     public static boolean boardsOpenOnSaves() { return false; }
     public static boolean feedbackFlyout() { return false; }
+    public static boolean blurFilteredPins() { return false; }
     public static boolean keepHomeFeed() { return false; }
     public static boolean homeFeed() { return false; }
     public static boolean homeBack() { return false; }

@@ -386,11 +386,22 @@ public final class HushPinterestPreferenceFragment extends AbstractPreferenceFra
             // A list rather than a switch, on Filter feed's hook: no row where that capability didn't go in.
             if (build.contains(PatchFamily.FILTER_FEED) && PatchFamily.Capability.FEED_MUTED_WORDS.installed()) {
                 feed.addPreference(mark(new MutedWordsPreference(context), SettingsIcons.BLOCK));
+                // Filter feed's grid cell hooks, the same ones Blur AI pins uses: no row where they didn't go in.
+                if (PatchFamily.Capability.BLUR_FILTERED_PINS.installed()) {
+                    feed.addPreference(mark(toggle(context, Settings.BLUR_MUTED_PINS, L10n.t("Blur muted pins instead"),
+                            L10n.t("Pins your muted words would take out stay in place, blurred, with the reason on top. "
+                                + "Tap one to see it until you restart Pinterest.")), SettingsIcons.BLOCK));
+                }
             }
             // Its own hooks, on block results and the Blocked accounts list (#65): no rows where they didn't go in.
             if (build.contains(PatchFamily.FILTER_FEED) && PatchFamily.Capability.FEED_BLOCKED_PEOPLE.installed()) {
                 feed.addPreference(mark(toggle(context, Settings.HIDE_BLOCKED_PEOPLE,
                         L10n.t("Hide pins from people you've blocked"), blockedPeopleSummary()), SettingsIcons.BLOCK));
+                if (PatchFamily.Capability.BLUR_FILTERED_PINS.installed()) {
+                    feed.addPreference(mark(toggle(context, Settings.BLUR_BLOCKED_PINS, L10n.t("Blur blocked people's pins instead"),
+                            L10n.t("Pins from people you've blocked stay in place, blurred, with the reason on top. "
+                                + "Tap one to see it until you restart Pinterest.")), SettingsIcons.BLOCK));
+                }
                 feed.addPreference(mark(forgetBlockedPeopleRow(context), SettingsIcons.DELETE));
             }
             // Its own hook, on the board's tab select: no row where it wasn't found.

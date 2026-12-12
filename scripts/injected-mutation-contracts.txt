@@ -35,7 +35,7 @@ no-call Landroid/content/pm/ShortcutManager;->removeAllDynamicShortcuts()V outsi
 family|hideAds|Hide ads|feedAds,adViews,googleAds,metaAds,interstitialAds
 family|hideAiPins|Hide AI-labeled pins|feedAiPins,aiLabel,aiLabelFirst,blurAiPins
 family|hideShopping|Hide shopping and product pins|feedShopping,closeupShopping
-family|filterFeed|Filter feed|feedVideoPins,feedMutedWords,feedSavedPins,feedSavedSearch,feedSavedRelated,feedSeenPins,feedHomeSuggestions,feedbackFlyout,feedBlockedPeople,boardsOpenOnSaves
+family|filterFeed|Filter feed|feedVideoPins,feedMutedWords,feedSavedPins,feedSavedSearch,feedSavedRelated,feedSeenPins,feedHomeSuggestions,feedbackFlyout,feedBlockedPeople,boardsOpenOnSaves,blurFilteredPins
 family|keepHomeFeed|Keep Home feed|homeFeed,homeBack,refreshPill
 family|disableAnalytics|Disable analytics|analyticsTasks,analyticsUploads
 family|stripLinkTracking|Strip link tracking|linkTracking,plainPinLinks
@@ -191,7 +191,7 @@ mutation|feedbackFlyout|feedbackFlyout|Lapp/hushpinterest/extension/pinterest/ui
 mutation|boardsOpenOnSaves|savesFirst|Lapp/hushpinterest/extension/pinterest/ads/SavesFirst;->staysOnSaves(Ljava/lang/Object;)Z
 mutation|aiLabel|aiLabel|Lapp/hushpinterest/extension/pinterest/ads/AiPins;->label(Ljava/lang/String;)Ljava/lang/String;
 mutation|aiLabelFirst|aiLabelFirst|Lapp/hushpinterest/extension/pinterest/ads/AiPins;->labelFirst()Z
-mutation|blurAiPins|blurredPins|Lapp/hushpinterest/extension/pinterest/ads/BlurredPins;->draw(Ljava/lang/Object;Landroid/graphics/Canvas;)Z|Lapp/hushpinterest/extension/pinterest/ads/BlurredPins;->touch(Ljava/lang/Object;Landroid/view/MotionEvent;)Z|Lapp/hushpinterest/extension/pinterest/ads/BlurredPins;->click(Ljava/lang/Object;)Z|Lapp/hushpinterest/extension/pinterest/ads/BlurredPins;->pinOf(Ljava/lang/Object;)Ljava/lang/Object;|Lapp/hushpinterest/extension/pinterest/ads/BlurredPins;->drawPin(Ljava/lang/Object;Landroid/graphics/Canvas;)V
+mutation|blurAiPins,blurFilteredPins|blurredPins|Lapp/hushpinterest/extension/pinterest/ads/BlurredPins;->draw(Ljava/lang/Object;Landroid/graphics/Canvas;)Z|Lapp/hushpinterest/extension/pinterest/ads/BlurredPins;->touch(Ljava/lang/Object;Landroid/view/MotionEvent;)Z|Lapp/hushpinterest/extension/pinterest/ads/BlurredPins;->click(Ljava/lang/Object;)Z|Lapp/hushpinterest/extension/pinterest/ads/BlurredPins;->pinOf(Ljava/lang/Object;)Ljava/lang/Object;|Lapp/hushpinterest/extension/pinterest/ads/BlurredPins;->drawPin(Ljava/lang/Object;Landroid/graphics/Canvas;)V
 mutation|firebaseCertificate|firebaseCertificate|Lapp/hushpinterest/extension/pinterest/notifications/PushNotifications;->certificateHeader(Ljava/net/URLConnection;Ljava/lang/String;)Ljava/lang/String;
 mutation|downloadToasts|downloadToasts|Lapp/hushpinterest/extension/pinterest/ui/UiHooks;->isDownloadToast(Ljava/lang/Object;)Z
 mutation|blackToasts|blackToasts|Lapp/hushpinterest/extension/pinterest/ui/AmoledBlack;->toast(Landroid/view/View;)V

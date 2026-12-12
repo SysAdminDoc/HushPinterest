@@ -166,6 +166,15 @@ Blurred pin, %1$s	Weichgezeichneter Pin, %1$s
 Show pin	Pin anzeigen
 # context: a short name for the Blur AI pins instead switch, listed in the settings report among what this build covers.
 blurred AI pins	weichgezeichnete KI-Pins
+# context: Feed page, the two Blur ... instead rows under Muted words and under Hide pins from people you've blocked, and the reason a blurred pin shows (Muted for a muted word or account, Blocked account for someone you've blocked).
+Blur muted pins instead	Stummgeschaltete Pins stattdessen weichzeichnen
+Pins your muted words would take out stay in place, blurred, with the reason on top. Tap one to see it until you restart Pinterest.	Pins, die deine stummgeschalteten Wörter entfernen würden, bleiben an ihrem Platz, weichgezeichnet und mit dem Grund darauf. Tippe auf einen, um ihn bis zum nächsten Neustart von Pinterest zu sehen.
+Blur blocked people's pins instead	Pins gesperrter Personen stattdessen weichzeichnen
+Pins from people you've blocked stay in place, blurred, with the reason on top. Tap one to see it until you restart Pinterest.	Pins von Personen, die du gesperrt hast, bleiben an ihrem Platz, weichgezeichnet und mit dem Grund darauf. Tippe auf einen, um ihn bis zum nächsten Neustart von Pinterest zu sehen.
+Muted	Stummgeschaltet
+Blocked account	Gesperrtes Konto
+# context: a short name for the two Blur ... instead switches under Muted words and Hide pins from people you've blocked, listed in the settings report among what this build covers.
+blurred muted and blocked pins	weichgezeichnete stummgeschaltete und gesperrte Pins
 Promoted and AI-labeled pins	Beworbene und KI-markierte Pins
 Promoted pins	Beworbene Pins
 Removes promoted pins from your home feed, search, related pins and boards, and hides panels that only hold ads.	Entfernt beworbene Pins aus deinem Startfeed, der Suche, den ähnlichen Pins und den Pinnwänden und blendet Bereiche aus, die nur Werbung enthalten.

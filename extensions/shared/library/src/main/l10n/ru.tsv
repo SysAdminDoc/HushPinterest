@@ -176,6 +176,15 @@ Blurred pin, %1$s	Размытый пин, %1$s
 Show pin	Показать пин
 # context: a short name for the Blur AI pins instead switch, listed in the settings report among what this build covers.
 blurred AI pins	размытые пины ИИ
+# context: Feed page, the two Blur ... instead rows under Muted words and under Hide pins from people you've blocked, and the reason a blurred pin shows (Muted for a muted word or account, Blocked account for someone you've blocked).
+Blur muted pins instead	Размывать скрытые пины вместо удаления
+Pins your muted words would take out stay in place, blurred, with the reason on top. Tap one to see it until you restart Pinterest.	Пины, которые убрали бы ваши скрытые слова, остаются на месте, размытые, с причиной поверх. Нажмите на пин, чтобы видеть его до перезапуска Pinterest.
+Blur blocked people's pins instead	Размывать пины заблокированных людей вместо удаления
+Pins from people you've blocked stay in place, blurred, with the reason on top. Tap one to see it until you restart Pinterest.	Пины заблокированных вами людей остаются на месте, размытые, с причиной поверх. Нажмите на пин, чтобы видеть его до перезапуска Pinterest.
+Muted	Скрыто
+Blocked account	Заблокированный аккаунт
+# context: a short name for the two Blur ... instead switches under Muted words and Hide pins from people you've blocked, listed in the settings report among what this build covers.
+blurred muted and blocked pins	размытые скрытые и заблокированные пины
 Promoted and AI-labeled pins	Промо-пины и пины с пометкой ИИ
 Promoted pins	Промо-пины
 Removes promoted pins from your home feed, search, related pins and boards, and hides panels that only hold ads.	Убирает промо-пины из главной ленты, поиска, похожих пинов и досок, а также скрывает панели, где есть только реклама.

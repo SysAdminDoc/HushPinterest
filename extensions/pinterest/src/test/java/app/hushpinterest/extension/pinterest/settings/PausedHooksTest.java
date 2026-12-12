@@ -526,6 +526,10 @@ public class PausedHooksTest {
         }));
         // A board Pinterest would move to its recommendations tab stays on All saves.
         probes.put(Settings.BOARDS_OPEN_ON_SAVES, Collections.singletonList(() -> SavesFirst.staysOnSaves(SavesFirstTest.Tab.Ideas)));
+        // A pin a muted word takes out stays in place with its cell blurred, and a tap shows it.
+        probes.put(Settings.BLUR_MUTED_PINS, Collections.singletonList(BlurredPinsForTests::blursMutedPin));
+        // A pin from someone you've blocked stays in place with its cell blurred, and a tap shows it.
+        probes.put(Settings.BLUR_BLOCKED_PINS, Collections.singletonList(BlurredPinsForTests::blursBlockedPin));
         probes.put(Settings.KEEP_HOME_FEED, Arrays.asList(() -> HomeFeed.holdResumeRefresh(10 * 60 * 1000L),
                 () -> HomeFeed.holdHomeRefresh(null, 1)));
         // Back on a scrolled-down Home goes on out instead of jumping to the top.

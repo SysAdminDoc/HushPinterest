@@ -341,6 +341,36 @@ class FeedPatchesTest {
         }
     }
 
+    /**
+     * Filter feed blurs muted and blocked pins through the same cell hooks: on its own it puts them in
+     * on a whole cell and claims its own flag, it leaves them out with a warning on any other, and
+     * next to Hide AI-labeled pins the hooks still go in once.
+     */
+    @Test
+    fun `filter feed blurs through the same cell hooks and adds none next to Hide AI-labeled pins`() {
+        for (variant in listOf("whole", "loop")) {
+            for (withAi in listOf(false, true)) {
+                val context = PatchContexts.of(ExtensionDex.classes() + holder(Holder.FEED) + blurCell(variant))
+                val warnings = PatchLogCapture.warnings {
+                    feedListHookPatch.execute(context)
+                    if (withAi) hideAiPinsPatch.execute(context)
+                    filterFeedPatch.execute(context)
+                }
+                val whole = variant == "whole"
+                val left = warnings.filter { it.contains("blurred pins left out") }
+                assertEquals("$variant $withAi: $warnings", if (whole) 0 else if (withAi) 2 else 1, left.size)
+                assertTrue(left.toString(), left.any { it.startsWith("Filter feed: ") } || whole)
+                assertFlag(context, "blurFilteredPins", whole)
+                assertFlag(context, "blurAiPins", whole && withAi)
+                val cell = context.mutableClassDefBy(CELL)
+                for (name in listOf("onDraw", "dispatchTouchEvent", "performClick")) {
+                    assertEquals("$variant $withAi $name", if (whole) 1 else 0, cell.methods.single { it.name == name }.instructions()
+                        .count { (it as? ReferenceInstruction)?.reference?.toString()?.startsWith(BLURRED_PINS) == true })
+                }
+            }
+        }
+    }
+
     /** A pin grid cell like 14.46.0's d2y: its pin getter, impression start and own draw, touch and click. */
     private fun blurCell(variant: String): ClassDef {
         val flags = AccessFlags.PUBLIC.value or AccessFlags.FINAL.value

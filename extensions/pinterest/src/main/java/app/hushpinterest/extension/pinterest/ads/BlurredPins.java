@@ -42,7 +42,9 @@ import app.hushpinterest.extension.shared.diagnostics.HookStatus;
 /**
  * Blur instead of removing: a pin that Hide AI-labeled pins or Hide pins that say they're AI would
  * take out of a list keeps its place instead, drawn blurred with the reason on top, while Blur AI
- * pins instead is on. One tap shows it, without opening it, until Pinterest restarts.
+ * pins instead is on. Blur muted pins instead and Blur blocked people's pins instead do the same for
+ * what the muted words and Hide pins from people you've blocked take out, through the same cell
+ * hooks, which Filter feed puts in too. One tap shows it, without opening it, until Pinterest restarts.
  *
  * <p>{@link FeedFilter} keeps such a pin and marks it here by its ID. Each pin grid cell asks here
  * every time it draws, is touched or is clicked, reading the pin it shows right then, so a cell
@@ -107,6 +109,15 @@ public final class BlurredPins {
     static boolean blurs(@Nullable String family) {
         if (family == null) return false;
         try {
+            boolean muted = MutedWords.MUTED.equals(family);
+            if (muted || BlockedPeople.BLOCKED.equals(family)) {
+                // Filter feed's own cell hooks and switches. Muted words has no switch: a list with
+                // nothing in it, or a paused one, mutes nothing.
+                boolean filtering = muted ? PatchFamily.Capability.FEED_MUTED_WORDS.installed()
+                        && (!MutedWords.phrases().isEmpty() || MutedWords.accounts() != null) : BlockedPeople.active();
+                return filtering && PatchFamily.Capability.BLUR_FILTERED_PINS.installed()
+                        && (muted ? Settings.BLUR_MUTED_PINS : Settings.BLUR_BLOCKED_PINS).get();
+            }
             boolean filtering = FamilyNames.HIDE_AI_PINS.equals(family) ? AiPins.active()
                     : AiPins.SELF_DESCRIBED.equals(family) && AiPins.wordsActive();
             return filtering && PatchFamily.Capability.BLUR_AI_PINS.installed() && Settings.BLUR_AI_PINS.get();
@@ -147,7 +158,7 @@ public final class BlurredPins {
                 MARKS.remove(id);
             }
         } catch (Throwable t) {
-            HookStatus.threw(FamilyNames.HIDE_AI_PINS, "blur unmark", t);
+            HookStatus.threw(reporter(), "blur unmark", t);
         }
     }
 
@@ -182,7 +193,17 @@ public final class BlurredPins {
 
     /** What the cover says a pin blurred by [family] is. */
     static String reason(String family) {
-        return FamilyNames.HIDE_AI_PINS.equals(family) ? L10n.t("AI-labeled pin") : L10n.t("Says it's AI");
+        return FamilyNames.HIDE_AI_PINS.equals(family) ? L10n.t("AI-labeled pin")
+                : MutedWords.MUTED.equals(family) ? L10n.t("Muted")
+                : BlockedPeople.BLOCKED.equals(family) ? L10n.t("Blocked account") : L10n.t("Says it's AI");
+    }
+
+    /**
+     * The family a failure with no pin to go by is reported under: Hide AI-labeled pins where its
+     * blur went in, else Filter feed, the only other one with these hooks.
+     */
+    private static String reporter() {
+        return PatchFamily.Capability.BLUR_AI_PINS.installed() ? FamilyNames.HIDE_AI_PINS : FamilyNames.FILTER_FEED;
     }
 
     /**
@@ -206,7 +227,7 @@ public final class BlurredPins {
             cover(view, canvas, blurred[1], width, height, blur);
             return true;
         } catch (Throwable t) {
-            HookStatus.threw(FamilyNames.HIDE_AI_PINS, "blurred pin draw", t);
+            HookStatus.threw(reporter(), "blurred pin draw", t);
             return false;
         }
     }
@@ -293,7 +314,7 @@ public final class BlurredPins {
             }
             return true;
         } catch (Throwable t) {
-            HookStatus.threw(FamilyNames.HIDE_AI_PINS, "blurred pin touch", t);
+            HookStatus.threw(reporter(), "blurred pin touch", t);
             return false;
         }
     }
@@ -310,7 +331,7 @@ public final class BlurredPins {
             show((View) cell, blurred);
             return true;
         } catch (Throwable t) {
-            HookStatus.threw(FamilyNames.HIDE_AI_PINS, "blurred pin click", t);
+            HookStatus.threw(reporter(), "blurred pin click", t);
             return false;
         }
     }
@@ -347,7 +368,7 @@ public final class BlurredPins {
             try {
                 return blurred(host);
             } catch (Throwable t) {
-                HookStatus.threw(FamilyNames.HIDE_AI_PINS, "blurred pin description", t);
+                HookStatus.threw(reporter(), "blurred pin description", t);
                 return null;
             }
         }

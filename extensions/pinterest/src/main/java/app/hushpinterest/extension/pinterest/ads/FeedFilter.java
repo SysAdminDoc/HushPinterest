@@ -107,8 +107,9 @@ public final class FeedFilter {
                 Object item = items.get(i);
                 int counted = removed.size();
                 String family = judge(item, verdict, owner, debug, removed);
-                // Blur AI pins keeps a pin its filter takes out, marked for its grid cell to blur, and
-                // counts it as blurred. A pin kept for any other reason loses an earlier mark.
+                // A Blur switch (AI, muted or blocked pins) keeps a pin its filter takes out, marked for
+                // its grid cell to blur, and counts it as blurred. A pin kept for any other reason loses
+                // an earlier mark.
                 if (family != null && removed.size() == counted + 1 && BlurredPins.keep(item, family)) {
                     removed.set(counted, new String[]{owner(family), BlurredPins.counted(family)});
                     family = null;

@@ -166,6 +166,15 @@ Blurred pin, %1$s	Pin diburamkan, %1$s
 Show pin	Tampilkan pin
 # context: a short name for the Blur AI pins instead switch, listed in the settings report among what this build covers.
 blurred AI pins	pin AI yang diburamkan
+# context: Feed page, the two Blur ... instead rows under Muted words and under Hide pins from people you've blocked, and the reason a blurred pin shows (Muted for a muted word or account, Blocked account for someone you've blocked).
+Blur muted pins instead	Buramkan pin yang dibisukan, jangan dihapus
+Pins your muted words would take out stay in place, blurred, with the reason on top. Tap one to see it until you restart Pinterest.	Pin yang akan dihapus oleh kata yang dibisukan tetap di tempatnya, diburamkan dengan alasannya di atasnya. Ketuk salah satunya untuk melihatnya sampai Anda memulai ulang Pinterest.
+Blur blocked people's pins instead	Buramkan pin dari orang yang diblokir, jangan dihapus
+Pins from people you've blocked stay in place, blurred, with the reason on top. Tap one to see it until you restart Pinterest.	Pin dari orang yang Anda blokir tetap di tempatnya, diburamkan dengan alasannya di atasnya. Ketuk salah satunya untuk melihatnya sampai Anda memulai ulang Pinterest.
+Muted	Dibisukan
+Blocked account	Akun diblokir
+# context: a short name for the two Blur ... instead switches under Muted words and Hide pins from people you've blocked, listed in the settings report among what this build covers.
+blurred muted and blocked pins	pin yang dibisukan dan diblokir yang diburamkan
 Promoted and AI-labeled pins	Pin promosi dan pin berlabel AI
 Promoted pins	Pin promosi
 Removes promoted pins from your home feed, search, related pins and boards, and hides panels that only hold ads.	Menghapus pin promosi dari beranda, pencarian, pin terkait, dan papan Anda, serta menyembunyikan panel yang hanya berisi iklan.

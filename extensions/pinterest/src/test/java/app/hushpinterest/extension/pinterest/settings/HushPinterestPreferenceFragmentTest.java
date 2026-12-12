@@ -440,6 +440,43 @@ public class HushPinterestPreferenceFragmentTest {
     }
 
     /**
+     * Blur muted pins and Blur blocked people's pins ride on Filter feed's own cell hooks, so their rows
+     * show only when those went in, each right under the filter it acts for. Both start off.
+     */
+    @Test
+    public void blurMutedAndBlockedPinsShowOnlyWhereFilterFeedsCellHooksWentIn() {
+        PatchFamily.inBuildForTests = EnumSet.allOf(PatchFamily.class);
+        Set<PatchFamily.Capability> withoutIt = EnumSet.allOf(PatchFamily.Capability.class);
+        withoutIt.remove(PatchFamily.Capability.BLUR_FILTERED_PINS);
+        PatchFamily.capabilitiesForTests = withoutIt;
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            HushPinterestPreferenceFragment page = pageOf(controller);
+            assertNull(page.findPreference(Settings.BLUR_MUTED_PINS.key));
+            assertNull(page.findPreference(Settings.BLUR_BLOCKED_PINS.key));
+            assertNotNull(page.findPreference(Settings.HIDE_BLOCKED_PEOPLE.key));
+            assertNotNull(page.findPreference(Settings.BLUR_AI_PINS.key));
+        }
+        PatchFamily.capabilitiesForTests = EnumSet.allOf(PatchFamily.Capability.class);
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            HushPinterestPreferenceFragment page = pageOf(controller);
+            SwitchPreference muted = (SwitchPreference) page.findPreference(Settings.BLUR_MUTED_PINS.key);
+            SwitchPreference blocked = (SwitchPreference) page.findPreference(Settings.BLUR_BLOCKED_PINS.key);
+            assertNotNull(muted);
+            assertNotNull(blocked);
+            assertEquals("Blur muted pins instead", String.valueOf(muted.getTitle()));
+            assertEquals("Blur blocked people's pins instead", String.valueOf(blocked.getTitle()));
+            assertTrue(String.valueOf(muted.getSummary()), String.valueOf(muted.getSummary()).contains("Tap one to see it"));
+            assertTrue(String.valueOf(blocked.getSummary()), String.valueOf(blocked.getSummary()).contains("Tap one to see it"));
+            assertFalse("Blur muted pins starts off", muted.isChecked());
+            assertFalse("Blur blocked people's pins starts off", blocked.isChecked());
+            List<Preference> rows = new ArrayList<>();
+            collect(page.getPreferenceScreen(), rows);
+            assertEquals(indexOfKey(rows, "action_muted_words") + 1, indexOfKey(rows, Settings.BLUR_MUTED_PINS.key));
+            assertEquals(indexOfKey(rows, Settings.HIDE_BLOCKED_PEOPLE.key) + 1, indexOfKey(rows, Settings.BLUR_BLOCKED_PINS.key));
+        }
+    }
+
+    /**
      * Hide Creator Hub and board suggestions (#62) has its own hooks, so its row shows only when they
      * went in, right under Hide header buttons. Both start off.
      */
@@ -1448,10 +1485,10 @@ public class HushPinterestPreferenceFragmentTest {
                 List<Preference> rows = new ArrayList<>();
                 collect(page.getPreferenceScreen(), rows);
                 int toggle = indexOfKey(rows, Settings.HIDE_BLOCKED_PEOPLE.key);
-                assertEquals(indexOfKey(rows, "action_muted_words") + 1, toggle);
-                assertEquals(toggle + 1, indexOfKey(rows, "action_forget_blocked_people"));
+                assertEquals(indexOfKey(rows, Settings.BLUR_MUTED_PINS.key) + 1, toggle);
+                assertEquals(toggle + 2, indexOfKey(rows, "action_forget_blocked_people"));
                 Preference blocked = rows.get(toggle);
-                Preference forget = rows.get(toggle + 1);
+                Preference forget = rows.get(toggle + 2);
                 assertEquals("Hide pins from people you've blocked", String.valueOf(blocked.getTitle()));
                 assertTrue(String.valueOf(blocked.getSummary()), String.valueOf(blocked.getSummary()).endsWith("\n\nKnows 2 blocked accounts."));
                 assertEquals("Tap to forget the accounts it knows, so their pins can show again.", String.valueOf(forget.getSummary()));
@@ -1474,7 +1511,9 @@ public class HushPinterestPreferenceFragmentTest {
                 List<Preference> rows = rowsOf(controller);
                 assertEquals(-1, indexOfKey(rows, Settings.HIDE_BLOCKED_PEOPLE.key));
                 assertEquals(-1, indexOfKey(rows, "action_forget_blocked_people"));
+                assertEquals(-1, indexOfKey(rows, Settings.BLUR_BLOCKED_PINS.key));
                 assertTrue(indexOfKey(rows, "action_muted_words") >= 0);
+                assertEquals(indexOfKey(rows, "action_muted_words") + 1, indexOfKey(rows, Settings.BLUR_MUTED_PINS.key));
             }
         } finally {
             Settings.HIDE_BLOCKED_PEOPLE.resetToDefault();
