@@ -4,6 +4,7 @@ Every HushPinterest release, newest first.
 
 ## Unreleased
 
+* The patches now target Pinterest 14.47.0, version code 14478010. APKMirror has it as a plain APK for Android 10 or newer. Older Pinterest versions are refused.
 * `Download pins` saves a video's biggest MP4 now. Pinterest lists every MP4 of a video at the same size, so the 360p copy used to win over the 720p one. (#58)
 * New `Transparent status bar` switch under Interface, part of AMOLED black, shows the page behind the clock and keeps the icons readable. It starts off. (#56)
 * Saving a pin with several pictures takes the one on screen now, from Download, a long press, Copy image and Share image. Grid and board downloads save every picture, numbered `_slide1` and up. They all used to save the first one.
