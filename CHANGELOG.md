@@ -32,9 +32,16 @@ Every HushPinterest release, newest first.
 * New `Show the AI label right away` switch under Feed, below `AI label`, shows a pin's AI label as soon as its page opens instead of after the likes load. It starts off. (#48)
 * `Hide ads` (under Feed) now also takes the rows of nothing but ads that Pinterest shows under a pin you open, one opened from Search included. (#48)
 * Picking a file under `Custom font` sets your font again. Since 0.0.16 the file was taken as the board save sound instead, and `Custom save sound` came on by itself.
+* New `Always ask for a board` switch under Interface, part of Board order when saving. A pin's Save, the grid's save and the long press open the Save to sheet instead of saving straight to your profile, and the sheet's Profile row still saves there. It starts off.
+* New `Open boards on All saves` switch under Feed, part of Filter feed. Your boards open on All saves even when Pinterest's "Show recommendations first" is on for them, and the ideas tab is still a tap away. Nothing changes on your account. It starts off.
+* New `Opening tab` row under Interface, part of Hide navigation buttons, picks the tab Pinterest opens on when you start it from its icon, like Saved or Search. It starts on Pinterest's choice.
+* New `Blur AI pins instead` switch under Feed, part of Hide AI-labeled pins. Pins the two AI switches would take out stay in place, blurred, with the reason on top. Tap one to see it. It starts off.
+* New `Blur muted pins instead` and `Blur blocked people's pins instead` switches under Feed, part of Filter feed. Muted pins and blocked people's pins stay in place the same way, blurred until you tap one. Both start off.
+* With `Transparent status bar` on under Interface, an open pin scrolls up under the status bar now instead of stopping below it. The back button's bar stays where it was, and Home, Search and profiles keep their headers pinned the way Pinterest lays them out. (#56)
 * **Tooling:** The build moves to Gradle 9.9.3 and the Morphe gradle plugin 2.3.0 (now `software.morphe.patches` from the Gradle Plugin Portal, with the patcher from Maven Central), with Gson 2.15.0, Guava 33.8.0-jre, Commons Lang 3.22.0, Bouncy Castle 1.87 and Robolectric 4.18.1.
 * **Tooling:** The device build's host-reference check accepts `Transparent status bar` again. Its Android 11 calls sit under their own SDK check now, so the check can prove they never run on Android 10.
 * **Tooling:** The injected-register check (DexDiff) covers the new hooks on pin field lists, the save tap sound and Save to sheet opening, the pinch hand-back and the early AI label. A hook that does a little work before handing back to Pinterest, like the pinch hand-back, no longer stops the device patch with four findings.
+* **Tooling:** The patch list's kotlin-reflect sits on a Gradle dependency scope with its own resolvable configuration now. Gradle 9's deprecation warning is gone and the bundle builds byte for byte the same.
 
 ## 0.0.16 (2026-12-06)
 
