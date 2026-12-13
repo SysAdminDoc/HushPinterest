@@ -34,6 +34,7 @@ import org.robolectric.android.controller.ActivityController;
 import org.robolectric.annotation.Config;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.EnumSet;
 import java.util.List;
 
@@ -69,32 +70,45 @@ public class SectionJumpTest {
         HushPinterestPreferenceFragment page = page(dialog);
         ListView list = laidOut(dialog);
 
-        // Quick setups sits between the status card and the sections.
-        assertEquals(SettingsNavigation.QUICK_SETUPS, ((Preference) list.getItemAtPosition(1)).getKey());
-        assertEquals("Browse settings", ((Preference) list.getItemAtPosition(2)).getTitle());
-        // More settings is a heading on the same page, after the four feature pages, and its
-        // pages follow it: every section is one row on the home page, in the page's own order.
+        // With nothing to say, there's no status card: the page starts with its first group's name,
+        // and every section is one row under its group's name, each group in turn.
+        assertTrue(list.getItemAtPosition(0) instanceof SettingsNavigation.GroupLabel);
         List<String> titles = new ArrayList<>();
-        int more = -1;
-        for (int i = 3; i < list.getCount() - 2; i++) {
+        List<String> labels = new ArrayList<>();
+        int i = 0;
+        for (; i < list.getCount(); i++) {
             Preference row = (Preference) list.getItemAtPosition(i);
-            if (row instanceof android.preference.PreferenceCategory) {
-                assertEquals("More settings", row.getTitle());
-                assertEquals("a second heading among the page rows", -1, more);
-                more = i;
+            if (SettingsNavigation.REPORT.equals(row.getKey())) break;
+            if (row instanceof SettingsNavigation.GroupLabel) {
+                labels.add(row.getTitle().toString());
                 continue;
             }
             assertNotNull(row.getTitle() + " opens nothing", row.getOnPreferenceClickListener());
             titles.add(row.getTitle().toString());
         }
-        assertEquals(7, more);
-        assertEquals(HushPinterestPreferenceFragment.SUPPORT, ((Preference) list.getItemAtPosition(list.getCount() - 1)).getKey());
-        assertEquals(SettingsNavigation.REPORT, ((Preference) list.getItemAtPosition(list.getCount() - 2)).getKey());
+        List<String> expectedLabels = new ArrayList<>();
         List<String> expected = new ArrayList<>();
-        for (Preference section : page.sections()) expected.add(section.getTitle().toString());
+        for (int group = 0; group < CategoryTiles.GROUPS; group++) {
+            boolean named = false;
+            for (Preference section : page.sections()) {
+                String id = section.getTitle().toString();
+                if (CategoryTiles.groupOf(id) != group) continue;
+                if (!named) expectedLabels.add(CategoryTiles.groupTitle(group));
+                named = true;
+                expected.add(id);
+            }
+        }
+        assertEquals(expectedLabels, labels);
         assertEquals(expected, titles);
+        assertEquals(page.sections().size(), titles.size());
         assertTrue(titles.contains("Updates"));
         assertTrue(titles.contains("Links"));
+        // Then the bottom rows, in their order, and Support HushPinterest last.
+        List<String> bottom = new ArrayList<>();
+        for (; i < list.getCount(); i++) bottom.add(((Preference) list.getItemAtPosition(i)).getKey());
+        assertEquals(Arrays.asList(SettingsNavigation.REPORT, SettingsNavigation.LIST_TOGGLE,
+                SettingsNavigation.GRID_TOGGLE, "action_export_settings", "action_import_settings",
+                SettingsNavigation.SUSPENDED, HushPinterestPreferenceFragment.SUPPORT), bottom);
     }
 
     @Test
@@ -113,8 +127,8 @@ public class SectionJumpTest {
         dialog.getDialog().onBackPressed();
         relayout(list);
         assertTrue("Back closed the page instead of going back", dialog.getDialog().isShowing());
-        // The status card at 0 can't be selected while HushPinterest is on, so outside touch mode
-        // the same rule lands on the row under it, Quick setups.
+        // The first group's name at 0 can't be selected, so outside touch mode the same rule lands
+        // on the row under it, that group's first section.
         assertTrue("Back didn't return to the top: " + list.getFirstVisiblePosition(), list.getFirstVisiblePosition() <= 1);
 
         dialog.getDialog().onBackPressed();

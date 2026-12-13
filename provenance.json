@@ -102,7 +102,6 @@
         "extensions/pinterest/src/main/java/app/hushpinterest/extension/pinterest/settings/HushPinterestPreferenceFragment.java",
         "extensions/pinterest/src/main/java/app/hushpinterest/extension/pinterest/settings/NoCookies.java",
         "extensions/pinterest/src/main/java/app/hushpinterest/extension/pinterest/settings/PatchFamily.java",
-        "extensions/pinterest/src/main/java/app/hushpinterest/extension/pinterest/settings/QuickSetupKeys.java",
         "extensions/pinterest/src/main/java/app/hushpinterest/extension/pinterest/settings/ReleaseCheck.java",
         "extensions/pinterest/src/main/java/app/hushpinterest/extension/pinterest/settings/ReleaseTransport.java",
         "extensions/pinterest/src/main/java/app/hushpinterest/extension/pinterest/settings/ReportProblemForm.java",
@@ -250,7 +249,9 @@
     },
     {
       "paths": [
-        "extensions/pinterest/src/main/java/app/hushpinterest/extension/pinterest/settings/CategoryTiles.java"
+        "extensions/pinterest/src/main/java/app/hushpinterest/extension/pinterest/settings/CategoryGrid.java",
+        "extensions/pinterest/src/main/java/app/hushpinterest/extension/pinterest/settings/CategoryTiles.java",
+        "extensions/pinterest/src/main/java/app/hushpinterest/extension/pinterest/settings/PinterestSees.java"
       ],
       "origin": "ported",
       "upstream": "https://github.com/SysAdminDoc/HushThreads",
@@ -259,7 +260,52 @@
         "https://github.com/SysAdminDoc/HushGram"
       ],
       "license": "GPL-3.0-only",
-      "changes": "The settings look HushGram's settings screen set for every Hush app, as HushThreads carries it. Renamed for Pinterest: package app.hushpinterest.extension.pinterest.settings and the hushpinterest_ extra. Pinterest's own sections in the tile color, glyph and group maps in place of Threads'."
+      "changes": "The settings look HushGram's settings screen set for every Hush app, as HushThreads carries it: the category tiles, the main page's grid of category cards and the red ! beside a switch that changes what the app tells Pinterest. Renamed for Pinterest: package app.hushpinterest.extension.pinterest.settings and the hushpinterest_ extra. Pinterest's own sections in the tile color, glyph and group maps in place of Threads', MetaSees renamed PinterestSees with the four switches that change what the app tells Pinterest, and its line reads \"Pinterest can see this.\""
+    },
+    {
+      "paths": [
+        "extensions/pinterest/src/main/java/app/hushpinterest/extension/pinterest/settings/HeaderColumn.java"
+      ],
+      "origin": "ported",
+      "upstream": "https://github.com/SysAdminDoc/HushThreads",
+      "commit": "b23e5e62218c5a4745113bc2ee5a3cc38732dbac",
+      "via": [
+        "https://github.com/SysAdminDoc/Hushfacebook",
+        "https://github.com/SysAdminDoc/HushGram",
+        "https://github.com/SysAdminDoc/hushfeed",
+        "https://github.com/andrewliang25/morphe-patches",
+        "https://github.com/SapitoSucio/FroggoMorphePatches"
+      ],
+      "license": "GPL-3.0-only",
+      "changes": "The column that holds the settings bar, the header, the notice and the search over the list, and slides the header up under the bar as the list scrolls, as HushThreads carries it from Hushfacebook. Renamed for Pinterest: package app.hushpinterest.extension.pinterest.settings."
+    },
+    {
+      "paths": [
+        "extensions/pinterest/src/main/java/app/hushpinterest/extension/pinterest/settings/SettingsHeader.java"
+      ],
+      "origin": "ported",
+      "upstream": "https://github.com/SysAdminDoc/HushThreads",
+      "commit": "b23e5e62218c5a4745113bc2ee5a3cc38732dbac",
+      "via": [
+        "https://github.com/SysAdminDoc/Hushfacebook",
+        "https://github.com/SysAdminDoc/HushGram"
+      ],
+      "license": "GPL-3.0-only",
+      "changes": "HushGram's settings header as HushThreads carries it: the logo at the start with the name and the version line beside it. Here the logo is HushPinterest's own from the drawable the settings patch adds, the name is plain text in the title color, and the version line names Pinterest."
+    },
+    {
+      "paths": [
+        "patches/src/main/kotlin/app/morphe/patches/pinterest/misc/settings/SettingsLogo.kt"
+      ],
+      "origin": "ported",
+      "upstream": "https://github.com/SysAdminDoc/HushThreads",
+      "commit": "b23e5e62218c5a4745113bc2ee5a3cc38732dbac",
+      "via": [
+        "https://github.com/SysAdminDoc/Hushfacebook",
+        "https://github.com/SysAdminDoc/HushGram"
+      ],
+      "license": "GPL-3.0-only",
+      "changes": "HushThreads' settings logo patch, which came from Hushfacebook's and before that HushGram's app icon patch: the picture the patch carries goes into drawable-nodpi as hushpinterest_settings_logo, refused before any write when it's already there, by a resource patch the settings patch depends on. Renamed for Pinterest: package app.morphe.patches.pinterest.misc.settings and the hushpinterest_ names."
     }
   ]
 }

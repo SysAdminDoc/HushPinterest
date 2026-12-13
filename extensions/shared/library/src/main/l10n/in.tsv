@@ -102,8 +102,6 @@ Pause, backup and diagnostics	Jeda, cadangan, dan diagnostik
 Updates	Pembaruan
 Jump to a section	Lompat ke bagian
 Go straight to one group of settings. Back returns to where you were.	Langsung ke satu kelompok pengaturan. Kembali membawa Anda ke tempat semula.
-Browse settings	Jelajahi pengaturan
-More settings	Pengaturan lainnya
 # context: title of the last row on the settings home page; a tap opens the maintainer's Ko-fi page in a browser
 Support HushPinterest	Dukung HushPinterest
 No matching settings	Tidak ada pengaturan yang cocok
@@ -681,46 +679,12 @@ Pinterest closes and reopens on this page.	Pinterest ditutup lalu dibuka lagi di
 Report a problem	Laporkan masalah
 # context: that row's summary
 Opens a GitHub report with your versions and settings filled in. Add what happened.	Membuka laporan GitHub dengan versi dan pengaturan Anda yang sudah terisi. Tambahkan apa yang terjadi.
-# context: home page row under the status card, and the title of the dialog it opens
-Quick setups	Penyiapan cepat
-# context: that row's summary
-Turn on a set of switches in one tap, or put every switch back the way it started. Press and hold to hide this row.	Nyalakan sekumpulan sakelar dengan sekali ketuk, atau kembalikan semua sakelar seperti semula. Tekan lama baris ini untuk menyembunyikannya.
-# context: toast after a long press hides the Quick setups row; names the page whose row brings it back
-Quick setups hidden. Show it from Pause, backup and diagnostics.	Penyiapan cepat disembunyikan. Tampilkan dari Jeda, cadangan, dan diagnostik.
-# context: Quick setups choice that turns on the switches that hide ads, suggestions and nags
-Quiet	Tenang
-# context: what Quiet does, under its name
-Hides ads, suggestions, nags and pop-ups.	Menyembunyikan iklan, saran, pengingat yang mengganggu, dan pop-up.
-# context: what the Privacy choice does, under its name
-Strips tracking from links and stops usage reports and the ad ID.	Menghapus pelacakan dari tautan serta menghentikan laporan penggunaan dan ID iklan.
-# context: Quick setups choice that puts every feature switch back to its starting value
-Back to defaults	Kembali ke bawaan
-# context: what Back to defaults does, under its name
-Puts every feature switch back the way it started.	Mengembalikan setiap sakelar fitur seperti semula.
-# context: toast after a Quick setups choice changed exactly one switch
-Changed %1$d setting	%1$d pengaturan diubah
-# context: the same toast for any other count, zero included; %1$d is how many
-Changed %1$d settings	%1$d pengaturan diubah
 # context: row on the Pause, backup and diagnostics page, and the title of its list of choices: the language HushPinterest's own pages, menus and messages use. Pinterest's language isn't changed
 HushPinterest language	Bahasa HushPinterest
-# context: row on the Pause, backup and diagnostics page that shows or hides the Quick setups row on the settings home page
-Quick setups on the home page	Penyiapan cepat di halaman utama
-# context: that row's summary while the Quick setups row is on the home page
-Shown. Tap to hide it.	Ditampilkan. Ketuk untuk menyembunyikannya.
-# context: that row's summary while the Quick setups row is hidden
-Hidden. Tap to show it again.	Disembunyikan. Ketuk untuk menampilkannya lagi.
 # context: the first language choice and the row's line while it's in force: HushPinterest uses whatever language Pinterest is in
 Same as Pinterest	Sama dengan Pinterest
 # context: the second language choice and the row's line while it's in force: the English language, by its name in this language
 English	Bahasa Inggris
-# context: the whole toast after a Quick setups choice when exactly one switch didn't take its new value and still shows the value it had; %1$d is how many switches changed, %2$d how many didn't. A toast holds two lines, so keep it short
-%1$d changed. %2$d setting is still on its saved value.	%1$d diubah. %2$d pengaturan masih memakai nilai tersimpan.
-# context: the same toast when any other number of switches didn't change
-%1$d changed. %2$d settings are still on their saved values.	%1$d diubah. %2$d pengaturan masih memakai nilai tersimpan.
-# context: the whole toast after a Quick setups choice when exactly one switch didn't change and the page may not show what's saved for it until the settings are opened again; %1$d is how many switches changed, %2$d how many didn't. A toast holds two lines, so keep it short
-%1$d changed. %2$d setting didn't. Reopen settings and try again.	%1$d diubah, %2$d pengaturan tidak. Buka kembali pengaturan lalu coba lagi.
-# context: the same toast when any other number of switches didn't change
-%1$d changed. %2$d settings didn't. Reopen settings and try again.	%1$d diubah, %2$d pengaturan tidak. Buka kembali pengaturan lalu coba lagi.
 The app with the last pin list hasn't answered. Try later.	Aplikasi daftar Pin terakhir belum merespons. Coba lagi nanti.
 # context: a Feed row under Hide video pins, from the Filter feed patch. A tap opens a box where the person types words and phrases, and pins whose title or description holds one leave the feed. Also the name of that part of the patch in the build report and in the settings import preview
 Muted words	Kata yang dibisukan
@@ -1157,6 +1121,42 @@ Media and storage	Media dan penyimpanan
 Look	Tampilan
 # context: the name over the last group of categories on the settings main page: notifications, updates, Pause and backup, and About
 App	Aplikasi
+# context: the line under HushPinterest's name at the top of the settings main page; %1$s is HushPinterest's version, %2$s Pinterest's
+Version %1$s for Pinterest %2$s	Versi %1$s untuk Pinterest %2$s
+# context: the title of the notice at the top of the settings main page about what Pinterest can see and the risk to the account
+About your account	Tentang akun Anda
+# context: the text of the About your account notice. The red ! is the mark beside some switches
+Pinterest doesn't allow changed versions of its app. So far we haven't seen any reports of Pinterest accounts being banned for using these patches. Switches with a red ! change what the app tells Pinterest, so Pinterest can see when they're on. Leave those off if you'd rather keep that private.	Pinterest tidak mengizinkan versi aplikasinya yang diubah. Sejauh ini kami belum melihat laporan akun Pinterest diblokir karena menggunakan patch ini. Sakelar dengan tanda ! merah mengubah apa yang dikirim aplikasi ke Pinterest, jadi Pinterest dapat melihat saat sakelar itu aktif. Biarkan nonaktif jika Anda lebih suka hal itu tetap pribadi.
+# context: the button that puts away the About your account notice for good
+Got it	Mengerti
+# context: the red line under a switch that changes what the app tells Pinterest, beside the red ! mark
+Pinterest can see this.	Pinterest dapat melihat ini.
+# context: a row near the bottom of the main page that shows every category's rows on one page
+Show all settings as a list	Tampilkan semua pengaturan sebagai daftar
+# context: the button under search while that list shows, back to the category cards
+Show settings by category	Tampilkan pengaturan per kategori
+# context: a row on the main page's small card, under Show all settings as a list, that shows the categories as tiles
+Show categories as a grid	Tampilkan kategori sebagai kisi
+# context: the same row while the tiles show, back to one row per category on the group cards
+Show categories as rows	Tampilkan kategori sebagai baris
+# context: a row near the bottom of the main page that opens in place to show what to do when Pinterest turns the account off
+If your account gets suspended	Jika akun Anda ditangguhkan
+# context: the line under If your account gets suspended
+What to do and how to appeal	Apa yang harus dilakukan dan cara mengajukan banding
+# context: what a screen reader says about the If your account gets suspended row while its steps show
+Expanded	Diperluas
+# context: what a screen reader says about the If your account gets suspended row while its steps are hidden
+Collapsed	Diciutkan
+# context: the first step under If your account gets suspended
+Try to log in. Pinterest shows a notice that says why it turned your account off.	Coba masuk. Pinterest menampilkan pemberitahuan yang menjelaskan alasan akun Anda dinonaktifkan.
+# context: the second step under If your account gets suspended; the help page is the next row, Open Pinterest's help page
+Appeal from Pinterest's help page below, using the email on your account. Pinterest looks at it and gets back to you.	Ajukan banding dari halaman bantuan Pinterest di bawah, dengan email akun Anda. Pinterest akan memeriksanya dan menghubungi Anda.
+# context: the third step under If your account gets suspended
+Don't make a new account while you wait, and ignore anyone who offers to get your account back for money.	Jangan membuat akun baru selama menunggu, dan abaikan siapa pun yang menawarkan untuk mengembalikan akun Anda dengan bayaran.
+# context: the last step under If your account gets suspended; the red ! is the mark beside some switches
+When you're back in, turn off the switches marked with a red ! if you'd rather not risk it again.	Setelah bisa masuk lagi, matikan sakelar bertanda ! merah jika Anda tidak ingin mengambil risiko lagi.
+# context: the row under the steps that opens Pinterest's help page on a turned off account in a browser
+Open Pinterest's help page	Buka halaman bantuan Pinterest
 # context: two switches on the Pin actions page under Long-press download (#69). See more is Pinterest's heart button and See less its crossed-out eye button in the round long-press menu; the list is Pinterest's other long-press menu, a column of buttons with names.
 Hide See more and See less in the long-press menu	Sembunyikan Lihat lebih banyak dan Lihat lebih sedikit di menu tekan lama
 Takes the heart and the crossed-out eye out of a grid pin's long-press menu.	Mengeluarkan hati dan mata dicoret dari menu tekan lama pin di kisi.

@@ -25,6 +25,9 @@ import android.content.Intent;
 import android.net.Uri;
 import android.preference.Preference;
 import android.preference.PreferenceGroup;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.TextView;
 
 import org.junit.After;
 import org.junit.Before;
@@ -72,7 +75,9 @@ public class SettingsL10nTest {
 
     /** Text that stays as it is in every language: the product's name and its source's address. */
     private static final Set<String> AS_IS = new LinkedHashSet<>(Arrays.asList(
-            "HushPinterest", "github.com/SysAdminDoc/HushPinterest"));
+            "HushPinterest", "github.com/SysAdminDoc/HushPinterest",
+            // Pinterest's help page, which the steps under If your account gets suspended show as its address.
+            "help.pinterest.com/en/article/account-suspension"));
 
     @Before
     public void everyPatchIn() {
@@ -294,20 +299,21 @@ public class SettingsL10nTest {
 
     /**
      * A section heading is shown in capitals, raised the way the language of its words does it.
-     * Turkish raises i to a dotted capital, so English picked on a Turkish Pinterest read
-     * "MORE SETT\u0130NGS". Following Pinterest, the Turkish heading keeps its dotted capital.
+     * Turkish raises i to a dotted capital, so English picked on a Turkish Pinterest read the
+     * English heading with dotted capitals. Following Pinterest, the Turkish heading keeps them.
      */
     @Test
     @Config(qualifiers = "tr")
     public void aHeadingIsRaisedTheWayItsOwnLanguageDoesIt() {
         Activity activity = Robolectric.buildActivity(Activity.class).setup().get();
+        char dotted = (char) 0x0130;
         assertEquals("the control: Turkish headings lost their dotted capital",
-                "D\u0130\u011eER AYARLAR", headingShown(activity, L10n.t("More settings")));
+                "B" + dotted + "LD" + dotted + "R" + dotted + "MLER", headingShown(activity, L10n.t("Notifications")));
 
         assertTrue(BaseSettings.HUSH_LANGUAGE.save(AppLanguage.EN));
-        assertEquals("More settings", L10n.t("More settings"));
-        assertEquals("MORE SETTINGS", headingShown(activity, L10n.t("More settings")));
-        assertEquals("BROWSE SETTINGS", headingShown(activity, L10n.t("Browse settings")));
+        assertEquals("Notifications", L10n.t("Notifications"));
+        assertEquals("NOTIFICATIONS", headingShown(activity, L10n.t("Notifications")));
+        assertEquals("PINTEREST'S OWN SETTINGS", headingShown(activity, L10n.t("Pinterest's own settings")));
     }
 
     /** [words] as a heading row shows them, painted before and after the words are set. */
@@ -485,9 +491,13 @@ public class SettingsL10nTest {
             collect(page.getPreferenceScreen(), rows, shown);
             shown.add(String.valueOf(backOf(dialog).getContentDescription()));
 
-            // The rows only the navigation draws: Quick setups, Browse settings, the section links,
-            // Report a problem and Support, then the restart row with one change and two waiting.
+            // The rows only the navigation draws: the group names, the section links, Report a
+            // problem, the list and grid rows, If your account gets suspended with its steps open
+            // and Support, then the restart row with one change and two waiting. The words over
+            // the list too: the header, the notice about your account and the search box.
+            page.navigation.setSuspendedOpen(true);
             addListed(dialog, shown);
+            addViewTexts(dialog.getView(), shown);
             app.hushpinterest.extension.shared.settings.preference.AbstractPreferenceFragment.restartPending
                     .add(Settings.HIDE_ADS.key);
             page.navigation.restartChanged();
@@ -498,25 +508,15 @@ public class SettingsL10nTest {
             addListed(dialog, shown);
             app.hushpinterest.extension.shared.settings.preference.AbstractPreferenceFragment.restartPending.clear();
             page.navigation.restartChanged();
-
-            // Quick setups: each choice is its name and, on the next line, what it does. Then the
-            // toast after a choice, for one change and for none.
-            page.showQuickSetups();
-            ShadowLooper.idleMainLooper();
-            AlertDialog setups = (AlertDialog) ShadowAlertDialog.getLatestDialog();
-            assertNotNull("Quick setups opened no dialog", setups);
-            shown.add(String.valueOf(org.robolectric.Shadows.shadowOf(setups).getTitle()));
-            android.widget.ListAdapter cards = setups.getListView().getAdapter();
-            for (int i = 0; i < cards.getCount(); i++) shown.addAll(Arrays.asList(String.valueOf(cards.getItem(i)).split("\n")));
-            String setupsCancel = String.valueOf(setups.getButton(AlertDialog.BUTTON_NEGATIVE).getText());
-            assertEquals(L10n.t("Cancel"), setupsCancel);
-            shown.add(setupsCancel);
-            setups.dismiss();
-            page.applyQuickSetup(java.util.Collections.singletonMap(Settings.HIDE_AI_PINS, !Settings.HIDE_AI_PINS.savedValue()));
-            addToast(shown);
-            page.applyQuickSetup(java.util.Collections.singletonMap(Settings.HIDE_AI_PINS, Settings.HIDE_AI_PINS.defaultValue));
-            page.applyQuickSetup(java.util.Collections.emptyMap());
-            addToast(shown);
+            page.navigation.setSuspendedOpen(false);
+            // The grid row's other name, and the long list with the switch back to categories over it.
+            page.navigation.showAsGrid(true);
+            addListed(dialog, shown);
+            page.navigation.showAsGrid(false);
+            page.navigation.showAsList(true);
+            addListed(dialog, shown);
+            addViewTexts(dialog.getView(), shown);
+            page.navigation.showAsList(false);
 
             // The export row's dialog.
             Preference export = find(rows, "action_export_diagnostic_report");
@@ -711,6 +711,22 @@ public class SettingsL10nTest {
         ShadowLooper.idleMainLooper();
         app.hushpinterest.extension.shared.Utils.awaitBackgroundTasksForTests();
         ShadowLooper.idleMainLooper();
+    }
+
+    /**
+     * The words of every text view under [root] but the list's rows, which addListed reads from
+     * their rows: the bar, the header, the notice, the search box's hint and the view switch.
+     */
+    private static void addViewTexts(View root, Set<String> shown) {
+        if (root instanceof android.widget.AbsListView) return;
+        if (root instanceof TextView) {
+            TextView text = (TextView) root;
+            if (text.getText().length() > 0) shown.add(String.valueOf(text.getText()));
+            if (text.getHint() != null) shown.add(String.valueOf(text.getHint()));
+        }
+        if (root instanceof ViewGroup) {
+            for (int i = 0; i < ((ViewGroup) root).getChildCount(); i++) addViewTexts(((ViewGroup) root).getChildAt(i), shown);
+        }
     }
 
     /** The title and summary of every row the dialog's list shows now. */

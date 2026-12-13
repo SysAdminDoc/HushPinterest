@@ -17,6 +17,7 @@ import static org.junit.Assert.*;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.content.Context;
 import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
@@ -24,6 +25,7 @@ import android.preference.Preference;
 import android.preference.PreferenceCategory;
 import android.preference.SwitchPreference;
 import android.view.View;
+import android.view.accessibility.AccessibilityNodeInfo;
 import android.widget.EditText;
 import android.widget.ListView;
 import android.widget.TextView;
@@ -87,12 +89,22 @@ public class SettingsNavigationTest {
         Settings.HIDE_AI_PINS.resetToDefault();
         BaseSettings.PAUSED.resetToDefault();
         BaseSettings.HUSH_LANGUAGE.resetToDefault();
+        BaseSettings.RISK_NOTICE_DISMISSED.resetToDefault();
+        org.robolectric.RuntimeEnvironment.getApplication()
+                .getSharedPreferences(SettingsNavigation.VIEW_STORE, Context.MODE_PRIVATE).edit().clear().commit();
         app.hushpinterest.extension.shared.settings.preference.AbstractPreferenceFragment.restartPending.remove(
                 Settings.HIDE_ADS.key);
         app.hushpinterest.extension.shared.settings.preference.AbstractPreferenceFragment.restartPending.remove(
                 BaseSettings.DEBUG.key);
         PauseForTests.resume();
     }
+
+    /**
+     * The main page with nothing paused or waiting: five group names over the ten categories, then
+     * Report a problem, Show all settings as a list, Show categories as a grid, Export and Import,
+     * If your account gets suspended and Support HushPinterest.
+     */
+    private static final int HOME_ROWS = 22;
 
     /** The route IDs, which stay English whatever language the titles are in, in home page order. */
     private static final String[] PAGES = {"Feed", "Privacy", "Pin actions", "Interface", "Links", "Notifications",
@@ -101,27 +113,259 @@ public class SettingsNavigationTest {
     @Test @Config(sdk = {29, 30, 33, 36})
     public void homeAndEveryCategoryAreReachableWithoutRemovingTheModel() {
         assertNotNull(page.navigation);
-        // Status, Quick setups, Browse settings and its four feature pages, More settings and its
-        // six pages, Report a problem and Support HushPinterest.
-        assertEquals(16, list().getCount());
+        assertEquals(HOME_ROWS, list().getCount());
         assertEquals(10, page.sections().size());
         int total = page.getPreferenceScreen().getRootAdapter().getCount();
+        Map<String, Object> before = savedValues();
+        assertFalse("Quick setups is back", titles().contains("Quick setups"));
+        assertFalse(titles().contains("More settings"));
+        assertFalse("the card shows with nothing to say", titles().contains("HushPinterest is on"));
         for (Preference section : page.sections()) {
-            // Every page has its own row on the home page, so it's one tap away.
+            // Every page has its own row on the main page, so it's one tap away.
             String row = null;
             for (String id : PAGES) if (L10n.t(id).contentEquals(section.getTitle())) row = "section_" + id;
-            assertTrue(section.getTitle() + " has no row on the home page", row != null && contains(row));
+            assertTrue(section.getTitle() + " has no row on the main page", row != null && contains(row));
             tap(row);
             assertEquals(String.valueOf(section.getTitle()), screenTitle());
             assertEquals(((PreferenceCategory) section).getPreferenceCount(), list().getCount());
+            assertFalse("a main page row on " + section.getTitle(), contains(SettingsNavigation.REPORT));
             assertEquals(total, page.getPreferenceScreen().getRootAdapter().getCount());
             assertNotNull(page.findPreference(Settings.HIDE_ADS.key));
             // And one Back from it: no page sits behind another.
             assertTrue(page.navigation.back());
-            assertEquals(16, list().getCount());
-            assertFalse(section.getTitle() + " wasn't opened from the home page", page.navigation.back());
+            assertEquals("", page.navigation.route());
+            assertEquals(HOME_ROWS, list().getCount());
+            assertFalse(section.getTitle() + " wasn't opened from the main page", page.navigation.back());
         }
-        assertEquals(16, list().getCount());
+        assertEquals(HOME_ROWS, list().getCount());
+        assertEquals(before, savedValues());
+    }
+
+    /**
+     * The categories sit under five names, each on a colored 30 dp tile, Privacy first, and the
+     * main page's own rows follow: Report a problem orange, the list and grid views grey, Export
+     * and Import green, If your account gets suspended red and Support HushPinterest pink, last.
+     */
+    @Test public void theMainPageGroupsItsCategoriesAndEndsWithItsOwnRows() {
+        Object[][] expected = {
+                {"Privacy"}, {"section_Privacy", CategoryTiles.INDIGO},
+                {"Content"}, {"section_Feed", CategoryTiles.CYAN}, {"section_Links", CategoryTiles.TEAL},
+                {"Media and storage"}, {"section_Pin actions", CategoryTiles.GREEN},
+                {"Look"}, {"section_Interface", CategoryTiles.INDIGO},
+                {"App"}, {"section_Notifications", CategoryTiles.RED},
+                {"section_Pinterest's own settings", CategoryTiles.INDIGO}, {"section_Updates", CategoryTiles.TEAL},
+                {"section_Pause, backup and diagnostics", CategoryTiles.GREEN}, {"section_About", CategoryTiles.INDIGO},
+                {SettingsNavigation.REPORT, CategoryTiles.ORANGE}, {SettingsNavigation.LIST_TOGGLE, CategoryTiles.GREY},
+                {SettingsNavigation.GRID_TOGGLE, CategoryTiles.GREY},
+        };
+        for (int i = 0; i < expected.length; i++) {
+            Preference row = (Preference) list().getItemAtPosition(i);
+            if (expected[i].length == 1) {
+                assertTrue(i + " isn't a group's name: " + row.getTitle(), row instanceof SettingsNavigation.GroupLabel);
+                assertEquals(expected[i][0], String.valueOf(row.getTitle()));
+                assertFalse("a group's name takes a tap", list().getAdapter().isEnabled(i));
+            } else {
+                assertEquals(expected[i][0], row.getKey());
+                assertEquals(row.getKey(), ((Integer) expected[i][1]).intValue(), CategoryTiles.color(row));
+            }
+        }
+        int at = expected.length;
+        for (Preference backup : page.backupRows()) {
+            assertTrue(backup.getKey() + " isn't with the bottom rows", backup == list().getItemAtPosition(at++));
+            assertEquals(CategoryTiles.GREEN, CategoryTiles.color(backup));
+        }
+        Preference suspended = (Preference) list().getItemAtPosition(at++);
+        assertEquals(SettingsNavigation.SUSPENDED, suspended.getKey());
+        assertEquals("If your account gets suspended", String.valueOf(suspended.getTitle()));
+        assertEquals(CategoryTiles.RED, CategoryTiles.color(suspended));
+        Preference support = (Preference) list().getItemAtPosition(at++);
+        assertEquals(HushPinterestPreferenceFragment.SUPPORT, support.getKey());
+        assertEquals(CategoryTiles.PINK, CategoryTiles.color(support));
+        assertEquals("Support isn't last", HOME_ROWS, at);
+        assertEquals(HOME_ROWS, list().getCount());
+        assertEquals(30, CategoryTiles.TILE_DP);
+
+        // On their own page Export and Import wear line icons like the rows around them.
+        page.navigation.navigate("Pause, backup and diagnostics");
+        for (Preference backup : page.backupRows()) {
+            assertTrue(contains(backup.getKey()));
+            assertEquals(0, CategoryTiles.color(backup));
+        }
+        page.navigation.navigate("");
+        for (Preference backup : page.backupRows()) assertEquals(CategoryTiles.GREEN, CategoryTiles.color(backup));
+    }
+
+    /**
+     * If your account gets suspended opens where it is: four steps and a link to Pinterest's help
+     * page, which a tap opens in a browser. A screen reader hears whether it's open, and can open
+     * or fold it.
+     */
+    @Test public void ifYourAccountGetsSuspendedOpensInPlace() {
+        Map<String, Object> before = savedValues();
+        Preference suspended = (Preference) list().getItemAtPosition(position(SettingsNavigation.SUSPENDED));
+        assertEquals("What to do and how to appeal", String.valueOf(suspended.getSummary()));
+        assertFalse(contains(SettingsNavigation.SUSPENDED_HELP));
+        tap(SettingsNavigation.SUSPENDED);
+        assertTrue(page.navigation.suspendedOpen());
+        assertEquals("", page.navigation.route());
+        assertEquals(HOME_ROWS + 5, list().getCount());
+        int at = position(SettingsNavigation.SUSPENDED);
+        assertEquals("Appeal from Pinterest's help page below, using the email on your account. "
+                        + "Pinterest looks at it and gets back to you.",
+                String.valueOf(((Preference) list().getItemAtPosition(at + 2)).getSummary()));
+        assertEquals("When you're back in, turn off the switches marked with a red ! if you'd rather not risk it again.",
+                String.valueOf(((Preference) list().getItemAtPosition(at + 4)).getSummary()));
+        assertEquals(at + 5, position(SettingsNavigation.SUSPENDED_HELP));
+        assertFalse("a step takes a tap", list().getAdapter().isEnabled(at + 1));
+        assertEquals("Support isn't last with the steps open",
+                HushPinterestPreferenceFragment.SUPPORT, ((Preference) list().getItemAtPosition(at + 6)).getKey());
+
+        tap(SettingsNavigation.SUSPENDED_HELP);
+        Intent started = org.robolectric.Shadows.shadowOf(controller.get()).getNextStartedActivity();
+        assertNotNull("nothing opened", started);
+        assertEquals(Intent.ACTION_VIEW, started.getAction());
+        assertEquals(HushPinterestPreferenceFragment.SUSPENDED_HELP_URL, started.getDataString());
+        assertTrue(started.hasCategory(Intent.CATEGORY_BROWSABLE));
+        assertTrue((started.getFlags() & Intent.FLAG_ACTIVITY_NEW_TASK) != 0);
+        assertFalse(controller.get().isFinishing());
+
+        layout(dialog.getView());
+        list().setSelection(position(SettingsNavigation.SUSPENDED));
+        layout(dialog.getView());
+        View row = visibleRow(SettingsNavigation.SUSPENDED);
+        AccessibilityNodeInfo open = row.createAccessibilityNodeInfo();
+        assertEquals(android.widget.Button.class.getName(), String.valueOf(open.getClassName()));
+        assertEquals("Expanded", String.valueOf(open.getStateDescription()));
+        assertTrue(open.getActionList().contains(AccessibilityNodeInfo.AccessibilityAction.ACTION_COLLAPSE));
+        assertFalse(open.getActionList().contains(AccessibilityNodeInfo.AccessibilityAction.ACTION_EXPAND));
+        assertTrue(row.performAccessibilityAction(AccessibilityNodeInfo.ACTION_COLLAPSE, null));
+        assertFalse(page.navigation.suspendedOpen());
+        assertEquals(HOME_ROWS, list().getCount());
+        layout(dialog.getView());
+        AccessibilityNodeInfo folded = visibleRow(SettingsNavigation.SUSPENDED).createAccessibilityNodeInfo();
+        assertEquals("Collapsed", String.valueOf(folded.getStateDescription()));
+        assertTrue(folded.getActionList().contains(AccessibilityNodeInfo.AccessibilityAction.ACTION_EXPAND));
+        assertEquals(before, savedValues());
+    }
+
+    /**
+     * About your account sits under the header on the main page only, says what's been seen
+     * happen to accounts so far, and has a Got it that takes it away for good.
+     */
+    @Test public void theRiskNoticeStaysOnTheMainPageUntilGotIt() {
+        View notice = dialog.getView().findViewWithTag(SettingsDialog.RISK_NOTICE);
+        assertNotNull("no About your account notice", notice);
+        assertEquals(View.VISIBLE, notice.getVisibility());
+        String text = allText(notice);
+        assertTrue(text, text.contains("About your account"));
+        assertTrue(text, text.contains("So far we haven't seen any reports of Pinterest accounts being banned"));
+        assertFalse("the notice claims bans nobody reported", text.toLowerCase(java.util.Locale.US).contains("can get banned"));
+        page.navigation.navigate("Privacy");
+        assertEquals("the notice showed on a category page", View.GONE, notice.getVisibility());
+        page.navigation.navigate("");
+        assertEquals(View.VISIBLE, notice.getVisibility());
+
+        TextView gotIt = dialog.getView().findViewWithTag(SettingsDialog.RISK_GOT_IT);
+        assertEquals("Got it", gotIt.getText().toString());
+        assertEquals(android.widget.Button.class.getName(), String.valueOf(gotIt.createAccessibilityNodeInfo().getClassName()));
+        assertTrue(gotIt.performClick());
+        assertEquals(View.GONE, notice.getVisibility());
+        assertTrue(BaseSettings.RISK_NOTICE_DISMISSED.savedValue());
+        assertEquals("Got it changed the list", HOME_ROWS, list().getCount());
+        recreate();
+        assertEquals(View.GONE, dialog.getView().findViewWithTag(SettingsDialog.RISK_NOTICE).getVisibility());
+        page.navigation.navigate("Feed");
+        page.navigation.navigate("");
+        assertEquals(View.GONE, dialog.getView().findViewWithTag(SettingsDialog.RISK_NOTICE).getVisibility());
+    }
+
+    /**
+     * Show all settings as a list puts every page's rows under their headings on the main page,
+     * with the switch back to the categories under search. The choice is kept for the next open.
+     */
+    @Test public void theListViewShowsEverySettingUnderItsHeadingAndIsKept() {
+        Map<String, Object> before = savedValues();
+        tap(SettingsNavigation.LIST_TOGGLE);
+        assertTrue(page.navigation.listMode());
+        assertEquals("", page.navigation.route());
+        int rows = 0;
+        for (Preference section : page.sections()) {
+            assertTrue("no heading for " + section.getTitle(), position(section) >= 0);
+            rows += 1 + ((PreferenceCategory) section).getPreferenceCount();
+        }
+        // The headings and their rows, Report a problem, If your account gets suspended and Support.
+        assertEquals(rows + 3, list().getCount());
+        assertTrue(contains(Settings.HIDE_ADS.key));
+        assertFalse("the list view kept the switch to itself", contains(SettingsNavigation.LIST_TOGGLE));
+        assertFalse(contains(SettingsNavigation.GRID_TOGGLE));
+        assertEquals(HushPinterestPreferenceFragment.SUPPORT,
+                ((Preference) list().getItemAtPosition(list().getCount() - 1)).getKey());
+        View back = dialog.getView().findViewWithTag(SettingsDialog.VIEW_TOGGLE);
+        assertNotNull("no way back to the categories", back);
+        assertEquals(View.VISIBLE, back.getVisibility());
+        assertEquals("Show settings by category\n", allText(back));
+
+        recreate();
+        assertTrue("the list view wasn't kept", page.navigation.listMode());
+        assertEquals(rows + 3, list().getCount());
+        back = dialog.getView().findViewWithTag(SettingsDialog.VIEW_TOGGLE);
+        assertTrue(back.performClick());
+        ShadowLooper.idleMainLooper();
+        assertFalse(page.navigation.listMode());
+        assertEquals(HOME_ROWS, list().getCount());
+        assertEquals(View.GONE, back.getVisibility());
+        assertEquals(before, savedValues());
+    }
+
+    /**
+     * Show categories as a grid swaps the rows and their group names for one tile per category,
+     * kept for the next open, and the same row brings the rows back.
+     */
+    @Test public void theGridViewShowsATilePerCategoryAndIsKept() {
+        Map<String, Object> before = savedValues();
+        tap(SettingsNavigation.GRID_TOGGLE);
+        assertTrue(page.navigation.gridMode());
+        assertEquals("Show categories as rows", titleOf(SettingsNavigation.GRID_TOGGLE));
+        assertFalse(contains("section_Feed"));
+        for (Preference row : rows()) assertFalse("a group name over the tiles", row instanceof SettingsNavigation.GroupLabel);
+        assertEquals("Report a problem isn't right under the tiles", 1, position(SettingsNavigation.REPORT));
+        recreate();
+        assertTrue("the grid wasn't kept", page.navigation.gridMode());
+        tap(SettingsNavigation.GRID_TOGGLE);
+        assertFalse(page.navigation.gridMode());
+        assertEquals("Show categories as a grid", titleOf(SettingsNavigation.GRID_TOGGLE));
+        assertEquals(HOME_ROWS, list().getCount());
+        assertEquals(before, savedValues());
+    }
+
+    private static String allText(View view) {
+        StringBuilder text = new StringBuilder();
+        if (view instanceof TextView) text.append(((TextView) view).getText()).append('\n');
+        if (view instanceof android.view.ViewGroup) {
+            android.view.ViewGroup group = (android.view.ViewGroup) view;
+            for (int i = 0; i < group.getChildCount(); i++) text.append(allText(group.getChildAt(i)));
+        }
+        return text.toString();
+    }
+
+    /** The bound row on screen for [key]. */
+    private View visibleRow(String key) {
+        for (int i = 0; i < list().getChildCount(); i++) {
+            View child = list().getChildAt(i);
+            if (child.getTag() instanceof Preference && key.equals(((Preference) child.getTag()).getKey())) return child;
+        }
+        throw new AssertionError("no row on screen for " + key);
+    }
+
+    private List<Preference> rows() {
+        List<Preference> rows = new ArrayList<>();
+        for (int i = 0; i < list().getCount(); i++) rows.add((Preference) list().getItemAtPosition(i));
+        return rows;
+    }
+
+    private int position(Preference item) {
+        for (int i = 0; i < list().getCount(); i++) if (list().getItemAtPosition(i) == item) return i;
+        return -1;
     }
 
     @Test public void theHomePageEndsWithSupportWhichOpensKoFi() {
@@ -132,14 +376,7 @@ public class SettingsNavigationTest {
         assertEquals("Support HushPinterest", String.valueOf(row.getTitle()));
         // The row is its name alone. It had "Buy me a coffee on Ko-fi" under it until that line was dropped.
         assertNull("the support row has a line under its name again", row.getSummary());
-        assertEquals("Report a problem", String.valueOf(((Preference) list().getItemAtPosition(last - 1)).getTitle()));
-        // More settings is a heading now, over its six pages, and About is the last of them.
-        assertEquals("About", String.valueOf(((Preference) list().getItemAtPosition(last - 2)).getTitle()));
-        Preference more = (Preference) list().getItemAtPosition(last - 8);
-        assertEquals("More settings", String.valueOf(more.getTitle()));
-        assertTrue("More settings is still a row to tap", more instanceof PreferenceCategory);
-        assertFalse(list().getAdapter().isEnabled(last - 8));
-        assertEquals("Links", String.valueOf(((Preference) list().getItemAtPosition(last - 7)).getTitle()));
+        assertEquals(SettingsNavigation.SUSPENDED, ((Preference) list().getItemAtPosition(last - 1)).getKey());
         assertTrue(list().getAdapter().isEnabled(last));
 
         tap(HushPinterestPreferenceFragment.SUPPORT);
@@ -188,36 +425,43 @@ public class SettingsNavigationTest {
         assertTrue(Settings.HIDE_ADS.savedValue());
     }
 
+    /**
+     * With nothing to say the main page has no status card: the header says it all. A pause from
+     * its own page brings the card up on the main page with Undo, and Undo takes both away.
+     */
     @Test public void overviewPauseAndUndoUpdateTheSavedSwitchAndRestartNotice() {
+        assertFalse("the card shows with nothing to say", titles().contains("HushPinterest is on"));
+        page.navigation.navigate("Pause, backup and diagnostics");
+        tap(BaseSettings.PAUSED.key);
+        assertTrue(BaseSettings.PAUSED.savedValue());
+        page.navigation.back();
         layout(dialog.getView());
+        Preference card = (Preference) list().getItemAtPosition(0);
+        assertEquals("HushPinterest is on", String.valueOf(card.getTitle()));
+        assertTrue(String.valueOf(card.getSummary()).contains("pauses when Pinterest restarts"));
         android.widget.Button action = statusAction();
-        assertEquals("Pause", action.getText().toString());
+        assertEquals("Undo", action.getText().toString());
         assertTrue(action.getMinimumHeight() >= Math.round(48 * action.getResources().getDisplayMetrics().density));
         action.performClick();
         ShadowLooper.idleMainLooper();
         layout(dialog.getView());
-        assertTrue(BaseSettings.PAUSED.savedValue());
-        assertTrue(((Preference) list().getItemAtPosition(0)).getSummary().toString()
-                .contains("pauses when Pinterest restarts"));
-        action = statusAction();
-        assertEquals("Undo", action.getText().toString());
-        action.performClick();
-        ShadowLooper.idleMainLooper();
-        layout(dialog.getView());
         assertFalse(BaseSettings.PAUSED.savedValue());
-        assertEquals("Pause", statusAction().getText().toString());
+        assertFalse("the card stayed after Undo", titles().contains("HushPinterest is on"));
         assertTrue(Settings.HIDE_ADS.savedValue());
     }
 
     @Test @GraphicsMode(GraphicsMode.Mode.NATIVE)
     public void atNormalTextTheOverviewActionHasAFullWidthLineBelowItsSummary() {
         assertEquals(1f, controller.get().getResources().getConfiguration().fontScale, 0f);
+        // The card shows while a pause waits for the next start.
+        BaseSettings.PAUSED.save(true);
+        recreate();
         layout(dialog.getView());
         View row = list().getChildAt(0);
         TextView title = row.findViewById(android.R.id.title);
         TextView summary = row.findViewById(android.R.id.summary);
         android.widget.Button action = statusAction();
-        assertEquals("Pause", action.getText().toString());
+        assertEquals("Undo", action.getText().toString());
         assertEquals(summary.getParent(), action.getParent());
         assertTrue("the action overlaps its summary", action.getTop() >= summary.getBottom());
         android.view.ViewGroup column = (android.view.ViewGroup) summary.getParent();
@@ -444,12 +688,16 @@ public class SettingsNavigationTest {
         PatchFamily.inBuildForTests = EnumSet.noneOf(PatchFamily.class);
         recreate();
         assertFalse(hasHomeRow("Feed"));
-        // Status, Quick setups, More settings and the five pages every build has (Links,
-        // Pinterest's own settings, Updates, Pause, backup and diagnostics, About), Report a problem
-        // and Support. Browse settings has no page under it, so the heading isn't drawn.
-        assertEquals(10, list().getCount());
-        assertFalse("an empty Browse settings heading", titles().contains("Browse settings"));
-        assertEquals("More settings", String.valueOf(((Preference) list().getItemAtPosition(2)).getTitle()));
+        // The five pages every build has under their two groups (Content over Links; App over
+        // Pinterest's own settings, Updates, Pause, backup and diagnostics and About), then the
+        // seven bottom rows. A group with no page in this build has no name on the page.
+        assertEquals(14, list().getCount());
+        assertEquals("Content", String.valueOf(((Preference) list().getItemAtPosition(0)).getTitle()));
+        assertEquals("section_Links", ((Preference) list().getItemAtPosition(1)).getKey());
+        assertEquals("App", String.valueOf(((Preference) list().getItemAtPosition(2)).getTitle()));
+        for (String empty : new String[] {"Privacy", "Media and storage", "Look"}) {
+            assertFalse("an empty " + empty + " group", titles().contains(empty));
+        }
         PatchFamily.inBuildForTests = EnumSet.allOf(PatchFamily.class);
         PatchFamily.capabilitiesForTests = EnumSet.of(PatchFamily.Capability.FEED_ADS, PatchFamily.Capability.AD_VIEWS);
         recreate();
@@ -513,19 +761,20 @@ public class SettingsNavigationTest {
         assertEquals(SettingsNavigation.RESTART, ((Preference) list().getItemAtPosition(0)).getKey());
         assertEquals(categoryCount("Links") + 1, list().getCount());
         while (page.navigation.back()) { }
-        assertEquals(SettingsNavigation.RESTART, ((Preference) list().getItemAtPosition(1)).getKey());
-        assertEquals(17, list().getCount());
+        // The main page has no status card with nothing paused, so the row comes first there too.
+        assertEquals(SettingsNavigation.RESTART, ((Preference) list().getItemAtPosition(0)).getKey());
+        assertEquals(HOME_ROWS + 1, list().getCount());
 
         // Two changes are counted, and the row goes once neither is owed.
         app.hushpinterest.extension.shared.settings.preference.AbstractPreferenceFragment.restartPending.add(
                 Settings.FIX_PUSH_NOTIFICATIONS.key);
         page.navigation.restartChanged();
         assertEquals("Restart Pinterest to apply 2 changes",
-                String.valueOf(((Preference) list().getItemAtPosition(1)).getTitle()));
+                String.valueOf(((Preference) list().getItemAtPosition(0)).getTitle()));
         app.hushpinterest.extension.shared.settings.preference.AbstractPreferenceFragment.restartPending.clear();
         page.navigation.restartChanged();
         assertFalse(contains(SettingsNavigation.RESTART));
-        assertEquals(16, list().getCount());
+        assertEquals(HOME_ROWS, list().getCount());
     }
 
     /** A switch that needs a restart brings the row up the moment it's flipped, and flipping it back takes it away. */
@@ -571,7 +820,7 @@ public class SettingsNavigationTest {
         assertEquals(View.VISIBLE, ((View) findSearch(dialog.getView()).getParent()).getVisibility());
         assertEquals("", findSearch(dialog.getView()).getText().toString());
         assertTrue(page.navigation.back());
-        assertTrue("Back from Links didn't go home", contains(SettingsNavigation.QUICK_SETUPS) && contains("section_Links"));
+        assertTrue("Back from Links didn't go home", contains(SettingsNavigation.REPORT) && contains("section_Links"));
         assertFalse(page.navigation.back());
 
         // A page this build doesn't have opens the first page. So does "more", which a restart from
@@ -584,209 +833,10 @@ public class SettingsNavigationTest {
             controller.get().getFragmentManager().executePendingTransactions();
             ShadowLooper.idleMainLooper();
             page = page(dialog);
-            assertEquals(gone, 16, list().getCount());
+            assertEquals(gone, HOME_ROWS, list().getCount());
             assertEquals(gone, "HushPinterest", screenTitle());
             assertEquals(gone, View.VISIBLE, ((View) findSearch(dialog.getView()).getParent()).getVisibility());
             assertFalse(gone, page.navigation.back());
-        }
-    }
-
-    /**
-     * A long press takes Quick setups off the home page for good, and the row on Pause, backup and
-     * diagnostics brings it back. No other row answers a long press.
-     */
-    @Test public void quickSetupsHidesOnALongPressAndComesBackFromItsRow() {
-        Preference row = (Preference) list().getItemAtPosition(1);
-        assertEquals(SettingsNavigation.QUICK_SETUPS, row.getKey());
-        assertTrue(String.valueOf(row.getSummary()), String.valueOf(row.getSummary()).endsWith(" Press and hold to hide this row."));
-        int home = list().getCount();
-        assertFalse("a long press on another row did something", list().getOnItemLongClickListener()
-                .onItemLongClick(list(), null, position("section_Feed"), 0));
-        assertTrue(list().getOnItemLongClickListener().onItemLongClick(list(), null, 1, 0));
-        ShadowLooper.idleMainLooper();
-        assertTrue(BaseSettings.HIDE_QUICK_SETUPS.savedValue());
-        assertEquals("Quick setups hidden. Show it from Pause, backup and diagnostics.", ShadowToast.getTextOfLatestToast());
-        assertFalse(contains(SettingsNavigation.QUICK_SETUPS));
-        assertEquals(home - 1, list().getCount());
-
-        // Back to defaults leaves it as it is (SettingsBackupTest keeps it out of settings files).
-        page.applyQuickSetup(QuickSetupKeys.defaults());
-        assertTrue(BaseSettings.HIDE_QUICK_SETUPS.savedValue());
-
-        tap("section_Pause, backup and diagnostics");
-        assertEquals("Hidden. Tap to show it again.",
-                String.valueOf(((Preference) list().getItemAtPosition(position(HushPinterestPreferenceFragment.QUICK_SETUPS_HOME))).getSummary()));
-        tap(HushPinterestPreferenceFragment.QUICK_SETUPS_HOME);
-        assertFalse(BaseSettings.HIDE_QUICK_SETUPS.savedValue());
-        assertEquals("Shown. Tap to hide it.",
-                String.valueOf(((Preference) list().getItemAtPosition(position(HushPinterestPreferenceFragment.QUICK_SETUPS_HOME))).getSummary()));
-        assertTrue(page.navigation.back());
-        assertEquals(SettingsNavigation.QUICK_SETUPS, ((Preference) list().getItemAtPosition(1)).getKey());
-        assertEquals(home, list().getCount());
-
-        // The same row hides it again.
-        tap("section_Pause, backup and diagnostics");
-        tap(HushPinterestPreferenceFragment.QUICK_SETUPS_HOME);
-        assertTrue(page.navigation.back());
-        assertFalse(contains(SettingsNavigation.QUICK_SETUPS));
-    }
-
-    /** Each Quick setups choice changes its switches through their rows and says how many changed. */
-    @Test public void quickSetupsChangeTheirSwitchesAndSayHowMany() {
-        Preference row = (Preference) list().getItemAtPosition(1);
-        assertEquals(SettingsNavigation.QUICK_SETUPS, row.getKey());
-        assertEquals("Quick setups", String.valueOf(row.getTitle()));
-        tap(SettingsNavigation.QUICK_SETUPS);
-        AlertDialog choices = (AlertDialog) org.robolectric.shadows.ShadowDialog.getLatestDialog();
-        assertNotNull("Quick setups opened no dialog", choices);
-        android.widget.ListAdapter cards = choices.getListView().getAdapter();
-        assertEquals(3, cards.getCount());
-        assertTrue(String.valueOf(cards.getItem(0)).startsWith("Quiet\n"));
-        assertTrue(String.valueOf(cards.getItem(1)).startsWith("Privacy\n"));
-        assertTrue(String.valueOf(cards.getItem(2)).startsWith("Back to defaults\n"));
-        try {
-            // Hide ads starts on, so Quiet turns on the other seven.
-            choices.getListView().performItemClick(null, 0, 0);
-            ShadowLooper.idleMainLooper();
-            for (app.hushpinterest.extension.shared.settings.BooleanSetting setting : QuickSetupKeys.QUIET) {
-                assertTrue(setting.key, setting.savedValue());
-            }
-            assertEquals("Changed 7 settings", ShadowToast.getTextOfLatestToast());
-            // No screenshot share menu waits for a restart, so the row is up under the status card.
-            assertEquals(SettingsNavigation.RESTART, ((Preference) list().getItemAtPosition(1)).getKey());
-
-            assertEquals(0, page.applyQuickSetup(QuickSetupKeys.quiet()));
-            assertEquals("Changed 0 settings", ShadowToast.getTextOfLatestToast());
-            assertEquals(7, page.applyQuickSetup(QuickSetupKeys.defaults()));
-            for (app.hushpinterest.extension.shared.settings.BooleanSetting setting : QuickSetupKeys.DEFAULTS) {
-                assertEquals(setting.key, setting.defaultValue, setting.savedValue());
-            }
-            assertFalse("putting the switch back left the restart owed", contains(SettingsNavigation.RESTART));
-        } finally {
-            for (app.hushpinterest.extension.shared.settings.BooleanSetting setting : QuickSetupKeys.DEFAULTS) {
-                setting.resetToDefault();
-            }
-        }
-    }
-
-    /** What a Quick setups choice says it changed is what the rows, the settings and the store hold, reopened too. */
-    @Test public void aQuickSetupThatLandsAgreesWithTheRowsTheSettingsAndTheStore() {
-        try {
-            assertEquals(7, page.applyQuickSetup(QuickSetupKeys.quiet()));
-            assertEquals("Changed 7 settings", ShadowToast.getTextOfLatestToast());
-            for (BooleanSetting setting : QuickSetupKeys.QUIET) assertHolds(setting, true);
-            recreate();
-            for (BooleanSetting setting : QuickSetupKeys.QUIET) assertHolds(setting, true);
-
-            // Nothing is left to change, so nothing moves and the count is zero.
-            assertEquals(0, page.applyQuickSetup(QuickSetupKeys.quiet()));
-            assertEquals("Changed 0 settings", ShadowToast.getTextOfLatestToast());
-            for (BooleanSetting setting : QuickSetupKeys.QUIET) assertHolds(setting, true);
-        } finally {
-            for (BooleanSetting setting : QuickSetupKeys.DEFAULTS) setting.resetToDefault();
-        }
-    }
-
-    /**
-     * One switch's change fails on its way into the setting, and the page's listener puts the saved
-     * value back. Quick setups counts the five that took their value rather than the six it tried,
-     * and its toast, the only one of the run, says the sixth is still on its saved value.
-     */
-    @Test public void aQuickSetupCountsOnlyTheSwitchesThatTookTheirValue() throws Exception {
-        BooleanSetting refused = Settings.HIDE_TOPIC_SUGGESTIONS;
-        try {
-            try (AutoCloseable ignored = unreadableOnce(refused.key)) {
-                assertEquals(6, page.applyQuickSetup(QuickSetupKeys.quiet()));
-            }
-            assertEquals("6 changed. 1 setting is still on its saved value.", ShadowToast.getTextOfLatestToast());
-            assertEquals("the switch showed a toast of its own as well", 1, ShadowToast.shownToastCount());
-            for (BooleanSetting setting : QuickSetupKeys.QUIET) assertHolds(setting, setting != refused);
-            recreate();
-            for (BooleanSetting setting : QuickSetupKeys.QUIET) assertHolds(setting, setting != refused);
-
-            // The same choice again changes the one that was left, and only that one.
-            assertEquals(1, page.applyQuickSetup(QuickSetupKeys.quiet()));
-            assertEquals("Changed 1 setting", ShadowToast.getTextOfLatestToast());
-            assertHolds(refused, true);
-        } finally {
-            for (BooleanSetting setting : QuickSetupKeys.DEFAULTS) setting.resetToDefault();
-        }
-    }
-
-    /**
-     * A switch whose new value never reaches the store is left showing it, with nothing saved and
-     * no word from the listener. It isn't counted, and the toast says to open the settings again,
-     * which is what puts the row back on the saved value.
-     */
-    @Test public void aSwitchShowingAValueTheStoreNeverTookIsNotCountedAndTheToastSaysToReopen() throws Exception {
-        BooleanSetting lost = Settings.HIDE_SAVE_TOASTS;
-        try {
-            dropWritesTo(lost.key);
-            assertEquals(6, page.applyQuickSetup(QuickSetupKeys.quiet()));
-            assertEquals("6 changed. 1 setting didn't. Reopen settings and try again.", ShadowToast.getTextOfLatestToast());
-            assertEquals(1, ShadowToast.shownToastCount());
-            // A change the listener had heard of and recovered would have its row back on the saved value.
-            assertTrue("the control: the row doesn't show the value that was lost",
-                    ((SwitchPreference) page.findPreference(lost.key)).isChecked());
-            assertFalse(lost.savedValue());
-            assertFalse(lost.persistedValue());
-            recreate();
-            for (BooleanSetting setting : QuickSetupKeys.QUIET) assertHolds(setting, setting != lost);
-        } finally {
-            for (BooleanSetting setting : QuickSetupKeys.DEFAULTS) setting.resetToDefault();
-        }
-    }
-
-    /**
-     * A change the page's listener had to recover is still counted when the setting took it first:
-     * the row, the setting and the store all hold the value asked for, so the count is all the run
-     * says, in its one toast.
-     */
-    @Test public void aChangeTheListenerRecoveredIsCountedWhenItsValueLanded() {
-        try {
-            assertEquals(7, page.applyQuickSetup(QuickSetupKeys.quiet()));
-            ShadowToast.reset();
-            // Going back to a default has the setting clear its stored value, and the first of those writes is lost.
-            try (FailingStore store = FailingStore.install(FailingStore.Fault.LOST)) {
-                assertEquals(7, page.applyQuickSetup(QuickSetupKeys.defaults()));
-                // The lost write is the setting's own, and only the listener's recovery catches its failure.
-                assertTrue("the control: no write met the fault", store.editors.get() > 0);
-            }
-            assertEquals("Changed 7 settings", ShadowToast.getTextOfLatestToast());
-            assertEquals("the recovered switch showed a toast of its own as well", 1, ShadowToast.shownToastCount());
-            for (BooleanSetting setting : QuickSetupKeys.QUIET) assertHolds(setting, setting.defaultValue);
-            recreate();
-            for (BooleanSetting setting : QuickSetupKeys.QUIET) assertHolds(setting, setting.defaultValue);
-        } finally {
-            for (BooleanSetting setting : QuickSetupKeys.DEFAULTS) setting.resetToDefault();
-        }
-    }
-
-    /**
-     * Two switches fail in one Quick setups choice. Android queues only a few toasts for an app,
-     * so a toast from each of them could push out the one that counts the run. The run shows a
-     * single toast with both counts in it, short enough for the two lines a toast gets. A switch
-     * flipped by hand afterwards still says for itself that it couldn't change.
-     */
-    @Test public void aQuickSetupThatFailsOnSeveralSwitchesSaysSoOnceWithBothCounts() throws Exception {
-        BooleanSetting first = Settings.HIDE_TOPIC_SUGGESTIONS;
-        BooleanSetting second = Settings.HIDE_SAVE_TOASTS;
-        try {
-            try (AutoCloseable ignored = unreadableOnce(first.key, second.key)) {
-                assertEquals(5, page.applyQuickSetup(QuickSetupKeys.quiet()));
-            }
-            assertEquals("5 changed. 2 settings are still on their saved values.", ShadowToast.getTextOfLatestToast());
-            assertEquals("each switch that failed showed a toast of its own", 1, ShadowToast.shownToastCount());
-            for (BooleanSetting setting : QuickSetupKeys.QUIET) assertHolds(setting, setting != first && setting != second);
-
-            ShadowToast.reset();
-            try (AutoCloseable ignored = unreadableOnce(first.key)) {
-                ((SwitchPreference) page.findPreference(first.key)).setChecked(true);
-            }
-            assertEquals("The setting couldn't finish updating. Its saved value is shown.", ShadowToast.getTextOfLatestToast());
-            assertHolds(first, false);
-        } finally {
-            for (BooleanSetting setting : QuickSetupKeys.DEFAULTS) setting.resetToDefault();
         }
     }
 
@@ -840,60 +890,6 @@ public class SettingsNavigationTest {
         assertEquals(setting.key + " row", expected, ((SwitchPreference) row).isChecked());
         assertEquals(setting.key + " setting", expected, setting.savedValue());
         assertEquals(setting.key + " store", expected, setting.persistedValue());
-    }
-
-    /**
-     * Setting's store with its next typed read of each of [keys] failing: the read the page's
-     * listener makes before it takes a row's new value into the setting. Nothing reads a switch's
-     * key through this store sooner. The row's own write goes to the page's store, which this
-     * leaves alone, and a change to another switch reads only that switch's key. Closing it puts
-     * the store back.
-     */
-    private static AutoCloseable unreadableOnce(String... keys) throws Exception {
-        java.lang.reflect.Field field = app.hushpinterest.extension.shared.settings.preference.SharedPrefCategory.class
-                .getDeclaredField("preferences");
-        field.setAccessible(true);
-        android.content.SharedPreferences real = (android.content.SharedPreferences) field.get(Setting.preferences);
-        java.util.Set<String> unread = new java.util.HashSet<>(Arrays.asList(keys));
-        field.set(Setting.preferences, java.lang.reflect.Proxy.newProxyInstance(real.getClass().getClassLoader(),
-                new Class<?>[]{android.content.SharedPreferences.class}, (proxy, method, args) -> {
-                    if (method.getName().equals("getBoolean") && unread.remove(args[0])) {
-                        throw new IllegalStateException("injected read failure");
-                    }
-                    return passOn(method, real, args);
-                }));
-        return () -> field.set(Setting.preferences, real);
-    }
-
-    /**
-     * The open page's own store with every boolean written to [key] dropped, so a row is left
-     * showing a value that was never saved and the page's listener hears nothing. A page opened
-     * afterwards has the real store.
-     */
-    private void dropWritesTo(String key) throws Exception {
-        java.lang.reflect.Field field = android.preference.PreferenceManager.class.getDeclaredField("mSharedPreferences");
-        field.setAccessible(true);
-        android.content.SharedPreferences real = page.getPreferenceManager().getSharedPreferences();
-        field.set(page.getPreferenceManager(), java.lang.reflect.Proxy.newProxyInstance(real.getClass().getClassLoader(),
-                new Class<?>[]{android.content.SharedPreferences.class}, (proxy, method, args) -> {
-                    Object result = passOn(method, real, args);
-                    if (!method.getName().equals("edit")) return result;
-                    android.content.SharedPreferences.Editor editor = (android.content.SharedPreferences.Editor) result;
-                    return java.lang.reflect.Proxy.newProxyInstance(editor.getClass().getClassLoader(),
-                            new Class<?>[]{android.content.SharedPreferences.Editor.class}, (editorProxy, edit, values) -> {
-                                if (edit.getName().equals("putBoolean") && key.equals(values[0])) return editorProxy;
-                                Object staged = passOn(edit, editor, values);
-                                return staged instanceof android.content.SharedPreferences.Editor ? editorProxy : staged;
-                            });
-                }));
-    }
-
-    private static Object passOn(java.lang.reflect.Method method, Object target, Object[] args) throws Throwable {
-        try {
-            return method.invoke(target, args);
-        } catch (java.lang.reflect.InvocationTargetException failure) {
-            throw failure.getCause();
-        }
     }
 
     /** Report a problem opens GitHub's bug form in a browser with the versions and switches filled in. */
@@ -997,6 +993,8 @@ public class SettingsNavigationTest {
     public void atLargeTextTheStatusActionSitsUnderItsText() {
         org.robolectric.RuntimeEnvironment.setFontScale(2f);
         try {
+            BaseSettings.PAUSED.save(true);
+            PauseForTests.pause(HushPinterestPause.Reason.SWITCH);
             recreate();
             layout(dialog.getView());
             View row = list().getChildAt(0);
@@ -1009,10 +1007,10 @@ public class SettingsNavigationTest {
             }
             assertEquals(View.GONE, row.findViewById(android.R.id.widget_frame).getVisibility());
             android.widget.Button action = firstButton(row);
-            assertNotNull("no Pause button in the status row", action);
+            assertNotNull("no Resume button in the status row", action);
             assertEquals(summary.getParent(), action.getParent());
             assertTrue("the button isn't under the text", action.getTop() >= summary.getBottom());
-            assertEquals("Pause", action.getText().toString());
+            assertEquals("Resume", action.getText().toString());
         } finally {
             org.robolectric.RuntimeEnvironment.setFontScale(1f);
         }
@@ -1050,7 +1048,7 @@ public class SettingsNavigationTest {
         assertEquals("No matching settings", ((Preference) list().getItemAtPosition(0)).getTitle());
         assertTrue(page.navigation.back());
         assertEquals("", search.getText().toString());
-        assertEquals(16, list().getCount());
+        assertEquals(HOME_ROWS, list().getCount());
     }
 
     /**
@@ -1083,7 +1081,7 @@ public class SettingsNavigationTest {
         assertEquals(View.VISIBLE, ((View) search.getParent()).getVisibility());
         assertTrue(page.navigation.back());
         assertEquals("HushPinterest", screenTitle());
-        assertEquals(16, list().getCount());
+        assertEquals(HOME_ROWS, list().getCount());
     }
 
     /** A row with no summary used to carry the word "null" into the search text and come up for it. */
@@ -1128,7 +1126,7 @@ public class SettingsNavigationTest {
         assertEquals("", search.getText().toString());
         assertEquals(View.INVISIBLE, clear.getVisibility());
         assertTrue("the field has focus after Clear", search.isFocused());
-        assertEquals(16, list().getCount());
+        assertEquals(HOME_ROWS, list().getCount());
     }
 
     /**
@@ -1530,9 +1528,9 @@ public class SettingsNavigationTest {
         page.navigation.back();
         layout(dialog.getView());
         assertEquals("Feed", focusedTitle(a11y));
-        // About sits under the More settings heading, further down the home page than Feed. The
-        // list goes back to where it was scrolled when the row was tapped, so the row is there to
-        // take the focus.
+        // About is the last of the App group, further down the main page than Feed. The list goes
+        // back to where it was scrolled when the row was tapped, so the row is there to take the
+        // focus.
         list().setSelection(position("section_About"));
         layout(dialog.getView());
         tap("section_About");
@@ -1585,12 +1583,12 @@ public class SettingsNavigationTest {
         page.navigation.open(page.findPreference(Settings.HIDE_ADS.key));
         SettingsL10nTest.backOf(dialog).performClick();
         assertTrue(dialog.getDialog().isShowing());
-        assertEquals(16, list().getCount());
+        assertEquals(HOME_ROWS, list().getCount());
         page.navigation.navigate("About");
         dialog.getDialog().onBackPressed();
         // About opens from the home page like every other page, so one Back is home again.
         assertTrue(dialog.getDialog().isShowing());
-        assertEquals(16, list().getCount());
+        assertEquals(HOME_ROWS, list().getCount());
         assertEquals("HushPinterest", screenTitle());
         dialog.getDialog().onBackPressed();
         ShadowLooper.idleMainLooper();
@@ -1698,7 +1696,7 @@ public class SettingsNavigationTest {
         // Back from the last page is home, which runs past a phone's height now that the More
         // settings pages are listed on it.
         assertTrue(page.navigation.back());
-        assertEquals(16, list().getCount());
+        assertEquals(HOME_ROWS, list().getCount());
         list().setSelection(list().getCount() - 1);
         capture("00-overview-bottom");
         list().setSelectionFromTop(0, 0);
@@ -1791,7 +1789,7 @@ public class SettingsNavigationTest {
      * page row keep their whole text, and the last rows are drawn as well as the first.
      */
     private void captureWholeHome(String name) throws Exception {
-        assertEquals(16, list().getCount());
+        assertEquals(HOME_ROWS, list().getCount());
         for (int i = 0; i < list().getCount(); i++) {
             list().setSelectionFromTop(i, 0);
             layout(dialog.getView());
@@ -1871,7 +1869,7 @@ public class SettingsNavigationTest {
         assertEquals("Pause, backup and diagnostics", screenTitle());
         assertEquals("English", summaryOf(HushPinterestPreferenceFragment.LANGUAGE));
         while (page.navigation.back()) { }
-        assertTrue(titles().toString(), titles().contains("Quick setups"));
+        assertTrue(titles().toString(), titles().contains("If your account gets suspended"));
         assertEquals("HushPinterest", screenTitle());
 
         page.navigation.navigate("Pause, backup and diagnostics");

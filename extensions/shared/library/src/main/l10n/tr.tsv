@@ -102,8 +102,6 @@ Pause, backup and diagnostics	Duraklatma, yedekleme ve tanılama
 Updates	Güncellemeler
 Jump to a section	Bir bölüme git
 Go straight to one group of settings. Back returns to where you were.	Doğrudan bir ayar grubuna git. Geri, bulunduğun yere döndürür.
-Browse settings	Ayarları keşfet
-More settings	Diğer ayarlar
 # context: title of the last row on the settings home page; a tap opens the maintainer's Ko-fi page in a browser
 Support HushPinterest	HushPinterest'i destekle
 No matching settings	Eşleşen ayar yok
@@ -681,46 +679,12 @@ Pinterest closes and reopens on this page.	Pinterest kapanır ve bu sayfada yeni
 Report a problem	Sorun bildir
 # context: that row's summary
 Opens a GitHub report with your versions and settings filled in. Add what happened.	Sürümlerin ve ayarların doldurulmuş bir GitHub raporu açar. Ne olduğunu ekle.
-# context: home page row under the status card, and the title of the dialog it opens
-Quick setups	Hızlı kurulumlar
-# context: that row's summary
-Turn on a set of switches in one tap, or put every switch back the way it started. Press and hold to hide this row.	Bir grup anahtarı tek dokunuşla aç veya tüm anahtarları başlangıçtaki hâline döndür. Gizlemek için bu satıra basılı tut.
-# context: toast after a long press hides the Quick setups row; names the page whose row brings it back
-Quick setups hidden. Show it from Pause, backup and diagnostics.	Hızlı kurulumlar gizlendi. Duraklatma, yedekleme ve tanılama'dan geri getir.
-# context: Quick setups choice that turns on the switches that hide ads, suggestions and nags
-Quiet	Sessiz
-# context: what Quiet does, under its name
-Hides ads, suggestions, nags and pop-ups.	Reklamları, önerileri, ısrarcı hatırlatmaları ve açılır pencereleri gizler.
-# context: what the Privacy choice does, under its name
-Strips tracking from links and stops usage reports and the ad ID.	Bağlantılardaki takibi kaldırır, kullanım raporlarını ve reklam kimliğini durdurur.
-# context: Quick setups choice that puts every feature switch back to its starting value
-Back to defaults	Varsayılanlara dön
-# context: what Back to defaults does, under its name
-Puts every feature switch back the way it started.	Her özellik anahtarını başlangıçtaki hâline döndürür.
-# context: toast after a Quick setups choice changed exactly one switch
-Changed %1$d setting	%1$d ayar değiştirildi
-# context: the same toast for any other count, zero included; %1$d is how many
-Changed %1$d settings	%1$d ayar değiştirildi
 # context: row on the Pause, backup and diagnostics page, and the title of its list of choices: the language HushPinterest's own pages, menus and messages use. Pinterest's language isn't changed
 HushPinterest language	HushPinterest dili
-# context: row on the Pause, backup and diagnostics page that shows or hides the Quick setups row on the settings home page
-Quick setups on the home page	Ana sayfada hızlı kurulumlar
-# context: that row's summary while the Quick setups row is on the home page
-Shown. Tap to hide it.	Gösteriliyor. Gizlemek için dokun.
-# context: that row's summary while the Quick setups row is hidden
-Hidden. Tap to show it again.	Gizli. Yeniden göstermek için dokun.
 # context: the first language choice and the row's line while it's in force: HushPinterest uses whatever language Pinterest is in
 Same as Pinterest	Pinterest ile aynı
 # context: the second language choice and the row's line while it's in force: the English language, by its name in this language
 English	İngilizce
-# context: the whole toast after a Quick setups choice when exactly one switch didn't take its new value and still shows the value it had; %1$d is how many switches changed, %2$d how many didn't. A toast holds two lines, so keep it short
-%1$d changed. %2$d setting is still on its saved value.	%1$d ayar değişti. %2$d ayar kayıtlı değerinde kaldı.
-# context: the same toast when any other number of switches didn't change
-%1$d changed. %2$d settings are still on their saved values.	%1$d ayar değişti. %2$d ayar kayıtlı değerinde kaldı.
-# context: the whole toast after a Quick setups choice when exactly one switch didn't change and the page may not show what's saved for it until the settings are opened again; %1$d is how many switches changed, %2$d how many didn't. A toast holds two lines, so keep it short
-%1$d changed. %2$d setting didn't. Reopen settings and try again.	%1$d ayar değişti, %2$d ayar değişmedi. Ayarları yeniden açıp tekrar dene.
-# context: the same toast when any other number of switches didn't change
-%1$d changed. %2$d settings didn't. Reopen settings and try again.	%1$d ayar değişti, %2$d ayar değişmedi. Ayarları yeniden açıp tekrar dene.
 The app with the last pin list hasn't answered. Try later.	Son pin listesini tutan uygulama hâlâ yanıt vermedi. Daha sonra tekrar dene.
 # context: a Feed row under Hide video pins, from the Filter feed patch. A tap opens a box where the person types words and phrases, and pins whose title or description holds one leave the feed. Also the name of that part of the patch in the build report and in the settings import preview
 Muted words	Sessize alınan kelimeler
@@ -1157,6 +1121,42 @@ Media and storage	Medya ve depolama
 Look	Görünüm
 # context: the name over the last group of categories on the settings main page: notifications, updates, Pause and backup, and About
 App	Uygulama
+# context: the line under HushPinterest's name at the top of the settings main page; %1$s is HushPinterest's version, %2$s Pinterest's
+Version %1$s for Pinterest %2$s	Pinterest %2$s için %1$s sürümü
+# context: the title of the notice at the top of the settings main page about what Pinterest can see and the risk to the account
+About your account	Hesabın hakkında
+# context: the text of the About your account notice. The red ! is the mark beside some switches
+Pinterest doesn't allow changed versions of its app. So far we haven't seen any reports of Pinterest accounts being banned for using these patches. Switches with a red ! change what the app tells Pinterest, so Pinterest can see when they're on. Leave those off if you'd rather keep that private.	Pinterest, uygulamasının değiştirilmiş sürümlerine izin vermez. Şimdiye kadar bu yamaları kullandığı için yasaklanan bir Pinterest hesabı bildirimi görmedik. Kırmızı ! işaretli anahtarlar uygulamanın Pinterest'e söylediklerini değiştirir, bu yüzden Pinterest açık olduklarını görebilir. Bunu gizli tutmayı tercih ediyorsan kapalı bırak.
+# context: the button that puts away the About your account notice for good
+Got it	Anladım
+# context: the red line under a switch that changes what the app tells Pinterest, beside the red ! mark
+Pinterest can see this.	Pinterest bunu görebilir.
+# context: a row near the bottom of the main page that shows every category's rows on one page
+Show all settings as a list	Tüm ayarları liste olarak göster
+# context: the button under search while that list shows, back to the category cards
+Show settings by category	Ayarları kategoriye göre göster
+# context: a row on the main page's small card, under Show all settings as a list, that shows the categories as tiles
+Show categories as a grid	Kategorileri ızgara olarak göster
+# context: the same row while the tiles show, back to one row per category on the group cards
+Show categories as rows	Kategorileri satır olarak göster
+# context: a row near the bottom of the main page that opens in place to show what to do when Pinterest turns the account off
+If your account gets suspended	Hesabın askıya alınırsa
+# context: the line under If your account gets suspended
+What to do and how to appeal	Ne yapmalı ve nasıl itiraz edilir
+# context: what a screen reader says about the If your account gets suspended row while its steps show
+Expanded	Genişletildi
+# context: what a screen reader says about the If your account gets suspended row while its steps are hidden
+Collapsed	Daraltıldı
+# context: the first step under If your account gets suspended
+Try to log in. Pinterest shows a notice that says why it turned your account off.	Giriş yapmayı dene. Pinterest, hesabını neden kapattığını söyleyen bir bildirim gösterir.
+# context: the second step under If your account gets suspended; the help page is the next row, Open Pinterest's help page
+Appeal from Pinterest's help page below, using the email on your account. Pinterest looks at it and gets back to you.	Hesabındaki e-postayı kullanarak aşağıdaki Pinterest yardım sayfasından itiraz et. Pinterest inceler ve sana dönüş yapar.
+# context: the third step under If your account gets suspended
+Don't make a new account while you wait, and ignore anyone who offers to get your account back for money.	Beklerken yeni hesap açma ve hesabını para karşılığında geri getirmeyi teklif eden herkesi görmezden gel.
+# context: the last step under If your account gets suspended; the red ! is the mark beside some switches
+When you're back in, turn off the switches marked with a red ! if you'd rather not risk it again.	Tekrar girdiğinde, yeniden risk almak istemiyorsan kırmızı ! ile işaretli anahtarları kapat.
+# context: the row under the steps that opens Pinterest's help page on a turned off account in a browser
+Open Pinterest's help page	Pinterest yardım sayfasını aç
 # context: two switches on the Pin actions page under Long-press download (#69). See more is Pinterest's heart button and See less its crossed-out eye button in the round long-press menu; the list is Pinterest's other long-press menu, a column of buttons with names.
 Hide See more and See less in the long-press menu	Uzun basma menüsünde Daha fazla gör ve Daha az gör'ü gizle
 Takes the heart and the crossed-out eye out of a grid pin's long-press menu.	Kalbi ve üstü çizili gözü ızgaradaki bir pinin uzun basma menüsünden çıkarır.

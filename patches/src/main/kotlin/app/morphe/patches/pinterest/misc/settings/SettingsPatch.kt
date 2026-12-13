@@ -180,7 +180,7 @@ val settingsPatch = patch(
     default = true,
 ) {
     category("Settings")
-    dependsOn(pinterestExtensionPatch, settingsManifestPatch)
+    dependsOn(pinterestExtensionPatch, settingsManifestPatch, settingsLogoPatch)
     compatibleWith(*AppCompatibilities.pinterest())
 
     execute {

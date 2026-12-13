@@ -55,10 +55,8 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -79,7 +77,6 @@ import app.hushpinterest.extension.shared.settings.preference.ClearLogBufferPref
 import app.hushpinterest.extension.shared.settings.preference.ExportDiagnosticReportPreference;
 import app.hushpinterest.extension.shared.settings.preference.ImmediateAction;
 import app.hushpinterest.extension.shared.settings.preference.LogBufferManager;
-import app.hushpinterest.extension.shared.settings.preference.QuickSetups;
 
 /**
  * The preference list, built in code rather than from an XML resource so the bundle adds no
@@ -117,8 +114,15 @@ public final class HushPinterestPreferenceFragment extends AbstractPreferenceFra
     static final String NOTIFICATION_SETTINGS = "action_notification_settings";
     /** The HushPinterest language row's key. The choice is saved by its own setting, not under this name. */
     static final String LANGUAGE = "action_hushpinterest_language";
-    /** The row that shows or hides Quick setups on the home page. The choice is saved by its own setting. */
-    static final String QUICK_SETUPS_HOME = "action_quick_setups_home";
+    /**
+     * Pinterest's help page for a turned off account, which the main page's "If your account gets
+     * suspended" opens. ExtensionHostsTest reads the link.
+     */
+    static final String SUSPENDED_HELP_URL = "https://help.pinterest.com/en/article/account-suspension";
+    static final String SUSPENDED_HELP_ADDRESS = SUSPENDED_HELP_URL.substring(SUSPENDED_HELP_URL.indexOf("://") + 3);
+
+    /** Export and Import, which the main page shows in its own card at the bottom. */
+    private final List<Preference> backupRows = new ArrayList<>();
 
     /** Thrown by the next initialize() and then cleared: how a test reaches the recovery page. */
     static volatile RuntimeException failNextInitialization;
@@ -184,6 +188,8 @@ public final class HushPinterestPreferenceFragment extends AbstractPreferenceFra
             // Set here rather than in initialize(), so a page whose initialize() failed, the
             // recovery page, is drawn on the same black.
             list.setBackgroundColor(ScreenColors.DEFAULT.background);
+            // The header over the list slides up under the bar as the rows scroll.
+            if (getParentFragment() instanceof SettingsDialog) ((SettingsDialog) getParentFragment()).followList(list);
         }
     }
 
@@ -1151,19 +1157,24 @@ public final class HushPinterestPreferenceFragment extends AbstractPreferenceFra
                 L10n.t("Turns off every HushPinterest switch except Debug logging the next time Pinterest starts. "
                     + "What you chose when you patched stays, and your choices are saved.")), SettingsIcons.PATCHED));
         hushpinterest.addPreference(mark(languageRow(context), SettingsIcons.SETTINGS));
-        hushpinterest.addPreference(mark(quickSetupsHomeRow(context), SettingsIcons.TOOLS));
         String stays = PatchFamily.staysWhilePausedSummary(build);
         // Morphe Manager can export the patch choices and the signing key, not these switches.
-        hushpinterest.addPreference(mark(new BackupRow(this, context, SettingsBackupPreference.EXPORT,
+        // The main page shows these two again in their own card at its bottom.
+        backupRows.clear();
+        Preference exportSettings = mark(new BackupRow(this, context, SettingsBackupPreference.EXPORT,
                 L10n.t("Export settings"),
                 L10n.t("Save your switches and list choices to a file, with your muted words and colors. They cover "
                         + "all the accounts in this Pinterest app. Pause, Debug logging and the release check aren't "
                         + "included, and neither is anything picked from this phone, like a sound or the download folder.")),
-                SettingsIcons.EXPORT));
-        hushpinterest.addPreference(mark(new BackupRow(this, context, SettingsBackupPreference.IMPORT,
+                SettingsIcons.EXPORT);
+        hushpinterest.addPreference(exportSettings);
+        backupRows.add(exportSettings);
+        Preference importSettings = mark(new BackupRow(this, context, SettingsBackupPreference.IMPORT,
                 L10n.t("Import settings"),
                 L10n.t("Choose a settings file. Review each setting's name and old and new values before importing. "
-                        + "They apply to all accounts in this Pinterest app.")), SettingsIcons.DOWNLOADS));
+                        + "They apply to all accounts in this Pinterest app.")), SettingsIcons.DOWNLOADS);
+        hushpinterest.addPreference(importSettings);
+        backupRows.add(importSettings);
         hushpinterest.addPreference(mark(new BackupRow(this, context, SettingsBackupPreference.UNDO,
                 L10n.t("Undo import"),
                 L10n.t("There's no import to undo.")), SettingsIcons.UPDATES));
@@ -1579,62 +1590,9 @@ public final class HushPinterestPreferenceFragment extends AbstractPreferenceFra
     }
 
     /**
-     * Quick setups: Quiet, Privacy or Back to defaults, each changing its switches at once
-     * ({@link QuickSetupKeys}), then a toast saying how many changed. A switch that needs a restart
-     * brings up the restart row the way a tap on it would.
-     */
-    void showQuickSetups() {
-        Context context = getContext();
-        if (context == null) return;
-        List<Map<BooleanSetting, Boolean>> choices = Arrays.asList(
-                QuickSetupKeys.quiet(), QuickSetupKeys.privacy(), QuickSetupKeys.defaults());
-        CharSequence[] names = {L10n.t("Quiet"), L10n.t("Privacy"), L10n.t("Back to defaults")};
-        CharSequence[] details = {
-                L10n.t("Hides ads, suggestions, nags and pop-ups."),
-                L10n.t("Strips tracking from links and stops usage reports and the ad ID."),
-                L10n.t("Puts every feature switch back the way it started.")};
-        AlertDialog dialog = show(new AlertDialog.Builder(themed(context))
-                .setTitle(L10n.t("Quick setups"))
-                .setAdapter(new ChoiceCards(ScreenColors.DEFAULT, names, details, new boolean[]{false, false, false}),
-                        (shown, which) -> applyQuickSetup(choices.get(which)))
-                .setNegativeButton(L10n.t("Cancel"), null));
-        ListView list = dialog == null ? null : dialog.getListView();
-        if (list != null) {
-            // The cards bring their own spacing and press ripple, as in the diagnostic report's choices.
-            list.setDivider(null);
-            list.setSelector(new ColorDrawable(Color.TRANSPARENT));
-        }
-    }
-
-    /**
-     * Applies one Quick setups choice to the switches on this page, says how many changed and
-     * answers that count. A switch whose change didn't land isn't in it. The one toast then counts
-     * those as well, and says whether the page shows their saved values again or has to be opened
-     * again first. It's the only word on the run: no switch shows a toast of its own, and each
-     * text fits the two lines a toast gets.
-     */
-    int applyQuickSetup(Map<BooleanSetting, Boolean> values) {
-        PreferenceScreen screen = getPreferenceScreen();
-        if (screen == null) return 0;
-        QuickSetups.Outcome outcome = QuickSetups.apply(screen, values);
-        String message;
-        if (outcome.failed == 0) {
-            message = L10n.quantity(outcome.accepted, "Changed %1$d setting", "Changed %1$d settings", outcome.accepted);
-        } else if (outcome.settled) {
-            message = L10n.quantity(outcome.failed, "%1$d changed. %2$d setting is still on its saved value.",
-                    "%1$d changed. %2$d settings are still on their saved values.", outcome.accepted, outcome.failed);
-        } else {
-            message = L10n.quantity(outcome.failed, "%1$d changed. %2$d setting didn't. Reopen settings and try again.",
-                    "%1$d changed. %2$d settings didn't. Reopen settings and try again.", outcome.accepted, outcome.failed);
-        }
-        Utils.showToastLong(message);
-        return outcome.accepted;
-    }
-
-    /**
      * HushPinterest's own language: Pinterest's, or English whatever Pinterest is in. It's the
-     * extension's own state, so it works while paused and stays out of settings files and Quick
-     * setups. The row's line names the choice in force.
+     * extension's own state, so it works while paused and stays out of settings files. The row's
+     * line names the choice in force.
      */
     private Preference languageRow(Context context) {
         Row row = new Row(context);
@@ -1647,53 +1605,6 @@ public final class HushPinterestPreferenceFragment extends AbstractPreferenceFra
             return true;
         });
         return row;
-    }
-
-    /**
-     * Whether Quick setups sits on the home page. A tap flips it; a long press on the home row
-     * hides it too. Like the language it's the screen's own state, so it works while paused and
-     * stays out of settings files.
-     */
-    private Preference quickSetupsHomeRow(Context context) {
-        Row row = new Row(context);
-        row.setKey(QUICK_SETUPS_HOME);
-        row.setTitle(L10n.t("Quick setups on the home page"));
-        row.setSummary(quickSetupsHomeSummary());
-        row.setPersistent(false);
-        // A tap changes it at once, so the row goes without a chevron.
-        row.actsAtOnce = true;
-        row.setOnPreferenceClickListener(p -> {
-            setQuickSetupsHidden(!BaseSettings.HIDE_QUICK_SETUPS.savedValue());
-            return true;
-        });
-        return row;
-    }
-
-    private static String quickSetupsHomeSummary() {
-        return BaseSettings.HIDE_QUICK_SETUPS.savedValue()
-                ? L10n.t("Hidden. Tap to show it again.") : L10n.t("Shown. Tap to hide it.");
-    }
-
-    /** The home row's long press: Quick setups leaves the home page, and a toast says where it comes back from. */
-    void hideQuickSetups() {
-        if (setQuickSetupsHidden(true)) {
-            Utils.showToastLong(L10n.t("Quick setups hidden. Show it from Pause, backup and diagnostics."));
-        }
-    }
-
-    /**
-     * Saves whether Quick setups is hidden and redraws the rows that show it. False when the
-     * choice couldn't be saved, which a toast says, and then nothing on screen changes.
-     */
-    boolean setQuickSetupsHidden(boolean hidden) {
-        if (!BaseSettings.HIDE_QUICK_SETUPS.save(hidden)) {
-            Utils.showToastLong(L10n.t("The setting couldn't finish updating. Its saved value is shown."));
-            return false;
-        }
-        Preference row = findPreference(QUICK_SETUPS_HOME);
-        if (row != null) row.setSummary(quickSetupsHomeSummary());
-        if (navigation != null) navigation.quickSetupsChanged();
-        return true;
     }
 
     private static String languageName(AppLanguage language) {
@@ -1787,6 +1698,25 @@ public final class HushPinterestPreferenceFragment extends AbstractPreferenceFra
             Utils.showToastLong(L10n.f("No app can open %1$s.",
                     L10n.isolate(SUPPORT_ADDRESS)));
         }
+    }
+
+    /** Opens Pinterest's help page on a turned off account, or says no app here can. */
+    static void openSuspendedHelp(Context context) {
+        try {
+            context.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(SUSPENDED_HELP_URL))
+                    .addCategory(Intent.CATEGORY_BROWSABLE)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        } catch (ActivityNotFoundException | SecurityException missing) {
+            // No browser, or none switched on. Uncaught, Android's exception closed Pinterest.
+            Logger.printInfo(() -> "No app opened the help page");
+            Utils.showToastLong(L10n.f("No app can open %1$s.",
+                    L10n.isolate(SUSPENDED_HELP_ADDRESS)));
+        }
+    }
+
+    /** Export settings and Import settings, in that order. */
+    List<Preference> backupRows() {
+        return backupRows;
     }
 
     /**
@@ -2078,6 +2008,8 @@ public final class HushPinterestPreferenceFragment extends AbstractPreferenceFra
             super.onBindView(view);
             showAllText(view);
             ScreenColors.row(view, this);
+            // A switch that changes what the app tells Pinterest wears a red ! and says so in red.
+            PinterestSees.paint(view, this, ScreenColors.DEFAULT, false);
             view.setAccessibilityDelegate(new RowSemantics(this, Switch.class));
         }
     }
@@ -2159,7 +2091,7 @@ public final class HushPinterestPreferenceFragment extends AbstractPreferenceFra
      * focus, so on its own a switch row said neither that it was a switch nor whether it was on.
      * A double tap goes through the list, the way a tap does, so the preference's own click runs.
      */
-    static final class RowSemantics extends View.AccessibilityDelegate {
+    static class RowSemantics extends View.AccessibilityDelegate {
         private final Preference preference;
         private final Class<? extends View> role;
 

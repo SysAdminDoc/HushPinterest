@@ -102,8 +102,6 @@ Pause, backup and diagnostics	Pausa, copia de seguridad y diagnóstico
 Updates	Actualizaciones
 Jump to a section	Ir a una sección
 Go straight to one group of settings. Back returns to where you were.	Ve directo a un grupo de ajustes. Atrás te devuelve a donde estabas.
-Browse settings	Explorar ajustes
-More settings	Más ajustes
 # context: title of the last row on the settings home page; a tap opens the maintainer's Ko-fi page in a browser
 Support HushPinterest	Apoya HushPinterest
 No matching settings	No hay ajustes coincidentes
@@ -681,46 +679,12 @@ Pinterest closes and reopens on this page.	Pinterest se cierra y se vuelve a abr
 Report a problem	Informar de un problema
 # context: that row's summary
 Opens a GitHub report with your versions and settings filled in. Add what happened.	Abre un informe en GitHub con tus versiones y ajustes ya puestos. Añade qué pasó.
-# context: home page row under the status card, and the title of the dialog it opens
-Quick setups	Configuración rápida
-# context: that row's summary
-Turn on a set of switches in one tap, or put every switch back the way it started. Press and hold to hide this row.	Activa varios interruptores con un toque o devuelve todos los interruptores a como estaban al principio. Mantén pulsada esta fila para ocultarla.
-# context: toast after a long press hides the Quick setups row; names the page whose row brings it back
-Quick setups hidden. Show it from Pause, backup and diagnostics.	Configuración rápida oculta. Ve a Pausa, copia de seguridad y diagnóstico.
-# context: Quick setups choice that turns on the switches that hide ads, suggestions and nags
-Quiet	Tranquilo
-# context: what Quiet does, under its name
-Hides ads, suggestions, nags and pop-ups.	Oculta anuncios, sugerencias, avisos insistentes y ventanas emergentes.
-# context: what the Privacy choice does, under its name
-Strips tracking from links and stops usage reports and the ad ID.	Quita el seguimiento de los enlaces y detiene los informes de uso y el ID de publicidad.
-# context: Quick setups choice that puts every feature switch back to its starting value
-Back to defaults	Volver a los valores predeterminados
-# context: what Back to defaults does, under its name
-Puts every feature switch back the way it started.	Devuelve cada interruptor de función a como estaba al principio.
-# context: toast after a Quick setups choice changed exactly one switch
-Changed %1$d setting	Se cambió %1$d ajuste
-# context: the same toast for any other count, zero included; %1$d is how many
-Changed %1$d settings	Se cambiaron %1$d ajustes
 # context: row on the Pause, backup and diagnostics page, and the title of its list of choices: the language HushPinterest's own pages, menus and messages use. Pinterest's language isn't changed
 HushPinterest language	Idioma de HushPinterest
-# context: row on the Pause, backup and diagnostics page that shows or hides the Quick setups row on the settings home page
-Quick setups on the home page	Configuración rápida en la página de inicio
-# context: that row's summary while the Quick setups row is on the home page
-Shown. Tap to hide it.	Visible. Toca para ocultarla.
-# context: that row's summary while the Quick setups row is hidden
-Hidden. Tap to show it again.	Oculta. Toca para volver a mostrarla.
 # context: the first language choice and the row's line while it's in force: HushPinterest uses whatever language Pinterest is in
 Same as Pinterest	El mismo que en Pinterest
 # context: the second language choice and the row's line while it's in force: the English language, by its name in this language
 English	Inglés
-# context: the whole toast after a Quick setups choice when exactly one switch didn't take its new value and still shows the value it had; %1$d is how many switches changed, %2$d how many didn't. A toast holds two lines, so keep it short
-%1$d changed. %2$d setting is still on its saved value.	Cambiados: %1$d. %2$d ajuste sigue con su valor guardado.
-# context: the same toast when any other number of switches didn't change
-%1$d changed. %2$d settings are still on their saved values.	Cambiados: %1$d. %2$d ajustes siguen con su valor guardado.
-# context: the whole toast after a Quick setups choice when exactly one switch didn't change and the page may not show what's saved for it until the settings are opened again; %1$d is how many switches changed, %2$d how many didn't. A toast holds two lines, so keep it short
-%1$d changed. %2$d setting didn't. Reopen settings and try again.	Cambiados: %1$d. %2$d ajuste no cambió. Vuelve a abrir los ajustes e inténtalo.
-# context: the same toast when any other number of switches didn't change
-%1$d changed. %2$d settings didn't. Reopen settings and try again.	Cambiados: %1$d. %2$d ajustes no cambiaron. Vuelve a abrir los ajustes e inténtalo.
 The app with the last pin list hasn't answered. Try later.	La app de la última lista de pines no responde. Inténtalo luego.
 # context: a Feed row under Hide video pins, from the Filter feed patch. A tap opens a box where the person types words and phrases, and pins whose title or description holds one leave the feed. Also the name of that part of the patch in the build report and in the settings import preview
 Muted words	Palabras silenciadas
@@ -1157,6 +1121,42 @@ Media and storage	Multimedia y almacenamiento
 Look	Apariencia
 # context: the name over the last group of categories on the settings main page: notifications, updates, Pause and backup, and About
 App	Aplicación
+# context: the line under HushPinterest's name at the top of the settings main page; %1$s is HushPinterest's version, %2$s Pinterest's
+Version %1$s for Pinterest %2$s	Versión %1$s para Pinterest %2$s
+# context: the title of the notice at the top of the settings main page about what Pinterest can see and the risk to the account
+About your account	Sobre tu cuenta
+# context: the text of the About your account notice. The red ! is the mark beside some switches
+Pinterest doesn't allow changed versions of its app. So far we haven't seen any reports of Pinterest accounts being banned for using these patches. Switches with a red ! change what the app tells Pinterest, so Pinterest can see when they're on. Leave those off if you'd rather keep that private.	Pinterest no permite versiones modificadas de su app. Hasta ahora no hemos visto reportes de cuentas de Pinterest bloqueadas por usar estos parches. Los interruptores con un ! rojo cambian lo que la app le dice a Pinterest, así que Pinterest puede ver cuándo están activados. Déjalos desactivados si prefieres mantenerlo en privado.
+# context: the button that puts away the About your account notice for good
+Got it	Entendido
+# context: the red line under a switch that changes what the app tells Pinterest, beside the red ! mark
+Pinterest can see this.	Pinterest puede ver esto.
+# context: a row near the bottom of the main page that shows every category's rows on one page
+Show all settings as a list	Mostrar todos los ajustes en una lista
+# context: the button under search while that list shows, back to the category cards
+Show settings by category	Mostrar ajustes por categoría
+# context: a row on the main page's small card, under Show all settings as a list, that shows the categories as tiles
+Show categories as a grid	Mostrar las categorías en cuadrícula
+# context: the same row while the tiles show, back to one row per category on the group cards
+Show categories as rows	Mostrar las categorías en filas
+# context: a row near the bottom of the main page that opens in place to show what to do when Pinterest turns the account off
+If your account gets suspended	Si suspenden tu cuenta
+# context: the line under If your account gets suspended
+What to do and how to appeal	Qué hacer y cómo apelar
+# context: what a screen reader says about the If your account gets suspended row while its steps show
+Expanded	Expandido
+# context: what a screen reader says about the If your account gets suspended row while its steps are hidden
+Collapsed	Contraído
+# context: the first step under If your account gets suspended
+Try to log in. Pinterest shows a notice that says why it turned your account off.	Intenta iniciar sesión. Pinterest muestra un aviso que explica por qué desactivó tu cuenta.
+# context: the second step under If your account gets suspended; the help page is the next row, Open Pinterest's help page
+Appeal from Pinterest's help page below, using the email on your account. Pinterest looks at it and gets back to you.	Apela desde la página de ayuda de Pinterest de abajo, con el correo de tu cuenta. Pinterest lo revisa y te responde.
+# context: the third step under If your account gets suspended
+Don't make a new account while you wait, and ignore anyone who offers to get your account back for money.	No crees una cuenta nueva mientras esperas e ignora a cualquiera que te ofrezca recuperar tu cuenta a cambio de dinero.
+# context: the last step under If your account gets suspended; the red ! is the mark beside some switches
+When you're back in, turn off the switches marked with a red ! if you'd rather not risk it again.	Cuando vuelvas a entrar, desactiva los interruptores marcados con un ! rojo si prefieres no volver a arriesgarte.
+# context: the row under the steps that opens Pinterest's help page on a turned off account in a browser
+Open Pinterest's help page	Abrir la página de ayuda de Pinterest
 # context: two switches on the Pin actions page under Long-press download (#69). See more is Pinterest's heart button and See less its crossed-out eye button in the round long-press menu; the list is Pinterest's other long-press menu, a column of buttons with names.
 Hide See more and See less in the long-press menu	Ocultar Ver más y Ver menos en el menú al mantener pulsado
 Takes the heart and the crossed-out eye out of a grid pin's long-press menu.	Quita el corazón y el ojo tachado del menú al mantener pulsado un pin en la cuadrícula.

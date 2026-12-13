@@ -995,4 +995,27 @@ final class ScreenColors {
     static int half(int color) {
         return (color & 0x00FFFFFF) | 0x80000000;
     }
+
+    /**
+     * A row's or a field's edge: [normal] at rest, at 38% when it's disabled, and in the heading
+     * colour while a keyboard, a mouse or a list's own selection is on it (focused, hovered,
+     * selected, activated or checked), so each of those stays visible.
+     */
+    ColorStateList interactionOutline(int normal) {
+        return interactionOutline(normal, heading, (normal & 0x00FFFFFF) | (Math.round(Color.alpha(normal) * 0.38f) << 24));
+    }
+
+    private static ColorStateList interactionOutline(int normal, int focused, int disabled) {
+        return new ColorStateList(new int[][]{
+                {-android.R.attr.state_enabled}, {android.R.attr.state_focused},
+                {android.R.attr.state_hovered}, {android.R.attr.state_selected},
+                {android.R.attr.state_activated}, {android.R.attr.state_checked}, {}},
+                new int[]{disabled, focused, focused, focused, focused, focused, normal});
+    }
+
+    /** A press ripple in [color] at 20%, and none on a disabled control. */
+    static ColorStateList interactionRipple(int color) {
+        return new ColorStateList(new int[][]{{-android.R.attr.state_enabled}, {}},
+                new int[]{Color.TRANSPARENT, (color & 0x00FFFFFF) | 0x33000000});
+    }
 }

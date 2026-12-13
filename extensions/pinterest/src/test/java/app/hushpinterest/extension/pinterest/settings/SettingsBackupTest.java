@@ -180,7 +180,7 @@ public class SettingsBackupTest {
                 BaseSettings.CAPTURE_JAVA_CRASHES, BaseSettings.MORPHE_LANGUAGE, BaseSettings.SHOW_MENU_ICONS,
                 BaseSettings.FIRST_TIME_APP_LAUNCHED, BaseSettings.EXPERIMENTAL_APP_CONFIRMED,
                 BaseSettings.CHECK_ENVIRONMENT_WARNINGS_ISSUED, BaseSettings.HUSH_LANGUAGE,
-                BaseSettings.HIDE_QUICK_SETUPS);
+                BaseSettings.RISK_NOTICE_DISMISSED);
     }
 
     private static final String EXPORT_ROW = "action_export_settings";
@@ -1310,6 +1310,22 @@ public class SettingsBackupTest {
         assertFalse(Settings.STRIP_LINK_TRACKING.savedValue());
         assertFalse("a file paused HushPinterest", BaseSettings.PAUSED.savedValue());
         assertFalse("a file turned on debug logging", BaseSettings.DEBUG.savedValue());
+    }
+
+    /**
+     * Builds before the main page lost Quick setups kept whether it was hidden under its own name.
+     * A file that names it still imports: the name is counted and left alone, and the switches
+     * beside it land.
+     */
+    @Test
+    public void aFileNamingTheRemovedQuickSetupsSwitchStillImports() throws Exception {
+        JSONObject file = new JSONObject(fileWith(Settings.STRIP_LINK_TRACKING, false));
+        file.getJSONObject("settings").put("hushpinterest_hide_quick_setups", true);
+        SettingsBackup.Snapshot snapshot = SettingsBackup.parse(file.toString());
+        assertEquals(1, snapshot.unknown);
+        assertEquals(1, SettingsBackup.apply(snapshot));
+        assertFalse(Settings.STRIP_LINK_TRACKING.savedValue());
+        assertFalse("the old name was saved", Setting.preferences.preferences.contains("hushpinterest_hide_quick_setups"));
     }
 
     @Test
