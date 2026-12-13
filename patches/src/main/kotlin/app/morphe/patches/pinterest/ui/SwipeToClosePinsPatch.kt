@@ -44,9 +44,7 @@ internal const val PIN_PAGER_LOCATION = "Lcom/pinterest/closeup/screens/PinFeatu
 /** The extension class the volume buttons go to on a pin page. */
 internal const val VOLUME_KEYS = "$EXTENSION_PACKAGE/ui/VolumeKeys;"
 
-/** Pinterest's main activity, the one pin pages open in. */
-internal const val MAIN_ACTIVITY = "Lcom/pinterest/activityLibrary/activity/task/activity/MainActivity;"
-
+// Pin pages open in MAIN_ACTIVITY, named once for the package in HidePopupBannersPatch.kt.
 private val KEY_PARAMETERS = listOf("I", "Landroid/view/KeyEvent;")
 
 /**
