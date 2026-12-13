@@ -1226,6 +1226,10 @@ Settings restored.	Настройки восстановлены.
 Show description	Показать описание
 # context: the green button pinned under the settings while a change waits for Pinterest to restart; a tap restarts Pinterest and comes back to the same page
 Tap to apply changes	Нажмите, чтобы применить изменения
+# context: Settings help sheet: what a screen reader says for the two small phone pictures of what a setting changes. %1$s is the setting's name, %2$s the first picture's label (such as Off), %3$s the second's (such as On).
+Picture: %1$s, %2$s, then %3$s	Изображение: %1$s, %2$s, затем %3$s
+# context: Settings help sheet: the label under the second small phone picture for the Save button color and Notifications dot color rows, the one painted in a color the user picked (the first is labeled Pinterest's red).
+Your color	Ваш цвет
 # context: two switches on the Pin actions page under Long-press download (#69). See more is Pinterest's heart button and See less its crossed-out eye button in the round long-press menu; the list is Pinterest's other long-press menu, a column of buttons with names.
 Hide See more and See less in the long-press menu	Скрыть «Больше такого» и «Меньше такого» в меню долгого нажатия
 Takes the heart and the crossed-out eye out of a grid pin's long-press menu.	Убирает сердечко и перечёркнутый глаз из меню долгого нажатия на пин в сетке.

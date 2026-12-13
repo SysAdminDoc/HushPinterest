@@ -167,7 +167,8 @@
         "extensions/pinterest/src/main/java/app/hushpinterest/extension/pinterest/settings/OpeningBoardPreference.java",
         "extensions/pinterest/src/main/java/app/hushpinterest/extension/pinterest/settings/SeenPinsLimitPreference.java",
         "extensions/pinterest/src/main/java/app/hushpinterest/extension/pinterest/settings/PinsAheadPreference.java",
-        "patches/src/main/kotlin/app/morphe/patches/pinterest/actions/**"
+        "patches/src/main/kotlin/app/morphe/patches/pinterest/actions/**",
+        "extensions/pinterest/src/main/java/app/hushpinterest/extension/pinterest/settings/Sketches.java"
       ],
       "origin": "original",
       "upstream": "https://github.com/SysAdminDoc/HushPinterest",
@@ -310,6 +311,20 @@
       ],
       "license": "GPL-3.0-only",
       "changes": "HushThreads' settings logo patch, which came from Hushfacebook's and before that HushGram's app icon patch: the picture the patch carries goes into drawable-nodpi as hushpinterest_settings_logo, refused before any write when it's already there, by a resource patch the settings patch depends on. Renamed for Pinterest: package app.morphe.patches.pinterest.misc.settings and the hushpinterest_ names."
+    },
+    {
+      "paths": [
+        "extensions/pinterest/src/main/java/app/hushpinterest/extension/pinterest/settings/PicturePair.java",
+        "extensions/pinterest/src/main/java/app/hushpinterest/extension/pinterest/settings/SettingPictures.java"
+      ],
+      "origin": "ported",
+      "upstream": "https://github.com/SysAdminDoc/HushThreads",
+      "commit": "b23e5e62218c5a4745113bc2ee5a3cc38732dbac",
+      "via": [
+        "https://github.com/SysAdminDoc/HushGram"
+      ],
+      "license": "GPL-3.0-only",
+      "changes": "The help sheet's Off and On pictures of what a switch changes, which HushGram's settings screen set for every Hush app, as HushThreads carries them: two small phone screens drawn in the page's colors with the changed part in the accent, mirrored right to left, hidden when a sketch fails. Renamed for Pinterest: package app.hushpinterest.extension.pinterest.settings and the hushpinterest_ tag. Threads' post shape is gone and the pen draws outlines and lines; the sketches themselves are Pinterest's own."
     }
   ]
 }

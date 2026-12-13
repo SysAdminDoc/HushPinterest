@@ -10,7 +10,6 @@ import android.app.AlertDialog;
 import android.content.Context;
 import android.preference.Preference;
 import android.view.View;
-import android.widget.Button;
 
 import java.util.Arrays;
 
@@ -41,7 +40,7 @@ public final class AiLabelPreference extends Preference implements HushPinterest
         super.onBindView(view);
         HushPinterestPreferenceFragment.showAllText(view);
         ScreenColors.row(view, this);
-        view.setAccessibilityDelegate(new HushPinterestPreferenceFragment.RowSemantics(this, Button.class));
+        HushPinterestPreferenceFragment.bindChoice(view, this);
     }
 
     static String label(String choice) {

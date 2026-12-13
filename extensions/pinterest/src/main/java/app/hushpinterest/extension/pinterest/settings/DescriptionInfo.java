@@ -36,8 +36,10 @@ import app.hushpinterest.extension.shared.L10n;
 
 /**
  * A switch's description, behind a small "?" at the end of its title so the page stays short. A tap
- * on the ? opens the {@link HelpSheet} with the description. A screen reader keeps the description
- * under the title, and the row offers "Show description" as an action too.
+ * on the ? opens the {@link HelpSheet} with the description and, for a switch or a choice that
+ * changes how Pinterest looks, a picture of the change. A screen reader keeps the description under
+ * the title, and the row offers "Show description" as an action too. A choice keeps its summary,
+ * which names what's picked, in sight.
  */
 final class DescriptionInfo {
     /** The row action that opens the sheet, for a screen reader. */
@@ -46,10 +48,14 @@ final class DescriptionInfo {
     private DescriptionInfo() {
     }
 
-    /** Whether [row] keeps its description behind a ?: every switch that has one. */
+    /**
+     * Whether [row] has a ?: every switch with a description or a picture, and a choice (any other
+     * row, such as a pick or a color) with a picture.
+     */
     static boolean behindInfo(@Nullable Preference row) {
-        if (!(row instanceof TwoStatePreference)) return false;
-        return !TextUtils.isEmpty(row.getSummary());
+        if (row == null) return false;
+        if (!(row instanceof TwoStatePreference)) return SettingPictures.has(row.getKey());
+        return !TextUtils.isEmpty(row.getSummary()) || SettingPictures.has(row.getKey());
     }
 
     /** Whether a screen reader explores by touch, which keeps descriptions shown. */
@@ -104,7 +110,10 @@ final class DescriptionInfo {
             }
         });
         TextView summary = view.findViewById(android.R.id.summary);
-        if (summary != null && row.isEnabled() && !descriptionsShown(view.getContext())) summary.setVisibility(View.GONE);
+        if (summary != null && row instanceof TwoStatePreference && row.isEnabled()
+                && !descriptionsShown(view.getContext())) {
+            summary.setVisibility(View.GONE);
+        }
     }
 
     /** The label of the action a screen reader offers on the row. */

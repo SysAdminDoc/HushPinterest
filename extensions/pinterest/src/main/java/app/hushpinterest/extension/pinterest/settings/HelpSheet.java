@@ -32,8 +32,9 @@ import androidx.annotation.Nullable;
 import app.hushpinterest.extension.shared.L10n;
 
 /**
- * What a "?" opens: a sheet from the bottom of the screen with the switch's title, its description,
- * and Got it across its width. A tap outside it or Back closes it too.
+ * What a "?" opens: a sheet from the bottom of the screen with the switch's title, a picture of what
+ * it changes when it has one, its description, and Got it across its width. A tap outside it or
+ * Back closes it too.
  */
 final class HelpSheet {
     /** Tags of its parts, for the tests. */
@@ -44,7 +45,7 @@ final class HelpSheet {
     private HelpSheet() {
     }
 
-    /** The sheet for the row whose setting is [key]. */
+    /** The sheet for the row whose setting is [key], with its picture between the title and the text. */
     static AlertDialog show(Context context, CharSequence title, @Nullable CharSequence text, @Nullable String key) {
         Context themed = HushPinterestPreferenceFragment.themed(context);
         ScreenColors colors = ScreenColors.DEFAULT;
@@ -73,6 +74,15 @@ final class HelpSheet {
         heading.setTypeface(Typeface.create("sans-serif", Typeface.BOLD));
         heading.setAccessibilityHeading(true);
         column.addView(heading, wide());
+
+        View picture = SettingPictures.view(themed, key, title);
+        if (picture != null) {
+            LinearLayout.LayoutParams pictureSpace = wide();
+            pictureSpace.gravity = Gravity.CENTER_HORIZONTAL;
+            pictureSpace.topMargin = dp(themed, 16);
+            pictureSpace.bottomMargin = dp(themed, 6);
+            column.addView(picture, pictureSpace);
+        }
 
         TextView body = new TextView(themed);
         body.setTag(TEXT);
@@ -152,6 +162,13 @@ final class HelpSheet {
     @Nullable
     static TextView gotIt(Dialog dialog) {
         return part(dialog, GOT_IT);
+    }
+
+    /** The picture [dialog] shows, or null with none, for the tests. */
+    @Nullable
+    static View picture(Dialog dialog) {
+        Window window = dialog.getWindow();
+        return window == null ? null : window.getDecorView().findViewWithTag(SettingPictures.TAG);
     }
 
     @Nullable

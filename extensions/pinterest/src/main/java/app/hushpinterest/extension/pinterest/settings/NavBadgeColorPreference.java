@@ -14,7 +14,6 @@ import android.text.InputType;
 import android.util.TypedValue;
 import android.view.View;
 import android.view.WindowManager;
-import android.widget.Button;
 import android.widget.EditText;
 import android.widget.FrameLayout;
 
@@ -71,7 +70,7 @@ public final class NavBadgeColorPreference extends Preference {
         super.onBindView(view);
         HushPinterestPreferenceFragment.showAllText(view);
         ScreenColors.row(view, this);
-        view.setAccessibilityDelegate(new HushPinterestPreferenceFragment.RowSemantics(this, Button.class));
+        HushPinterestPreferenceFragment.bindChoice(view, this);
     }
 
     /** What the row says: what it does, or the color saved. Saved, so a pause doesn't change it. */

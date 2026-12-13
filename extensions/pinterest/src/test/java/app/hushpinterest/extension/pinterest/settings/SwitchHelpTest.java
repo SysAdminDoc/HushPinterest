@@ -7,7 +7,7 @@
  *
  * Checks the switch rows taken from HushGram's settings screen
  * (https://github.com/SysAdminDoc/HushGram, GPL-3.0): the ? that holds a description, the sheet it
- * opens, the red ! with "Pinterest can see this." and the pill switch.
+ * opens with its Off and On pictures, the red ! with "Pinterest can see this." and the pill switch.
  */
 package app.hushpinterest.extension.pinterest.settings;
 
@@ -76,6 +76,7 @@ public class SwitchHelpTest {
         PatchFamily.inBuildForTests = null;
         PatchFamily.capabilitiesForTests = null;
         Settings.HIDE_ADS.resetToDefault();
+        SettingPictures.forgetFailuresForTests();
         PauseForTests.resume();
     }
 
@@ -115,8 +116,8 @@ public class SwitchHelpTest {
 
     /**
      * A switch with a description shows only its name and a ?. The description opens in a sheet,
-     * from the ? or from a screen reader's "Show description", and Got it closes it. Nothing
-     * changes the switch on the way.
+     * from the ? or from a screen reader's "Show description", with a picture when the switch
+     * changes how Pinterest looks, and Got it closes it. Nothing changes the switch on the way.
      */
     @Test public void aSwitchKeepsItsDescriptionBehindTheMarkAndItsSheetShowsIt() {
         TwoStatePreference row = (TwoStatePreference) page.findPreference(Settings.HIDE_ADS.key);
@@ -150,6 +151,9 @@ public class SwitchHelpTest {
         assertEquals("Hide ads", HelpSheet.title(sheet).getText().toString());
         assertTrue(HelpSheet.title(sheet).isAccessibilityHeading());
         assertEquals(String.valueOf(row.getSummary()), HelpSheet.text(sheet).getText().toString());
+        View picture = HelpSheet.picture(sheet);
+        assertTrue("no picture for Hide ads", picture instanceof PicturePair);
+        assertEquals("Picture: Hide ads, Off, then On", String.valueOf(picture.getContentDescription()));
         TextView gotIt = HelpSheet.gotIt(sheet);
         assertEquals("Got it", gotIt.getText().toString());
         assertTrue(gotIt.performClick());
@@ -172,6 +176,21 @@ public class SwitchHelpTest {
         Preference analytics = page.findPreference(Settings.DISABLE_ANALYTICS.key);
         String words = ((TextView) bound(analytics).findViewById(android.R.id.summary)).getText().toString();
         assertEquals(analytics.getSummary() + "\n" + LINE, words);
+    }
+
+    /** A switch that doesn't change how Pinterest looks gets its sheet without a picture. */
+    @Test public void aSwitchWithNoPictureGetsItsSheetWithout() {
+        Preference row = page.findPreference(Settings.STRIP_LINK_TRACKING.key);
+        assertNotNull(row);
+        assertFalse(SettingPictures.has(row.getKey()));
+        assertTrue(DescriptionInfo.behindInfo(row));
+        DescriptionInfo.open(controller.get(), row);
+        ShadowLooper.idleMainLooper();
+        Dialog sheet = ShadowDialog.getLatestDialog();
+        assertEquals(String.valueOf(row.getTitle()), HelpSheet.title(sheet).getText().toString());
+        assertEquals(String.valueOf(row.getSummary()), HelpSheet.text(sheet).getText().toString());
+        assertNull("a picture of nothing", HelpSheet.picture(sheet));
+        sheet.dismiss();
     }
 
     /** A switch is a 52 by 32 dp pill with a round 24 dp knob, green under the knob while on. */

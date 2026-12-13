@@ -2075,12 +2075,27 @@ public final class HushPinterestPreferenceFragment extends AbstractPreferenceFra
         }
     }
 
+    /**
+     * A choice row: a ? at the end of its title when it has a picture, which a screen reader opens
+     * with Show description, and a button to a screen reader either way.
+     */
+    static void bindChoice(View view, Preference row) {
+        boolean pictured = DescriptionInfo.behindInfo(row);
+        if (pictured) DescriptionInfo.bind(view, row, ScreenColors.DEFAULT);
+        view.setAccessibilityDelegate(pictured ? new DescribedSemantics(row, Button.class)
+                : new RowSemantics(row, Button.class));
+    }
+
     /** A switch row's semantics with Show description, which opens the sheet the ? opens. */
     static final class DescribedSemantics extends RowSemantics {
         private final Preference row;
 
         DescribedSemantics(Preference row) {
-            super(row, Switch.class);
+            this(row, Switch.class);
+        }
+
+        DescribedSemantics(Preference row, Class<? extends View> role) {
+            super(row, role);
             this.row = row;
         }
 
