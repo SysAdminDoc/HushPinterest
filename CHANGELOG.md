@@ -24,7 +24,7 @@ Every HushPinterest release, newest first.
 * Download visible pins and Download board offer `Save results` once a batch is over, a JSON list of every pin and what happened to it. Stop keeps the dialog open until the batch ends.
 * Fix copied and shared pictures staying in the app's cache when their cleanup couldn't start.
 * HushPinterest's settings are now in Russian.
-* Sharing a link to Pinterest to make a pin works with `Original-quality images` (under Interface) on. Pin creates and edits don't ask for the original size anymore, which made Pinterest refuse them. Pins you look at still load the original. (#61)
+* Sharing a link to Pinterest to make a pin works with `Original-quality images` (under Interface) on. Making or editing a pin no longer asks for the original size, since Pinterest refused the pin when it did. Pins you look at still load the original. (#61)
 * `Hide header buttons` (under Interface) keeps a way into Settings on your profile again. Both of the profile's top bars keep their settings and options buttons, and a bar where neither can be found keeps all of Pinterest's buttons. (#59)
 * `Second Search tap opens the keyboard` (under Interface) works on slower phones. The second tap waits up to 3 seconds for Search to come up, then opens typing with the keyboard showing. (#59, #48)
 * `Custom save sound` (under Interface) plays one sound per save. It used to play at the tap and again when the save landed or you picked a board. (#63)
