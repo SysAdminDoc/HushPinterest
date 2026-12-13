@@ -5,6 +5,7 @@ Every HushPinterest release, newest first.
 ## Unreleased
 
 * The patches now target Pinterest 14.47.0, version code 14478010. APKMirror has it as a plain APK for Android 10 or newer. Older Pinterest versions are refused.
+* The bundle is built with Morphe patcher 2.9.0, so it needs Morphe Manager 2.11.0 or newer.
 * `Download pins` saves a video's biggest MP4 now. Pinterest lists every MP4 of a video at the same size, so the 360p copy used to win over the 720p one. (#58)
 * New `Transparent status bar` switch under Interface, part of AMOLED black, shows the page behind the clock and keeps the icons readable. It starts off. (#56)
 * Saving a pin with several pictures takes the one on screen now, from Download, a long press, Copy image and Share image. Grid and board downloads save every picture, numbered `_slide1` and up. They all used to save the first one.
@@ -42,7 +43,7 @@ Every HushPinterest release, newest first.
 * New `Blur AI pins instead` switch under Feed, part of Hide AI-labeled pins. Pins the two AI switches would take out stay in place, blurred, with the reason on top. Tap one to see it. Video pins still go, since their player would cover the blur. It starts off.
 * New `Blur muted pins instead` and `Blur blocked people's pins instead` switches under Feed, part of Filter feed. Muted pins and blocked people's pins stay in place the same way, blurred until you tap one, and a pin another switch takes out still goes. Both start off.
 * With `Transparent status bar` on under Interface, an open pin scrolls up under the status bar now instead of stopping below it. The back button's bar stays where it was, and Home, Search and profiles keep their headers pinned the way Pinterest lays them out. (#56)
-* **Tooling:** The build moves to Gradle 9.9.3 and the Morphe gradle plugin 2.3.0 (now `software.morphe.patches` from the Gradle Plugin Portal, with the patcher from Maven Central), with Gson 2.15.0, Guava 33.8.0-jre, Commons Lang 3.22.0, Bouncy Castle 1.87 and Robolectric 4.18.1.
+* **Tooling:** The build moves to Gradle 9.9.4 (9.9.3 and older carry GHSA-586q-8676-p43g and GHSA-882j-w269-vr32, which the advisory check now refuses) and the Morphe gradle plugin 2.3.0 (now `software.morphe.patches` from the Gradle Plugin Portal, with the patcher from Maven Central), with Gson 2.15.0, Guava 33.8.0-jre, Commons Lang 3.22.0, Bouncy Castle 1.87 and Robolectric 4.18.1.
 * **Tooling:** The device build's host-reference check accepts `Transparent status bar` again. Its Android 11 calls sit under their own SDK check now, so the check can prove they never run on Android 10.
 * **Tooling:** The injected-register check (DexDiff) covers the new hooks on pin field lists, the save tap sound and Save to sheet opening, the pinch hand-back and the early AI label. A hook that does a little work before handing back to Pinterest, like the pinch hand-back, no longer stops the device patch with four findings.
 * **Tooling:** The patch list's kotlin-reflect sits on a Gradle dependency scope with its own resolvable configuration now. Gradle 9's deprecation warning is gone and the bundle builds byte for byte the same.
