@@ -2,7 +2,7 @@
 
 Every HushPinterest release, newest first.
 
-## Unreleased
+## 0.0.17 (2026-12-13)
 
 * The patches now target Pinterest 14.47.0, version code 14478010. APKMirror has it as a plain APK for Android 10 or newer. Older Pinterest versions are refused.
 * The bundle is built with Morphe patcher 2.9.0, so it needs Morphe Manager 2.11.0 or newer.
