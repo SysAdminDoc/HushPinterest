@@ -1149,6 +1149,14 @@ A Save that Pinterest would send straight to your profile opens the Save to shee
 # context: a switch on the Feed page under Hide pins from people you've blocked, from the Filter feed patch. Pinterest's board tabs are "Make it yours" or "More ideas" (Pinterest's suggested pins) and "All saves" (the pins in the board). A per-board Pinterest option, "Show recommendations first", opens a board on the suggestions tab; with this on, boards open on All saves. "All saves" and "Show recommendations first" are Pinterest's own labels (board_tabs_saves_tab_title, board_options_default_tab_setting_title). The title also names this part of the patch in a build report and the settings import preview.
 Open boards on All saves	Buka papan di "Semua simpan"
 Boards open on All saves even when Pinterest's "Show recommendations first" is on for them, so its suggestions don't come first. The ideas tab is still one tap away, and nothing changes on your account. The change shows the next time you open a board.	Papan terbuka di "Semua simpan" meski "Tampilkan rekomendasi lebih dahulu" dari Pinterest aktif untuknya, jadi sarannya tidak muncul lebih dulu. Tab ide tetap hanya satu ketukan, dan tidak ada yang berubah di akun Anda. Perubahan terlihat saat Anda membuka papan berikutnya.
+# context: the name over a group of categories on the settings main page, over Feed and Links: what the feed and links show
+Content	Konten
+# context: the name over a group of categories on the settings main page, over Pin actions: saving, downloading and sharing pins
+Media and storage	Media dan penyimpanan
+# context: the name over a group of categories on the settings main page, over Interface: how the app looks
+Look	Tampilan
+# context: the name over the last group of categories on the settings main page: notifications, updates, Pause and backup, and About
+App	Aplikasi
 # context: two switches on the Pin actions page under Long-press download (#69). See more is Pinterest's heart button and See less its crossed-out eye button in the round long-press menu; the list is Pinterest's other long-press menu, a column of buttons with names.
 Hide See more and See less in the long-press menu	Sembunyikan Lihat lebih banyak dan Lihat lebih sedikit di menu tekan lama
 Takes the heart and the crossed-out eye out of a grid pin's long-press menu.	Mengeluarkan hati dan mata dicoret dari menu tekan lama pin di kisi.

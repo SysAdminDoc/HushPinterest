@@ -247,6 +247,19 @@
       "via": [],
       "license": "GPL-3.0-only",
       "changes": "Unchanged apart from the package, app.morphe.patches.pinterest.shared. Powers, roots, atan2, a finite check and fixed decimals built from StrictMath.exp, StrictMath.log, comparisons and arithmetic, for patch code that runs in Morphe Manager's 32-bit ARM JVM, whose interpreter gets java.lang.Math's pow, sqrt, abs(double) and the rest wrong. The custom splash logo's size math goes through it."
+    },
+    {
+      "paths": [
+        "extensions/pinterest/src/main/java/app/hushpinterest/extension/pinterest/settings/CategoryTiles.java"
+      ],
+      "origin": "ported",
+      "upstream": "https://github.com/SysAdminDoc/HushThreads",
+      "commit": "b23e5e62218c5a4745113bc2ee5a3cc38732dbac",
+      "via": [
+        "https://github.com/SysAdminDoc/HushGram"
+      ],
+      "license": "GPL-3.0-only",
+      "changes": "The settings look HushGram's settings screen set for every Hush app, as HushThreads carries it. Renamed for Pinterest: package app.hushpinterest.extension.pinterest.settings and the hushpinterest_ extra. Pinterest's own sections in the tile color, glyph and group maps in place of Threads'."
     }
   ]
 }
