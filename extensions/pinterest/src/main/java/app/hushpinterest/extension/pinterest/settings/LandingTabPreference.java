@@ -16,10 +16,11 @@ import java.util.Arrays;
 
 import app.hushpinterest.extension.pinterest.ui.LandingTab;
 import app.hushpinterest.extension.shared.L10n;
+import app.hushpinterest.extension.shared.settings.StringSetting;
 
 /** Opening tab: the bottom bar tab Pinterest opens on when it's started from its icon. */
 @SuppressWarnings("deprecation") // Framework preferences are what the shared settings page builds on.
-public final class LandingTabPreference extends Preference {
+public final class LandingTabPreference extends Preference implements HushPinterestPreferenceFragment.Pick {
     LandingTabPreference(Context context) {
         super(HushPinterestPreferenceFragment.themed(context));
         setKey("action_landing_tab");
@@ -70,7 +71,13 @@ public final class LandingTabPreference extends Preference {
         HushDialogs.paint(dialog);
     }
 
-    void choose(String tab) {
+    @Override
+    public StringSetting picks() {
+        return LandingTab.TAB;
+    }
+
+    @Override
+    public void choose(String tab) {
         LandingTab.TAB.save(tab);
         notifyChanged();
     }

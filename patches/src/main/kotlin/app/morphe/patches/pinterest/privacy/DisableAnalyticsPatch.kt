@@ -125,7 +125,7 @@ val disableAnalyticsPatch = patch(
     name = PATCH,
     description = "Stops Pinterest from sending usage reports, crash reports and ad-tracking data to outside " +
         "companies, and turns off Google's analytics inside the app. Good if you'd rather share less. On " +
-        "by default. Turn it off in HushPinterest settings > Privacy.",
+        "by default. Turn it off in HushPinterest settings > Privacy. Pinterest can see this one.",
     default = true,
 ) {
     category("Privacy")

@@ -16,10 +16,11 @@ import java.util.Arrays;
 
 import app.hushpinterest.extension.pinterest.ui.BoardSheet;
 import app.hushpinterest.extension.shared.L10n;
+import app.hushpinterest.extension.shared.settings.StringSetting;
 
 /** Board list height (#33, #48): how far Expand board list opens the Save to sheet. */
 @SuppressWarnings("deprecation") // Framework preferences are what the shared settings page builds on.
-public final class BoardSheetSizePreference extends Preference {
+public final class BoardSheetSizePreference extends Preference implements HushPinterestPreferenceFragment.Pick {
     BoardSheetSizePreference(Context context) {
         super(HushPinterestPreferenceFragment.themed(context));
         setKey("action_board_sheet_size");
@@ -67,7 +68,13 @@ public final class BoardSheetSizePreference extends Preference {
         HushDialogs.paint(dialog);
     }
 
-    void choose(String size) {
+    @Override
+    public StringSetting picks() {
+        return BoardSheet.SIZE;
+    }
+
+    @Override
+    public void choose(String size) {
         BoardSheet.SIZE.save(size);
         notifyChanged();
     }

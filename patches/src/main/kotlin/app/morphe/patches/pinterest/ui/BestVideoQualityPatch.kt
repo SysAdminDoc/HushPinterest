@@ -23,7 +23,7 @@ import app.morphe.patches.shared.compat.AppCompatibilities
 val bestVideoQualityPatch = patch(
     name = "Best video quality",
     description = "Plays videos at the largest size Pinterest has instead of capping them, the way Pinterest " +
-        "already does for some accounts. Uses more data. Starts off. Turn it on in HushPinterest settings > Interface.",
+        "already does for some accounts. Uses more data. Starts off. Turn it on in HushPinterest settings > Interface. Pinterest can see this one.",
 ) {
     category("Pin page")
     dependsOn(settingsPatch, pinterestExtensionPatch, experimentHookPatch)

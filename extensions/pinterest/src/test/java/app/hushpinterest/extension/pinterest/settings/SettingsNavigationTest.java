@@ -127,7 +127,19 @@ public class SettingsNavigationTest {
             assertTrue(section.getTitle() + " has no row on the main page", row != null && contains(row));
             tap(row);
             assertEquals(String.valueOf(section.getTitle()), screenTitle());
-            assertEquals(((PreferenceCategory) section).getPreferenceCount(), list().getCount());
+            // The page starts with its tile and name, then its rows as they are in the model, and
+            // ends with Reset to defaults when it has a switch or pick that can go back.
+            Preference hero = (Preference) list().getItemAtPosition(0);
+            assertTrue(row + " doesn't start with its name", hero instanceof SettingsNavigation.Hero);
+            assertEquals(String.valueOf(section.getTitle()), String.valueOf(hero.getTitle()));
+            int children = ((PreferenceCategory) section).getPreferenceCount();
+            for (int child = 0; child < children; child++) {
+                assertSame("the visible row is a copy in " + row,
+                        ((PreferenceCategory) section).getPreference(child), list().getItemAtPosition(child + 1));
+            }
+            boolean reset = contains(SettingsNavigation.RESET);
+            if (reset) assertEquals(row, list().getCount() - 1, position(SettingsNavigation.RESET));
+            assertEquals(row, 1 + children + (reset ? 1 : 0), list().getCount());
             assertFalse("a main page row on " + section.getTitle(), contains(SettingsNavigation.REPORT));
             assertEquals(total, page.getPreferenceScreen().getRootAdapter().getCount());
             assertNotNull(page.findPreference(Settings.HIDE_ADS.key));
@@ -138,6 +150,9 @@ public class SettingsNavigationTest {
             assertFalse(section.getTitle() + " wasn't opened from the main page", page.navigation.back());
         }
         assertEquals(HOME_ROWS, list().getCount());
+        page.navigation.navigate("Feed");
+        assertTrue("Feed has no Reset to defaults", contains(SettingsNavigation.RESET));
+        page.navigation.navigate("");
         assertEquals(before, savedValues());
     }
 
@@ -426,6 +441,147 @@ public class SettingsNavigationTest {
     }
 
     /**
+     * Under a category page's search, a chip per category goes straight to another one, the open
+     * one outlined. The main page and search results have none, and a link to a setting opens the
+     * page it's on.
+     */
+    @Test public void theChipsAndSettingLinksGoStraightToAnotherPage() {
+        Map<String, Object> before = savedValues();
+        View strip = dialog.getView().findViewWithTag(CategoryStrip.TAG);
+        assertNotNull("no chip strip", strip);
+        assertEquals(View.GONE, strip.getVisibility());
+        page.navigation.navigate("Feed");
+        assertEquals(View.VISIBLE, strip.getVisibility());
+        assertEquals("Feed", ((CategoryStrip) strip).shown());
+        for (String id : PAGES) assertNotNull("no chip for " + id, strip.findViewWithTag(CategoryStrip.CHIP + id));
+        assertTrue(strip.findViewWithTag(CategoryStrip.CHIP + "Pin actions").performClick());
+        ShadowLooper.idleMainLooper();
+        assertEquals("Pin actions", page.navigation.route());
+        assertEquals("Pin actions", ((CategoryStrip) strip).shown());
+        assertTrue(contains(Settings.DOWNLOAD_PINS.key));
+        assertFalse(contains(Settings.HIDE_ADS.key));
+
+        findSearch(dialog.getView()).setText("Hide ads");
+        ShadowLooper.idleMainLooper();
+        assertEquals("chips over search results", View.GONE, strip.getVisibility());
+        assertTrue(page.navigation.back());
+        assertEquals(View.VISIBLE, strip.getVisibility());
+
+        assertTrue(page.navigation.open(page.findPreference(Settings.HIDE_ADS.key)));
+        assertEquals("Feed", page.navigation.route());
+        assertEquals("Feed", ((CategoryStrip) strip).shown());
+        // Back goes to the main page, not through the pages opened on the way.
+        assertTrue(page.navigation.back());
+        assertEquals("", page.navigation.route());
+        assertEquals(View.GONE, strip.getVisibility());
+        assertFalse(page.navigation.back());
+        assertEquals(before, savedValues());
+    }
+
+    /**
+     * A link at the foot of the categories opens its page at its top, name first, with the main
+     * page's header out of the way. Back comes back to the link where the main page was.
+     */
+    @Test @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    public void aLinkLowOnTheMainPageOpensItsPageAtTheTop() {
+        HeaderColumn column = SettingsL10nTest.columnOf(dialog);
+        layout(dialog.getView());
+        list().setSelection(position("section_About"));
+        layout(dialog.getView());
+        int was = list().getFirstVisiblePosition();
+        assertTrue("the main page didn't scroll", was > 0);
+        tap("section_About");
+        layout(dialog.getView());
+        assertEquals("About", page.navigation.route());
+        assertEquals(0, list().getFirstVisiblePosition());
+        assertTrue(list().getItemAtPosition(0) instanceof SettingsNavigation.Hero);
+        assertEquals(0, column.getScrollY());
+        TextView name = list().getChildAt(0).findViewWithTag(PageHero.NAME);
+        assertEquals("About", name.getText().toString());
+        assertTrue(name.isAccessibilityHeading());
+
+        assertTrue(page.navigation.back());
+        layout(dialog.getView());
+        assertEquals(was, list().getFirstVisiblePosition());
+    }
+
+    /**
+     * Reset to defaults puts the page's switches and picks back the way they started, through their
+     * rows, and Undo under the page brings back what they were. A page already at its defaults says
+     * so, and Pause and Debug logging are never reset.
+     */
+    @Test public void resetToDefaultsPutsThePageBackWithUndo() {
+        page.navigation.navigate("Feed");
+        ShadowToast.reset();
+        tap(SettingsNavigation.RESET);
+        assertEquals("This page is already at its defaults.", ShadowToast.getTextOfLatestToast());
+        assertFalse(dialog.undoShown());
+
+        tap(Settings.HIDE_ADS.key);
+        assertFalse(Settings.HIDE_ADS.savedValue());
+        tap(SettingsNavigation.RESET);
+        assertTrue("Reset left Hide ads off", Settings.HIDE_ADS.savedValue());
+        assertTrue(((SwitchPreference) page.findPreference(Settings.HIDE_ADS.key)).isChecked());
+        assertTrue(dialog.undoShown());
+        View bar = dialog.getView().findViewWithTag(SettingsDialog.UNDO_BAR);
+        assertTrue(allText(bar).contains("This page is back to its defaults."));
+        TextView undo = bar.findViewWithTag(SettingsDialog.UNDO_ACTION);
+        assertEquals("Undo", undo.getText().toString());
+        assertEquals(android.widget.Button.class.getName(), String.valueOf(undo.createAccessibilityNodeInfo().getClassName()));
+        assertTrue(undo.performClick());
+        ShadowLooper.idleMainLooper();
+        assertFalse("Undo didn't bring Hide ads back off", Settings.HIDE_ADS.savedValue());
+        assertEquals("Settings restored.", ShadowToast.getTextOfLatestToast());
+        assertFalse(dialog.undoShown());
+
+        // Undo goes by itself after a while, and when the page changes.
+        tap(SettingsNavigation.RESET);
+        assertTrue(dialog.undoShown());
+        ShadowLooper.idleMainLooper(SettingsDialog.UNDO_SHOWN_MS + 1000, java.util.concurrent.TimeUnit.MILLISECONDS);
+        assertFalse("Undo stayed", dialog.undoShown());
+        tap(Settings.HIDE_ADS.key);
+        tap(SettingsNavigation.RESET);
+        assertTrue(dialog.undoShown());
+        page.navigation.navigate("");
+        assertFalse("Undo followed to another page", dialog.undoShown());
+        assertTrue(Settings.HIDE_ADS.savedValue());
+
+        assertFalse(page.resettable(page.findPreference(BaseSettings.PAUSED.key)));
+        assertFalse(page.resettable(page.findPreference(BaseSettings.DEBUG.key)));
+        assertTrue(page.resettable(page.findPreference(Settings.HIDE_ADS.key)));
+        page.navigation.navigate("Pause, backup and diagnostics");
+        tap(BaseSettings.DEBUG.key);
+        assertTrue(BaseSettings.DEBUG.savedValue());
+        page.navigation.resetPage();
+        ShadowLooper.idleMainLooper();
+        assertTrue("Reset turned Debug logging off", BaseSettings.DEBUG.savedValue());
+        assertFalse(BaseSettings.PAUSED.savedValue());
+    }
+
+    /** A pick goes back to where it started with the switches, and Undo brings the pick back too. */
+    @Test public void resetToDefaultsPutsAPickBackToo() {
+        app.hushpinterest.extension.shared.settings.StringSetting tab =
+                app.hushpinterest.extension.pinterest.ui.LandingTab.TAB;
+        String other = app.hushpinterest.extension.pinterest.ui.LandingTab.SEARCH;
+        assertNotEquals("the control: the pick has to leave its default", tab.defaultValue, other);
+        try {
+            Preference row = page.findPreference("action_landing_tab");
+            assertTrue("Opening tab isn't a pick Reset reaches", page.resettable(row));
+            assertTrue(page.navigation.open(row));
+            ((HushPinterestPreferenceFragment.Pick) row).choose(other);
+            assertEquals(other, tab.get());
+            tap(SettingsNavigation.RESET);
+            assertEquals("Reset left the opening tab", tab.defaultValue, tab.get());
+            TextView undo = dialog.getView().findViewWithTag(SettingsDialog.UNDO_ACTION);
+            assertTrue(undo.performClick());
+            ShadowLooper.idleMainLooper();
+            assertEquals("Undo didn't bring the opening tab back", other, tab.get());
+        } finally {
+            app.hushpinterest.extension.pinterest.ui.LandingTab.TAB.resetToDefault();
+        }
+    }
+
+    /**
      * With nothing to say the main page has no status card: the header says it all. A pause from
      * its own page brings the card up on the main page with Undo, and Undo takes both away.
      */
@@ -549,10 +705,11 @@ public class SettingsNavigationTest {
 
         page.navigation.navigate("Feed");
         layout(dialog.getView(), 1200);
-        Preference line = (Preference) list().getItemAtPosition(0);
+        assertTrue(list().getItemAtPosition(0) instanceof SettingsNavigation.Hero);
+        Preference line = (Preference) list().getItemAtPosition(1);
         assertEquals("HushPinterest is paused", String.valueOf(line.getTitle()));
         assertEquals(PAUSED_LINE, String.valueOf(line.getSummary()));
-        assertFalse("the line reads as a button of its own", list().getAdapter().isEnabled(0));
+        assertFalse("the line reads as a button of its own", list().getAdapter().isEnabled(1));
         assertTrue("a saved choice was changed to look paused",
                 ((SwitchPreference) page.findPreference(Settings.HIDE_ADS.key)).isChecked());
         assertTrue(Settings.HIDE_ADS.savedValue());
@@ -569,7 +726,7 @@ public class SettingsNavigationTest {
         layout(dialog.getView(), 1200);
         assertFalse(BaseSettings.PAUSED.savedValue());
         assertEquals("HushPinterest turns back on when Pinterest restarts.",
-                String.valueOf(((Preference) list().getItemAtPosition(0)).getSummary()));
+                String.valueOf(((Preference) list().getItemAtPosition(1)).getSummary()));
         assertTrue("Resume left the page", contains(Settings.HIDE_ADS.key));
         assertEquals(position, list().getFirstVisiblePosition());
         assertEquals(offset, list().getChildAt(0).getTop());
@@ -580,7 +737,7 @@ public class SettingsNavigationTest {
         ShadowLooper.idleMainLooper();
         layout(dialog.getView(), 1200);
         assertTrue(BaseSettings.PAUSED.savedValue());
-        assertEquals(PAUSED_LINE, String.valueOf(((Preference) list().getItemAtPosition(0)).getSummary()));
+        assertEquals(PAUSED_LINE, String.valueOf(((Preference) list().getItemAtPosition(1)).getSummary()));
         assertEquals("Resume", pageAction().getText().toString());
         assertEquals(position, list().getFirstVisiblePosition());
         assertEquals(offset, list().getChildAt(0).getTop());
@@ -631,8 +788,9 @@ public class SettingsNavigationTest {
         assertFalse(HushPinterestPause.isPaused());
         assertEquals(position, list().getFirstVisiblePosition());
         assertEquals(offset, list().getChildAt(0).getTop());
+        // Under the page's name; search results have none.
         if (restart) assertEquals("Restart Pinterest to apply this change",
-                String.valueOf(((Preference) list().getItemAtPosition(0)).getTitle()));
+                String.valueOf(((Preference) list().getItemAtPosition(search == null ? 1 : 0)).getTitle()));
         else assertFalse(titles().contains("HushPinterest is on"));
         capture("undo-pending-" + (restart ? "restart" : search == null ? "category" : "search"), 1200);
 
@@ -658,19 +816,21 @@ public class SettingsNavigationTest {
         page.navigation.back();
         page.navigation.navigate("Links");
         // The optional Visit browser switch follows Pause, alongside Android's link settings.
-        assertEquals("Links has a Pause-controlled browser switch", categoryCount("Links") + 1, list().getCount());
+        assertEquals("Links has a Pause-controlled browser switch", 1 + categoryCount("Links") + 1 + resetRow(),
+                list().getCount());
         assertTrue(contains(Settings.EXTERNAL_BROWSER.key));
-        assertEquals(PAUSED_LINE, String.valueOf(((Preference) list().getItemAtPosition(0)).getSummary()));
+        assertEquals(PAUSED_LINE, String.valueOf(((Preference) list().getItemAtPosition(1)).getSummary()));
         assertFalse(contains(Settings.HIDE_ADS.key));
         while (page.navigation.back()) { }
         page.navigation.navigate("About");
-        assertEquals("About", categoryCount("About"), list().getCount());
+        assertEquals("About", 1 + categoryCount("About") + resetRow(), list().getCount());
+        assertFalse("About has a paused line", titles().contains("HushPinterest is paused"));
         while (page.navigation.back()) { }
-        // The Feed page holds switches Pause turns off, so it starts with the line.
+        // The Feed page holds switches Pause turns off, so the line is under its name.
         page.navigation.navigate("Feed");
-        assertEquals("Feed has Pause-controlled switches", categoryCount("Feed") + 1, list().getCount());
-        assertEquals("HushPinterest is paused", String.valueOf(((Preference) list().getItemAtPosition(0)).getTitle()));
-        assertEquals(PAUSED_LINE, String.valueOf(((Preference) list().getItemAtPosition(0)).getSummary()));
+        assertEquals("Feed has Pause-controlled switches", 1 + categoryCount("Feed") + 1 + resetRow(), list().getCount());
+        assertEquals("HushPinterest is paused", String.valueOf(((Preference) list().getItemAtPosition(1)).getTitle()));
+        assertEquals(PAUSED_LINE, String.valueOf(((Preference) list().getItemAtPosition(1)).getSummary()));
         assertTrue(contains(Settings.HIDE_ADS.key));
         assertTrue(contains(Settings.HIDE_AI_PINS.key));
     }
@@ -733,20 +893,21 @@ public class SettingsNavigationTest {
         page.navigation.navigate("Pause, backup and diagnostics");
         tap(BaseSettings.PAUSED.key);
         layout(dialog.getView());
-        Preference line = (Preference) list().getItemAtPosition(0);
+        assertTrue(list().getItemAtPosition(0) instanceof SettingsNavigation.Hero);
+        Preference line = (Preference) list().getItemAtPosition(1);
         assertEquals("HushPinterest is on", String.valueOf(line.getTitle()));
         assertEquals("HushPinterest pauses when Pinterest restarts.", String.valueOf(line.getSummary()));
-        Preference restart = (Preference) list().getItemAtPosition(1);
+        Preference restart = (Preference) list().getItemAtPosition(2);
         assertEquals(SettingsNavigation.RESTART, restart.getKey());
         assertEquals("Restart Pinterest to apply this change", String.valueOf(restart.getTitle()));
         assertEquals("Pinterest closes and reopens on this page.", String.valueOf(restart.getSummary()));
-        assertTrue("the restart row can't be tapped", list().getAdapter().isEnabled(1));
+        assertTrue("the restart row can't be tapped", list().getAdapter().isEnabled(2));
         assertNull("a restart saved message went to a toast instead of the row", ShadowToast.getLatestToast());
         pageAction().performClick();
         ShadowLooper.idleMainLooper();
         layout(dialog.getView());
         assertFalse(BaseSettings.PAUSED.savedValue());
-        assertEquals(BaseSettings.PAUSED.key, ((Preference) list().getItemAtPosition(0)).getKey());
+        assertEquals(BaseSettings.PAUSED.key, ((Preference) list().getItemAtPosition(1)).getKey());
         assertFalse(contains(SettingsNavigation.RESTART));
 
         page.navigation.back();
@@ -754,12 +915,13 @@ public class SettingsNavigationTest {
                 Settings.HIDE_ADS.key);
         page.navigation.navigate("Feed");
         layout(dialog.getView());
-        assertEquals(SettingsNavigation.RESTART, ((Preference) list().getItemAtPosition(0)).getKey());
-        assertEquals(categoryCount("Feed") + 1, list().getCount());
+        // Under the page's name.
+        assertEquals(SettingsNavigation.RESTART, ((Preference) list().getItemAtPosition(1)).getKey());
+        assertEquals(1 + categoryCount("Feed") + 1 + resetRow(), list().getCount());
         page.navigation.back();
         page.navigation.navigate("Links");
-        assertEquals(SettingsNavigation.RESTART, ((Preference) list().getItemAtPosition(0)).getKey());
-        assertEquals(categoryCount("Links") + 1, list().getCount());
+        assertEquals(SettingsNavigation.RESTART, ((Preference) list().getItemAtPosition(1)).getKey());
+        assertEquals(1 + categoryCount("Links") + 1 + resetRow(), list().getCount());
         while (page.navigation.back()) { }
         // The main page has no status card with nothing paused, so the row comes first there too.
         assertEquals(SettingsNavigation.RESTART, ((Preference) list().getItemAtPosition(0)).getKey());
@@ -783,7 +945,7 @@ public class SettingsNavigationTest {
         assertFalse(contains(SettingsNavigation.RESTART));
         tap(Settings.HIDE_SCREENSHOT_SHARE.key);
         assertTrue(Settings.HIDE_SCREENSHOT_SHARE.savedValue());
-        assertEquals(SettingsNavigation.RESTART, ((Preference) list().getItemAtPosition(0)).getKey());
+        assertEquals(SettingsNavigation.RESTART, ((Preference) list().getItemAtPosition(1)).getKey());
         assertNull("the restart was said in a toast with nothing to tap", ShadowToast.getLatestToast());
         tap(Settings.HIDE_SCREENSHOT_SHARE.key);
         assertFalse(Settings.HIDE_SCREENSHOT_SHARE.savedValue());
@@ -816,7 +978,7 @@ public class SettingsNavigationTest {
         ShadowLooper.idleMainLooper();
         page = page(dialog);
         assertTrue(contains(Settings.EXTERNAL_BROWSER.key));
-        assertEquals(categoryCount("Links"), list().getCount());
+        assertEquals(1 + categoryCount("Links") + resetRow(), list().getCount());
         assertEquals(View.VISIBLE, ((View) findSearch(dialog.getView()).getParent()).getVisibility());
         assertEquals("", findSearch(dialog.getView()).getText().toString());
         assertTrue(page.navigation.back());
@@ -950,7 +1112,8 @@ public class SettingsNavigationTest {
             page.navigation.navigate("Feed");
             layout(dialog.getView());
             assertUncutText(dialog.getView());
-            View row = list().getChildAt(0);
+            // The line is under the page's name.
+            View row = list().getChildAt(1);
             TextView summary = row.findViewById(android.R.id.summary);
             android.widget.Button action = pageAction();
             assertEquals(summary.getParent(), action.getParent());
@@ -962,10 +1125,17 @@ public class SettingsNavigationTest {
         }
     }
 
+    /** The button on the status line in view, under a page's name or atop search results. */
     private android.widget.Button pageAction() {
-        android.widget.Button action = firstButton(list().getChildAt(0));
-        assertNotNull("no action in the page's status row", action);
-        return action;
+        for (int i = 0; i < list().getChildCount(); i++) {
+            Preference row = (Preference) list().getItemAtPosition(list().getFirstVisiblePosition() + i);
+            String title = String.valueOf(row.getTitle());
+            if (!title.equals("HushPinterest is paused") && !title.equals("HushPinterest is on")) continue;
+            android.widget.Button action = firstButton(list().getChildAt(i));
+            assertNotNull("no action in the page's status row", action);
+            return action;
+        }
+        throw new AssertionError("no status line on screen");
     }
 
     private int categoryCount(String title) {
@@ -973,6 +1143,11 @@ public class SettingsNavigationTest {
             if (title.contentEquals(section.getTitle())) return ((PreferenceCategory) section).getPreferenceCount();
         }
         throw new AssertionError("No section " + title);
+    }
+
+    /** One for the open page's Reset to defaults, which only a page with a switch or pick has. */
+    private int resetRow() {
+        return contains(SettingsNavigation.RESET) ? 1 : 0;
     }
 
     /** Paused, the overview says what to do in order. It used to read as if a restart came before Resume. */
@@ -1570,7 +1745,7 @@ public class SettingsNavigationTest {
         page.navigation.open(page.findPreference(Settings.CHECK_FOR_RELEASES.key));
         recreate();
         assertTrue(contains(Settings.CHECK_FOR_RELEASES.key));
-        assertEquals(categoryCount("Updates"), list().getCount());
+        assertEquals(1 + categoryCount("Updates") + resetRow(), list().getCount());
         assertTrue(contains(Settings.DISABLE_UPDATE_NAG.key));
         page.navigation.back();
         findSearch(dialog.getView()).setText("new releases");
@@ -1645,7 +1820,8 @@ public class SettingsNavigationTest {
         View feed = list().getChildAt(3);
         assertEquals(android.widget.Button.class.getName(), feed.createAccessibilityNodeInfo().getClassName());
         assertTrue(feed.performAccessibilityAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_CLICK, null));
-        assertEquals("Hide ads", ((Preference) list().getItemAtPosition(0)).getTitle());
+        // Under the page's name.
+        assertEquals("Hide ads", ((Preference) list().getItemAtPosition(1)).getTitle());
         page.navigation.back();
         findSearch(dialog.getView()).setText("Hide ads");
         layout(dialog.getView());

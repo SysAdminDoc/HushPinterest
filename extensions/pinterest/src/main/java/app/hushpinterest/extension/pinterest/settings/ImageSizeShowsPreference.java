@@ -16,13 +16,14 @@ import java.util.Arrays;
 
 import app.hushpinterest.extension.pinterest.ui.PostedDate;
 import app.hushpinterest.extension.shared.L10n;
+import app.hushpinterest.extension.shared.settings.StringSetting;
 
 /**
  * Image size shows (#55): whether Show image size gives the width and height, the file size, both,
  * or the original a download saves (#67).
  */
 @SuppressWarnings("deprecation") // Framework preferences are what the shared settings page builds on.
-public final class ImageSizeShowsPreference extends Preference {
+public final class ImageSizeShowsPreference extends Preference implements HushPinterestPreferenceFragment.Pick {
     ImageSizeShowsPreference(Context context) {
         super(HushPinterestPreferenceFragment.themed(context));
         setKey("action_image_size_shows");
@@ -78,7 +79,13 @@ public final class ImageSizeShowsPreference extends Preference {
         HushDialogs.paint(dialog);
     }
 
-    void choose(String choice) {
+    @Override
+    public StringSetting picks() {
+        return PostedDate.SIZE_SHOWS;
+    }
+
+    @Override
+    public void choose(String choice) {
         PostedDate.SIZE_SHOWS.save(choice);
         notifyChanged();
     }

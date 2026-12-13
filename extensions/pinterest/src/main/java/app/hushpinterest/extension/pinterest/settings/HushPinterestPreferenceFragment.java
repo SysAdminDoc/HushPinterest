@@ -57,6 +57,7 @@ import androidx.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -72,6 +73,7 @@ import app.hushpinterest.extension.shared.settings.BaseSettings;
 import app.hushpinterest.extension.shared.settings.BooleanSetting;
 import app.hushpinterest.extension.shared.settings.HushPinterestPause;
 import app.hushpinterest.extension.shared.settings.Setting;
+import app.hushpinterest.extension.shared.settings.StringSetting;
 import app.hushpinterest.extension.shared.settings.preference.AbstractPreferenceFragment;
 import app.hushpinterest.extension.shared.settings.preference.ClearLogBufferPreference;
 import app.hushpinterest.extension.shared.settings.preference.ExportDiagnosticReportPreference;
@@ -1720,6 +1722,61 @@ public final class HushPinterestPreferenceFragment extends AbstractPreferenceFra
     }
 
     /**
+     * A row that picks one of a few values, which Reset to defaults puts back. Typed colors and
+     * words, picked files and folders, and the seen pins limit (a smaller one forgets pins) aren't
+     * picks and stay as they are.
+     */
+    interface Pick {
+        /** The setting the row saves its pick in. */
+        StringSetting picks();
+
+        /** Saves [value] and redraws the row, as a tap on it in the list would. */
+        void choose(String value);
+    }
+
+    /**
+     * Whether Reset to defaults puts [row] back: a {@link Pick}, or a switch for a feature, not
+     * Pause or Debug logging, which stay as they are.
+     */
+    boolean resettable(Preference row) {
+        if (row instanceof Pick) return true;
+        if (!(row instanceof TwoStatePreference) || !row.hasKey()) return false;
+        Setting<?> setting = Setting.getSettingFromPath(row.getKey());
+        if (!(setting instanceof BooleanSetting)) return false;
+        return setting != BaseSettings.PAUSED && setting != BaseSettings.DEBUG;
+    }
+
+    /** What a resettable [row] holds now: its switch, or its pick. */
+    Object valueOf(Preference row) {
+        if (row instanceof Pick) return ((Pick) row).picks().get();
+        return row instanceof TwoStatePreference && ((TwoStatePreference) row).isChecked();
+    }
+
+    /** What a resettable [row] started with. */
+    Object defaultOf(Preference row) {
+        if (row instanceof Pick) return ((Pick) row).picks().defaultValue;
+        Setting<?> setting = row.hasKey() ? Setting.getSettingFromPath(row.getKey()) : null;
+        return setting instanceof BooleanSetting && ((BooleanSetting) setting).defaultValue;
+    }
+
+    /** Whether a resettable [row] is where it started. */
+    boolean atDefault(Preference row) {
+        return Objects.equals(valueOf(row), defaultOf(row));
+    }
+
+    /**
+     * Puts [value] in a resettable [row] the way a tap would: a switch through its row, so it's
+     * saved and a restart noted where one's needed, a pick through its own choose.
+     */
+    void putBack(Preference row, Object value) {
+        if (row instanceof Pick) {
+            if (value instanceof String) ((Pick) row).choose((String) value);
+        } else if (row instanceof TwoStatePreference) {
+            ((TwoStatePreference) row).setChecked(Boolean.TRUE.equals(value));
+        }
+    }
+
+    /**
      * The theme every row and dialog on this screen is built with, over Pinterest's own: dark
      * Material, which the black page reads on whatever the host activity's theme is.
      */
@@ -2008,9 +2065,39 @@ public final class HushPinterestPreferenceFragment extends AbstractPreferenceFra
             super.onBindView(view);
             showAllText(view);
             ScreenColors.row(view, this);
+            boolean behind = DescriptionInfo.behindInfo(this);
+            if (behind) DescriptionInfo.bind(view, this, ScreenColors.DEFAULT);
             // A switch that changes what the app tells Pinterest wears a red ! and says so in red.
-            PinterestSees.paint(view, this, ScreenColors.DEFAULT, false);
-            view.setAccessibilityDelegate(new RowSemantics(this, Switch.class));
+            // With the description behind the ?, it keeps only its red line in sight.
+            PinterestSees.paint(view, this, ScreenColors.DEFAULT, behind && isEnabled()
+                    && !DescriptionInfo.descriptionsShown(view.getContext()));
+            view.setAccessibilityDelegate(behind ? new DescribedSemantics(this) : new RowSemantics(this, Switch.class));
+        }
+    }
+
+    /** A switch row's semantics with Show description, which opens the sheet the ? opens. */
+    static final class DescribedSemantics extends RowSemantics {
+        private final Preference row;
+
+        DescribedSemantics(Preference row) {
+            super(row, Switch.class);
+            this.row = row;
+        }
+
+        @Override
+        public void onInitializeAccessibilityNodeInfo(View host, AccessibilityNodeInfo info) {
+            super.onInitializeAccessibilityNodeInfo(host, info);
+            info.addAction(new AccessibilityNodeInfo.AccessibilityAction(DescriptionInfo.SHOW_ACTION,
+                    DescriptionInfo.actionLabel()));
+        }
+
+        @Override
+        public boolean performAccessibilityAction(View host, int action, Bundle arguments) {
+            if (action == DescriptionInfo.SHOW_ACTION) {
+                DescriptionInfo.open(host.getContext(), row);
+                return true;
+            }
+            return super.performAccessibilityAction(host, action, arguments);
         }
     }
 

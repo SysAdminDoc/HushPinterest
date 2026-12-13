@@ -1154,6 +1154,13 @@ Don't make a new account while you wait, and ignore anyone who offers to get you
 When you're back in, turn off the switches marked with a red ! if you'd rather not risk it again.	Quando voltar a entrar, desative as chaves marcadas com um ! vermelho se preferir não correr o risco de novo.
 # context: the row under the steps that opens Pinterest's help page on a turned off account in a browser
 Open Pinterest's help page	Abrir a página de ajuda do Pinterest
+# context: the last row on a category page, which puts that page's switches and picks back the way they started, then what it says after, with Undo, and after Undo
+Reset to defaults	Restaurar padrões
+This page is already at its defaults.	Esta página já está nos padrões.
+This page is back to its defaults.	Esta página voltou aos padrões.
+Settings restored.	Configurações restauradas.
+# context: the screen reader action on a switch row that opens the sheet with its description, the same sheet the ? button opens
+Show description	Mostrar descrição
 # context: two switches on the Pin actions page under Long-press download (#69). See more is Pinterest's heart button and See less its crossed-out eye button in the round long-press menu; the list is Pinterest's other long-press menu, a column of buttons with names.
 Hide See more and See less in the long-press menu	Ocultar Ver mais e Ver menos no menu de toque longo
 Takes the heart and the crossed-out eye out of a grid pin's long-press menu.	Tira o coração e o olho riscado do menu ao manter um pin da grade pressionado.

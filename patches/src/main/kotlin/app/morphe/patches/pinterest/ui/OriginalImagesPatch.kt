@@ -89,7 +89,7 @@ private val ENDS = setOf(Opcode.RETURN_OBJECT, Opcode.RETURN, Opcode.RETURN_WIDE
 val originalImagesPatch = patch(
     name = PATCH,
     description = "Loads the original image for each pin and in collages, instead of the large size. Pictures look " +
-        "sharper but use more data. Starts off. Turn it on in HushPinterest settings > Interface.",
+        "sharper but use more data. Starts off. Turn it on in HushPinterest settings > Interface. Pinterest can see this one.",
 ) {
     category("Interface")
     dependsOn(settingsPatch, pinterestExtensionPatch)

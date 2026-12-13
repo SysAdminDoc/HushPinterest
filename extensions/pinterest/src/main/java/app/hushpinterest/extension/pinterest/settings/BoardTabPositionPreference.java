@@ -16,10 +16,11 @@ import java.util.Arrays;
 
 import app.hushpinterest.extension.pinterest.ui.BoardTabs;
 import app.hushpinterest.extension.shared.L10n;
+import app.hushpinterest.extension.shared.settings.StringSetting;
 
 /** Board name position (#42): where the name sits on the picture at the top of a board tab. */
 @SuppressWarnings("deprecation") // Framework preferences are what the shared settings page builds on.
-public final class BoardTabPositionPreference extends Preference {
+public final class BoardTabPositionPreference extends Preference implements HushPinterestPreferenceFragment.Pick {
     BoardTabPositionPreference(Context context) {
         super(HushPinterestPreferenceFragment.themed(context));
         setKey("action_board_tab_position");
@@ -72,7 +73,13 @@ public final class BoardTabPositionPreference extends Preference {
         HushDialogs.paint(dialog);
     }
 
-    void choose(String position) {
+    @Override
+    public StringSetting picks() {
+        return BoardTabs.POSITION;
+    }
+
+    @Override
+    public void choose(String position) {
         BoardTabs.POSITION.save(position);
         notifyChanged();
     }

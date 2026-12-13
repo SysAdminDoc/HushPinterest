@@ -42,7 +42,7 @@
     },
     {
       "name": "Best video quality",
-      "description": "Plays videos at the largest size Pinterest has instead of capping them, the way Pinterest already does for some accounts. Uses more data. Starts off. Turn it on in HushPinterest settings > Interface.",
+      "description": "Plays videos at the largest size Pinterest has instead of capping them, the way Pinterest already does for some accounts. Uses more data. Starts off. Turn it on in HushPinterest settings > Interface. Pinterest can see this one.",
       "category": "Pin page",
       "use": true,
       "dependencies": [
@@ -323,7 +323,7 @@
     },
     {
       "name": "Disable analytics",
-      "description": "Stops Pinterest from sending usage reports, crash reports and ad-tracking data to outside companies, and turns off Google's analytics inside the app. Good if you'd rather share less. On by default. Turn it off in HushPinterest settings > Privacy.",
+      "description": "Stops Pinterest from sending usage reports, crash reports and ad-tracking data to outside companies, and turns off Google's analytics inside the app. Good if you'd rather share less. On by default. Turn it off in HushPinterest settings > Privacy. Pinterest can see this one.",
       "category": "Privacy",
       "use": true,
       "dependencies": [
@@ -864,7 +864,7 @@
     },
     {
       "name": "Hide advertising ID",
-      "description": "Pinterest sees an empty advertising ID with ad tracking limited, the same as if you deleted your advertising ID in Android. Pinterest also stops keeping its browser ID in Google's Block Store, so a reinstall doesn't bring the old one back. Good for keeping ads from following you. On by default. Turn it off in HushPinterest settings > Privacy.",
+      "description": "Pinterest sees an empty advertising ID with ad tracking limited, the same as if you deleted your advertising ID in Android. Pinterest also stops keeping its browser ID in Google's Block Store, so a reinstall doesn't bring the old one back. Good for keeping ads from following you. On by default. Turn it off in HushPinterest settings > Privacy. Pinterest can see this one.",
       "category": "Privacy",
       "use": true,
       "dependencies": [
@@ -1764,7 +1764,7 @@
     },
     {
       "name": "Original-quality images",
-      "description": "Loads the original image for each pin and in collages, instead of the large size. Pictures look sharper but use more data. Starts off. Turn it on in HushPinterest settings > Interface.",
+      "description": "Loads the original image for each pin and in collages, instead of the large size. Pictures look sharper but use more data. Starts off. Turn it on in HushPinterest settings > Interface. Pinterest can see this one.",
       "category": "Interface",
       "use": true,
       "dependencies": [

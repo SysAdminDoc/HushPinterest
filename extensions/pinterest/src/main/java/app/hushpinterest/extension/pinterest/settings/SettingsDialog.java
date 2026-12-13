@@ -82,6 +82,9 @@ public final class SettingsDialog extends DialogFragment {
     static final String VIEW_TOGGLE = "hushpinterest_view_toggle";
     static final String RISK_NOTICE = "hushpinterest_risk_notice";
     static final String RISK_GOT_IT = "hushpinterest_risk_got_it";
+    static final String UNDO_BAR = "hushpinterest_undo_bar";
+    static final String UNDO_ACTION = "hushpinterest_undo_action";
+    static final int UNDO_SHOWN_MS = 8000;
     private static final String MOUNT_FAILED_STATE = "hushpinterest_mount_failed";
     private static final String REPLACE_CHILD_STATE = "hushpinterest_replace_failed_child";
     /** The argument naming the page the screen opens on: a route of {@link SettingsNavigation}. */
@@ -100,6 +103,14 @@ public final class SettingsDialog extends DialogFragment {
     private View riskNotice;
     /** Whether the main page is showing, which alone has the header and the notice. */
     private boolean onHome = true;
+    /** A category page's chips, under its search. */
+    private CategoryStrip strip;
+    /** Under the page for a few seconds after Reset to defaults. */
+    private LinearLayout undoBar;
+    private TextView undoMessage;
+    @Nullable
+    private Runnable undoAction;
+    private final Runnable undoExpired = this::hideUndo;
     private android.widget.ImageButton backButton;
     private android.widget.ImageButton clearButton;
     private LinearLayout searchBox;
@@ -200,11 +211,16 @@ public final class SettingsDialog extends DialogFragment {
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup parent, Bundle savedInstanceState) {
         ScreenColors palette = ScreenColors.DEFAULT;
+        // The column scrolls; the undo bar stays under it at the foot of the screen.
+        LinearLayout frame = new LinearLayout(getContext());
+        frame.setOrientation(LinearLayout.VERTICAL);
+        frame.setBackgroundColor(palette.background);
+        // Pinterest's direction, unless a language was picked for HushPinterest alone.
+        frame.setLayoutDirection(L10n.layoutDirection());
         HeaderColumn root = new HeaderColumn(getContext());
         column = root;
         root.setBackgroundColor(palette.background);
-        // Pinterest's direction, unless a language was picked for HushPinterest alone.
-        root.setLayoutDirection(L10n.layoutDirection());
+        frame.addView(root, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
 
         LinearLayout bar = new LinearLayout(getContext());
         bar.setOrientation(LinearLayout.HORIZONTAL);
@@ -266,18 +282,31 @@ public final class SettingsDialog extends DialogFragment {
         labelBar();
         restartStatus = liveStatus(root, RESTART_STATUS);
         checkStatus = liveStatus(root, CHECK_STATUS);
+        strip = new CategoryStrip(getContext(), palette);
+        strip.setVisibility(View.GONE);
+        root.addView(strip, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT));
 
         container = new FrameLayout(getContext());
         container.setId(CONTAINER_ID);
         // The column gives it the height below the bar.
         root.addView(container, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0));
 
-        root.setOnScrollChangeListener((view, x, y, oldX, oldY) -> showBarTitle());
+        undoBar = undoBar(palette);
+        LinearLayout.LayoutParams undoSpace = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT);
+        undoSpace.setMargins(dp(ScreenColors.CARD_SIDE_DP), dp(4), dp(ScreenColors.CARD_SIDE_DP), dp(8));
+        frame.addView(undoBar, undoSpace);
+
+        root.setOnScrollChangeListener((view, x, y, oldX, oldY) -> {
+            showBarTitle();
+            strip.pin(root.stuck());
+        });
         root.addOnLayoutChangeListener((view, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom)
                 -> showBarTitle());
         // Pinterest targets a recent API, so its windows are edge to edge: keep the bars off the
         // content.
-        root.setOnApplyWindowInsetsListener((view, insets) -> {
+        frame.setOnApplyWindowInsetsListener((view, insets) -> {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
                 android.graphics.Insets bars = insets.getInsets(WindowInsets.Type.systemBars());
                 view.setPadding(bars.left, bars.top, bars.right, bars.bottom);
@@ -288,7 +317,7 @@ public final class SettingsDialog extends DialogFragment {
             }
             return insets;
         });
-        return root;
+        return frame;
     }
 
     /**
@@ -391,6 +420,118 @@ public final class SettingsDialog extends DialogFragment {
         searchBox.sendAccessibilityEvent(AccessibilityEvent.TYPE_VIEW_FOCUSED);
     }
 
+    /**
+     * Undo after Reset to defaults, under the page, so the rows stay where they are when it comes
+     * and goes. It goes by itself after a while, longer when the phone's accessibility settings ask
+     * for more time to act.
+     */
+    private LinearLayout undoBar(ScreenColors palette) {
+        LinearLayout bar = new LinearLayout(getContext());
+        bar.setTag(UNDO_BAR);
+        bar.setOrientation(LinearLayout.HORIZONTAL);
+        bar.setGravity(Gravity.CENTER_VERTICAL);
+        bar.setPaddingRelative(dp(16), dp(4), dp(4), dp(4));
+        bar.setMinimumHeight(dp(56));
+        GradientDrawable surface = new GradientDrawable();
+        surface.setColor(palette.card);
+        surface.setCornerRadius(dp(ScreenColors.CARD_RADIUS_DP));
+        surface.setStroke(Math.max(1, dp(1)), palette.outline);
+        bar.setBackground(surface);
+        bar.setElevation(dp(4));
+        undoMessage = new TextView(getContext());
+        undoMessage.setTextColor(palette.title);
+        undoMessage.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
+        undoMessage.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
+        // Said when it comes in, as a snackbar is.
+        undoMessage.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
+        bar.addView(undoMessage, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+        TextView undo = new TextView(getContext());
+        undo.setTag(UNDO_ACTION);
+        undo.setText(L10n.t(getContext(), "Undo"));
+        undo.setTextColor(palette.heading);
+        undo.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
+        undo.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        undo.setGravity(Gravity.CENTER);
+        undo.setMinWidth(dp(64));
+        undo.setMinimumWidth(dp(64));
+        undo.setMinHeight(dp(48));
+        undo.setMinimumHeight(dp(48));
+        undo.setPaddingRelative(dp(16), 0, dp(16), 0);
+        undo.setFocusable(true);
+        undo.setClickable(true);
+        GradientDrawable focus = new GradientDrawable();
+        focus.setColor(android.graphics.Color.TRANSPARENT);
+        focus.setCornerRadius(dp(12));
+        focus.setStroke(dp(2), palette.interactionOutline(android.graphics.Color.TRANSPARENT));
+        undo.setBackground(new RippleDrawable(ScreenColors.interactionRipple(palette.heading), focus, null));
+        undo.setAccessibilityDelegate(new View.AccessibilityDelegate() {
+            @Override
+            public void onInitializeAccessibilityNodeInfo(View host, AccessibilityNodeInfo info) {
+                super.onInitializeAccessibilityNodeInfo(host, info);
+                info.setClassName(Button.class.getName());
+            }
+        });
+        undo.setOnClickListener(tapped -> {
+            Runnable action = undoAction;
+            hideUndo();
+            if (action != null) action.run();
+        });
+        bar.addView(undo, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT));
+        bar.setVisibility(View.GONE);
+        return bar;
+    }
+
+    /** Shows [message] with Undo under the page; a tap on Undo runs [undo] and takes the bar away. */
+    void showUndo(CharSequence message, Runnable undo) {
+        if (undoBar == null) return;
+        undoMessage.setText(message);
+        undoAction = undo;
+        undoBar.setVisibility(View.VISIBLE);
+        undoBar.removeCallbacks(undoExpired);
+        int shown = UNDO_SHOWN_MS;
+        android.view.accessibility.AccessibilityManager accessibility = getContext() == null ? null
+                : getContext().getSystemService(android.view.accessibility.AccessibilityManager.class);
+        if (accessibility != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            shown = accessibility.getRecommendedTimeoutMillis(UNDO_SHOWN_MS,
+                    android.view.accessibility.AccessibilityManager.FLAG_CONTENT_TEXT
+                            | android.view.accessibility.AccessibilityManager.FLAG_CONTENT_CONTROLS);
+        }
+        undoBar.postDelayed(undoExpired, shown);
+    }
+
+    /** Takes Undo away, if it's there. */
+    void hideUndo() {
+        if (undoBar == null) return;
+        undoBar.removeCallbacks(undoExpired);
+        undoAction = null;
+        if (undoBar.getVisibility() != View.GONE) undoBar.setVisibility(View.GONE);
+    }
+
+    /** Whether Undo is under the page, for the tests. */
+    boolean undoShown() {
+        return undoBar != null && undoBar.getVisibility() == View.VISIBLE;
+    }
+
+    /**
+     * A category page's chips under its search, [current] outlined, held under the bar while the
+     * page scrolls; null [chips] takes them away.
+     */
+    void showChips(@Nullable java.util.List<CategoryStrip.Chip> chips, String current,
+                   java.util.function.Consumer<String> pick) {
+        if (strip == null || column == null) return;
+        if (chips == null) {
+            column.stick(null);
+            strip.setVisibility(View.GONE);
+            strip.pin(false);
+            return;
+        }
+        if (strip.getVisibility() != View.VISIBLE || !current.equals(strip.shown())) strip.show(chips, current, pick);
+        strip.setVisibility(View.VISIBLE);
+        column.stick(strip);
+        strip.pin(column.stuck());
+    }
+
     /** Lets the header follow [list]: it slides up under the bar as the rows scroll. */
     void followList(ListView list) {
         if (column != null) column.follow(list);
@@ -403,8 +544,9 @@ public final class SettingsDialog extends DialogFragment {
 
     /**
      * The bar leaves the name off while the main page's header under it shows it, and names the
-     * page again once the header has scrolled away. A category page's name is always on the bar.
-     * While a search is typed it says so. Invisible rather than gone, so the bar keeps its height.
+     * page again once the header has scrolled away. A category page names itself in its own row at
+     * the top, so the bar keeps only Back there. While a search is typed it says so. Invisible
+     * rather than gone, so the bar keeps its height.
      */
     private void showBarTitle() {
         if (pageTitle == null || column == null || header == null) return;
@@ -414,8 +556,8 @@ public final class SettingsDialog extends DialogFragment {
         // "Search settings" names what the screen is doing, not the page; the header's name, which
         // stays during a search, is the page's heading then.
         if (pageTitle.isAccessibilityHeading() == searching) pageTitle.setAccessibilityHeading(!searching);
-        boolean nameShows = !mountFailed && !searching && onHome && header.getVisibility() == View.VISIBLE
-                && (!column.isLaidOut() || header.getBottom() > column.getScrollY() + column.pinnedBottom());
+        boolean nameShows = !mountFailed && !searching && (!onHome || header.getVisibility() == View.VISIBLE
+                && (!column.isLaidOut() || header.getBottom() > column.getScrollY() + column.pinnedBottom()));
         int shown = nameShows ? View.INVISIBLE : View.VISIBLE;
         if (pageTitle.getVisibility() != shown) pageTitle.setVisibility(shown);
     }
@@ -614,6 +756,7 @@ public final class SettingsDialog extends DialogFragment {
         search.setHint(L10n.t("Search settings"));
         clearButton.setContentDescription(L10n.t("Clear search"));
         clearButton.setTooltipText(clearButton.getContentDescription());
+        if (undoBar != null) ((TextView) undoBar.findViewWithTag(UNDO_ACTION)).setText(L10n.t("Undo"));
     }
 
     /**
@@ -774,6 +917,8 @@ public final class SettingsDialog extends DialogFragment {
         showBarTitle();
         searchBox.setVisibility(View.GONE);
         viewToggle.setVisibility(View.GONE);
+        showChips(null, "", null);
+        hideUndo();
         search.clearFocus();
         hideKeyboard();
         results.removeCallbacks(showFound);
@@ -878,6 +1023,7 @@ public final class SettingsDialog extends DialogFragment {
     @Override public void onDestroyView() {
         if (getView() != null) getView().removeCallbacks(retryMount);
         if (results != null) results.removeCallbacks(showFound);
+        if (undoBar != null) undoBar.removeCallbacks(undoExpired);
         retryScheduled = false;
         recovery = null;
         container = null;

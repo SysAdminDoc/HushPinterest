@@ -16,10 +16,11 @@ import java.util.Arrays;
 
 import app.hushpinterest.extension.pinterest.ads.AiPins;
 import app.hushpinterest.extension.shared.L10n;
+import app.hushpinterest.extension.shared.settings.StringSetting;
 
 /** AI label (#48): what a pin Pinterest labels as made or changed with AI says about it. */
 @SuppressWarnings("deprecation") // Framework preferences are what the shared settings page builds on.
-public final class AiLabelPreference extends Preference {
+public final class AiLabelPreference extends Preference implements HushPinterestPreferenceFragment.Pick {
     AiLabelPreference(Context context) {
         super(HushPinterestPreferenceFragment.themed(context));
         setKey("action_ai_label");
@@ -69,7 +70,13 @@ public final class AiLabelPreference extends Preference {
         HushDialogs.paint(dialog);
     }
 
-    void choose(String choice) {
+    @Override
+    public StringSetting picks() {
+        return AiPins.LABEL;
+    }
+
+    @Override
+    public void choose(String choice) {
         AiPins.LABEL.save(choice);
         notifyChanged();
     }

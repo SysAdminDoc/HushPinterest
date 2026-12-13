@@ -250,7 +250,11 @@
     {
       "paths": [
         "extensions/pinterest/src/main/java/app/hushpinterest/extension/pinterest/settings/CategoryGrid.java",
+        "extensions/pinterest/src/main/java/app/hushpinterest/extension/pinterest/settings/CategoryStrip.java",
         "extensions/pinterest/src/main/java/app/hushpinterest/extension/pinterest/settings/CategoryTiles.java",
+        "extensions/pinterest/src/main/java/app/hushpinterest/extension/pinterest/settings/DescriptionInfo.java",
+        "extensions/pinterest/src/main/java/app/hushpinterest/extension/pinterest/settings/HelpSheet.java",
+        "extensions/pinterest/src/main/java/app/hushpinterest/extension/pinterest/settings/PageHero.java",
         "extensions/pinterest/src/main/java/app/hushpinterest/extension/pinterest/settings/PinterestSees.java"
       ],
       "origin": "ported",
@@ -260,7 +264,7 @@
         "https://github.com/SysAdminDoc/HushGram"
       ],
       "license": "GPL-3.0-only",
-      "changes": "The settings look HushGram's settings screen set for every Hush app, as HushThreads carries it: the category tiles, the main page's grid of category cards and the red ! beside a switch that changes what the app tells Pinterest. Renamed for Pinterest: package app.hushpinterest.extension.pinterest.settings and the hushpinterest_ extra. Pinterest's own sections in the tile color, glyph and group maps in place of Threads', MetaSees renamed PinterestSees with the four switches that change what the app tells Pinterest, and its line reads \"Pinterest can see this.\""
+      "changes": "The settings look HushGram's settings screen set for every Hush app, as HushThreads carries it: the category tiles, the main page's grid of category cards and the red ! beside a switch that changes what the app tells Pinterest. Renamed for Pinterest: package app.hushpinterest.extension.pinterest.settings and the hushpinterest_ extra. Pinterest's own sections in the tile color, glyph and group maps in place of Threads', MetaSees renamed PinterestSees with the four switches that change what the app tells Pinterest, and its line reads \"Pinterest can see this.\". On a category's page, the hero card at the top, the chips that move between the pages, and the ? that keeps a switch's description in a sheet."
     },
     {
       "paths": [

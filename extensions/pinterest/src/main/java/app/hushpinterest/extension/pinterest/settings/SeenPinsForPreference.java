@@ -16,10 +16,11 @@ import java.util.Arrays;
 
 import app.hushpinterest.extension.pinterest.ads.SeenPins;
 import app.hushpinterest.extension.shared.L10n;
+import app.hushpinterest.extension.shared.settings.StringSetting;
 
 /** Hide seen pins for (#52): how long a pin you've seen stays out before it can show again. */
 @SuppressWarnings("deprecation") // Framework preferences are what the shared settings page builds on.
-public final class SeenPinsForPreference extends Preference {
+public final class SeenPinsForPreference extends Preference implements HushPinterestPreferenceFragment.Pick {
     SeenPinsForPreference(Context context) {
         super(HushPinterestPreferenceFragment.themed(context));
         setKey("action_seen_pins_for");
@@ -74,7 +75,13 @@ public final class SeenPinsForPreference extends Preference {
         HushDialogs.paint(dialog);
     }
 
-    void choose(String duration) {
+    @Override
+    public StringSetting picks() {
+        return SeenPins.FOR;
+    }
+
+    @Override
+    public void choose(String duration) {
         SeenPins.FOR.save(duration);
         notifyChanged();
     }

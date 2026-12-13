@@ -769,11 +769,16 @@ public class SettingsL10nTest {
         return (HushPinterestPreferenceFragment) page;
     }
 
-    /** The back arrow: the first view in the dialog's title bar. */
+    /** The back arrow: the first view in the dialog's title bar, at the top of the scrolling column. */
     static android.widget.ImageButton backOf(SettingsDialog dialog) {
-        android.view.ViewGroup root = (android.view.ViewGroup) dialog.getView();
+        android.view.ViewGroup root = columnOf(dialog);
         android.view.ViewGroup bar = (android.view.ViewGroup) root.getChildAt(0);
         return (android.widget.ImageButton) bar.getChildAt(0);
+    }
+
+    /** The column that scrolls: the dialog's first view, with Undo under it. */
+    static HeaderColumn columnOf(SettingsDialog dialog) {
+        return (HeaderColumn) ((android.view.ViewGroup) dialog.getView()).getChildAt(0);
     }
 
     private static void collect(PreferenceGroup group, List<Preference> rows, Set<String> shown) {
