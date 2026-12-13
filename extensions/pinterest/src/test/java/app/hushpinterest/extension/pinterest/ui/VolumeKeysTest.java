@@ -164,6 +164,17 @@ public class VolumeKeysTest {
     }
 
     @Test
+    public void turnedOffBeforeTheReleaseItGoesOnAndIsNotHeldOver() {
+        PinPageArrowsTest.LockablePager pager = opened(3);
+        assertEquals(VolumeKeys.TAKEN, VolumeKeys.down(activity, DOWN, press(DOWN, 0)));
+        Settings.VOLUME_KEYS_CHANGE_PINS.save(false);
+        assertEquals("off since the press, the release goes on", DOWN, VolumeKeys.up(activity, DOWN, release(DOWN)));
+        Settings.VOLUME_KEYS_CHANGE_PINS.save(true);
+        assertEquals("no press was taken since, so this release goes on too", DOWN, VolumeKeys.up(activity, DOWN, release(DOWN)));
+        assertEquals(1, pager.getCurrentItem());
+    }
+
+    @Test
     public void offPausedOrWithoutTheHookTheButtonsChangeTheVolume() {
         PinPageArrowsTest.LockablePager pager = opened(3);
         Settings.VOLUME_KEYS_CHANGE_PINS.save(false);

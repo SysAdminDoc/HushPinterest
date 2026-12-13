@@ -79,10 +79,14 @@ public final class VolumeKeys {
         }
     }
 
-    /** Injected first in the base activity's onKeyUp: the release of a press a pin page took goes nowhere else. */
+    /**
+     * Injected first in the base activity's onKeyUp: the release of a press a pin page took goes
+     * nowhere else while the buttons still change pins. With the switch gone off since the press,
+     * Pinterest gets the release as usual.
+     */
     public static int up(@Nullable Activity activity, int code, @Nullable KeyEvent event) {
         try {
-            return direction(code) != 0 && HELD.remove(code) ? TAKEN : code;
+            return direction(code) != 0 && HELD.remove(code) && on() ? TAKEN : code;
         } catch (Throwable failure) {
             HookStatus.threw(FAMILY, "volume button release on a pin page", failure);
             return code;
