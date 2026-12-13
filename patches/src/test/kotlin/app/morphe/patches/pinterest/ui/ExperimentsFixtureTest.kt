@@ -69,8 +69,9 @@ class ExperimentsFixtureTest {
             val ask = body[0] as RegisterRangeInstruction
             assertEquals(build.name, EXPERIMENT_HOOK, PinPageKit.target(ask))
             val registers = clean.implementation!!.registerCount
-            // The name is the first parameter after this: (this, name, mode) on 14.46.0, (this, name, mode, Z) on 14.47.0.
-            val parameterRegisters = 1 + clean.parameterTypes.sumOf { if (it.toString() == "J" || it.toString() == "D") 2 else 1 }
+            // The name is p1, the first parameter after this: (this, name, mode) on 14.46.0, (this, name, mode, Z) on
+            // 14.47.0. this sits just below the parameters, so p1 is as many registers from the end as they take.
+            val parameterRegisters = clean.parameterTypes.sumOf { if (it.toString() == "J" || it.toString() == "D") 2 else 1 }
             assertEquals("${build.name}: the experiment's name goes in", listOf(registers - parameterRegisters, 1), listOf(ask.startRegister, ask.registerCount))
             val answer = (body[1] as OneRegisterInstruction).registerA
             assertEquals(build.name, Opcode.MOVE_RESULT_OBJECT, body[1].opcode)
