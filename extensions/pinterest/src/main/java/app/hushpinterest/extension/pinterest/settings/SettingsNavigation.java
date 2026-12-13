@@ -69,8 +69,6 @@ final class SettingsNavigation extends BaseAdapter {
     private static final String STATE = "hushpinterest_navigation";
     /** Marks the Pause, Resume or Undo button placed under a status row's text, so a rebind replaces it. */
     private static final String STATUS_ACTION = "hushpinterest_status_action";
-    /** The restart row's key. Like the other rows only this view draws, it stores nothing. */
-    static final String RESTART = "action_restart_to_apply";
     /** On the main page: a new GitHub bug report with this install's versions filled in ({@link ReportProblemForm}). */
     static final String REPORT = "action_report_problem";
     /** On the main page: every setting on one long list, under its category's name. */
@@ -119,15 +117,8 @@ final class SettingsNavigation extends BaseAdapter {
     /** The main page's last row, which opens HushPinterest's Ko-fi page in a browser. */
     private final Preference support;
     private final HushPinterestPreferenceFragment.Row reset;
-    /**
-     * Shown on every page while a change waits for a restart: a tap restarts Pinterest and the
-     * screen comes back on the same page ({@link ReopenSettingsAfterRestart}).
-     */
-    private final HushPinterestPreferenceFragment.Row restart;
-    /** Keeps the shared fragment's restart toast off this screen, which shows the restart row instead. */
+    /** Keeps the shared fragment's restart toast off this screen, which shows Tap to apply changes instead. */
     private final AbstractPreferenceFragment.RestartFeedbackPresenter restartFeedback;
-    /** The page the last rebuild drew, so a row coming or going on that same page keeps the list's place. */
-    private String rebuiltPage;
     private final Preference empty;
     /** The line a category or search page starts with while a pause applies to it. */
     private final Preference pageStatus;
@@ -248,17 +239,8 @@ final class SettingsNavigation extends BaseAdapter {
         reset.setTitle(L10n.t("Reset to defaults"));
         reset.setIcon(SettingsIcons.icon(context, SettingsIcons.UPDATES, palette().heading));
         reset.setOnPreferenceClickListener(ignored -> { resetPage(); return true; });
-        restart = new HushPinterestPreferenceFragment.Row(context);
-        restart.setKey(RESTART);
-        restart.setPersistent(false);
-        // A tap restarts at once, so the row goes without a chevron.
-        restart.actsAtOnce = true;
-        restart.setSummary(L10n.t("Pinterest closes and reopens on this page."));
-        restart.setIcon(SettingsIcons.icon(context, SettingsIcons.UPDATES, palette().heading));
-        restart.setOnPreferenceClickListener(row -> { restartNow(); return true; });
-        // The row appears as the switch flips, and the screen's live status reads its count to a
-        // screen reader, since the row can land above the part of the list in view. This only
-        // keeps the shared fragment's toast off the screen.
+        // Tap to apply changes comes as the switch flips, and the screen's live status reads its
+        // count to a screen reader. This only keeps the shared fragment's toast off the screen.
         restartFeedback = (shown, message) -> { };
         AbstractPreferenceFragment.setRestartFeedbackPresenter(restartFeedback);
         empty = new HushPinterestPreferenceFragment.Row(context);
@@ -285,7 +267,7 @@ final class SettingsNavigation extends BaseAdapter {
             if (sectionFor(searchFrom) == null) searchFrom = "";
         } else {
             // Nothing saved: the page the screen was asked to open on, such as the one a restart
-            // from the restart row left.
+            // from Tap to apply changes left.
             route = host.startPage();
             if (selected() == null) route = "";
         }
@@ -630,12 +612,13 @@ final class SettingsNavigation extends BaseAdapter {
         AbstractPreferenceFragment.clearRestartFeedbackPresenter(restartFeedback);
     }
 
-    /** A change that waits for a restart was made or taken back: the restart row comes, goes or counts again. */
+    /**
+     * A change that waits for a restart was made or taken back: Tap to apply changes comes or goes,
+     * and the live status counts again.
+     */
     void restartChanged() { rebuild(); }
 
     private void rebuild() {
-        int restartWas = visible.indexOf(restart);
-        boolean pageStatusWas = visible.contains(pageStatus);
         visible.clear();
         List<String> terms = SettingsSearch.terms(query);
         Section selected = selected();
@@ -725,7 +708,7 @@ final class SettingsNavigation extends BaseAdapter {
             // Support stays last.
             visible.add(support);
         }
-        addRestart();
+        showRestart();
         host.showChips(selected != null && terms.isEmpty() ? chips() : null, route, this::navigate);
         if (terms.isEmpty()) host.showResults(-1);
         // Undo can remove the entire status card. Reserve its former scroll range at the
@@ -735,7 +718,6 @@ final class SettingsNavigation extends BaseAdapter {
             list.setPadding(list.getPaddingLeft(), list.getPaddingTop(), list.getPaddingRight(), bottom);
         }
         notifyDataSetChanged();
-        keepPlace(restartWas, pageStatusWas);
     }
 
     /** The steps and the help link under If your account gets suspended. */
@@ -776,43 +758,17 @@ final class SettingsNavigation extends BaseAdapter {
     }
 
     /**
-     * The restart row, on whatever page is showing, while a change waits for a restart: under the
-     * main page's status card or a page's pause line, and otherwise first. Its title counts the
-     * changes a restart applies, and the screen's live status holds the same words.
+     * Tap to apply changes under the page while a change waits for a restart, on whatever page is
+     * showing, and the screen's live status with the count in words: every rebuild comes through
+     * here, and only a new count is a change to read. The rows stay where they are as it comes
+     * and goes.
      */
-    private void addRestart() {
+    private void showRestart() {
         Context context = screen.getContext();
         int count = ReopenSettingsAfterRestart.changesWaiting(context);
-        if (count <= 0) {
-            host.showRestartStatus(null);
-            return;
-        }
-        restart.setTitle(L10n.quantity(context, count, "Restart Pinterest to apply this change",
-                "Restart Pinterest to apply %1$d changes", count));
-        // Every rebuild comes through here, and only a new count is a change to read.
-        host.showRestartStatus(restart.getTitle());
-        // Under a page's name, then under the status card or a page's pause line.
-        int at = !visible.isEmpty() && visible.get(0) instanceof Hero ? 1 : 0;
-        if (visible.size() > at && (visible.get(at) == pageStatus || visible.get(at) == screen.getPreference(0))) at++;
-        visible.add(at, restart);
-    }
-
-    /**
-     * The restart row comes and goes above the rows in view when a switch is flipped. On the same
-     * page, with nothing else above moving, the list moves with it, so the row that was tapped
-     * stays where it was. A row added at the top of what's in view is left to push the list down,
-     * so it's seen.
-     */
-    private void keepPlace(int restartWas, boolean pageStatusWas) {
-        String pageWas = rebuiltPage;
-        rebuiltPage = route + '\n' + query + '\n' + listMode + '\n' + gridMode + '\n' + suspendedOpen;
-        int restartNow = visible.indexOf(restart);
-        if (!rebuiltPage.equals(pageWas) || (restartWas < 0) == (restartNow < 0)
-                || pageStatusWas != visible.contains(pageStatus) || list.getChildCount() == 0) return;
-        int first = list.getFirstVisiblePosition();
-        int top = list.getChildAt(0).getTop();
-        if (restartNow >= 0 && restartNow < first) list.setSelectionFromTop(first + 1, top);
-        else if (restartWas >= 0 && restartWas < first) list.setSelectionFromTop(first - 1, top);
+        host.showRestart(count > 0);
+        host.showRestartStatus(count <= 0 ? null : L10n.quantity(context, count,
+                "Restart Pinterest to apply this change", "Restart Pinterest to apply %1$d changes", count));
     }
 
     private int headings() {
@@ -825,7 +781,7 @@ final class SettingsNavigation extends BaseAdapter {
      * Puts a short line at [at] in search results or a category page while HushPinterest is paused
      * or a pause or its end waits for a restart, when the page shows a switch Pause reaches. On a
      * paused start the switches keep showing what was saved, which read as active without it.
-     * Nothing here changes a saved choice. A restart owed for anything else is the restart row's to say.
+     * Nothing here changes a saved choice. A restart owed for anything else is Tap to apply changes' to say.
      */
     private void addPageStatus(int at) {
         Context context = screen.getContext();
@@ -909,7 +865,6 @@ final class SettingsNavigation extends BaseAdapter {
             palette().paintStatusSurface(row);
             bindStatus(row);
         }
-        if (item == restart) palette().paintStatusSurface(row);
         if (item == pageStatus) {
             palette().paintStatusSurface(row);
             row.setMinimumHeight(Math.max(row.getMinimumHeight(), pageStatusHeight));
@@ -1029,7 +984,7 @@ final class SettingsNavigation extends BaseAdapter {
         for (Section section : sections) if (section.link == item) return groupCards[CategoryTiles.groupOf(section.id)];
         if (item == suspended || suspendedSteps.contains(item) || item == suspendedHelp) return suspended;
         if (item == listToggle || item == gridToggle) return listToggle;
-        if (item == screen.getPreference(0) || item == restart || item == report || item == support
+        if (item == screen.getPreference(0) || item == report || item == support
                 || item == reset || item == grid || item instanceof GroupLabel) return item;
         if (item.getParent() != null) return item.getParent();
         return sections;

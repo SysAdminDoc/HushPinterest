@@ -673,8 +673,6 @@ File left alone. If it's empty, delete it in your files app.	Dosyaya dokunulmad�
 Restart Pinterest to apply this change	Bu değişikliği uygulamak için Pinterest'i yeniden başlat
 # context: the same row with several changes waiting; %1$d is how many
 Restart Pinterest to apply %1$d changes	%1$d değişikliği uygulamak için Pinterest'i yeniden başlat
-# context: the restart row's summary; the settings screen comes back on the page it was on
-Pinterest closes and reopens on this page.	Pinterest kapanır ve bu sayfada yeniden açılır.
 # context: home page row just above Support; a tap opens a new bug report on GitHub in a browser
 Report a problem	Sorun bildir
 # context: that row's summary
@@ -1164,6 +1162,8 @@ This page is back to its defaults.	Bu sayfa varsayılanlarına döndü.
 Settings restored.	Ayarlar geri yüklendi.
 # context: the screen reader action on a switch row that opens the sheet with its description, the same sheet the ? button opens
 Show description	Açıklamayı göster
+# context: the green button pinned under the settings while a change waits for Pinterest to restart; a tap restarts Pinterest and comes back to the same page
+Tap to apply changes	Değişiklikleri uygulamak için dokun
 # context: two switches on the Pin actions page under Long-press download (#69). See more is Pinterest's heart button and See less its crossed-out eye button in the round long-press menu; the list is Pinterest's other long-press menu, a column of buttons with names.
 Hide See more and See less in the long-press menu	Uzun basma menüsünde Daha fazla gör ve Daha az gör'ü gizle
 Takes the heart and the crossed-out eye out of a grid pin's long-press menu.	Kalbi ve üstü çizili gözü ızgaradaki bir pinin uzun basma menüsünden çıkarır.

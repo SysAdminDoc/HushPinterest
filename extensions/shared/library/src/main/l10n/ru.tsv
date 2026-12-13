@@ -695,8 +695,6 @@ Restart Pinterest to apply %1$d changes	Перезапустите Pinterest, ч
 Restart Pinterest to apply %1$d changes|one	Перезапустите Pinterest, чтобы применить %1$d изменение
 Restart Pinterest to apply %1$d changes|few	Перезапустите Pinterest, чтобы применить %1$d изменения
 Restart Pinterest to apply %1$d changes|many	Перезапустите Pinterest, чтобы применить %1$d изменений
-# context: the restart row's summary; the settings screen comes back on the page it was on
-Pinterest closes and reopens on this page.	Pinterest закроется и откроется снова на этой странице.
 # context: home page row just above Support; a tap opens a new bug report on GitHub in a browser
 Report a problem	Сообщить о проблеме
 # context: that row's summary
@@ -1226,6 +1224,8 @@ This page is back to its defaults.	На этой странице снова з�
 Settings restored.	Настройки восстановлены.
 # context: the screen reader action on a switch row that opens the sheet with its description, the same sheet the ? button opens
 Show description	Показать описание
+# context: the green button pinned under the settings while a change waits for Pinterest to restart; a tap restarts Pinterest and comes back to the same page
+Tap to apply changes	Нажмите, чтобы применить изменения
 # context: two switches on the Pin actions page under Long-press download (#69). See more is Pinterest's heart button and See less its crossed-out eye button in the round long-press menu; the list is Pinterest's other long-press menu, a column of buttons with names.
 Hide See more and See less in the long-press menu	Скрыть «Больше такого» и «Меньше такого» в меню долгого нажатия
 Takes the heart and the crossed-out eye out of a grid pin's long-press menu.	Убирает сердечко и перечёркнутый глаз из меню долгого нажатия на пин в сетке.

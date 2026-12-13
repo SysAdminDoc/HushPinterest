@@ -12,7 +12,8 @@
  * https://github.com/SysAdminDoc/Hushfacebook
  *
  * Built on SysAdminDoc/hushfeed (GPL-3.0). The header, the notice about your account, the search
- * card and the list switch under it follow HushGram's settings screen, as HushThreads carries it at
+ * card and the list switch under it, the category chips, and the green Tap to apply changes bar and
+ * the Undo bar under the page follow HushGram's settings screen, as HushThreads carries it at
  * b23e5e6 (SettingsDialog.java); NOTICE names both.
  */
 package app.hushpinterest.extension.pinterest.settings;
@@ -85,6 +86,11 @@ public final class SettingsDialog extends DialogFragment {
     static final String UNDO_BAR = "hushpinterest_undo_bar";
     static final String UNDO_ACTION = "hushpinterest_undo_action";
     static final int UNDO_SHOWN_MS = 8000;
+    static final String RESTART_BAR = "hushpinterest_restart_bar";
+    /** Material green 800, the same in every look. */
+    static final int RESTART_GREEN = 0xFF2E7D32;
+    /** The lighter tile under the restart glyph, and the bar's ripple. */
+    static final int RESTART_TINT = 0x40FFFFFF;
     private static final String MOUNT_FAILED_STATE = "hushpinterest_mount_failed";
     private static final String REPLACE_CHILD_STATE = "hushpinterest_replace_failed_child";
     /** The argument naming the page the screen opens on: a route of {@link SettingsNavigation}. */
@@ -105,6 +111,8 @@ public final class SettingsDialog extends DialogFragment {
     private boolean onHome = true;
     /** A category page's chips, under its search. */
     private CategoryStrip strip;
+    /** Green, under the page, while a change waits for a restart. */
+    private TextView restartBar;
     /** Under the page for a few seconds after Reset to defaults. */
     private LinearLayout undoBar;
     private TextView undoMessage;
@@ -292,6 +300,11 @@ public final class SettingsDialog extends DialogFragment {
         // The column gives it the height below the bar.
         root.addView(container, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0));
 
+        restartBar = restartBar();
+        LinearLayout.LayoutParams restartSpace = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT);
+        restartSpace.setMargins(dp(ScreenColors.CARD_SIDE_DP), dp(8), dp(ScreenColors.CARD_SIDE_DP), dp(8));
+        frame.addView(restartBar, restartSpace);
         undoBar = undoBar(palette);
         LinearLayout.LayoutParams undoSpace = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -421,9 +434,72 @@ public final class SettingsDialog extends DialogFragment {
     }
 
     /**
-     * Undo after Reset to defaults, under the page, so the rows stay where they are when it comes
-     * and goes. It goes by itself after a while, longer when the phone's accessibility settings ask
-     * for more time to act.
+     * Tap to apply changes, under the page and off until a change waits on a restart: green in
+     * every look, with white bold text in its middle, the restart glyph on a lighter tile at its
+     * start and a white chevron as wide as the tile at its end.
+     */
+    private TextView restartBar() {
+        TextView bar = new TextView(getContext());
+        bar.setTag(RESTART_BAR);
+        bar.setText(L10n.t(getContext(), "Tap to apply changes"));
+        bar.setTextColor(android.graphics.Color.WHITE);
+        bar.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
+        bar.setTypeface(Typeface.create("sans-serif", Typeface.BOLD));
+        bar.setGravity(Gravity.CENTER);
+        bar.setMinHeight(dp(56));
+        bar.setMinimumHeight(dp(56));
+        bar.setPaddingRelative(dp(16), dp(12), dp(16), dp(12));
+        bar.setCompoundDrawablePadding(dp(14));
+        android.graphics.drawable.Drawable glyph = SettingsIcons.icon(getContext(), SettingsIcons.UPDATES,
+                android.graphics.Color.WHITE);
+        int inset = dp(CategoryTiles.GLYPH_INSET_DP);
+        android.graphics.drawable.LayerDrawable tile = new android.graphics.drawable.LayerDrawable(
+                new android.graphics.drawable.Drawable[]{
+                        CategoryTiles.tile(getContext(), RESTART_TINT, CategoryTiles.RADIUS_DP),
+                        new InsetDrawable(glyph, inset)});
+        tile.setBounds(0, 0, dp(CategoryTiles.TILE_DP), dp(CategoryTiles.TILE_DP));
+        ScreenColors.Chevron chevron = new ScreenColors.Chevron(android.graphics.Color.WHITE, dp(2));
+        // As wide as the tile, so the centered text sits in the middle of the bar.
+        chevron.setBounds(0, 0, dp(CategoryTiles.TILE_DP), dp(24));
+        chevron.setLayoutDirection(rightToLeft() ? View.LAYOUT_DIRECTION_RTL : View.LAYOUT_DIRECTION_LTR);
+        bar.setCompoundDrawablesRelative(tile, null, chevron, null);
+        GradientDrawable surface = new GradientDrawable();
+        surface.setColor(RESTART_GREEN);
+        surface.setCornerRadius(dp(ScreenColors.CARD_RADIUS_DP));
+        bar.setBackground(new RippleDrawable(android.content.res.ColorStateList.valueOf(RESTART_TINT), surface, surface));
+        bar.setElevation(dp(6));
+        bar.setFocusable(true);
+        bar.setClickable(true);
+        bar.setAccessibilityDelegate(new View.AccessibilityDelegate() {
+            @Override
+            public void onInitializeAccessibilityNodeInfo(View host, AccessibilityNodeInfo info) {
+                super.onInitializeAccessibilityNodeInfo(host, info);
+                info.setClassName(Button.class.getName());
+            }
+        });
+        bar.setOnClickListener(tapped -> {
+            HushPinterestPreferenceFragment page = page();
+            if (page != null && page.navigation != null) page.navigation.restartNow();
+        });
+        bar.setVisibility(View.GONE);
+        return bar;
+    }
+
+    /** Shows Tap to apply changes while [owed], and takes it away once nothing waits for a restart. */
+    void showRestart(boolean owed) {
+        int shown = owed ? View.VISIBLE : View.GONE;
+        if (restartBar != null && restartBar.getVisibility() != shown) restartBar.setVisibility(shown);
+    }
+
+    /** Whether Tap to apply changes shows. */
+    boolean restartShown() {
+        return restartBar != null && restartBar.getVisibility() == View.VISIBLE;
+    }
+
+    /**
+     * Undo after Reset to defaults, under the page like Tap to apply changes, so the rows stay where
+     * they are when it comes and goes. It goes by itself after a while, longer when the phone's
+     * accessibility settings ask for more time to act.
      */
     private LinearLayout undoBar(ScreenColors palette) {
         LinearLayout bar = new LinearLayout(getContext());
@@ -757,6 +833,11 @@ public final class SettingsDialog extends DialogFragment {
         clearButton.setContentDescription(L10n.t("Clear search"));
         clearButton.setTooltipText(clearButton.getContentDescription());
         if (undoBar != null) ((TextView) undoBar.findViewWithTag(UNDO_ACTION)).setText(L10n.t("Undo"));
+        if (restartBar != null) {
+            restartBar.setText(L10n.t(getContext(), "Tap to apply changes"));
+            android.graphics.drawable.Drawable chevron = restartBar.getCompoundDrawablesRelative()[2];
+            if (chevron != null) chevron.setLayoutDirection(rightToLeft() ? View.LAYOUT_DIRECTION_RTL : View.LAYOUT_DIRECTION_LTR);
+        }
     }
 
     /**

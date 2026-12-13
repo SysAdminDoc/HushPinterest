@@ -670,8 +670,6 @@ File left alone. If it's empty, delete it in your files app.	O arquivo ficou com
 Restart Pinterest to apply this change	Reinicie o Pinterest para aplicar esta alteração
 # context: the same row with several changes waiting; %1$d is how many
 Restart Pinterest to apply %1$d changes	Reinicie o Pinterest para aplicar %1$d alterações
-# context: the restart row's summary; the settings screen comes back on the page it was on
-Pinterest closes and reopens on this page.	O Pinterest fecha e abre de novo nesta página.
 # context: home page row just above Support; a tap opens a new bug report on GitHub in a browser
 Report a problem	Relatar um problema
 # context: that row's summary
@@ -1161,6 +1159,8 @@ This page is back to its defaults.	Esta página voltou aos padrões.
 Settings restored.	Configurações restauradas.
 # context: the screen reader action on a switch row that opens the sheet with its description, the same sheet the ? button opens
 Show description	Mostrar descrição
+# context: the green button pinned under the settings while a change waits for Pinterest to restart; a tap restarts Pinterest and comes back to the same page
+Tap to apply changes	Toque para aplicar as mudanças
 # context: two switches on the Pin actions page under Long-press download (#69). See more is Pinterest's heart button and See less its crossed-out eye button in the round long-press menu; the list is Pinterest's other long-press menu, a column of buttons with names.
 Hide See more and See less in the long-press menu	Ocultar Ver mais e Ver menos no menu de toque longo
 Takes the heart and the crossed-out eye out of a grid pin's long-press menu.	Tira o coração e o olho riscado do menu ao manter um pin da grade pressionado.

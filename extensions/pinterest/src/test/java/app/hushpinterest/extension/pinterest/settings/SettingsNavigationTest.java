@@ -92,10 +92,8 @@ public class SettingsNavigationTest {
         BaseSettings.RISK_NOTICE_DISMISSED.resetToDefault();
         org.robolectric.RuntimeEnvironment.getApplication()
                 .getSharedPreferences(SettingsNavigation.VIEW_STORE, Context.MODE_PRIVATE).edit().clear().commit();
-        app.hushpinterest.extension.shared.settings.preference.AbstractPreferenceFragment.restartPending.remove(
-                Settings.HIDE_ADS.key);
-        app.hushpinterest.extension.shared.settings.preference.AbstractPreferenceFragment.restartPending.remove(
-                BaseSettings.DEBUG.key);
+        app.hushpinterest.extension.shared.settings.preference.AbstractPreferenceFragment.restartPending.clear();
+        app.hushpinterest.extension.shared.settings.preference.ReopenSettingsAfterRestart.setRestarterForTests(null);
         PauseForTests.resume();
     }
 
@@ -788,10 +786,10 @@ public class SettingsNavigationTest {
         assertFalse(HushPinterestPause.isPaused());
         assertEquals(position, list().getFirstVisiblePosition());
         assertEquals(offset, list().getChildAt(0).getTop());
-        // Under the page's name; search results have none.
-        if (restart) assertEquals("Restart Pinterest to apply this change",
-                String.valueOf(((Preference) list().getItemAtPosition(search == null ? 1 : 0)).getTitle()));
-        else assertFalse(titles().contains("HushPinterest is on"));
+        assertFalse(titles().contains("HushPinterest is on"));
+        // The change that was waiting before keeps Tap to apply changes under the page.
+        assertEquals(restart ? View.VISIBLE : View.GONE, restartBar().getVisibility());
+        if (restart) assertEquals("Restart Pinterest to apply this change", restartStatus().getText().toString());
         capture("undo-pending-" + (restart ? "restart" : search == null ? "category" : "search"), 1200);
 
         page.navigation.navigate("About");
@@ -878,94 +876,194 @@ public class SettingsNavigationTest {
     }
 
     /**
-     * Pause switched on from its own page is owed a restart: the page says so, the restart row
-     * sits under that line, and Undo takes both back. A change owed a restart brings the row up
-     * on every page, first on a page without a pause line and under the home page's status card.
+     * Pause switched on from its own page is owed a restart: the page says so, Tap to apply changes
+     * comes up under the page, and Undo takes both back. A change owed a restart brings the bar up
+     * on every page and in search, and it takes no row of any list.
      */
-    @Test public void aPauseOrAChangeWaitingOnARestartBringsUpTheRestartRow() {
-        // A finger tap puts the window in touch mode. Out of it the list keeps its key selection
-        // in view, the new restart row, and the line above it scrolls off once the page is taller
-        // than the list.
-        Object root = org.robolectric.util.ReflectionHelpers.callInstanceMethod(
-                dialog.getDialog().getWindow().getDecorView(), "getViewRootImpl");
-        org.robolectric.util.ReflectionHelpers.callInstanceMethod(root, "ensureTouchMode",
-                org.robolectric.util.ReflectionHelpers.ClassParameter.from(boolean.class, true));
+    @Test public void aPauseOrAChangeWaitingOnARestartBringsUpTapToApplyChanges() {
+        assertEquals("the bar shows with nothing waiting", View.GONE, restartBar().getVisibility());
         page.navigation.navigate("Pause, backup and diagnostics");
+        int rows = list().getCount();
+        ShadowToast.reset();
         tap(BaseSettings.PAUSED.key);
         layout(dialog.getView());
         assertTrue(list().getItemAtPosition(0) instanceof SettingsNavigation.Hero);
         Preference line = (Preference) list().getItemAtPosition(1);
         assertEquals("HushPinterest is on", String.valueOf(line.getTitle()));
         assertEquals("HushPinterest pauses when Pinterest restarts.", String.valueOf(line.getSummary()));
-        Preference restart = (Preference) list().getItemAtPosition(2);
-        assertEquals(SettingsNavigation.RESTART, restart.getKey());
-        assertEquals("Restart Pinterest to apply this change", String.valueOf(restart.getTitle()));
-        assertEquals("Pinterest closes and reopens on this page.", String.valueOf(restart.getSummary()));
-        assertTrue("the restart row can't be tapped", list().getAdapter().isEnabled(2));
-        assertNull("a restart saved message went to a toast instead of the row", ShadowToast.getLatestToast());
+        assertEquals("the line is the only row added", rows + 1, list().getCount());
+        assertEquals(View.VISIBLE, restartBar().getVisibility());
+        assertEquals("Tap to apply changes", restartBar().getText().toString());
+        assertEquals("Restart Pinterest to apply this change", restartStatus().getText().toString());
+        assertNull("the bar and a toast both said it", ShadowToast.getLatestToast());
         pageAction().performClick();
         ShadowLooper.idleMainLooper();
         layout(dialog.getView());
         assertFalse(BaseSettings.PAUSED.savedValue());
+        assertEquals("Pause, backup and diagnostics", page.navigation.route());
         assertEquals(BaseSettings.PAUSED.key, ((Preference) list().getItemAtPosition(1)).getKey());
-        assertFalse(contains(SettingsNavigation.RESTART));
+        assertEquals("Undo left the bar", View.GONE, restartBar().getVisibility());
+        assertEquals("Undo left the line", rows, list().getCount());
 
-        page.navigation.back();
+        while (page.navigation.back()) { }
         app.hushpinterest.extension.shared.settings.preference.AbstractPreferenceFragment.restartPending.add(
                 Settings.HIDE_ADS.key);
-        page.navigation.navigate("Feed");
-        layout(dialog.getView());
-        // Under the page's name.
-        assertEquals(SettingsNavigation.RESTART, ((Preference) list().getItemAtPosition(1)).getKey());
-        assertEquals(1 + categoryCount("Feed") + 1 + resetRow(), list().getCount());
-        page.navigation.back();
-        page.navigation.navigate("Links");
-        assertEquals(SettingsNavigation.RESTART, ((Preference) list().getItemAtPosition(1)).getKey());
-        assertEquals(1 + categoryCount("Links") + 1 + resetRow(), list().getCount());
-        while (page.navigation.back()) { }
-        // The main page has no status card with nothing paused, so the row comes first there too.
-        assertEquals(SettingsNavigation.RESTART, ((Preference) list().getItemAtPosition(0)).getKey());
-        assertEquals(HOME_ROWS + 1, list().getCount());
+        for (String section : new String[] {"Feed", "Links", "Interface"}) {
+            page.navigation.navigate(section);
+            assertEquals(section, View.VISIBLE, restartBar().getVisibility());
+            assertTrue(section, list().getItemAtPosition(0) instanceof SettingsNavigation.Hero);
+            assertEquals(section, 1 + categoryCount(section) + resetRow(), list().getCount());
+            assertTrue(page.navigation.back());
+        }
+        assertEquals(View.VISIBLE, restartBar().getVisibility());
+        assertEquals("the bar took a row of the main page", HOME_ROWS, list().getCount());
+        findSearch(dialog.getView()).setText("Hide ads");
+        ShadowLooper.idleMainLooper();
+        assertEquals(View.VISIBLE, restartBar().getVisibility());
+        assertTrue(contains(Settings.HIDE_ADS.key));
+        assertTrue(page.navigation.back());
 
-        // Two changes are counted, and the row goes once neither is owed.
+        // Two changes are counted, and the bar goes once neither is owed.
         app.hushpinterest.extension.shared.settings.preference.AbstractPreferenceFragment.restartPending.add(
                 Settings.FIX_PUSH_NOTIFICATIONS.key);
         page.navigation.restartChanged();
-        assertEquals("Restart Pinterest to apply 2 changes",
-                String.valueOf(((Preference) list().getItemAtPosition(0)).getTitle()));
+        ShadowLooper.idleMainLooper();
+        assertEquals("Restart Pinterest to apply 2 changes", restartStatus().getText().toString());
         app.hushpinterest.extension.shared.settings.preference.AbstractPreferenceFragment.restartPending.clear();
         page.navigation.restartChanged();
-        assertFalse(contains(SettingsNavigation.RESTART));
+        ShadowLooper.idleMainLooper();
+        assertEquals("the bar stayed with nothing waiting", View.GONE, restartBar().getVisibility());
+        assertEquals("", restartStatus().getText().toString());
         assertEquals(HOME_ROWS, list().getCount());
     }
 
-    /** A switch that needs a restart brings the row up the moment it's flipped, and flipping it back takes it away. */
-    @Test public void flippingARestartGatedSwitchShowsTheRowAtOnce() {
+    /**
+     * A switch that waits for a restart brings Tap to apply changes up as it flips, counted, with
+     * no toast and no row taken from the page, and flipping them back takes it away.
+     */
+    @Test public void flippingARestartGatedSwitchShowsTheBarAtOnce() {
         page.navigation.navigate("Interface");
-        assertFalse(contains(SettingsNavigation.RESTART));
-        tap(Settings.HIDE_SCREENSHOT_SHARE.key);
-        assertTrue(Settings.HIDE_SCREENSHOT_SHARE.savedValue());
-        assertEquals(SettingsNavigation.RESTART, ((Preference) list().getItemAtPosition(1)).getKey());
-        assertNull("the restart was said in a toast with nothing to tap", ShadowToast.getLatestToast());
-        tap(Settings.HIDE_SCREENSHOT_SHARE.key);
-        assertFalse(Settings.HIDE_SCREENSHOT_SHARE.savedValue());
-        assertFalse(contains(SettingsNavigation.RESTART));
-        Settings.HIDE_SCREENSHOT_SHARE.resetToDefault();
+        int rows = list().getCount();
+        assertEquals(View.GONE, restartBar().getVisibility());
+        ShadowToast.reset();
+        BooleanSetting[] gated = {Settings.HIDE_SCREENSHOT_SHARE, Settings.CUSTOM_SPLASH_LOGO};
+        String[] counts = {"Restart Pinterest to apply this change", "Restart Pinterest to apply 2 changes"};
+        try {
+            for (int i = 0; i < gated.length; i++) {
+                tap(gated[i].key);
+                assertTrue(gated[i].key, gated[i].savedValue());
+                assertEquals(gated[i].key, View.VISIBLE, restartBar().getVisibility());
+                assertEquals(counts[i], restartStatus().getText().toString());
+                assertEquals(rows, list().getCount());
+                assertNull(gated[i].key + " left a toast as well", ShadowToast.getLatestToast());
+            }
+            assertEquals(View.ACCESSIBILITY_LIVE_REGION_POLITE, restartStatus().getAccessibilityLiveRegion());
+
+            for (int i = gated.length - 1; i >= 0; i--) {
+                tap(gated[i].key);
+                assertFalse(gated[i].key, gated[i].savedValue());
+                assertEquals(gated[i].key, i > 0 ? View.VISIBLE : View.GONE, restartBar().getVisibility());
+            }
+            assertEquals(rows, list().getCount());
+            assertEquals("Interface", page.navigation.route());
+            assertEquals("", restartStatus().getText().toString());
+        } finally {
+            for (BooleanSetting setting : gated) setting.resetToDefault();
+        }
     }
 
-    /** The row restarts Pinterest and leaves a marker that opens the screen again on this page. */
-    @Test public void theRestartRowRestartsIntoThePageItWasTappedOn() {
+    /**
+     * Tap to apply changes is the same green in every look, #2E7D32, with its white bold words in
+     * the middle at better than 4.5:1, 56 dp tall at least, and under the page, not over a row of it.
+     */
+    @Test @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    public void tapToApplyChangesIsGreenWithWhiteWordsInItsMiddle() {
+        app.hushpinterest.extension.shared.settings.preference.AbstractPreferenceFragment.restartPending.add(
+                Settings.HIDE_ADS.key);
+        page.navigation.restartChanged();
+        ShadowLooper.idleMainLooper();
+        layout(dialog.getView());
+        TextView bar = restartBar();
+        assertEquals(View.VISIBLE, bar.getVisibility());
+        assertEquals(0xFF2E7D32, SettingsDialog.RESTART_GREEN);
+        android.graphics.drawable.GradientDrawable fill = (android.graphics.drawable.GradientDrawable)
+                ((android.graphics.drawable.RippleDrawable) bar.getBackground()).getDrawable(0);
+        assertEquals(SettingsDialog.RESTART_GREEN, fill.getColor().getDefaultColor());
+        assertEquals(android.graphics.Color.WHITE, bar.getCurrentTextColor());
+        assertEquals(android.view.Gravity.CENTER_HORIZONTAL,
+                bar.getGravity() & android.view.Gravity.HORIZONTAL_GRAVITY_MASK);
+        assertTrue(bar.getTypeface().isBold());
+        assertTrue(ScreenColorsTest.contrast(android.graphics.Color.WHITE, SettingsDialog.RESTART_GREEN) >= 4.5);
+        float density = bar.getResources().getDisplayMetrics().density;
+        assertTrue("the bar is " + bar.getHeight() + " px tall", bar.getHeight() >= Math.round(56 * density));
+        // The glyph's tile at the start and the chevron at the end are as wide, so the words sit in the middle.
+        android.graphics.drawable.Drawable[] ends = bar.getCompoundDrawablesRelative();
+        assertNotNull(ends[0]);
+        assertNotNull(ends[2]);
+        assertEquals(ends[0].getBounds().width(), ends[2].getBounds().width());
+        View column = SettingsL10nTest.columnOf(dialog);
+        assertTrue("the bar sits over the page", bar.getTop() >= column.getBottom());
+    }
+
+    /**
+     * A tap on Tap to apply changes restarts at once, with no question first, and changes no saved
+     * switch. A screen reader finds it as a button, and its double tap does what a tap does.
+     */
+    @Test public void tapToApplyChangesRestartsAtOnceAndAScreenReaderFindsItAsAButton() {
+        List<android.content.Context> restarted = new ArrayList<>();
+        app.hushpinterest.extension.shared.settings.preference.ReopenSettingsAfterRestart.setRestarterForTests(restarted::add);
+        app.hushpinterest.extension.shared.settings.preference.AbstractPreferenceFragment.restartPending.add(
+                Settings.HIDE_ADS.key);
+        page.navigation.restartChanged();
+        Map<String, Object> before = savedValues();
+        layout(dialog.getView());
+        TextView bar = restartBar();
+        assertEquals(android.widget.Button.class.getName(), String.valueOf(bar.createAccessibilityNodeInfo().getClassName()));
+        assertTrue(bar.performAccessibilityAction(AccessibilityNodeInfo.ACTION_CLICK, null));
+        assertEquals("the tap didn't restart, or asked first", 1, restarted.size());
+        assertNull("the restart waited on a dialog", org.robolectric.shadows.ShadowAlertDialog.getLatestAlertDialog());
+        assertEquals(before, savedValues());
+        reopenFromRestart();
+        assertEquals(HOME_ROWS, list().getCount());
+        assertEquals("HushPinterest", screenTitle());
+        assertEquals(View.GONE, restartBar().getVisibility());
+    }
+
+    /**
+     * Tap to apply changes restarts Pinterest into the page it was tapped on, and from a search into
+     * the page the search started on.
+     */
+    @Test public void aRestartLandsBackOnThePageItWasTappedOn() {
         List<android.content.Context> restarted = new ArrayList<>();
         app.hushpinterest.extension.shared.settings.preference.ReopenSettingsAfterRestart.setRestarterForTests(restarted::add);
         app.hushpinterest.extension.shared.settings.preference.AbstractPreferenceFragment.restartPending.add(
                 Settings.FIX_PUSH_NOTIFICATIONS.key);
         page.navigation.navigate("Notifications");
         Map<String, Object> before = savedValues();
-        tap(SettingsNavigation.RESTART);
+        restartBar().performClick();
         assertEquals(1, restarted.size());
         assertEquals(before, savedValues());
-        assertEquals("Notifications", app.hushpinterest.extension.shared.settings.preference.ReopenSettingsAfterRestart
-                .takeFresh(Setting.preferences.preferences, android.os.SystemClock.elapsedRealtime()));
+        reopenFromRestart();
+        assertEquals("Notifications", page.navigation.route());
+        assertEquals("Notifications", screenTitle());
+        assertTrue(list().getItemAtPosition(0) instanceof SettingsNavigation.Hero);
+        assertEquals(View.GONE, restartBar().getVisibility());
+        assertTrue(page.navigation.back());
+        assertEquals("HushPinterest", screenTitle());
+
+        page.navigation.navigate("Links");
+        app.hushpinterest.extension.shared.settings.preference.AbstractPreferenceFragment.restartPending.add(
+                Settings.FIX_PUSH_NOTIFICATIONS.key);
+        page.navigation.restartChanged();
+        findSearch(dialog.getView()).setText("Hide ads");
+        ShadowLooper.idleMainLooper();
+        assertTrue(contains(Settings.HIDE_ADS.key));
+        restartBar().performClick();
+        assertEquals(2, restarted.size());
+        reopenFromRestart();
+        assertEquals("Links", page.navigation.route());
+        assertTrue(contains(Settings.EXTERNAL_BROWSER.key));
+        assertEquals(before, savedValues());
     }
 
     /** Asked to open on a page, as after that restart, the screen starts there with its title and an empty search box. */
@@ -1037,12 +1135,41 @@ public class SettingsNavigationTest {
         }
     }
 
-    /** The restart row's title, which counts the changes a restart applies. */
+    /** The screen's restart count, which a screen reader hears while Tap to apply changes shows. */
     private String restartTitle() {
         ShadowLooper.idleMainLooper();
-        int at = position(SettingsNavigation.RESTART);
-        assertTrue("no restart row", at >= 0);
-        return String.valueOf(((Preference) list().getItemAtPosition(at)).getTitle());
+        assertEquals("no Tap to apply changes", View.VISIBLE, restartBar().getVisibility());
+        return restartStatus().getText().toString();
+    }
+
+    private TextView restartBar() {
+        TextView bar = dialog.getView().findViewWithTag(SettingsDialog.RESTART_BAR);
+        assertNotNull("no Tap to apply changes", bar);
+        return bar;
+    }
+
+    private TextView restartStatus() {
+        TextView status = dialog.getView().findViewWithTag(SettingsDialog.RESTART_STATUS);
+        assertNotNull("no restart status for a screen reader", status);
+        return status;
+    }
+
+    /** Shows the screen again the way Pinterest does after the restart, from the marker it left. */
+    private void reopenFromRestart() {
+        String state = app.hushpinterest.extension.shared.settings.preference.ReopenSettingsAfterRestart
+                .takeFresh(Setting.preferences.preferences, android.os.SystemClock.elapsedRealtime());
+        assertNotNull("the restart didn't save where settings was", state);
+        assertNull("the marker was kept for a second start", app.hushpinterest.extension.shared.settings.preference
+                .ReopenSettingsAfterRestart.takeFresh(Setting.preferences.preferences, android.os.SystemClock.elapsedRealtime()));
+        app.hushpinterest.extension.shared.settings.preference.AbstractPreferenceFragment.restartPending.clear();
+        dialog.dismissAllowingStateLoss();
+        controller.get().getFragmentManager().executePendingTransactions();
+        ShadowLooper.idleMainLooper();
+        dialog = SettingsDialog.onPage(state);
+        dialog.show(controller.get().getFragmentManager(), "hushpinterest_settings");
+        controller.get().getFragmentManager().executePendingTransactions();
+        ShadowLooper.idleMainLooper();
+        page = page(dialog);
     }
 
     /** [setting] answers [expected] in its row on the open page, in the typed setting and in the store. */
@@ -1350,7 +1477,7 @@ public class SettingsNavigationTest {
 
     /**
      * The changes a restart applies are counted in a polite live region that stays with the screen,
-     * because the restart row is a list row and can sit above what's in view. Each new count is read
+     * because Tap to apply changes says only what a tap does. Each new count is read
      * once, the list being drawn again with the same count says nothing, nothing takes focus and no
      * announcement is sent.
      */
@@ -1371,8 +1498,7 @@ public class SettingsNavigationTest {
             share.setChecked(true);
             ShadowLooper.idleMainLooper();
             assertEquals(java.util.Collections.singletonList(one), read);
-            assertEquals("the line and the row say different things", one,
-                    String.valueOf(((Preference) list().getItemAtPosition(position(SettingsNavigation.RESTART))).getTitle()));
+            assertEquals(View.VISIBLE, restartBar().getVisibility());
 
             // A switch that needs no restart, and the list drawn again: the count is the same, so nothing more is read.
             ((SwitchPreference) page.findPreference(Settings.HIDE_TOPIC_SUGGESTIONS.key)).setChecked(true);
@@ -1384,7 +1510,7 @@ public class SettingsNavigationTest {
             ShadowLooper.idleMainLooper();
             assertEquals(Arrays.asList(one, "Restart Pinterest to apply 2 changes"), read);
 
-            // One put back: the count that's left is read. The other put back: the row goes, and an empty line says nothing.
+            // One put back: the count that's left is read. The other put back: the bar goes, and an empty line says nothing.
             analytics.setChecked(Settings.DISABLE_ANALYTICS.defaultValue);
             ShadowLooper.idleMainLooper();
             assertEquals(Arrays.asList(one, "Restart Pinterest to apply 2 changes", one), read);
@@ -1392,7 +1518,7 @@ public class SettingsNavigationTest {
             ShadowLooper.idleMainLooper();
             assertEquals(3, read.size());
             assertEquals("", status.getText().toString());
-            assertFalse(contains(SettingsNavigation.RESTART));
+            assertEquals(View.GONE, restartBar().getVisibility());
             assertSame("the count took focus", focused, dialog.getDialog().getCurrentFocus());
             assertNothingAnnounced(a11y);
         } finally {
@@ -2030,7 +2156,7 @@ public class SettingsNavigationTest {
         assertEquals("English", summaryOf(HushPinterestPreferenceFragment.LANGUAGE));
         assertEquals("Back", String.valueOf(SettingsL10nTest.backOf(dialog).getContentDescription()));
         assertEquals("Search settings", String.valueOf(findSearch(dialog.getView()).getHint()));
-        assertFalse("a language change asked for a restart", contains(SettingsNavigation.RESTART));
+        assertEquals("a language change asked for a restart", View.GONE, restartBar().getVisibility());
         assertEquals(AppLanguage.EN, BaseSettings.HUSH_LANGUAGE.persistedValue());
         // Pinterest's language and the phone's are where they were, and the rows are still built
         // on Pinterest's own context, which is where a path's menu labels are read from.
