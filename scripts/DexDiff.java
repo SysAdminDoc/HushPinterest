@@ -6631,9 +6631,12 @@ public class DexDiff {
                 }
                 if (m == null) { handed = false; continue; }
                 List<Instruction> body = instructions(m), was = instructions(entry.getKey());
+                // Pin under the status bar hands a pin page's view over first thing in its onViewCreated
+                // (windowWatch checks that call), one instruction ahead of every button there.
+                int shift = !body.isEmpty() && PIN_PAGE_HOOK.equals(String.valueOf(reference(body.get(0)))) ? 1 : 0;
                 for (int n = 0; n < here.size(); n++) {
                     ButtonSite site = here.get(n);
-                    int at = site.at() + n;
+                    int at = site.at() + n + shift;
                     boolean placed = at + 1 < body.size() && site.hook().equals(String.valueOf(reference(body.get(at))))
                             && arguments(body.get(at)).equals(List.of(site.register()))
                             && body.get(at + 1).getOpcode() == was.get(site.at()).getOpcode()
@@ -6682,6 +6685,7 @@ public class DexDiff {
             return true;
         }
 
+        static final String PIN_PAGE_HOOK = BASE + "ui/AmoledBlack;->pinPage(Landroid/view/View;)V";
         static final String CLOSEUP_REMIX_ID = "collages_remix_closeup_button", CLOSEUP_COMMENTS_ID = "action_module_comments_icon",
                 CLOSEUP_VISIT_SITE_ID = "clickthrough_button", BUTTON_GROUP = "/GestaltButtonGroup;";
         static final String CLOSEUP_SHUFFLES_LABEL = "shuffles_closeup_made_with_shuffles",
