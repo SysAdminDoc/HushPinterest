@@ -5,6 +5,7 @@ Every HushPinterest release, newest first.
 ## Unreleased
 
 * **Tooling:** The release walk no longer waits for a quiet phone before it taps. It used to hold every tap, swipe and key while a call was live or the phone was ringing, so a phone with a work line couldn't take the walk.
+* **Tooling:** Each unit test run empties its temporary folder first. The test JVMs left unpacked class files there on every run (7,889 had piled up here), and Morphe's settings plugin walks that folder before every build, so builds took longer to start the more piled up.
 
 ## 0.0.17 (2026-12-13)
 
