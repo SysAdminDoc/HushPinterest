@@ -1269,6 +1269,103 @@ public class AmoledBlackTest {
         assertEquals("paused", light | other, decor.getSystemUiVisibility() & (light | other));
     }
 
+    /**
+     * The listeners of one kind, named by class, that run before each frame of the window [view]
+     * is in. ViewTreeObserver keeps them in a list of its own and has no way to count them.
+     */
+    private static List<Object> frameListeners(View view, String kind) {
+        List<Object> found = new ArrayList<>();
+        Object listeners = ReflectionHelpers.getField(view.getViewTreeObserver(), "mOnPreDrawListeners");
+        if (listeners == null) return found;
+        List<?> all = ReflectionHelpers.getField(listeners, "mData");
+        for (Object listener : all) if (listener.getClass().getSimpleName().equals(kind)) found.add(listener);
+        return found;
+    }
+
+    private static int seeThroughWatchers(Activity activity) {
+        return frameListeners(root(activity), "SeeThrough").size();
+    }
+
+    /**
+     * The see-through bars cost a look before every frame of every window that started with one of
+     * their switches on, for as long as the window lived. Once both are off and Pinterest has its
+     * bars back, the window's frames are left alone. A switch turned on again, or the window
+     * started again with one on, has them looked after again from the next frame, once.
+     */
+    @Test @Config(sdk = {30, 36}, qualifiers = "night")
+    public void theSeeThroughBarsStopWatchingFramesOnceBothSwitchesAreOff() {
+        Settings.TRANSPARENT_GESTURE_BAR.save(true);
+        Settings.TRANSPARENT_STATUS_BAR.save(true);
+        AmoledBlack.gestureStrip = STRIP;
+        AmoledBlack.statusStrip = STATUS_STRIP;
+        MainActivity main = starting(MainActivity.class);
+        View band = statusStrip(main), strip = root(main).findViewById(STRIP);
+        Window window = main.getWindow();
+        window.setNavigationBarColor(ELEVATION);
+        window.setStatusBarColor(PAGE);
+        int nav = window.getNavigationBarColor(), status = window.getStatusBarColor();
+        boolean colored = Build.VERSION.SDK_INT < 35;
+        AmoledBlack.windowStarting(main);
+        // Back from another screen: the same window starts again.
+        AmoledBlack.windowStarting(main);
+        nextFrame(main);
+        assertEquals("one watcher however often the window starts", 1, seeThroughWatchers(main));
+        Settings.TRANSPARENT_STATUS_BAR.save(false);
+        nextFrame(main);
+        assertEquals(1f, band.getAlpha(), 0f);
+        assertEquals("the gesture bar still wants its frames", 1, seeThroughWatchers(main));
+        Settings.TRANSPARENT_GESTURE_BAR.save(false);
+        nextFrame(main);
+        assertEquals(nav, window.getNavigationBarColor());
+        assertEquals(status, window.getStatusBarColor());
+        assertEquals(1f, strip.getAlpha(), 0f);
+        assertEquals("both off and the bars given back", 0, seeThroughWatchers(main));
+        Settings.TRANSPARENT_GESTURE_BAR.save(true);
+        assertEquals("on again, watched again", 1, seeThroughWatchers(main));
+        nextFrame(main);
+        assertEquals(colored ? Color.TRANSPARENT : nav, window.getNavigationBarColor());
+        assertEquals(0f, strip.getAlpha(), 0f);
+        assertEquals("the status bar's switch is still off", 1f, band.getAlpha(), 0f);
+        // A pause read at the window's next start has no switch write to wake it: the start does.
+        PauseForTests.pause(HushPinterestPause.Reason.SWITCH);
+        nextFrame(main);
+        assertEquals(1f, strip.getAlpha(), 0f);
+        assertEquals(0, seeThroughWatchers(main));
+        AmoledBlack.windowStarting(main);
+        assertEquals("paused, a start leaves the window alone", 0, seeThroughWatchers(main));
+        PauseForTests.resume();
+        AmoledBlack.windowStarting(main);
+        assertEquals("started again with a switch on", 1, seeThroughWatchers(main));
+        assertEquals("looked after as it starts", 0f, strip.getAlpha(), 0f);
+        AmoledBlack.windowStarting(main);
+        assertEquals(1, seeThroughWatchers(main));
+    }
+
+    /**
+     * The see-through bars find Pinterest's band under the clock once and keep it rather than
+     * searching the window every frame. A page that swaps in a band of its own has that one
+     * see-through on the next frame, and the one that left gets its alpha back with the switch off.
+     */
+    @Test @Config(qualifiers = "night")
+    public void aBandUnderTheClockPinterestSwapsInIsSeeThroughOnTheNextFrame() {
+        Settings.TRANSPARENT_STATUS_BAR.save(true);
+        AmoledBlack.gestureStrip = STRIP;
+        AmoledBlack.statusStrip = STATUS_STRIP;
+        MainActivity main = starting(MainActivity.class);
+        View first = statusStrip(main);
+        AmoledBlack.windowStarting(main);
+        nextFrame(main);
+        assertEquals(0f, first.getAlpha(), 0f);
+        ((ViewGroup) first.getParent()).removeView(first);
+        View next = statusStrip(main);
+        nextFrame(main);
+        assertEquals(0f, next.getAlpha(), 0f);
+        Settings.TRANSPARENT_STATUS_BAR.save(false);
+        nextFrame(main);
+        assertEquals(1f, next.getAlpha(), 0f);
+        assertEquals(1f, first.getAlpha(), 0f);
+    }
+
     // 14.46.0's ids on a pin page.
     private static final int PIN_FRAME = 0x7f0a0988;
     private static final int PIN_CONTAINER = 0x7f0a0c62;
@@ -2506,6 +2603,103 @@ public class AmoledBlackTest {
         assertEquals(PAGE, color(band));
         band.getViewTreeObserver().dispatchOnPreDraw();
         assertEquals("the menu left and the band turned black anyway", PAGE, color(band));
+    }
+
+    private static int keepers(View window) {
+        return frameListeners(window, "Keeper").size();
+    }
+
+    /** The window's own navigation bar band, in the gray the window gives it. */
+    private static View windowBand(FrameLayout window) {
+        View band = new View(window.getContext());
+        band.setId(android.R.id.navigationBarBackground);
+        band.setBackgroundColor(STARTING_BAND);
+        window.addView(band);
+        return band;
+    }
+
+    /**
+     * Each band painted black once was looked at before every frame for the rest of the window's
+     * life, searching the open sheets each time. Once neither Black gesture strip nor a black sheet
+     * in the window could want it black, its keeper stops. A black sheet painting it again starts
+     * the keeper again, the way it first started, and so does a switch turned on again.
+     */
+    @Test @Config(qualifiers = "night")
+    public void theStripsKeepersStopOnceNothingCouldWantTheStripBlack() {
+        Settings.BLACK_PIN_MENU.save(true);
+        Settings.BLACK_GESTURE_STRIP.save(true);
+        AmoledBlack.gestureStrip = STRIP;
+        LinearLayout bar = bar(true);
+        FrameLayout window = window(bar);
+        View strip = window.findViewById(STRIP), band = windowBand(window);
+        AmoledBlack.bottomBar(bar);
+        window.getViewTreeObserver().dispatchOnPreDraw();
+        assertEquals(Color.BLACK, color(strip));
+        assertEquals("one keeper for the strip and one for the window's band", 2, keepers(window));
+        AmoledBlack.bottomBar(bar);
+        assertEquals("one each however often they're painted", 2, keepers(window));
+
+        Settings.BLACK_GESTURE_STRIP.save(false);
+        AmoledBlack.bottomBar(bar);
+        window.getViewTreeObserver().dispatchOnPreDraw();
+        assertEquals(PAGE, color(strip));
+        assertEquals(STARTING_BAND, color(band));
+        assertEquals("nothing could want the strip black", 0, keepers(window));
+        strip.setBackgroundColor(0xFF2B2B2F);
+        window.getViewTreeObserver().dispatchOnPreDraw();
+        assertEquals("Pinterest's colors are its own", 0xFF2B2B2F, color(strip));
+
+        FrameLayout menu = sheet(true, "modal_header", "modal_container");
+        AmoledBlack.pinMenu(menu);
+        window.addView(menu);
+        menu.layout(0, 0, 320, 480);
+        assertEquals(Color.BLACK, color(strip));
+        assertEquals("the black menu kept them again", 2, keepers(window));
+        strip.setBackgroundColor(PAGE);
+        menu.setVisibility(View.INVISIBLE);
+        window.getViewTreeObserver().dispatchOnPreDraw();
+        assertEquals("a hidden menu doesn't want the strip black", PAGE, color(strip));
+        assertEquals("a black menu in the window could again", 2, keepers(window));
+        menu.setVisibility(View.VISIBLE);
+        window.getViewTreeObserver().dispatchOnPreDraw();
+        assertEquals("shown again, with no layout pass", Color.BLACK, color(strip));
+        window.removeView(menu);
+        window.getViewTreeObserver().dispatchOnPreDraw();
+        assertEquals(PAGE, color(strip));
+        assertEquals(0, keepers(window));
+
+        Settings.BLACK_GESTURE_STRIP.save(true);
+        assertEquals("the switch on again", 2, keepers(window));
+        window.getViewTreeObserver().dispatchOnPreDraw();
+        assertEquals("black again with no draw of the bar", Color.BLACK, color(strip));
+        assertEquals(Color.BLACK, color(band));
+    }
+
+    /**
+     * Pinterest swaps the window's band for a new one, and the one painted before is gone. Its keeper
+     * stops rather than running before every frame with nothing to look at.
+     */
+    @Test @Config(qualifiers = "night")
+    public void aKeeperWhoseBandIsGoneStops() {
+        Settings.BLACK_GESTURE_STRIP.save(true);
+        AmoledBlack.gestureStrip = STRIP;
+        LinearLayout bar = bar(true);
+        FrameLayout window = window(bar);
+        View band = windowBand(window);
+        AmoledBlack.bottomBar(bar);
+        assertEquals(2, keepers(window));
+        window.removeView(band);
+        // The band is collected: what its keeper holds of it is cleared.
+        for (Object keeper : frameListeners(window, "Keeper")) {
+            java.lang.ref.WeakReference<?> held = ReflectionHelpers.getField(keeper, "band");
+            if (held.get() == band) held.clear();
+        }
+        window.getViewTreeObserver().dispatchOnPreDraw();
+        assertEquals("only the strip's keeper is left", 1, keepers(window));
+        View strip = window.findViewById(STRIP);
+        strip.setBackgroundColor(PAGE);
+        window.getViewTreeObserver().dispatchOnPreDraw();
+        assertEquals(Color.BLACK, color(strip));
     }
 
     /** A window on show holding the bar and the strip behind the gesture handle, in a pin page's gray. */

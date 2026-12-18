@@ -9,6 +9,7 @@ package app.hushpinterest.extension.pinterest.ui;
 import android.app.Activity;
 import android.app.Application;
 import android.content.Context;
+import android.content.SharedPreferences;
 import android.content.res.ColorStateList;
 import android.content.res.Configuration;
 import android.graphics.Color;
@@ -48,6 +49,7 @@ import app.hushpinterest.extension.shared.Logger;
 import app.hushpinterest.extension.shared.Utils;
 import app.hushpinterest.extension.shared.diagnostics.HookStatus;
 import app.hushpinterest.extension.shared.settings.BooleanSetting;
+import app.hushpinterest.extension.shared.settings.Setting;
 
 /**
  * Paints the bottom bar black in dark mode. Pinterest fills it with the same warm gray theme color
@@ -122,8 +124,11 @@ public final class AmoledBlack {
      * its layout passes and before its frames, and glass under one washes black.
      */
     private static final Map<View, Boolean> bars = new WeakHashMap<>();
-    /** The strips and window bands painted black at least once, each watched before every frame from then on. */
-    private static final Map<View, Boolean> kept = new WeakHashMap<>();
+    /**
+     * The strips and window bands painted black at least once, each with the keeper that watches it
+     * before every frame while anything could still want it black.
+     */
+    private static final Map<View, Keeper> kept = new WeakHashMap<>();
     /** The gesture strip found under each window's root view. */
     private static final Map<View, WeakReference<View>> strips = new WeakHashMap<>();
     /** How many bar draws found no strip under each root view so far. */
@@ -427,11 +432,16 @@ public final class AmoledBlack {
             Window window = activity == null ? null : activity.getWindow();
             View root = window == null ? null : window.peekDecorView();
             if (root == null) return;
-            if (!seeThrough.containsKey(root) && (UiHooks.enabled(FamilyNames.AMOLED_BLACK, Settings.TRANSPARENT_GESTURE_BAR)
+            SeeThrough bars = seeThrough.get(root);
+            // A window started again, back from another screen, is watched once. One that stopped
+            // with both switches off is watched again when one is on.
+            if ((bars == null || !bars.watching) && (UiHooks.enabled(FamilyNames.AMOLED_BLACK, Settings.TRANSPARENT_GESTURE_BAR)
                     || UiHooks.enabled(FamilyNames.AMOLED_BLACK, Settings.TRANSPARENT_STATUS_BAR))) {
-                SeeThrough bars = new SeeThrough(window, root);
-                seeThrough.put(root, bars);
-                root.getViewTreeObserver().addOnPreDrawListener(bars);
+                if (bars == null) {
+                    bars = new SeeThrough(window, root);
+                    seeThrough.put(root, bars);
+                }
+                bars.watch(root);
                 bars.apply();
             }
             barStarting(activity, root);
@@ -448,6 +458,10 @@ public final class AmoledBlack {
      * again as pages change, so its latest color is the one given back. Under the status bar the
      * clock and icons stay readable, light over a dark page and dark over a light one, and the
      * headers keep their top inset. Off or paused, each goes back as Pinterest last set it.
+     *
+     * <p>Once both switches are off and everything is back as Pinterest set it, the window's frames
+     * stop being watched, since nothing is left to give back. A window started again with a switch
+     * on, or a switch turned on again, has them watched again ({@link #wake}).
      */
     @SuppressWarnings("deprecation") // The window's bar colors and light-icon flag are what Android 14 and older draw.
     private static final class SeeThrough implements ViewTreeObserver.OnPreDrawListener {
@@ -463,28 +477,57 @@ public final class AmoledBlack {
         private static final int UNCHANGED = -1;
         /** Pinterest's own bands made see-through, each with its alpha before. */
         private final Map<View, Float> navFaded = new WeakHashMap<>(), statusFaded = new WeakHashMap<>();
+        /** Pinterest's band behind the gesture handle and its band under the clock, as last found in the window. */
+        private final Found navBand = new Found(), statusBand = new Found();
+        /** Whether the window's frames are watched. */
+        boolean watching;
 
         SeeThrough(Window window, View root) {
             this.window = new WeakReference<>(window);
             this.root = new WeakReference<>(root);
         }
 
+        /** Watches the window's frames from its next one, once however often it's asked. */
+        void watch(View decor) {
+            if (watching) return;
+            watching = true;
+            decor.getViewTreeObserver().addOnPreDrawListener(this);
+            watchSwitches();
+        }
+
+        /**
+         * The observer is the decor's own, read now: one taken as the window started is the decor's
+         * stand-in from before it was attached, which Android empties into the window's on attach.
+         */
+        private void stop(View decor) {
+            watching = false;
+            if (decor == null) return;
+            ViewTreeObserver observer = decor.getViewTreeObserver();
+            if (observer.isAlive()) observer.removeOnPreDrawListener(this);
+        }
+
         @Override public boolean onPreDraw() {
             try {
-                apply();
+                if (!apply()) stop(root.get());
             } catch (Throwable failure) {
                 HookStatus.threw(FamilyNames.AMOLED_BLACK, "see-through bars", failure);
             }
             return true;
         }
 
-        void apply() {
+        /**
+         * Looks after the window's bars for the switches as they stand. Answers whether either is on;
+         * when neither is, everything changed here has been given back by this call.
+         */
+        boolean apply() {
             Window bars = window.get();
             View decor = root.get();
-            if (bars == null || decor == null) return;
+            if (bars == null || decor == null) return false;
             boolean ready = Utils.settingsReady();
-            nav(bars, decor, ready && Settings.TRANSPARENT_GESTURE_BAR.get());
-            status(bars, decor, ready && Settings.TRANSPARENT_STATUS_BAR.get());
+            boolean navOn = ready && Settings.TRANSPARENT_GESTURE_BAR.get(), statusOn = ready && Settings.TRANSPARENT_STATUS_BAR.get();
+            nav(bars, decor, navOn);
+            status(bars, decor, statusOn);
+            return navOn || statusOn;
         }
 
         private void nav(Window bars, View decor, boolean on) {
@@ -500,7 +543,7 @@ public final class AmoledBlack {
                     navContrast = true;
                     bars.setNavigationBarContrastEnforced(false);
                 }
-                fade(navFaded, stripIn(decor));
+                fade(navFaded, navBand.in(decor, stripId(decor)));
                 return;
             }
             if (navColor != null) {
@@ -528,7 +571,7 @@ public final class AmoledBlack {
                     bars.setStatusBarContrastEnforced(false);
                 }
                 if (statusStrip < 0) statusStrip = id(decor, "status_bar_background");
-                fade(statusFaded, statusStrip == 0 ? null : decor.findViewById(statusStrip));
+                fade(statusFaded, statusBand.in(decor, statusStrip));
                 icons(bars, decor, true);
                 return;
             }
@@ -595,6 +638,22 @@ public final class AmoledBlack {
                 if (band != null && band.getAlpha() == 0f) band.setAlpha(entry.getValue());
             }
             faded.clear();
+        }
+    }
+
+    /**
+     * A view found by its id under a window's root, kept while it stays in a window with that id, so
+     * a frame doesn't search the whole window for it. A view that left is looked for again.
+     */
+    private static final class Found {
+        private WeakReference<View> view = new WeakReference<>(null);
+
+        View in(View root, int id) {
+            View known = view.get();
+            if (known != null && known.isAttachedToWindow() && known.getId() == id) return known;
+            View found = id == 0 ? null : root.findViewById(id);
+            if (found != known) view = new WeakReference<>(found);
+            return found;
         }
     }
 
@@ -1690,32 +1749,78 @@ public final class AmoledBlack {
             uncover(band);
             paint(band, true);
         }
-        if (kept.put(band, Boolean.TRUE) != null) return;
-        Logger.printDebug(() -> what + " " + was + (waits ? " waits for the launch logo to leave" : " painted black"));
-        band.getViewTreeObserver().addOnPreDrawListener(new Keeper(band, what));
+        Keeper keeper = kept.get(band);
+        if (keeper == null) {
+            Logger.printDebug(() -> what + " " + was + (waits ? " waits for the launch logo to leave" : " painted black"));
+            keeper = new Keeper(band, what);
+            kept.put(band, keeper);
+        }
+        keeper.watch(band);
     }
 
-    /** Before each frame: a band Pinterest colored again turns black while Black gesture strip or a black sheet still wants it. */
+    /**
+     * Before each frame: a band Pinterest colored again turns black while Black gesture strip or a
+     * black sheet still wants it. A keeper stops once its band is gone, or once neither Black gesture
+     * strip nor a black sheet in the band's window, shown or not, could want it black. The band
+     * painted black again, or one of the switches changing ({@link #wake}), starts it again.
+     */
     private static final class Keeper implements ViewTreeObserver.OnPreDrawListener {
         private final WeakReference<View> band;
         private final String what;
         private boolean noted;
+        /** Whether the band's frames are watched. */
+        private boolean watching;
+        /**
+         * The observer this keeper is on, held weakly so the keeper, kept in a static map, holds
+         * nothing of the window. Read again while the band is in a window, since Android empties a
+         * view's stand-in observer into its window's as it's attached.
+         */
+        private WeakReference<ViewTreeObserver> observer = new WeakReference<>(null);
 
         Keeper(View band, String what) {
             this.band = new WeakReference<>(band);
             this.what = what;
         }
 
+        /** Watches the band's frames from the next one, once however often it's asked. */
+        void watch(View view) {
+            if (watching) return;
+            watching = true;
+            ViewTreeObserver now = view.getViewTreeObserver();
+            observer = new WeakReference<>(now);
+            now.addOnPreDrawListener(this);
+            watchSwitches();
+        }
+
+        private void stop(View view) {
+            watching = false;
+            ViewTreeObserver known = observer.get();
+            if (known != null && known.isAlive()) known.removeOnPreDrawListener(this);
+            ViewTreeObserver now = view == null ? null : view.getViewTreeObserver();
+            if (now != null && now != known && now.isAlive()) now.removeOnPreDrawListener(this);
+        }
+
         @Override public boolean onPreDraw() {
             try {
                 View view = band.get();
-                if (view == null) return true;
+                if (view == null) {
+                    stop(null);
+                    return true;
+                }
+                if (view.isAttachedToWindow() && observer.get() != view.getViewTreeObserver()) {
+                    observer = new WeakReference<>(view.getViewTreeObserver());
+                }
                 if (launchScreenUp(view)) {
                     underLaunch(view, stripWanted(view.getRootView(), null));
                     return true;
                 }
                 uncover(view);
-                if (showsBlack(view) || !stripWanted(view.getRootView(), null)) return true;
+                View root = view.getRootView();
+                if (!stripWanted(root, null)) {
+                    if (!stripHeld(root)) stop(view);
+                    return true;
+                }
+                if (showsBlack(view)) return true;
                 if (!noted) {
                     noted = true;
                     String was = colorOf(view);
@@ -1862,8 +1967,14 @@ public final class AmoledBlack {
     }
 
     private static View stripIn(View root) {
+        int strip = stripId(root);
+        return strip == 0 ? null : root.findViewById(strip);
+    }
+
+    /** navigation_bar_background's id, read by name the first time. */
+    private static int stripId(View root) {
         if (gestureStrip < 0) gestureStrip = id(root, "navigation_bar_background");
-        return gestureStrip == 0 ? null : root.findViewById(gestureStrip);
+        return gestureStrip;
     }
 
     /**
@@ -1898,6 +2009,70 @@ public final class AmoledBlack {
     private static boolean stripWanted(View root, View except) {
         if (seeThroughNav()) return false;
         return (Utils.settingsReady() && blackStrip() && night(root)) || blackElsewhere(root, except);
+    }
+
+    /**
+     * Whether anything could still want the strip in this window black: Black gesture strip in dark
+     * mode, or a black sheet in the window, on show or not. Transparent gesture bar wins over both,
+     * as it does for {@link #stripWanted}.
+     */
+    private static boolean stripHeld(View root) {
+        if (seeThroughNav()) return false;
+        if (Utils.settingsReady() && blackStrip() && night(root)) return true;
+        for (Map.Entry<View, Sheet> open : sheets.entrySet()) {
+            View sheet = open.getKey();
+            if (sheet == null || sheet.getRootView() != root) continue;
+            if (Utils.settingsReady() && switchOf(sheet, open.getValue()).get() && night(sheet)) return true;
+        }
+        return false;
+    }
+
+    /** The settings store watched for a switch that could want a stopped watcher back, null before the first. */
+    private static SharedPreferences switchStore;
+
+    /**
+     * A switch that see-through bars or a keeper follows changed, or every setting was cleared. Its
+     * new value may not be read yet when this runs, so every stopped watcher goes back to watching
+     * and stops again on its next frame if nothing wants it.
+     */
+    private static final SharedPreferences.OnSharedPreferenceChangeListener SWITCHED = (store, key) -> {
+        try {
+            if (key == null || wakes(key)) wake();
+        } catch (Throwable failure) {
+            HookStatus.threw(FamilyNames.AMOLED_BLACK, "switch change", failure);
+        }
+    };
+
+    private static boolean wakes(String key) {
+        for (BooleanSetting setting : new BooleanSetting[] {Settings.TRANSPARENT_GESTURE_BAR, Settings.TRANSPARENT_STATUS_BAR,
+                Settings.BLACK_GESTURE_STRIP, Settings.BLACK_COMMENTS, Settings.BLACK_PIN_MENU, Settings.BLACK_SAVE_SHEET,
+                Settings.BLACK_SHEETS}) {
+            if (setting.key.equals(key)) return true;
+        }
+        return false;
+    }
+
+    /** Every stopped see-through window and keeper watches its frames again. */
+    private static void wake() {
+        for (Map.Entry<View, SeeThrough> window : seeThrough.entrySet()) {
+            if (window.getKey() != null) window.getValue().watch(window.getKey());
+        }
+        for (Map.Entry<View, Keeper> band : kept.entrySet()) {
+            if (band.getKey() != null) band.getValue().watch(band.getKey());
+        }
+    }
+
+    /** Listens for the switches' changes from the first watcher on, in whichever store settings are saved to now. */
+    private static void watchSwitches() {
+        try {
+            SharedPreferences current = Setting.preferences.preferences;
+            if (switchStore == current) return;
+            if (switchStore != null) switchStore.unregisterOnSharedPreferenceChangeListener(SWITCHED);
+            switchStore = current;
+            current.registerOnSharedPreferenceChangeListener(SWITCHED);
+        } catch (Throwable failure) {
+            HookStatus.threw(FamilyNames.AMOLED_BLACK, "switch watch", failure);
+        }
     }
 
     /** Transparent gesture bar on and running: the page shows through behind the gesture handle. */
