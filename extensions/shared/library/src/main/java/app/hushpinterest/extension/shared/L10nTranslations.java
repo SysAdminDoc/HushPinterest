@@ -629,8 +629,8 @@ public final class L10nTranslations {
                 "Downloads werden in %s gespeichert.");
         table.put("Downloads will be saved in the Download folder.",
                 "Downloads werden im Ordner Download gespeichert.");
-        table.put("Draws the arrows on pin pages without their dark circle, with a soft shadow so they still show on a white picture.",
-                "Zeichnet die Pfeile auf Pin-Seiten ohne ihren dunklen Kreis, mit einem weichen Schatten, damit sie auch auf einem wei\u00dfen Bild zu sehen sind.");
+        table.put("Draws the arrows on pin pages and in View without their dark circle, with a soft shadow so they still show on a white picture.",
+                "Zeichnet die Pfeile auf Pin-Seiten und in Anzeigen ohne ihren dunklen Kreis, mit einem weichen Schatten, damit sie auch auf einem wei\u00dfen Bild zu sehen sind.");
         table.put("English",
                 "Englisch");
         table.put("Every pin loaded from this board is already in Download history.",
@@ -2666,8 +2666,8 @@ public final class L10nTranslations {
                 "Las descargas se guardar\u00e1n en %s.");
         table.put("Downloads will be saved in the Download folder.",
                 "Las descargas se guardar\u00e1n en la carpeta Download.");
-        table.put("Draws the arrows on pin pages without their dark circle, with a soft shadow so they still show on a white picture.",
-                "Dibuja las flechas de las p\u00e1ginas de pines sin su c\u00edrculo oscuro, con una sombra suave para que se sigan viendo sobre una imagen blanca.");
+        table.put("Draws the arrows on pin pages and in View without their dark circle, with a soft shadow so they still show on a white picture.",
+                "Dibuja las flechas de las p\u00e1ginas de pines y de Ver sin su c\u00edrculo oscuro, con una sombra suave para que se sigan viendo sobre una imagen blanca.");
         table.put("English",
                 "Ingl\u00e9s");
         table.put("Every pin loaded from this board is already in Download history.",
@@ -4703,8 +4703,8 @@ public final class L10nTranslations {
                 "Unduhan akan disimpan di %s.");
         table.put("Downloads will be saved in the Download folder.",
                 "Unduhan akan disimpan di folder Download.");
-        table.put("Draws the arrows on pin pages without their dark circle, with a soft shadow so they still show on a white picture.",
-                "Menggambar panah di halaman pin tanpa lingkaran gelapnya, dengan bayangan lembut agar tetap terlihat di gambar putih.");
+        table.put("Draws the arrows on pin pages and in View without their dark circle, with a soft shadow so they still show on a white picture.",
+                "Menggambar panah di halaman pin dan di Lihat tanpa lingkaran gelapnya, dengan bayangan lembut agar tetap terlihat di gambar putih.");
         table.put("English",
                 "Bahasa Inggris");
         table.put("Every pin loaded from this board is already in Download history.",
@@ -6740,8 +6740,8 @@ public final class L10nTranslations {
                 "Os downloads ser\u00e3o salvos em %s.");
         table.put("Downloads will be saved in the Download folder.",
                 "Os downloads ser\u00e3o salvos na pasta Download.");
-        table.put("Draws the arrows on pin pages without their dark circle, with a soft shadow so they still show on a white picture.",
-                "Desenha as setas das p\u00e1ginas de pins sem o c\u00edrculo escuro, com uma sombra suave para que continuem vis\u00edveis numa imagem branca.");
+        table.put("Draws the arrows on pin pages and in View without their dark circle, with a soft shadow so they still show on a white picture.",
+                "Desenha as setas das p\u00e1ginas de pins e do Ver sem o c\u00edrculo escuro, com uma sombra suave para que continuem vis\u00edveis numa imagem branca.");
         table.put("English",
                 "Ingl\u00eas");
         table.put("Every pin loaded from this board is already in Download history.",
@@ -8865,8 +8865,8 @@ public final class L10nTranslations {
                 "\u0421\u043a\u0430\u0447\u0430\u043d\u043d\u043e\u0435 \u0431\u0443\u0434\u0435\u0442 \u0441\u043e\u0445\u0440\u0430\u043d\u044f\u0442\u044c\u0441\u044f \u0432 %s.");
         table.put("Downloads will be saved in the Download folder.",
                 "\u0421\u043a\u0430\u0447\u0430\u043d\u043d\u043e\u0435 \u0431\u0443\u0434\u0435\u0442 \u0441\u043e\u0445\u0440\u0430\u043d\u044f\u0442\u044c\u0441\u044f \u0432 \u043f\u0430\u043f\u043a\u0443 Download.");
-        table.put("Draws the arrows on pin pages without their dark circle, with a soft shadow so they still show on a white picture.",
-                "\u0420\u0438\u0441\u0443\u0435\u0442 \u0441\u0442\u0440\u0435\u043b\u043a\u0438 \u043d\u0430 \u0441\u0442\u0440\u0430\u043d\u0438\u0446\u0430\u0445 \u043f\u0438\u043d\u043e\u0432 \u0431\u0435\u0437 \u0442\u0451\u043c\u043d\u043e\u0433\u043e \u043a\u0440\u0443\u0433\u0430, \u0441 \u043c\u044f\u0433\u043a\u043e\u0439 \u0442\u0435\u043d\u044c\u044e, \u0447\u0442\u043e\u0431\u044b \u0438\u0445 \u0431\u044b\u043b\u043e \u0432\u0438\u0434\u043d\u043e \u0438 \u043d\u0430 \u0431\u0435\u043b\u043e\u0439 \u043a\u0430\u0440\u0442\u0438\u043d\u043a\u0435.");
+        table.put("Draws the arrows on pin pages and in View without their dark circle, with a soft shadow so they still show on a white picture.",
+                "\u0420\u0438\u0441\u0443\u0435\u0442 \u0441\u0442\u0440\u0435\u043b\u043a\u0438 \u043d\u0430 \u0441\u0442\u0440\u0430\u043d\u0438\u0446\u0430\u0445 \u043f\u0438\u043d\u043e\u0432 \u0438 \u0432 \u043f\u0440\u043e\u0441\u043c\u043e\u0442\u0440\u0435 \u0431\u0435\u0437 \u0442\u0451\u043c\u043d\u043e\u0433\u043e \u043a\u0440\u0443\u0433\u0430, \u0441 \u043c\u044f\u0433\u043a\u043e\u0439 \u0442\u0435\u043d\u044c\u044e, \u0447\u0442\u043e\u0431\u044b \u0438\u0445 \u0431\u044b\u043b\u043e \u0432\u0438\u0434\u043d\u043e \u0438 \u043d\u0430 \u0431\u0435\u043b\u043e\u0439 \u043a\u0430\u0440\u0442\u0438\u043d\u043a\u0435.");
         table.put("English",
                 "English");
         table.put("Every pin loaded from this board is already in Download history.",
@@ -10958,8 +10958,8 @@ public final class L10nTranslations {
                 "\u0130ndirmeler %s i\u00e7ine kaydedilecek.");
         table.put("Downloads will be saved in the Download folder.",
                 "\u0130ndirmeler Download klas\u00f6r\u00fcne kaydedilecek.");
-        table.put("Draws the arrows on pin pages without their dark circle, with a soft shadow so they still show on a white picture.",
-                "Pin sayfalar\u0131ndaki oklar\u0131 koyu daireleri olmadan, beyaz bir resimde de g\u00f6r\u00fcns\u00fcnler diye yumu\u015fak bir g\u00f6lgeyle \u00e7izer.");
+        table.put("Draws the arrows on pin pages and in View without their dark circle, with a soft shadow so they still show on a white picture.",
+                "Pin sayfalar\u0131ndaki ve G\u00f6r\u00fcnt\u00fcle'deki oklar\u0131 koyu daireleri olmadan, beyaz bir resimde de g\u00f6r\u00fcns\u00fcnler diye yumu\u015fak bir g\u00f6lgeyle \u00e7izer.");
         table.put("English",
                 "\u0130ngilizce");
         table.put("Every pin loaded from this board is already in Download history.",

@@ -88,8 +88,8 @@ public final class PinPageArrows {
         }
     }
 
-    /** True when the arrows are drawn without their dark circle. */
-    static boolean plain() {
+    /** True when the arrows, on pin pages and in View, are drawn without their dark circle. */
+    public static boolean plain() {
         try {
             return Utils.settingsReady() && Settings.PLAIN_ARROWS.get();
         } catch (Throwable failure) {

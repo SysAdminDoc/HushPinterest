@@ -1364,7 +1364,8 @@ public class SettingsNavigationTest {
         summaryContains(Settings.SWIPE_TO_CLOSE_PINS.key, "pulling it down", "Back and the back arrow", "next pin you open");
         summaryContains(Settings.PIN_PAGE_ARROWS.key, "arrow buttons", "pins before and after it", "Swiping works either way",
                 "Drag an arrow", "next pin you open");
-        summaryContains(Settings.PLAIN_ARROWS.key, "without their dark circle", "soft shadow", "white picture");
+        summaryContains(Settings.PLAIN_ARROWS.key, "on pin pages and in View", "without their dark circle", "soft shadow",
+                "white picture");
         summaryContains(Settings.VOLUME_KEYS_CHANGE_PINS.key, "in View", "volume down goes to the next pin",
                 "don't change the volume there", "work as always");
         summaryContains(Settings.FULL_SIZE_PROFILE_PHOTOS.key, "profile photo", "full size", "next profile you open");

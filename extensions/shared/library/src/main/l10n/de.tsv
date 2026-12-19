@@ -961,7 +961,7 @@ Arrows on pin pages	Pfeile auf Pin-Seiten
 Adds arrow buttons to a pin you opened for the pins before and after it, where a sideways swipe would take you. Swiping works either way. Drag an arrow to move it anywhere, and it stays there on every pin. The change shows on the next pin you open.	Fügt einem geöffneten Pin Pfeiltasten für die Pins davor und danach hinzu, dorthin, wohin dich seitliches Wischen bringen würde. Wischen funktioniert so oder so. Zieh einen Pfeil, um ihn irgendwohin zu verschieben, und er bleibt bei jedem Pin dort. Die Änderung zeigt sich beim nächsten Pin, den du öffnest.
 # context: Plain arrows and Put the arrows back sit under Arrows on pin pages. An arrow can be dragged anywhere over the pin and stays there; Plain arrows draws them without the dark circle behind each one; Put the arrows back moves both back to the left and right edges. The last four are its toasts and summaries.
 Plain arrows	Schlichte Pfeile
-Draws the arrows on pin pages without their dark circle, with a soft shadow so they still show on a white picture.	Zeichnet die Pfeile auf Pin-Seiten ohne ihren dunklen Kreis, mit einem weichen Schatten, damit sie auch auf einem weißen Bild zu sehen sind.
+Draws the arrows on pin pages and in View without their dark circle, with a soft shadow so they still show on a white picture.	Zeichnet die Pfeile auf Pin-Seiten und in Anzeigen ohne ihren dunklen Kreis, mit einem weichen Schatten, damit sie auch auf einem weißen Bild zu sehen sind.
 Put the arrows back	Pfeile zurücksetzen
 The arrows are back at the sides.	Die Pfeile sind wieder an den Seiten.
 The arrows are already at the sides.	Die Pfeile sind schon an den Seiten.

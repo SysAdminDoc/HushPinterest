@@ -961,7 +961,7 @@ Arrows on pin pages	Panah di halaman pin
 Adds arrow buttons to a pin you opened for the pins before and after it, where a sideways swipe would take you. Swiping works either way. Drag an arrow to move it anywhere, and it stays there on every pin. The change shows on the next pin you open.	Menambahkan tombol panah ke pin yang kamu buka untuk pin sebelum dan sesudahnya, ke tempat geser ke samping akan membawamu. Geser juga tetap bisa. Seret panah untuk memindahkannya ke mana saja, dan panah itu tetap di sana di setiap pin. Perubahannya terlihat di pin berikutnya yang kamu buka.
 # context: Plain arrows and Put the arrows back sit under Arrows on pin pages. An arrow can be dragged anywhere over the pin and stays there; Plain arrows draws them without the dark circle behind each one; Put the arrows back moves both back to the left and right edges. The last four are its toasts and summaries.
 Plain arrows	Panah polos
-Draws the arrows on pin pages without their dark circle, with a soft shadow so they still show on a white picture.	Menggambar panah di halaman pin tanpa lingkaran gelapnya, dengan bayangan lembut agar tetap terlihat di gambar putih.
+Draws the arrows on pin pages and in View without their dark circle, with a soft shadow so they still show on a white picture.	Menggambar panah di halaman pin dan di Lihat tanpa lingkaran gelapnya, dengan bayangan lembut agar tetap terlihat di gambar putih.
 Put the arrows back	Kembalikan panah
 The arrows are back at the sides.	Panah sudah kembali ke samping.
 The arrows are already at the sides.	Panah sudah ada di samping.

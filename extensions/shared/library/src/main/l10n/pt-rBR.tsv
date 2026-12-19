@@ -958,7 +958,7 @@ Arrows on pin pages	Setas nas páginas de pins
 Adds arrow buttons to a pin you opened for the pins before and after it, where a sideways swipe would take you. Swiping works either way. Drag an arrow to move it anywhere, and it stays there on every pin. The change shows on the next pin you open.	Adiciona botões de seta a um pin que você abriu para os pins antes e depois dele, para onde deslizar para o lado levaria. Deslizar também funciona. Arraste uma seta para movê-la para qualquer lugar, e ela fica lá em todos os pins. A mudança aparece no próximo pin que você abrir.
 # context: Plain arrows and Put the arrows back sit under Arrows on pin pages. An arrow can be dragged anywhere over the pin and stays there; Plain arrows draws them without the dark circle behind each one; Put the arrows back moves both back to the left and right edges. The last four are its toasts and summaries.
 Plain arrows	Setas simples
-Draws the arrows on pin pages without their dark circle, with a soft shadow so they still show on a white picture.	Desenha as setas das páginas de pins sem o círculo escuro, com uma sombra suave para que continuem visíveis numa imagem branca.
+Draws the arrows on pin pages and in View without their dark circle, with a soft shadow so they still show on a white picture.	Desenha as setas das páginas de pins e do Ver sem o círculo escuro, com uma sombra suave para que continuem visíveis numa imagem branca.
 Put the arrows back	Devolver as setas ao lugar
 The arrows are back at the sides.	As setas voltaram para as laterais.
 The arrows are already at the sides.	As setas já estão nas laterais.

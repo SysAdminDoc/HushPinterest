@@ -961,7 +961,7 @@ Arrows on pin pages	Pin sayfalarında oklar
 Adds arrow buttons to a pin you opened for the pins before and after it, where a sideways swipe would take you. Swiping works either way. Drag an arrow to move it anywhere, and it stays there on every pin. The change shows on the next pin you open.	Açtığın bir pine, yana kaydırmanın götüreceği önceki ve sonraki pinler için ok düğmeleri ekler. Kaydırmak da işe yarar. Bir oku istediğin yere taşımak için sürükle, her pinde orada kalır. Değişiklik açtığın bir sonraki pinde görünür.
 # context: Plain arrows and Put the arrows back sit under Arrows on pin pages. An arrow can be dragged anywhere over the pin and stays there; Plain arrows draws them without the dark circle behind each one; Put the arrows back moves both back to the left and right edges. The last four are its toasts and summaries.
 Plain arrows	Sade oklar
-Draws the arrows on pin pages without their dark circle, with a soft shadow so they still show on a white picture.	Pin sayfalarındaki okları koyu daireleri olmadan, beyaz bir resimde de görünsünler diye yumuşak bir gölgeyle çizer.
+Draws the arrows on pin pages and in View without their dark circle, with a soft shadow so they still show on a white picture.	Pin sayfalarındaki ve Görüntüle'deki okları koyu daireleri olmadan, beyaz bir resimde de görünsünler diye yumuşak bir gölgeyle çizer.
 Put the arrows back	Okları yerine koy
 The arrows are back at the sides.	Oklar yeniden kenarlarda.
 The arrows are already at the sides.	Oklar zaten kenarlarda.

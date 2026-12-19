@@ -961,7 +961,7 @@ Arrows on pin pages	Flechas en las páginas de pines
 Adds arrow buttons to a pin you opened for the pins before and after it, where a sideways swipe would take you. Swiping works either way. Drag an arrow to move it anywhere, and it stays there on every pin. The change shows on the next pin you open.	Añade botones de flecha a un pin que abriste para los pines anterior y siguiente, a donde te llevaría deslizar de lado. Deslizar también funciona. Arrastra una flecha para moverla a cualquier lugar, y se queda ahí en todos los pines. El cambio se ve en el próximo pin que abras.
 # context: Plain arrows and Put the arrows back sit under Arrows on pin pages. An arrow can be dragged anywhere over the pin and stays there; Plain arrows draws them without the dark circle behind each one; Put the arrows back moves both back to the left and right edges. The last four are its toasts and summaries.
 Plain arrows	Flechas simples
-Draws the arrows on pin pages without their dark circle, with a soft shadow so they still show on a white picture.	Dibuja las flechas de las páginas de pines sin su círculo oscuro, con una sombra suave para que se sigan viendo sobre una imagen blanca.
+Draws the arrows on pin pages and in View without their dark circle, with a soft shadow so they still show on a white picture.	Dibuja las flechas de las páginas de pines y de Ver sin su círculo oscuro, con una sombra suave para que se sigan viendo sobre una imagen blanca.
 Put the arrows back	Devolver las flechas a su sitio
 The arrows are back at the sides.	Las flechas volvieron a los lados.
 The arrows are already at the sides.	Las flechas ya están a los lados.

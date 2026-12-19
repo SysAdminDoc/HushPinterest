@@ -54,6 +54,7 @@ import app.hushpinterest.extension.pinterest.settings.FamilyNames;
 import app.hushpinterest.extension.pinterest.settings.PatchFamily;
 import app.hushpinterest.extension.pinterest.settings.Settings;
 import app.hushpinterest.extension.pinterest.ui.ArrowMark;
+import app.hushpinterest.extension.pinterest.ui.PinPageArrows;
 import app.hushpinterest.extension.pinterest.ui.VolumeKeys;
 import app.hushpinterest.extension.shared.L10n;
 import app.hushpinterest.extension.shared.Utils;
@@ -467,11 +468,17 @@ final class PinViewer {
             }
 
             if (feed != null && arrows()) {
-                previous = new ArrowMark(activity, density, false);
+                // `Plain arrows` draws these the way it draws a pin page's (#67).
+                boolean plain = PinPageArrows.plain();
+                ArrowMark before = new ArrowMark(activity, density, false);
+                before.setPlain(plain);
+                previous = before;
                 previous.setContentDescription(L10n.t("Previous pin"));
                 previous.setOnClickListener(clicked -> step(-1));
                 root.addView(previous, edge(side, margin, Gravity.START));
-                next = new ArrowMark(activity, density, true);
+                ArrowMark after = new ArrowMark(activity, density, true);
+                after.setPlain(plain);
+                next = after;
                 next.setContentDescription(L10n.t("Next pin"));
                 next.setOnClickListener(clicked -> step(1));
                 root.addView(next, edge(side, margin, Gravity.END));

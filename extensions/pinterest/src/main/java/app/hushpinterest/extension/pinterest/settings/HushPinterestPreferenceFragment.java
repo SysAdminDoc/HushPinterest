@@ -849,8 +849,8 @@ public final class HushPinterestPreferenceFragment extends AbstractPreferenceFra
                             + "swipe would take you. Swiping works either way. Drag an arrow to move it anywhere, and "
                             + "it stays there on every pin. The change shows on the next pin you open.")), SettingsIcons.TOOLS));
                 ui.addPreference(mark(toggle(context, Settings.PLAIN_ARROWS, L10n.t("Plain arrows"),
-                        L10n.t("Draws the arrows on pin pages without their dark circle, with a soft shadow so they still "
-                            + "show on a white picture.")), SettingsIcons.SETTINGS));
+                        L10n.t("Draws the arrows on pin pages and in View without their dark circle, with a soft shadow "
+                            + "so they still show on a white picture.")), SettingsIcons.SETTINGS));
                 ui.addPreference(mark(putArrowsBackRow(context), SettingsIcons.SETTINGS));
             }
             // Its own hook in Pinterest's activity: a build where that wasn't found has no row.

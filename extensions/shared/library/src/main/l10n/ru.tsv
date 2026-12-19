@@ -1011,7 +1011,7 @@ Arrows on pin pages	Стрелки на страницах пинов
 Adds arrow buttons to a pin you opened for the pins before and after it, where a sideways swipe would take you. Swiping works either way. Drag an arrow to move it anywhere, and it stays there on every pin. The change shows on the next pin you open.	Добавляет к открытому пину кнопки-стрелки для пинов до и после него, туда, куда привело бы пролистывание вбок. Листать можно и так, и так. Перетащите стрелку, чтобы переместить её в любое место, и она останется там на каждом пине. Изменение появится на следующем открытом пине.
 # context: Plain arrows and Put the arrows back sit under Arrows on pin pages. An arrow can be dragged anywhere over the pin and stays there; Plain arrows draws them without the dark circle behind each one; Put the arrows back moves both back to the left and right edges. The last four are its toasts and summaries.
 Plain arrows	Простые стрелки
-Draws the arrows on pin pages without their dark circle, with a soft shadow so they still show on a white picture.	Рисует стрелки на страницах пинов без тёмного круга, с мягкой тенью, чтобы их было видно и на белой картинке.
+Draws the arrows on pin pages and in View without their dark circle, with a soft shadow so they still show on a white picture.	Рисует стрелки на страницах пинов и в просмотре без тёмного круга, с мягкой тенью, чтобы их было видно и на белой картинке.
 Put the arrows back	Вернуть стрелки на место
 The arrows are back at the sides.	Стрелки снова по бокам.
 The arrows are already at the sides.	Стрелки уже по бокам.
