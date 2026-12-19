@@ -90,7 +90,7 @@ public class AmoledBlackTest {
         Settings.BLACK_GESTURE_STRIP.resetToDefault();
         Settings.TRANSPARENT_GESTURE_BAR.resetToDefault();
         Settings.TRANSPARENT_STATUS_BAR.resetToDefault();
-        AmoledBlack.pinWindowTopForTests = -1;
+        AmoledPinPage.pinWindowTopForTests = -1;
         Settings.BLACK_COMMENTS.resetToDefault();
         Settings.BLACK_PIN_MENU.resetToDefault();
         Settings.BLACK_SAVE_SHEET.resetToDefault();
@@ -99,34 +99,34 @@ public class AmoledBlackTest {
         Settings.BLACK_TOASTS.resetToDefault();
         Settings.BLACK_BUTTONS.resetToDefault();
         HookStatus.clear();
-        AmoledBlack.tabRoot = -1;
-        AmoledBlack.searchText = -1;
-        AmoledBlack.searchContainer = -1;
-        AmoledBlack.gestureStrip = -1;
-        AmoledBlack.launchLogo = -1;
-        AmoledBlack.statusStrip = -1;
-        AmoledBlack.pinFrame = -1;
-        AmoledBlack.pinContainer = -1;
-        AmoledBlack.pinList = -1;
-        AmoledBlack.pinScroller = -1;
-        AmoledBlack.pinTopBar = -1;
-        AmoledBlack.pinGradient = -1;
-        AmoledBlack.pinOverflowStub = -1;
-        AmoledBlack.pinOverflow = -1;
-        AmoledBlack.headerImage = -1;
-        AmoledBlack.headerBlur = -1;
+        AmoledBottomBar.tabRoot = -1;
+        AmoledBottomBar.searchText = -1;
+        AmoledBottomBar.searchContainer = -1;
+        AmoledStrip.gestureStrip = -1;
+        AmoledLaunch.launchLogo = -1;
+        AmoledSystemBars.statusStrip = -1;
+        AmoledPinPage.pinFrame = -1;
+        AmoledPinPage.pinContainer = -1;
+        AmoledPinPage.pinList = -1;
+        AmoledPinPage.pinScroller = -1;
+        AmoledPinPage.pinTopBar = -1;
+        AmoledPinPage.pinGradient = -1;
+        AmoledPinPage.pinOverflowStub = -1;
+        AmoledPinPage.pinOverflow = -1;
+        AmoledBoards.headerImage = -1;
+        AmoledBoards.headerBlur = -1;
     }
 
     /** Pinterest's button grays over black go to Black buttons; colors, white and none don't. */
     @Test public void onlyDarkGraysCountAsButtonGrays() {
-        assertTrue("night secondary gray", AmoledBlack.darkGray(0x4D72727E));
-        assertTrue("an opaque dark gray", AmoledBlack.darkGray(0xFF333333));
-        assertTrue(AmoledBlack.darkGray(SECONDARY));
-        assertFalse("red", AmoledBlack.darkGray(0xFFE60023));
-        assertFalse("a dark red", AmoledBlack.darkGray(0xFF661010));
-        assertFalse("white", AmoledBlack.darkGray(0xFFFFFFFF));
-        assertFalse("light gray", AmoledBlack.darkGray(0xFFE9E9E9));
-        assertFalse("none", AmoledBlack.darkGray(0x00000000));
+        assertTrue("night secondary gray", AmoledGrays.darkGray(0x4D72727E));
+        assertTrue("an opaque dark gray", AmoledGrays.darkGray(0xFF333333));
+        assertTrue(AmoledGrays.darkGray(SECONDARY));
+        assertFalse("red", AmoledGrays.darkGray(0xFFE60023));
+        assertFalse("a dark red", AmoledGrays.darkGray(0xFF661010));
+        assertFalse("white", AmoledGrays.darkGray(0xFFFFFFFF));
+        assertFalse("light gray", AmoledGrays.darkGray(0xFFE9E9E9));
+        assertFalse("none", AmoledGrays.darkGray(0x00000000));
     }
 
     /** A search guide like Pinterest's: its fill a shape of its own, under an outline in a layer when [outlined]. */
@@ -307,7 +307,7 @@ public class AmoledBlackTest {
 
     @Test public void separateTabsTintedGrayTurnBlackAndOffGivesTheTintBack() {
         Settings.BLACK_BOTTOM_BAR.save(true);
-        AmoledBlack.tabRoot = View.generateViewId();
+        AmoledBottomBar.tabRoot = View.generateViewId();
         LinearLayout bar = bar(true);
         LinearLayout row = (LinearLayout) bar.getChildAt(0);
         row.setBackground(null);
@@ -325,7 +325,7 @@ public class AmoledBlackTest {
 
     @Test public void aTabBuiltAfterTheBarsLastDrawTurnsBlackOnTheNextLayout() {
         Settings.BLACK_BOTTOM_BAR.save(true);
-        AmoledBlack.tabRoot = View.generateViewId();
+        AmoledBottomBar.tabRoot = View.generateViewId();
         LinearLayout bar = bar(true);
         LinearLayout row = (LinearLayout) bar.getChildAt(0);
         AmoledBlack.bottomBar(bar);
@@ -364,9 +364,9 @@ public class AmoledBlackTest {
 
     @Test public void aSearchTabsPillTurnsBlackWhereverItKeepsItsFill() {
         Settings.BLACK_BOTTOM_BAR.save(true);
-        AmoledBlack.tabRoot = View.generateViewId();
-        AmoledBlack.searchText = View.generateViewId();
-        AmoledBlack.searchContainer = View.generateViewId();
+        AmoledBottomBar.tabRoot = View.generateViewId();
+        AmoledBottomBar.searchText = View.generateViewId();
+        AmoledBottomBar.searchContainer = View.generateViewId();
         LinearLayout bar = bar(true);
         LinearLayout row = (LinearLayout) bar.getChildAt(0);
         GradientDrawable onPill = searchTab(row, false);
@@ -387,9 +387,9 @@ public class AmoledBlackTest {
      */
     @Test public void aSearchTabsSeeThroughPillTurnsBlackAndOffGivesItsWashBack() {
         Settings.BLACK_BOTTOM_BAR.save(true);
-        AmoledBlack.tabRoot = View.generateViewId();
-        AmoledBlack.searchText = View.generateViewId();
-        AmoledBlack.searchContainer = View.generateViewId();
+        AmoledBottomBar.tabRoot = View.generateViewId();
+        AmoledBottomBar.searchText = View.generateViewId();
+        AmoledBottomBar.searchContainer = View.generateViewId();
         int wash = 0x80242421;
         LinearLayout bar = bar(true);
         LinearLayout row = (LinearLayout) bar.getChildAt(0);
@@ -418,9 +418,9 @@ public class AmoledBlackTest {
      */
     @Test public void aTabOrPillPinterestRestylesWithoutTheBarDrawingTurnsBlackOnTheNextFrame() {
         Settings.BLACK_BOTTOM_BAR.save(true);
-        AmoledBlack.tabRoot = View.generateViewId();
-        AmoledBlack.searchText = View.generateViewId();
-        AmoledBlack.searchContainer = View.generateViewId();
+        AmoledBottomBar.tabRoot = View.generateViewId();
+        AmoledBottomBar.searchText = View.generateViewId();
+        AmoledBottomBar.searchContainer = View.generateViewId();
         LinearLayout bar = bar(true);
         LinearLayout row = (LinearLayout) bar.getChildAt(0);
         View profile = tab(row, ELEVATION);
@@ -579,7 +579,7 @@ public class AmoledBlackTest {
      */
     @Test public void aBlackBarLeavesTheStripAndTheWindowsBandAtPinterestsColor() {
         Settings.BLACK_BOTTOM_BAR.save(true);
-        AmoledBlack.gestureStrip = STRIP;
+        AmoledStrip.gestureStrip = STRIP;
         LinearLayout bar = bar(true);
         GradientDrawable row = rowFill(bar);
         FrameLayout window = window(bar);
@@ -614,7 +614,7 @@ public class AmoledBlackTest {
     @Test @Config(qualifiers = "night")
     public void theStripSwitchTurnsTheStripAndTheWindowsBandBlackAndOffGivesThemBack() {
         Settings.BLACK_GESTURE_STRIP.save(true);
-        AmoledBlack.gestureStrip = STRIP;
+        AmoledStrip.gestureStrip = STRIP;
         LinearLayout bar = bar(true);
         GradientDrawable row = rowFill(bar);
         FrameLayout window = window(bar);
@@ -646,7 +646,7 @@ public class AmoledBlackTest {
     public void aStripAddedAfterTheBarsFirstDrawStillTurnsBlackWithTheStripSwitch() {
         Settings.BLACK_GESTURE_STRIP.save(true);
         Settings.BLACK_BOTTOM_BAR.save(true);
-        AmoledBlack.gestureStrip = STRIP;
+        AmoledStrip.gestureStrip = STRIP;
         LinearLayout bar = bar(true);
         FrameLayout window = window(bar);
         window.removeView(window.findViewById(STRIP));
@@ -664,7 +664,7 @@ public class AmoledBlackTest {
     public void transparentGestureBarWinsOverTheStripSwitch() {
         Settings.BLACK_GESTURE_STRIP.save(true);
         Settings.TRANSPARENT_GESTURE_BAR.save(true);
-        AmoledBlack.gestureStrip = STRIP;
+        AmoledStrip.gestureStrip = STRIP;
         LinearLayout bar = bar(true);
         View strip = window(bar).findViewById(STRIP);
         AmoledBlack.bottomBar(bar);
@@ -673,7 +673,7 @@ public class AmoledBlackTest {
 
     @Test public void theStripSwitchLeavesTheStripInLightMode() {
         Settings.BLACK_GESTURE_STRIP.save(true);
-        AmoledBlack.gestureStrip = STRIP;
+        AmoledStrip.gestureStrip = STRIP;
         LinearLayout bar = bar(false);
         View strip = window(bar).findViewById(STRIP);
         AmoledBlack.bottomBar(bar);
@@ -718,7 +718,7 @@ public class AmoledBlackTest {
     @Test @Config(qualifiers = "night")
     public void theMainScreensBandsAreBlackFromItsFirstFrameWithTheStripSwitch() {
         Settings.BLACK_GESTURE_STRIP.save(true);
-        AmoledBlack.gestureStrip = STRIP;
+        AmoledStrip.gestureStrip = STRIP;
         MainActivity main = starting(MainActivity.class);
         View strip = root(main).findViewById(STRIP), band = root(main).findViewById(android.R.id.navigationBarBackground);
         AmoledBlack.mainScreenStarting(main);
@@ -746,7 +746,7 @@ public class AmoledBlackTest {
     @Test @Config(qualifiers = "night")
     public void theStartHoldEndsAndTheBandsKeepersCarryOn() {
         Settings.BLACK_GESTURE_STRIP.save(true);
-        AmoledBlack.gestureStrip = STRIP;
+        AmoledStrip.gestureStrip = STRIP;
         MainActivity main = starting(MainActivity.class);
         View band = root(main).findViewById(android.R.id.navigationBarBackground);
         AmoledBlack.mainScreenStarting(main);
@@ -764,7 +764,7 @@ public class AmoledBlackTest {
 
     @Test @Config(qualifiers = "night")
     public void anotherScreenTheSwitchOffOrAPauseKeepsTheStartingGray() {
-        AmoledBlack.gestureStrip = STRIP;
+        AmoledStrip.gestureStrip = STRIP;
         Settings.BLACK_BOTTOM_BAR.save(true);
         MainActivity off = starting(MainActivity.class);
         AmoledBlack.mainScreenStarting(off);
@@ -814,8 +814,8 @@ public class AmoledBlackTest {
     @Test @Config(qualifiers = "night")
     public void theBandsWaitForTheLaunchLogoToLeave() {
         Settings.BLACK_GESTURE_STRIP.save(true);
-        AmoledBlack.gestureStrip = STRIP;
-        AmoledBlack.launchLogo = LAUNCH_LOGO;
+        AmoledStrip.gestureStrip = STRIP;
+        AmoledLaunch.launchLogo = LAUNCH_LOGO;
         MainActivity main = starting(MainActivity.class);
         View strip = root(main).findViewById(STRIP), band = root(main).findViewById(android.R.id.navigationBarBackground);
         FrameLayout logo = launchLogo(main);
@@ -845,15 +845,15 @@ public class AmoledBlackTest {
     @Test @Config(qualifiers = "night")
     public void aLaunchLogoLeftShowingHoldsTheBandsOnlySoLong() {
         Settings.BLACK_GESTURE_STRIP.save(true);
-        AmoledBlack.gestureStrip = STRIP;
-        AmoledBlack.launchLogo = LAUNCH_LOGO;
+        AmoledStrip.gestureStrip = STRIP;
+        AmoledLaunch.launchLogo = LAUNCH_LOGO;
         MainActivity main = starting(MainActivity.class);
         View band = root(main).findViewById(android.R.id.navigationBarBackground);
         launchLogo(main).setVisibility(View.VISIBLE);
         AmoledBlack.mainScreenStarting(main);
         nextFrame(main);
         assertEquals(LOGO_FRAME, color(band));
-        ShadowSystemClock.advanceBy(AmoledBlack.LAUNCH_HOLD_MS + 1, TimeUnit.MILLISECONDS);
+        ShadowSystemClock.advanceBy(AmoledLaunch.LAUNCH_HOLD_MS + 1, TimeUnit.MILLISECONDS);
         nextFrame(main);
         assertEquals(Color.BLACK, color(band));
     }
@@ -867,8 +867,8 @@ public class AmoledBlackTest {
     @Test @Config(qualifiers = "night")
     public void theBandsFollowPinterestsLogoAfterAndroidsLaunchScreen() {
         Settings.BLACK_GESTURE_STRIP.save(true);
-        AmoledBlack.gestureStrip = STRIP;
-        AmoledBlack.launchLogo = LAUNCH_LOGO;
+        AmoledStrip.gestureStrip = STRIP;
+        AmoledLaunch.launchLogo = LAUNCH_LOGO;
         MainActivity main = starting(MainActivity.class);
         View strip = root(main).findViewById(STRIP), band = root(main).findViewById(android.R.id.navigationBarBackground);
         FrameLayout logo = launchLogo(main);
@@ -926,7 +926,7 @@ public class AmoledBlackTest {
     @Test @Config(qualifiers = "night")
     public void theBarIsBlackOnItsFirstFrame() {
         Settings.BLACK_BOTTOM_BAR.save(true);
-        AmoledBlack.gestureStrip = STRIP;
+        AmoledStrip.gestureStrip = STRIP;
         MainActivity main = starting(MainActivity.class);
         AmoledBlack.windowStarting(main);
         nextFrame(main);
@@ -950,7 +950,7 @@ public class AmoledBlackTest {
 
     @Test public void aBarInLightModeKeepsItsGrayOnItsFirstFrame() {
         Settings.BLACK_BOTTOM_BAR.save(true);
-        AmoledBlack.gestureStrip = STRIP;
+        AmoledStrip.gestureStrip = STRIP;
         MainActivity light = starting(MainActivity.class);
         AmoledBlack.windowStarting(light);
         FloatingBottomNavBar bar = floatingBar(light);
@@ -967,8 +967,8 @@ public class AmoledBlackTest {
     @Test @Config(qualifiers = "night")
     public void theBarWaitsOutOfSightUnderTheLaunchLogo() {
         Settings.BLACK_BOTTOM_BAR.save(true);
-        AmoledBlack.gestureStrip = STRIP;
-        AmoledBlack.launchLogo = LAUNCH_LOGO;
+        AmoledStrip.gestureStrip = STRIP;
+        AmoledLaunch.launchLogo = LAUNCH_LOGO;
         MainActivity main = starting(MainActivity.class);
         FrameLayout logo = launchLogo(main);
         logo.setVisibility(View.VISIBLE);
@@ -1036,8 +1036,8 @@ public class AmoledBlackTest {
      */
     @Test @Config(sdk = {30, 36}, qualifiers = "night")
     public void withTheSwitchesOffNothingOfTheBarsChanges() {
-        AmoledBlack.gestureStrip = STRIP;
-        AmoledBlack.statusStrip = STATUS_STRIP;
+        AmoledStrip.gestureStrip = STRIP;
+        AmoledSystemBars.statusStrip = STATUS_STRIP;
         MainActivity main = starting(MainActivity.class);
         statusStrip(main);
         Window window = main.getWindow();
@@ -1063,8 +1063,8 @@ public class AmoledBlackTest {
         Settings.TRANSPARENT_GESTURE_BAR.save(true);
         Settings.TRANSPARENT_STATUS_BAR.save(true);
         PauseForTests.pause(HushPinterestPause.Reason.SWITCH);
-        AmoledBlack.gestureStrip = STRIP;
-        AmoledBlack.statusStrip = STATUS_STRIP;
+        AmoledStrip.gestureStrip = STRIP;
+        AmoledSystemBars.statusStrip = STATUS_STRIP;
         MainActivity main = starting(MainActivity.class);
         statusStrip(main);
         Window window = main.getWindow();
@@ -1104,7 +1104,7 @@ public class AmoledBlackTest {
     @Test @Config(sdk = {30, 36})
     public void transparentGestureBarClearsTheBandBehindTheButtons() {
         Settings.TRANSPARENT_GESTURE_BAR.save(true);
-        AmoledBlack.gestureStrip = STRIP;
+        AmoledStrip.gestureStrip = STRIP;
         MainActivity main = starting(MainActivity.class);
         Window window = main.getWindow();
         window.setNavigationBarColor(ELEVATION);
@@ -1150,7 +1150,7 @@ public class AmoledBlackTest {
     public void aBlackSheetLeavesTheStripToTransparentGestureBar() {
         Settings.TRANSPARENT_GESTURE_BAR.save(true);
         Settings.BLACK_PIN_MENU.save(true);
-        AmoledBlack.gestureStrip = STRIP;
+        AmoledStrip.gestureStrip = STRIP;
         LinearLayout bar = bar(true);
         FrameLayout window = window(bar);
         View strip = window.findViewById(STRIP);
@@ -1183,8 +1183,8 @@ public class AmoledBlackTest {
     @Test @Config(sdk = {30, 36}, qualifiers = "night")
     public void transparentStatusBarClearsTheBandUnderTheClock() {
         Settings.TRANSPARENT_STATUS_BAR.save(true);
-        AmoledBlack.gestureStrip = STRIP;
-        AmoledBlack.statusStrip = STATUS_STRIP;
+        AmoledStrip.gestureStrip = STRIP;
+        AmoledSystemBars.statusStrip = STATUS_STRIP;
         MainActivity main = starting(MainActivity.class);
         Window window = main.getWindow();
         window.setStatusBarColor(ELEVATION);
@@ -1226,8 +1226,8 @@ public class AmoledBlackTest {
     @Test @Config(sdk = {30, 36})
     public void transparentStatusBarKeepsDarkIconsOverALightPage() {
         Settings.TRANSPARENT_STATUS_BAR.save(true);
-        AmoledBlack.gestureStrip = STRIP;
-        AmoledBlack.statusStrip = STATUS_STRIP;
+        AmoledStrip.gestureStrip = STRIP;
+        AmoledSystemBars.statusStrip = STATUS_STRIP;
         MainActivity main = starting(MainActivity.class);
         WindowInsetsController insets = main.getWindow().getInsetsController();
         int light = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS;
@@ -1248,8 +1248,8 @@ public class AmoledBlackTest {
     @Test @Config(sdk = 29, qualifiers = "night")
     public void transparentStatusBarSetsTheIconsThroughTheDecorOnAndroid10() {
         Settings.TRANSPARENT_STATUS_BAR.save(true);
-        AmoledBlack.gestureStrip = STRIP;
-        AmoledBlack.statusStrip = STATUS_STRIP;
+        AmoledStrip.gestureStrip = STRIP;
+        AmoledSystemBars.statusStrip = STATUS_STRIP;
         MainActivity main = starting(MainActivity.class);
         View decor = root(main);
         int light = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
@@ -1296,8 +1296,8 @@ public class AmoledBlackTest {
     public void theSeeThroughBarsStopWatchingFramesOnceBothSwitchesAreOff() {
         Settings.TRANSPARENT_GESTURE_BAR.save(true);
         Settings.TRANSPARENT_STATUS_BAR.save(true);
-        AmoledBlack.gestureStrip = STRIP;
-        AmoledBlack.statusStrip = STATUS_STRIP;
+        AmoledStrip.gestureStrip = STRIP;
+        AmoledSystemBars.statusStrip = STATUS_STRIP;
         MainActivity main = starting(MainActivity.class);
         View band = statusStrip(main), strip = root(main).findViewById(STRIP);
         Window window = main.getWindow();
@@ -1349,8 +1349,8 @@ public class AmoledBlackTest {
     @Test @Config(qualifiers = "night")
     public void aBandUnderTheClockPinterestSwapsInIsSeeThroughOnTheNextFrame() {
         Settings.TRANSPARENT_STATUS_BAR.save(true);
-        AmoledBlack.gestureStrip = STRIP;
-        AmoledBlack.statusStrip = STATUS_STRIP;
+        AmoledStrip.gestureStrip = STRIP;
+        AmoledSystemBars.statusStrip = STATUS_STRIP;
         MainActivity main = starting(MainActivity.class);
         View first = statusStrip(main);
         AmoledBlack.windowStarting(main);
@@ -1385,17 +1385,17 @@ public class AmoledBlackTest {
      * a window with a status bar at its top.
      */
     private static MainActivity pinWindow() {
-        AmoledBlack.pinWindowTopForTests = CLOCK;
-        AmoledBlack.gestureStrip = STRIP;
-        AmoledBlack.statusStrip = STATUS_STRIP;
-        AmoledBlack.pinFrame = PIN_FRAME;
-        AmoledBlack.pinContainer = PIN_CONTAINER;
-        AmoledBlack.pinList = PIN_LIST;
-        AmoledBlack.pinScroller = PIN_SCROLLER;
-        AmoledBlack.pinTopBar = PIN_TOP_BAR;
-        AmoledBlack.pinGradient = PIN_GRADIENT;
-        AmoledBlack.pinOverflowStub = PIN_OVERFLOW_STUB;
-        AmoledBlack.pinOverflow = PIN_OVERFLOW;
+        AmoledPinPage.pinWindowTopForTests = CLOCK;
+        AmoledStrip.gestureStrip = STRIP;
+        AmoledSystemBars.statusStrip = STATUS_STRIP;
+        AmoledPinPage.pinFrame = PIN_FRAME;
+        AmoledPinPage.pinContainer = PIN_CONTAINER;
+        AmoledPinPage.pinList = PIN_LIST;
+        AmoledPinPage.pinScroller = PIN_SCROLLER;
+        AmoledPinPage.pinTopBar = PIN_TOP_BAR;
+        AmoledPinPage.pinGradient = PIN_GRADIENT;
+        AmoledPinPage.pinOverflowStub = PIN_OVERFLOW_STUB;
+        AmoledPinPage.pinOverflow = PIN_OVERFLOW;
         MainActivity main = starting(MainActivity.class);
         AmoledBlack.windowStarting(main);
         return main;
@@ -1581,7 +1581,7 @@ public class AmoledBlackTest {
         assertEquals(CLOCK, scroller.getPaddingTop());
         assertFalse(skipped(main));
         // Full screen: the window has no top inset, and Pinterest pads the page by nothing.
-        AmoledBlack.pinWindowTopForTests = 0;
+        AmoledPinPage.pinWindowTopForTests = 0;
         page.setPaddingRelative(0, 0, 0, 48);
         assertTrue("the frame that still held the old height is skipped", skipped(main));
         assertEquals(0, page.getPaddingTop());
@@ -1590,7 +1590,7 @@ public class AmoledBlackTest {
         assertEquals(0, margins(gradient).topMargin);
         assertFalse("nothing more moves", skipped(main));
         // The status bar is back.
-        AmoledBlack.pinWindowTopForTests = CLOCK;
+        AmoledPinPage.pinWindowTopForTests = CLOCK;
         page.setPaddingRelative(0, CLOCK, 0, 48);
         assertTrue(skipped(main));
         assertEquals(0, page.getPaddingTop());
@@ -1607,7 +1607,7 @@ public class AmoledBlackTest {
         assertTrue(skipped(other));
         assertEquals(CLOCK, pulledScroller.getPaddingTop());
         assertFalse(skipped(other));
-        AmoledBlack.pinWindowTopForTests = 0;
+        AmoledPinPage.pinWindowTopForTests = 0;
         assertTrue(skipped(other));
         assertEquals(0, margins(pin).topMargin);
         assertEquals(0, pulledScroller.getPaddingTop());
@@ -1726,7 +1726,7 @@ public class AmoledBlackTest {
     @Test @Config(qualifiers = "night")
     public void theBandsWaitForAndroidsLaunchScreenHandedToTheWindow() {
         Settings.BLACK_GESTURE_STRIP.save(true);
-        AmoledBlack.gestureStrip = STRIP;
+        AmoledStrip.gestureStrip = STRIP;
         MainActivity main = starting(MainActivity.class);
         View strip = root(main).findViewById(STRIP), band = root(main).findViewById(android.R.id.navigationBarBackground);
         SplashScreenView launch = new SplashScreenView(main);
@@ -1743,7 +1743,7 @@ public class AmoledBlackTest {
 
     @Test public void aMainScreenInLightModeKeepsItsBands() {
         Settings.BLACK_GESTURE_STRIP.save(true);
-        AmoledBlack.gestureStrip = STRIP;
+        AmoledStrip.gestureStrip = STRIP;
         MainActivity light = starting(MainActivity.class);
         AmoledBlack.mainScreenStarting(light);
         nextFrame(light);
@@ -2308,7 +2308,7 @@ public class AmoledBlackTest {
         ColorStateList tint = button.getBackgroundTintList();
         assertEquals("at rest", Color.BLACK, tint.getDefaultColor());
         assertEquals("at rest, asked by state", Color.BLACK, tint.getColorForState(new int[0], Color.TRANSPARENT));
-        assertEquals("a press keeps the curve", AmoledBlack.leveled(0xFF6A6A64), tint.getColorForState(PRESSED, Color.TRANSPARENT));
+        assertEquals("a press keeps the curve", AmoledGrays.leveled(0xFF6A6A64), tint.getColorForState(PRESSED, Color.TRANSPARENT));
         assertTrue("and still shows", tint.getColorForState(PRESSED, Color.TRANSPARENT) != Color.BLACK);
         assertEquals("a picked button", Color.WHITE, tint.getColorForState(PICKED, Color.TRANSPARENT));
         Settings.BLACK_BOARDS.save(false);
@@ -2345,8 +2345,8 @@ public class AmoledBlackTest {
         Drawable rounded = new BitmapDrawable(null, gray);
         Drawable roundedBlur = new BitmapDrawable(null, gray);
         // Another test class in this sandbox may have read the ids from resources of its own.
-        AmoledBlack.headerImage = -1;
-        AmoledBlack.headerBlur = -1;
+        AmoledBoards.headerImage = -1;
+        AmoledBoards.headerBlur = -1;
         Settings.BLACK_BOARDS.save(true);
         FrameLayout header = sheet(true, "board_header_image", "board_header_image_blur");
         AmoledBlack.boardHeader(header);
@@ -2501,7 +2501,7 @@ public class AmoledBlackTest {
      */
     @Test public void theStripUnderABlackSheetTurnsBlackAndGetsItsColorBackWhenTheSheetLeaves() {
         Settings.BLACK_PIN_MENU.save(true);
-        AmoledBlack.gestureStrip = STRIP;
+        AmoledStrip.gestureStrip = STRIP;
         FrameLayout menu = sheet(true, "modal_header", "modal_container");
         fill(menu, 2, new ColorDrawable(ELEVATION));
         LinearLayout bar = bar(true);
@@ -2522,7 +2522,7 @@ public class AmoledBlackTest {
     @Test public void aSheetLeavingABlackBarsWindowGivesTheStripItsColorBack() {
         Settings.BLACK_PIN_MENU.save(true);
         Settings.BLACK_BOTTOM_BAR.save(true);
-        AmoledBlack.gestureStrip = STRIP;
+        AmoledStrip.gestureStrip = STRIP;
         LinearLayout bar = bar(true);
         FrameLayout window = window(bar);
         View strip = window.findViewById(STRIP);
@@ -2543,7 +2543,7 @@ public class AmoledBlackTest {
     /** Pinterest gives the strip each page's own color, and the color it had under the sheet isn't that page's. */
     @Test public void aStripPinterestRecoloredSinceItWasPaintedKeepsPinterestsColor() {
         Settings.BLACK_PIN_MENU.save(true);
-        AmoledBlack.gestureStrip = STRIP;
+        AmoledStrip.gestureStrip = STRIP;
         LinearLayout bar = bar(true);
         FrameLayout window = window(bar);
         View strip = window.findViewById(STRIP);
@@ -2560,7 +2560,7 @@ public class AmoledBlackTest {
 
     @Test public void aStripPinterestColorsAgainAfterABlackSheetLeftKeepsPinterestsColor() {
         Settings.BLACK_PIN_MENU.save(true);
-        AmoledBlack.gestureStrip = STRIP;
+        AmoledStrip.gestureStrip = STRIP;
         LinearLayout bar = bar(true);
         FrameLayout window = window(bar);
         View strip = window.findViewById(STRIP);
@@ -2583,7 +2583,7 @@ public class AmoledBlackTest {
      */
     @Test public void theWindowsOwnNavigationBarBandGoesBlackWithTheStripUnderABlackSheet() {
         Settings.BLACK_PIN_MENU.save(true);
-        AmoledBlack.gestureStrip = STRIP;
+        AmoledStrip.gestureStrip = STRIP;
         LinearLayout bar = bar(true);
         FrameLayout window = window(bar);
         View band = new View(bar.getContext());
@@ -2628,7 +2628,7 @@ public class AmoledBlackTest {
     public void theStripsKeepersStopOnceNothingCouldWantTheStripBlack() {
         Settings.BLACK_PIN_MENU.save(true);
         Settings.BLACK_GESTURE_STRIP.save(true);
-        AmoledBlack.gestureStrip = STRIP;
+        AmoledStrip.gestureStrip = STRIP;
         LinearLayout bar = bar(true);
         FrameLayout window = window(bar);
         View strip = window.findViewById(STRIP), band = windowBand(window);
@@ -2682,7 +2682,7 @@ public class AmoledBlackTest {
     @Test @Config(qualifiers = "night")
     public void aKeeperWhoseBandIsGoneStops() {
         Settings.BLACK_GESTURE_STRIP.save(true);
-        AmoledBlack.gestureStrip = STRIP;
+        AmoledStrip.gestureStrip = STRIP;
         LinearLayout bar = bar(true);
         FrameLayout window = window(bar);
         View band = windowBand(window);
@@ -2824,9 +2824,9 @@ public class AmoledBlackTest {
         FrameLayout tab = new FrameLayout(row.getContext());
         FrameLayout pill = new FrameLayout(row.getContext());
         FrameLayout container = new FrameLayout(row.getContext());
-        container.setId(AmoledBlack.searchContainer);
+        container.setId(AmoledBottomBar.searchContainer);
         View text = new View(row.getContext());
-        text.setId(AmoledBlack.searchText);
+        text.setId(AmoledBottomBar.searchText);
         GradientDrawable shape = new GradientDrawable();
         shape.setCornerRadius(24f);
         shape.setColor(ELEVATION);
@@ -2842,7 +2842,7 @@ public class AmoledBlackTest {
     private static View tab(LinearLayout row, int tint) {
         FrameLayout tab = new FrameLayout(row.getContext());
         FrameLayout root = new FrameLayout(row.getContext());
-        root.setId(AmoledBlack.tabRoot);
+        root.setId(AmoledBottomBar.tabRoot);
         GradientDrawable shape = new GradientDrawable();
         shape.setCornerRadius(24f);
         shape.setColor(Color.WHITE);
