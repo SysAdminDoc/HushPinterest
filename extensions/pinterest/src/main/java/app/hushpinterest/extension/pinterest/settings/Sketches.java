@@ -162,6 +162,7 @@ final class Sketches {
         choice(sketches, "action_image_size_shows", () -> L10n.t("Width and height"),
                 () -> L10n.t("Width, height and file size"), Sketches::imageSizeShows);
         put(sketches, Settings.PIN_PAGE_ARROWS, (p, on) -> pinPage(p, ARROWS, on));
+        put(sketches, Settings.PLAIN_ARROWS, Sketches::plainArrows);
         put(sketches, Settings.FULL_SIZE_PROFILE_PHOTOS, Sketches::fullSizePhoto);
         put(sketches, Settings.BEST_VIDEO_QUALITY, Sketches::sharper);
         put(sketches, Settings.NO_PIN_VIDEO_AUTOPLAY, Sketches::autoplay);
@@ -410,6 +411,23 @@ final class Sketches {
     }
 
     // ---- Actions ----
+
+    /**
+     * A pin page's arrows: on their dark circles while off, and only the bare arrow, in the
+     * accent, while on.
+     */
+    private static void plainArrows(PicturePair.Pen p, boolean on) {
+        pinPage(p, ARROWS, false);
+        int arrow = on ? p.palette.changed : Color.WHITE;
+        if (!on) {
+            p.dot(0.09f, 0.26f, 0.055f, p.palette.changed);
+            p.dot(0.91f, 0.26f, 0.055f, p.palette.changed);
+        }
+        p.line(0.105f, 0.24f, 0.075f, 0.26f, arrow);
+        p.line(0.075f, 0.26f, 0.105f, 0.28f, arrow);
+        p.line(0.895f, 0.24f, 0.925f, 0.26f, arrow);
+        p.line(0.925f, 0.26f, 0.895f, 0.28f, arrow);
+    }
 
     /** View's full-screen picture, with arrows to the pins before and after it while on. */
     private static void viewerArrows(PicturePair.Pen p, boolean on) {
