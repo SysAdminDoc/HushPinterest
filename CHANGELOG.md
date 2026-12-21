@@ -4,6 +4,7 @@ Every HushPinterest release, newest first.
 
 ## Unreleased
 
+* Fix opened-pin downloads saving a low-resolution `235x`/`236x` copy when the pin's closeup model carries only a small size or query-parameterized media links: `Download pins` now preserves the highest known resolution across feed and closeup for the same pin image, strips query parameters when checking `/originals/`, falls back to `736x` when `/originals/` is absent, and counts fallback outcomes in diagnostics. (#71)
 * `Board list height`'s `Fit your boards` now shrinks back to the measured rows when every board fits and the search box is empty, closing the gap above `Create board`. (#67)
 * `Show image size` now marks the original upload as `Original` and adds an `Original` choice under `Image size shows` that checks the original file Download pin would save. (#67)
 * New `Opening board` choice under `Opening tab` (Interface) lets a start on Home tap a named board tab automatically instead of staying on All. (#67)

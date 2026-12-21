@@ -189,9 +189,9 @@ public final class FileSizes {
         return checked(media, facts, FileCheck.known(media) != null);
     }
 
-    /** A check of [media]'s file: the original unless the host had none and the supplied size was read. */
+    /** A check of [media]'s file: the original unless the host had none and a sized copy was read. */
     private static Checked checked(PinMedia.Resolution media, FileCheck.Facts facts, boolean settled) {
-        boolean original = !(PinMedia.standIn(media) && facts.url.equals(media.source.url));
+        boolean original = !(PinMedia.standIn(media) && (facts.url.equals(media.source.url) || PinMedia.isSizedUrl(facts.url)));
         return new Checked(facts.width, facts.height, facts.size == null ? -1 : facts.size, original, settled);
     }
 

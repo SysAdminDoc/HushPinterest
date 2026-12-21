@@ -90,6 +90,16 @@ public final class SettingsContextRule extends ExternalResource {
         // The restart row's real restart ends the process, which here is the whole test run.
         app.hushpinterest.extension.shared.settings.preference.ReopenSettingsAfterRestart
                 .setRestarterForTests(ignored -> { });
+        // PinMedia remembers the best image seen per (pin id, hash) across feed and closeup (#71);
+        // clear it between tests so fixture pins reusing the same id and hash stay isolated.
+        try {
+            java.lang.reflect.Method forget = Class.forName("app.hushpinterest.extension.pinterest.actions.PinMedia")
+                    .getDeclaredMethod("forget");
+            forget.setAccessible(true);
+            forget.invoke(null);
+        } catch (ReflectiveOperationException exception) {
+            throw new IllegalStateException("Could not clear remembered pin media", exception);
+        }
     }
 
     /**
