@@ -43,7 +43,7 @@ public final class LandingTabPreference extends Preference {
         view.setAccessibilityDelegate(new HushPinterestPreferenceFragment.RowSemantics(this, Button.class));
     }
 
-    private static String label(String tab) {
+    static String label(String tab) {
         switch (tab) {
             case LandingTab.SAVED: return L10n.t("Saved");
             case LandingTab.SEARCH: return L10n.t("Search");

@@ -44,7 +44,7 @@ public final class ImageSizeShowsPreference extends Preference {
         view.setAccessibilityDelegate(new HushPinterestPreferenceFragment.RowSemantics(this, Button.class));
     }
 
-    private static String label(String choice) {
+    static String label(String choice) {
         switch (choice) {
             case PostedDate.FILE_SIZE: return L10n.t("File size");
             case PostedDate.BOTH: return L10n.t("Width, height and file size");

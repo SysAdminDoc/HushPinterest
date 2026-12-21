@@ -33,7 +33,7 @@ Export diagnostic report	Diagnosebericht exportieren
 Export settings	Einstellungen exportieren
 Turns off every HushPinterest switch except Debug logging the next time Pinterest starts. What you chose when you patched stays, and your choices are saved.	Schaltet beim nächsten Start von Pinterest jeden HushPinterest-Schalter außer der Debug-Protokollierung aus. Was du beim Patchen gewählt hast, bleibt, und deine Auswahl bleibt gespeichert.
 Hide ads	Werbung ausblenden
-Save your switches to a file. They cover all the accounts in this Pinterest app. Pause and Debug logging aren't included, and neither is the release check.	Speichert deine Schalter in einer Datei. Sie gelten für alle Konten in dieser Pinterest-App. Pause und Debug-Protokollierung sind nicht enthalten, die Suche nach neuen Versionen auch nicht.
+Save your switches and list choices to a file, with your muted words and colors. They cover all the accounts in this Pinterest app. Pause, Debug logging and the release check aren't included, and neither is anything picked from this phone, like a sound or the download folder.	Speichert deine Schalter und deine Auswahl in Listen in einer Datei, mitsamt stummgeschalteten Wörtern und Farben. Sie gelten für alle Konten in dieser Pinterest-App. Pause, Debug-Protokollierung und die Suche nach neuen Versionen sind nicht enthalten, ebenso wenig alles, was auf diesem Handy ausgewählt wurde, etwa ein Ton oder der Download-Ordner.
 Settings exported, but the app holding it blocked the check.	Einstellungen exportiert, aber die Dateien-App ließ keine Prüfung zu.
 The file's app is too slow. Nothing was changed.	Die App der Datei ist zu langsam. Es wurde nichts geändert.
 The app with the last settings file hasn't answered. Try later.	Die App mit der letzten Einstellungsdatei antwortet nicht. Versuch es später.
@@ -94,7 +94,7 @@ This phone has no file picker, so a file can't be chosen.	Ohne Dateiauswahl auf 
 Version	Version
 Record patch activity and show errors for a bug report. Leave off during normal use.	Zeichnet Patch-Aktivität auf und zeigt Fehler für einen Fehlerbericht. Im Alltag ausgeschaltet lassen.
 You paused HushPinterest.	Du hast HushPinterest pausiert.
-Your switches already match that file, so nothing will change.	Deine Schalter entsprechen bereits dieser Datei, es ändert sich also nichts.
+Your settings already match that file, so nothing will change.	Deine Einstellungen entsprechen bereits dieser Datei, es ändert sich also nichts.
 Copy a short report to the clipboard.	Kurzen Bericht in die Zwischenablage kopieren.
 Settings imported.	Einstellungen importiert.
 No app can open %1$s.	Keine App kann %1$s öffnen.
@@ -384,9 +384,9 @@ Undo ended because a saved setting changed.	Rückgängig beendet, weil sich eine
 There's no import to undo.	Es gibt keinen Import zum Rückgängigmachen.
 Couldn't undo the import. Your imported switches are unchanged.	Import nicht rückgängig gemacht. Die importierten Schalter bleiben.
 Couldn't undo the import or restore it. Check the switches here.	Rückgängig und Wiederherstellen fehlgeschlagen. Prüfe die Schalter hier.
-Restore the switches from before the last import. Editing a switch or restarting Pinterest ends Undo.	Stellt die Schalter vor dem letzten Import wieder her. Das Ändern eines Schalters oder ein Neustart von Pinterest beendet diese Möglichkeit.
+Restore your settings from before the last import. Changing one of them or restarting Pinterest ends Undo.	Stellt deine Einstellungen vor dem letzten Import wieder her. Das Ändern einer davon oder ein Neustart von Pinterest beendet diese Möglichkeit.
 Undo import	Import rückgängig machen
-Choose a settings file. Review each switch's name and old and new values before importing. Your choices apply to all accounts in this Pinterest app.	Wähle eine Einstellungsdatei. Prüfe vor dem Import den Namen und die alten und neuen Werte jedes Schalters. Deine Auswahl gilt für alle Konten in dieser Pinterest-App.
+Choose a settings file. Review each setting's name and old and new values before importing. They apply to all accounts in this Pinterest app.	Wähle eine Einstellungsdatei. Prüfe vor dem Import den Namen und die alten und neuen Werte jeder Einstellung. Sie gelten für alle Konten in dieser Pinterest-App.
 On	An
 Off	Aus
 Copy a quick report or save the full one to %1$s. Links, IDs, cookies and sign-in tokens are left out. Check it for other private text before you share it.	Kopiere einen Kurzbericht oder speichere den vollständigen Bericht unter %1$s. Links, IDs, Cookies und Anmeldetokens werden ausgelassen. Prüfe ihn vor dem Teilen auf andere private Texte.
@@ -1140,3 +1140,21 @@ Long-pressing a grid pin opens Pinterest's list of named buttons instead of the 
 # context: names of two parts of the Long-press download patch (#69), dropped into "This build doesn't include the parts that handle %1$s." and "It's missing the parts for %2$s." Lowercase noun phrases, like the other part names. See more and See less are Pinterest's heart and crossed-out eye buttons in the round long-press menu; the list is its other long-press menu.
 hiding See more and See less in the long-press menu	Ausblenden von Mehr sehen und Weniger sehen im Menü beim Gedrückthalten
 the long-press menu as a list	das Menü beim Gedrückthalten als Liste
+# context: heading of the settings import preview when the file changes no switch and only list choices (settings picked from a list, such as Opening tab or AI label); %1$d is how many, here exactly one
+%1$d choice will change.	%1$d Listeneinstellung wird geändert.
+# context: the same for any other number
+%1$d choices will change.	%1$d Listeneinstellungen werden geändert.
+# context: heading of the settings import preview when the file changes no switch but changes list choices along with the muted words or a color
+Your settings will change.	Deine Einstellungen werden geändert.
+# context: in the import preview line that reads like Pick pin menu rows (none to 2 rows): how many pin menu rows are hidden when it is exactly one; %1$d is the number
+%1$d row	%1$d Zeile
+# context: the same for any other number
+%1$d rows	%1$d Zeilen
+# context: in the settings import preview, the name of the arrow on a pin page that goes to the previous pin; the user can drag it to a new spot
+Previous pin arrow	Pfeil zum vorherigen Pin
+# context: the same for the arrow that goes to the next pin
+Next pin arrow	Pfeil zum nächsten Pin
+# context: in that preview line, where an arrow sits when it was never dragged: its usual place at the side of the pin page
+At the side	An der Seite
+# context: in that preview line, where a dragged arrow sits: %1$d is how far across the pin page it is from the left edge and %2$d how far down from the top, each a percentage; %% is the percent sign
+%1$d%% across, %2$d%% down	%1$d %% von links, %2$d %% von oben

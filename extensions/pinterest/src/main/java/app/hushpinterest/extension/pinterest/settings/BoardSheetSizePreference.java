@@ -44,7 +44,7 @@ public final class BoardSheetSizePreference extends Preference {
         view.setAccessibilityDelegate(new HushPinterestPreferenceFragment.RowSemantics(this, Button.class));
     }
 
-    private static String label(String size) {
+    static String label(String size) {
         if (BoardSheet.OWN.equals(size)) return L10n.t("Pinterest's own height");
         return BoardSheet.FIT.equals(size) ? L10n.t("Fit your boards") : L10n.t("Full screen");
     }

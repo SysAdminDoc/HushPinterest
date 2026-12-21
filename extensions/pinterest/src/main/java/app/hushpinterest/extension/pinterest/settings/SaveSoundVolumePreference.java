@@ -63,7 +63,7 @@ public final class SaveSoundVolumePreference extends Preference {
         view.setAccessibilityDelegate(new HushPinterestPreferenceFragment.RowSemantics(this, Button.class));
     }
 
-    private static String label(String choice) {
+    static String label(String choice) {
         switch (choice) {
             case "75": return L10n.t("Three quarters");
             case "50": return L10n.t("Half");

@@ -33,7 +33,7 @@ Export diagnostic report	Ekspor laporan diagnostik
 Export settings	Ekspor pengaturan
 Turns off every HushPinterest switch except Debug logging the next time Pinterest starts. What you chose when you patched stays, and your choices are saved.	Mematikan semua sakelar HushPinterest kecuali Pencatatan debug saat Pinterest dibuka berikutnya. Yang Anda pilih saat menambal tetap berlaku, dan pilihan Anda tersimpan.
 Hide ads	Sembunyikan iklan
-Save your switches to a file. They cover all the accounts in this Pinterest app. Pause and Debug logging aren't included, and neither is the release check.	Simpan sakelar Anda ke sebuah file. Sakelar ini mencakup semua akun di aplikasi Pinterest ini. Jeda dan Pencatatan debug tidak disertakan, begitu pula pemeriksaan rilis.
+Save your switches and list choices to a file, with your muted words and colors. They cover all the accounts in this Pinterest app. Pause, Debug logging and the release check aren't included, and neither is anything picked from this phone, like a sound or the download folder.	Simpan sakelar dan pilihan daftar Anda ke sebuah file, beserta kata yang Anda bisukan dan warna. Semuanya mencakup semua akun di aplikasi Pinterest ini. Jeda, Pencatatan debug, dan pemeriksaan rilis tidak disertakan, begitu pula apa pun yang dipilih dari ponsel ini, seperti suara atau folder unduhan.
 Settings exported, but the app holding it blocked the check.	Pengaturan diekspor, tetapi aplikasi penyimpannya menolak pemeriksaan.
 The file's app is too slow. Nothing was changed.	Aplikasi file itu terlalu lambat. Tidak ada yang diubah.
 The app with the last settings file hasn't answered. Try later.	Aplikasi file pengaturan terakhir belum merespons. Coba lagi nanti.
@@ -94,7 +94,7 @@ This phone has no file picker, so a file can't be chosen.	Ponsel ini tidak punya
 Version	Versi
 Record patch activity and show errors for a bug report. Leave off during normal use.	Catat aktivitas patch dan tampilkan kesalahan untuk laporan bug. Matikan saat penggunaan biasa.
 You paused HushPinterest.	Anda menjeda HushPinterest.
-Your switches already match that file, so nothing will change.	Sakelar Anda sudah sesuai dengan file itu, jadi tidak ada yang akan berubah.
+Your settings already match that file, so nothing will change.	Pengaturan Anda sudah sesuai dengan file itu, jadi tidak ada yang akan berubah.
 Copy a short report to the clipboard.	Salin laporan singkat ke papan klip.
 Settings imported.	Pengaturan diimpor.
 No app can open %1$s.	Tidak ada aplikasi yang bisa membuka %1$s.
@@ -384,9 +384,9 @@ Undo ended because a saved setting changed.	Urungkan tidak lagi tersedia karena 
 There's no import to undo.	Tidak ada impor untuk diurungkan.
 Couldn't undo the import. Your imported switches are unchanged.	Tidak dapat mengurungkan impor. Sakelar yang diimpor tidak berubah.
 Couldn't undo the import or restore it. Check the switches here.	Tidak dapat mengurungkan atau memulihkan impor. Periksa sakelar di sini.
-Restore the switches from before the last import. Editing a switch or restarting Pinterest ends Undo.	Pulihkan sakelar sebelum impor terakhir. Mengubah sakelar atau memulai ulang Pinterest mengakhiri Urungkan.
+Restore your settings from before the last import. Changing one of them or restarting Pinterest ends Undo.	Pulihkan pengaturan Anda sebelum impor terakhir. Mengubah salah satunya atau memulai ulang Pinterest mengakhiri Urungkan.
 Undo import	Urungkan impor
-Choose a settings file. Review each switch's name and old and new values before importing. Your choices apply to all accounts in this Pinterest app.	Pilih file pengaturan. Tinjau nama serta nilai lama dan baru setiap sakelar sebelum mengimpor. Pilihan berlaku untuk semua akun di aplikasi Pinterest ini.
+Choose a settings file. Review each setting's name and old and new values before importing. They apply to all accounts in this Pinterest app.	Pilih file pengaturan. Tinjau nama serta nilai lama dan baru setiap pengaturan sebelum mengimpor. Pengaturan berlaku untuk semua akun di aplikasi Pinterest ini.
 On	Aktif
 Off	Nonaktif
 Copy a quick report or save the full one to %1$s. Links, IDs, cookies and sign-in tokens are left out. Check it for other private text before you share it.	Salin laporan singkat atau simpan laporan lengkap ke %1$s. Tautan, ID, cookie, dan token masuk tidak disertakan. Periksa teks pribadi lain sebelum membagikannya.
@@ -1140,3 +1140,21 @@ Long-pressing a grid pin opens Pinterest's list of named buttons instead of the 
 # context: names of two parts of the Long-press download patch (#69), dropped into "This build doesn't include the parts that handle %1$s." and "It's missing the parts for %2$s." Lowercase noun phrases, like the other part names. See more and See less are Pinterest's heart and crossed-out eye buttons in the round long-press menu; the list is its other long-press menu.
 hiding See more and See less in the long-press menu	menyembunyikan Lihat lebih banyak dan Lihat lebih sedikit di menu tekan lama
 the long-press menu as a list	menu tekan lama sebagai daftar
+# context: heading of the settings import preview when the file changes no switch and only list choices (settings picked from a list, such as Opening tab or AI label); %1$d is how many, here exactly one
+%1$d choice will change.	%1$d pilihan akan berubah.
+# context: the same for any other number
+%1$d choices will change.	%1$d pilihan akan berubah.
+# context: heading of the settings import preview when the file changes no switch but changes list choices along with the muted words or a color
+Your settings will change.	Pengaturan Anda akan berubah.
+# context: in the import preview line that reads like Pick pin menu rows (none to 2 rows): how many pin menu rows are hidden when it is exactly one; %1$d is the number
+%1$d row	%1$d baris
+# context: the same for any other number
+%1$d rows	%1$d baris
+# context: in the settings import preview, the name of the arrow on a pin page that goes to the previous pin; the user can drag it to a new spot
+Previous pin arrow	Panah pin sebelumnya
+# context: the same for the arrow that goes to the next pin
+Next pin arrow	Panah pin berikutnya
+# context: in that preview line, where an arrow sits when it was never dragged: its usual place at the side of the pin page
+At the side	Di samping
+# context: in that preview line, where a dragged arrow sits: %1$d is how far across the pin page it is from the left edge and %2$d how far down from the top, each a percentage; %% is the percent sign
+%1$d%% across, %2$d%% down	%1$d%% dari kiri, %2$d%% dari atas

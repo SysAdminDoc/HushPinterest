@@ -42,7 +42,7 @@ Export diagnostic report	Экспортировать диагностическ
 Export settings	Экспорт настроек
 Turns off every HushPinterest switch except Debug logging the next time Pinterest starts. What you chose when you patched stays, and your choices are saved.	Отключает все переключатели HushPinterest, кроме журнала отладки, при следующем запуске Pinterest. Выбранное при патчинге остаётся, а ваши настройки сохраняются.
 Hide ads	Скрывать рекламу
-Save your switches to a file. They cover all the accounts in this Pinterest app. Pause and Debug logging aren't included, and neither is the release check.	Сохраните переключатели в файл. Они распространяются на все аккаунты в этом приложении Pinterest. Пауза, журнал отладки и проверка новых версий в файл не входят.
+Save your switches and list choices to a file, with your muted words and colors. They cover all the accounts in this Pinterest app. Pause, Debug logging and the release check aren't included, and neither is anything picked from this phone, like a sound or the download folder.	Сохраните переключатели и выбор в списках в файл вместе со скрытыми словами и цветами. Они распространяются на все аккаунты в этом приложении Pinterest. Пауза, журнал отладки и проверка новых версий в файл не входят, как и всё, что выбрано на этом телефоне, например звук или папка загрузок.
 Settings exported, but the app holding it blocked the check.	Настройки экспортированы, но приложение, где лежит файл, не дало его проверить.
 The file's app is too slow. Nothing was changed.	Приложение с файлом отвечает слишком медленно. Ничего не изменено.
 The app with the last settings file hasn't answered. Try later.	Приложение с последним файлом настроек не отвечает. Попробуйте позже.
@@ -104,7 +104,7 @@ This phone has no file picker, so a file can't be chosen.	На этом теле
 Version	Версия
 Record patch activity and show errors for a bug report. Leave off during normal use.	Записывать работу патчей и показывать ошибки для отчета о проблеме. При обычном использовании держите выключенным.
 You paused HushPinterest.	Вы приостановили HushPinterest.
-Your switches already match that file, so nothing will change.	Ваши переключатели уже совпадают с этим файлом, поэтому ничего не изменится.
+Your settings already match that file, so nothing will change.	Ваши настройки уже совпадают с этим файлом, поэтому ничего не изменится.
 Copy a short report to the clipboard.	Скопировать краткий отчет в буфер обмена.
 Settings imported.	Настройки импортированы.
 No app can open %1$s.	Нет приложения, которое может открыть %1$s.
@@ -394,9 +394,9 @@ Undo ended because a saved setting changed.	Отмена прервана, по�
 There's no import to undo.	Нет импорта, который можно отменить.
 Couldn't undo the import. Your imported switches are unchanged.	Не удалось отменить импорт. Импортированные переключатели не изменились.
 Couldn't undo the import or restore it. Check the switches here.	Импорт не отменён и не восстановлен. Проверьте переключатели здесь.
-Restore the switches from before the last import. Editing a switch or restarting Pinterest ends Undo.	Возвращает переключатели к состоянию до последнего импорта. Изменение переключателя или перезапуск Pinterest завершает возможность отмены.
+Restore your settings from before the last import. Changing one of them or restarting Pinterest ends Undo.	Возвращает настройки к состоянию до последнего импорта. Изменение одной из них или перезапуск Pinterest завершает возможность отмены.
 Undo import	Отменить импорт
-Choose a settings file. Review each switch's name and old and new values before importing. Your choices apply to all accounts in this Pinterest app.	Выберите файл настроек. Перед импортом проверьте название каждого переключателя, его прежнее и новое значение. Ваш выбор распространяется на все аккаунты в этом приложении Pinterest.
+Choose a settings file. Review each setting's name and old and new values before importing. They apply to all accounts in this Pinterest app.	Выберите файл настроек. Перед импортом проверьте название каждой настройки, её прежнее и новое значение. Настройки распространяются на все аккаунты в этом приложении Pinterest.
 On	Включено
 Off	Выключено
 Copy a quick report or save the full one to %1$s. Links, IDs, cookies and sign-in tokens are left out. Check it for other private text before you share it.	Скопируйте краткий отчёт или сохраните полный в папку %1$s. Ссылки, идентификаторы, файлы cookie и токены входа в него не попадают. Прежде чем делиться, проверьте, нет ли в нём другого личного текста.
@@ -1205,3 +1205,25 @@ Long-pressing a grid pin opens Pinterest's list of named buttons instead of the 
 # context: names of two parts of the Long-press download patch (#69), dropped into "This build doesn't include the parts that handle %1$s." and "It's missing the parts for %2$s." Lowercase noun phrases, like the other part names. See more and See less are Pinterest's heart and crossed-out eye buttons in the round long-press menu; the list is its other long-press menu.
 hiding See more and See less in the long-press menu	скрытие «Больше такого» и «Меньше такого» в меню долгого нажатия
 the long-press menu as a list	меню долгого нажатия списком
+# context: heading of the settings import preview when the file changes no switch and only list choices (settings picked from a list, such as Opening tab or AI label); %1$d is how many, here exactly one
+%1$d choice will change.	Будет изменен %1$d параметр.
+# context: the same for any other number
+%1$d choices will change.	Будут изменены параметры: %1$d.
+%1$d choices will change.|few	Будут изменены %1$d параметра.
+%1$d choices will change.|many	Будет изменено %1$d параметров.
+# context: heading of the settings import preview when the file changes no switch but changes list choices along with the muted words or a color
+Your settings will change.	Ваши настройки изменятся.
+# context: in the import preview line that reads like Pick pin menu rows (none to 2 rows): how many pin menu rows are hidden when it is exactly one; %1$d is the number
+%1$d row	%1$d пункт
+# context: the same for any other number
+%1$d rows	%1$d пункта
+%1$d rows|few	%1$d пункта
+%1$d rows|many	%1$d пунктов
+# context: in the settings import preview, the name of the arrow on a pin page that goes to the previous pin; the user can drag it to a new spot
+Previous pin arrow	Стрелка к предыдущему пину
+# context: the same for the arrow that goes to the next pin
+Next pin arrow	Стрелка к следующему пину
+# context: in that preview line, where an arrow sits when it was never dragged: its usual place at the side of the pin page
+At the side	Сбоку
+# context: in that preview line, where a dragged arrow sits: %1$d is how far across the pin page it is from the left edge and %2$d how far down from the top, each a percentage; %% is the percent sign
+%1$d%% across, %2$d%% down	%1$d%% слева, %2$d%% сверху

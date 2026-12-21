@@ -248,9 +248,14 @@ public final class HushPinterestPreferenceFragment extends AbstractPreferenceFra
         }
     }
 
-    /** Shows what the switches are saved as, after an import wrote them. */
+    /**
+     * Shows what the switches are saved as, after an import wrote them. The list choice rows read
+     * theirs when they're drawn; Put the arrows back holds a summary, so it's set again here.
+     */
     void refreshSwitches() {
         updateUIToSettingValues();
+        Preference arrows = findPreference("action_put_arrows_back");
+        if (arrows != null) arrows.setSummary(putArrowsBackSummary());
     }
 
     /** A picked font turned Custom font on: the switch shows it, and the restart row counts it. */
@@ -1121,12 +1126,14 @@ public final class HushPinterestPreferenceFragment extends AbstractPreferenceFra
         // Morphe Manager can export the patch choices and the signing key, not these switches.
         hushpinterest.addPreference(mark(new BackupRow(this, context, SettingsBackupPreference.EXPORT,
                 L10n.t("Export settings"),
-                L10n.t("Save your switches to a file. They cover all the accounts in this Pinterest app. Pause and "
-                        + "Debug logging aren't included, and neither is the release check.")), SettingsIcons.EXPORT));
+                L10n.t("Save your switches and list choices to a file, with your muted words and colors. They cover "
+                        + "all the accounts in this Pinterest app. Pause, Debug logging and the release check aren't "
+                        + "included, and neither is anything picked from this phone, like a sound or the download folder.")),
+                SettingsIcons.EXPORT));
         hushpinterest.addPreference(mark(new BackupRow(this, context, SettingsBackupPreference.IMPORT,
                 L10n.t("Import settings"),
-                L10n.t("Choose a settings file. Review each switch's name and old and new values before importing. "
-                        + "Your choices apply to all accounts in this Pinterest app.")), SettingsIcons.DOWNLOADS));
+                L10n.t("Choose a settings file. Review each setting's name and old and new values before importing. "
+                        + "They apply to all accounts in this Pinterest app.")), SettingsIcons.DOWNLOADS));
         hushpinterest.addPreference(mark(new BackupRow(this, context, SettingsBackupPreference.UNDO,
                 L10n.t("Undo import"),
                 L10n.t("There's no import to undo.")), SettingsIcons.UPDATES));

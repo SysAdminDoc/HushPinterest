@@ -54,16 +54,28 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.lang.ref.WeakReference;
 import java.nio.charset.StandardCharsets;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicReference;
 
+import app.hushpinterest.extension.pinterest.ads.AiPins;
+import app.hushpinterest.extension.pinterest.ads.SeenPins;
+import app.hushpinterest.extension.pinterest.ui.BoardSheet;
+import app.hushpinterest.extension.pinterest.ui.BoardTabs;
+import app.hushpinterest.extension.pinterest.ui.LandingTab;
+import app.hushpinterest.extension.pinterest.ui.PinMenuRows;
+import app.hushpinterest.extension.pinterest.ui.PinPageArrows;
+import app.hushpinterest.extension.pinterest.ui.PostedDate;
+import app.hushpinterest.extension.pinterest.ui.SaveSound;
 import app.hushpinterest.extension.shared.L10n;
 import app.hushpinterest.extension.shared.Logger;
 import app.hushpinterest.extension.shared.Utils;
 import app.hushpinterest.extension.shared.settings.BooleanSetting;
 import app.hushpinterest.extension.shared.settings.Setting;
+import app.hushpinterest.extension.shared.settings.StringSetting;
 import app.hushpinterest.extension.shared.settings.preference.AbstractPreferenceFragment;
 import app.hushpinterest.extension.shared.settings.preference.ImmediateAction;
 import app.hushpinterest.extension.shared.settings.preference.LogBufferManager;
@@ -396,7 +408,7 @@ public class SettingsBackupPreference extends Preference implements ImmediateAct
             StringBuilder message = new StringBuilder(switches > 0
                     ? L10n.quantity(switches, "%1$d switch will change.", "%1$d switches will change.", switches)
                     : changes.isEmpty()
-                    ? L10n.t("Your switches already match that file, so nothing will change.")
+                    ? L10n.t("Your settings already match that file, so nothing will change.")
                     : textsHeader(changes));
             for (Map.Entry<Setting<?>, Object> entry : changes.entrySet()) {
                 boolean installed;
@@ -413,6 +425,11 @@ public class SettingsBackupPreference extends Preference implements ImmediateAct
                     message.append("\n\n").append(L10n.f("%1$s (%2$s to %3$s)", L10n.t("Notifications dot color"),
                             colorName(NAV_BADGE_COLOR.persistedValue()), colorName((String) entry.getValue())));
                     installed = PatchFamily.Capability.NAV_BADGE.installed();
+                } else if (entry.getKey() instanceof StringSetting) {
+                    StringSetting choice = (StringSetting) entry.getKey();
+                    message.append("\n\n").append(L10n.f("%1$s (%2$s to %3$s)", choiceTitle(choice),
+                            choiceLabel(choice, choice.persistedValue()), choiceLabel(choice, (String) entry.getValue())));
+                    installed = choiceInstalled(choice);
                 } else {
                     BooleanSetting setting = (BooleanSetting) entry.getKey();
                     message.append("\n\n").append(L10n.f("%1$s (%2$s to %3$s)", switchName(setting),
@@ -434,8 +451,16 @@ public class SettingsBackupPreference extends Preference implements ImmediateAct
         }
     }
 
-    /** The preview's first line when a file changes no switch, only muted words or colors. */
+    /** The preview's first line when a file changes no switch, only muted words, colors or list choices. */
     private static String textsHeader(Map<Setting<?>, Object> changes) {
+        int choices = 0;
+        for (Setting<?> setting : changes.keySet()) {
+            if (SettingsBackup.CHOICES.contains(setting)) choices++;
+        }
+        if (choices == changes.size()) {
+            return L10n.quantity(choices, "%1$d choice will change.", "%1$d choices will change.", choices);
+        }
+        if (choices > 0) return L10n.t("Your settings will change.");
         boolean words = changes.containsKey(Settings.MUTED_WORDS);
         boolean save = changes.containsKey(SAVE_BUTTON_COLOR);
         boolean badge = changes.containsKey(NAV_BADGE_COLOR);
@@ -462,6 +487,83 @@ public class SettingsBackupPreference extends Preference implements ImmediateAct
     /** A saved Save button color in the preview: its code, or Pinterest's red when there's none. */
     private static String colorName(String saved) {
         return saved.isEmpty() ? L10n.t("Pinterest's red") : saved;
+    }
+
+    /** A list choice in the preview, by the title of the row that sets it. */
+    static String choiceTitle(StringSetting choice) {
+        if (choice == AiPins.LABEL) return L10n.t("AI label");
+        if (choice == SeenPins.FOR) return L10n.t("Hide seen pins for");
+        if (choice == SeenPins.KEEP) return L10n.t("Seen pins to remember");
+        if (choice == LandingTab.TAB) return L10n.t("Opening tab");
+        if (choice == PostedDate.SIZE_SHOWS) return L10n.t("Image size shows");
+        if (choice == PinPageArrows.PREVIOUS_SPOT) return L10n.t("Previous pin arrow");
+        if (choice == PinPageArrows.NEXT_SPOT) return L10n.t("Next pin arrow");
+        if (choice == SaveSound.VOLUME) return L10n.t("Save sound volume");
+        if (choice == SaveSound.STREAM) return L10n.t("Save sound follows");
+        if (choice == BoardTabs.POSITION) return L10n.t("Board name position");
+        if (choice == PinMenuRows.PICKED) return L10n.t("Pick pin menu rows");
+        if (choice == BoardSheet.SIZE) return L10n.t("Board list height");
+        throw new IllegalArgumentException("Unlisted backup choice");
+    }
+
+    /** A saved list choice in the preview, named the way its row's list names it. */
+    static String choiceLabel(StringSetting choice, String saved) {
+        if (choice == AiPins.LABEL) return AiLabelPreference.label(saved);
+        if (choice == SeenPins.FOR) return SeenPinsForPreference.label(saved);
+        if (choice == SeenPins.KEEP) return SeenPinsLimitPreference.label(saved);
+        if (choice == LandingTab.TAB) return LandingTabPreference.label(saved);
+        if (choice == PostedDate.SIZE_SHOWS) return ImageSizeShowsPreference.label(saved);
+        if (choice == PinPageArrows.PREVIOUS_SPOT || choice == PinPageArrows.NEXT_SPOT) return spotName(saved);
+        if (choice == SaveSound.VOLUME) return SaveSoundVolumePreference.label(saved);
+        if (choice == SaveSound.STREAM) {
+            return SaveSoundVolumePreference.label(SaveSound.NOTIFICATION.equals(saved) ? SaveSound.NOTIFICATION
+                    : SaveSound.MEDIA);
+        }
+        if (choice == BoardTabs.POSITION) return BoardTabPositionPreference.label(saved);
+        if (choice == PinMenuRows.PICKED) return rowCount(saved);
+        if (choice == BoardSheet.SIZE) return BoardSheetSizePreference.label(saved);
+        throw new IllegalArgumentException("Unlisted backup choice");
+    }
+
+    /** Hidden pin menu rows in the preview: how many, since their names depend on the Pinterest build. */
+    private static String rowCount(String saved) {
+        Set<String> rows = new HashSet<>();
+        for (String key : saved.split(",")) {
+            if (!key.trim().isEmpty()) rows.add(key.trim());
+        }
+        return rows.isEmpty() ? L10n.t("none") : L10n.quantity(rows.size(), "%1$d row", "%1$d rows", rows.size());
+    }
+
+    /** A dragged pin page arrow in the preview: where it sits as shares of the page, or its own place. */
+    private static String spotName(String saved) {
+        float[] spot = PinPageArrows.spot(saved);
+        if (spot == null) return L10n.t("At the side");
+        return L10n.f("%1$d%% across, %2$d%% down", Math.round(spot[0] * 100), Math.round(spot[1] * 100));
+    }
+
+    /** Whether this build has the row that sets [choice], the way the settings page decides it. */
+    private static boolean choiceInstalled(StringSetting choice) {
+        if (choice == AiPins.LABEL) {
+            return PatchFamily.HIDE_AI_PINS.inBuild() && PatchFamily.Capability.AI_LABEL.installed();
+        }
+        if (choice == SeenPins.FOR || choice == SeenPins.KEEP) {
+            return PatchFamily.FILTER_FEED.inBuild() && PatchFamily.Capability.FEED_SEEN_PINS.installed();
+        }
+        if (choice == LandingTab.TAB) {
+            return PatchFamily.HIDE_NAVIGATION_BUTTONS.inBuild() && PatchFamily.Capability.LANDING_TAB.installed();
+        }
+        if (choice == PostedDate.SIZE_SHOWS) {
+            return PatchFamily.SHOW_IMAGE_SIZE.inBuild() && PatchFamily.Capability.IMAGE_SIZE.installed();
+        }
+        if (choice == PinPageArrows.PREVIOUS_SPOT || choice == PinPageArrows.NEXT_SPOT) {
+            return PatchFamily.SWIPE_TO_CLOSE_PINS.inBuild() && PatchFamily.Capability.PIN_PAGE_ARROWS.installed();
+        }
+        if (choice == SaveSound.VOLUME || choice == SaveSound.STREAM) return PatchFamily.CUSTOM_SAVE_SOUND.inBuild();
+        if (choice == BoardTabs.POSITION) return PatchFamily.BOARD_TABS.inBuild();
+        if (choice == PinMenuRows.PICKED) {
+            return PatchFamily.HIDE_PIN_MENU_ITEMS.inBuild() && PatchFamily.Capability.PIN_MENU_ROWS.installed();
+        }
+        return PatchFamily.EXPAND_BOARD_LIST.inBuild();
     }
 
     static String switchName(BooleanSetting setting) {
@@ -901,7 +1003,8 @@ public class SettingsBackupPreference extends Preference implements ImmediateAct
         setEnabled(state == SettingsBackup.UndoState.AVAILABLE);
         switch (state) {
             case AVAILABLE:
-                setSummary(L10n.t("Restore the switches from before the last import. Editing a switch or restarting Pinterest ends Undo."));
+                setSummary(L10n.t("Restore your settings from before the last import. Changing one of them or restarting "
+                        + "Pinterest ends Undo."));
                 break;
             case EXPIRED: setSummary(L10n.t("Undo ended because a saved setting changed.")); break;
             case NONE: setSummary(restingSummary); break;

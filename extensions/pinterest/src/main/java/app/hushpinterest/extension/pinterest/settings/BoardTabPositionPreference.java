@@ -43,7 +43,7 @@ public final class BoardTabPositionPreference extends Preference {
         view.setAccessibilityDelegate(new HushPinterestPreferenceFragment.RowSemantics(this, Button.class));
     }
 
-    private static String label(String position) {
+    static String label(String position) {
         switch (position) {
             case BoardTabs.TOP_LEFT: return L10n.t("Top left");
             case BoardTabs.TOP_CENTER: return L10n.t("Top center");

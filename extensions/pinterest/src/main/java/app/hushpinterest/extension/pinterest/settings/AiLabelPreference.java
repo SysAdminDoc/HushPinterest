@@ -43,7 +43,7 @@ public final class AiLabelPreference extends Preference {
         view.setAccessibilityDelegate(new HushPinterestPreferenceFragment.RowSemantics(this, Button.class));
     }
 
-    private static String label(String choice) {
+    static String label(String choice) {
         switch (choice) {
             case AiPins.SHORT: return L10n.t("AI");
             case AiPins.NONE: return L10n.t("No label");

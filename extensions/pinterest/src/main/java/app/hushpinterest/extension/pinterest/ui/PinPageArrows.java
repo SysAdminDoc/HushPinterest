@@ -115,7 +115,7 @@ public final class PinPageArrows {
 
     /** A saved spot as its share across and down, or null when it's empty or not one. */
     @Nullable
-    static float[] spot(@Nullable String saved) {
+    public static float[] spot(@Nullable String saved) {
         int comma = saved == null ? -1 : saved.indexOf(',');
         if (comma <= 0) return null;
         try {
@@ -128,7 +128,8 @@ public final class PinPageArrows {
         }
     }
 
-    static String spot(float across, float down) {
+    /** The way a drag saves a spot, which a settings file carries too. */
+    public static String spot(float across, float down) {
         return String.format(Locale.US, "%.4f,%.4f", across, down);
     }
 
