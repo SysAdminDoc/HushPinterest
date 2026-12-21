@@ -94,6 +94,7 @@ import java.util.stream.Stream;
 import app.hushpinterest.extension.pinterest.ads.AiPins;
 import app.hushpinterest.extension.pinterest.ads.SeenPins;
 import app.hushpinterest.extension.pinterest.ui.BoardSheet;
+import app.hushpinterest.extension.pinterest.ui.BoardTabCovers;
 import app.hushpinterest.extension.pinterest.ui.BoardTabs;
 import app.hushpinterest.extension.pinterest.ui.LandingTab;
 import app.hushpinterest.extension.pinterest.ui.LoadAhead;
@@ -159,6 +160,8 @@ public class SettingsBackupTest {
         out.put("hushpinterest_board_save_sound_name", "The name of that file, which goes with it.");
         out.put("hushpinterest_board_tab_covers", "Covers picked per board: pins and photos from this phone's "
                 + "files, kept under board ids of the account signed in here.");
+        out.put("hushpinterest_opening_board", "Names a board on the account signed in here, so it stays out of "
+                + "exported settings files.");
         String release = "What this phone's own release check last found online, which only the check writes.";
         out.put("hushpinterest_release_result", release);
         out.put("hushpinterest_release_newest", release);
@@ -291,7 +294,7 @@ public class SettingsBackupTest {
                 Collections.emptyList(), notSwitches);
         assertEquals(Arrays.asList(AiPins.LABEL, SeenPins.FOR, SeenPins.KEEP, LandingTab.TAB, PostedDate.SIZE_SHOWS,
                 PinPageArrows.PREVIOUS_SPOT, PinPageArrows.NEXT_SPOT, LoadAhead.PINS_AHEAD, SaveSound.VOLUME, SaveSound.STREAM,
-                BoardTabs.POSITION, PinMenuRows.PICKED, BoardSheet.SIZE), SettingsBackup.CHOICES);
+                BoardTabs.POSITION, BoardTabCovers.DIMMING, PinMenuRows.PICKED, BoardSheet.SIZE), SettingsBackup.CHOICES);
         List<StringSetting> texts = new ArrayList<>(Arrays.asList(Settings.MUTED_WORDS,
                 SaveButtonColorSetting.SAVE_BUTTON_COLOR, SaveButtonColorSetting.NAV_BADGE_COLOR));
         texts.addAll(SettingsBackup.CHOICES);
@@ -1562,6 +1565,7 @@ public class SettingsBackupTest {
         picked.put(SaveSound.VOLUME, "50");
         picked.put(SaveSound.STREAM, SaveSound.NOTIFICATION);
         picked.put(BoardTabs.POSITION, BoardTabs.POSITIONS[3]);
+        picked.put(BoardTabCovers.DIMMING, BoardTabCovers.LIGHT);
         picked.put(PinMenuRows.PICKED, "reason,share,download_pin");
         picked.put(BoardSheet.SIZE, BoardSheet.SIZES[1]);
         return picked;
@@ -1686,6 +1690,7 @@ public class SettingsBackupTest {
         wrong.put(SaveSound.VOLUME, new String[]{"60", "0", "", "100%"});
         wrong.put(SaveSound.STREAM, new String[]{"alarm", ""});
         wrong.put(BoardTabs.POSITION, new String[]{"sideways"});
+        wrong.put(BoardTabCovers.DIMMING, new String[]{"dark", "50%"});
         wrong.put(PinMenuRows.PICKED, new String[]{"share,not_a_row", "reason;share"});
         wrong.put(BoardSheet.SIZE, new String[]{"half", ""});
         assertEquals(SettingsBackup.CHOICES, new ArrayList<>(wrong.keySet()));

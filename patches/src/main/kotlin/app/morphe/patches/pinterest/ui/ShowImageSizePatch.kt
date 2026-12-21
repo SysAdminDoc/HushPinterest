@@ -22,9 +22,11 @@ internal const val IMAGE_SIZE_HOOK = "$EXTENSION_PACKAGE/ui/PostedDate;->showSiz
 val showImageSizePatch = bytecodePatch(
     name = "Show image size",
     description = "Shows a picture's width and height, its file size or both under it when you open a pin, beside the " +
-        "posted date when that's on. Both are for the largest copy Pinterest sends the app, which can be smaller than " +
-        "the original upload. A file size takes one HEAD request to Pinterest's media host per pin. Videos show " +
-        "nothing. Starts off. Turn it on in HushPinterest settings > Interface.",
+        "posted date when that's on. Those are for the largest copy Pinterest sends the app, marked Original when " +
+        "that's the original upload. Pick the original a download saves instead and it reads the start of that file, " +
+        "the original when Pinterest's media host has it. A file size takes one HEAD request to Pinterest's media " +
+        "host per pin, and the original a few HEAD requests and one partial download. Videos show nothing. Starts " +
+        "off. Turn it on in HushPinterest settings > Interface.",
 ) {
     category("Pin page")
     dependsOn(settingsPatch, pinterestExtensionPatch)

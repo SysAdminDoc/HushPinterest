@@ -146,7 +146,8 @@ val customizeBoardTabsPatch = bytecodePatch(
     name = PATCH,
     description = "Tidies the top of board tabs on Home. You can hide the See board button and the More ideas for " +
         "line and move the board name. You can also stop the picture changing by keeping it or by choosing a pin, " +
-        "a photo from your phone or plain black. Starts off. Turn them on in HushPinterest settings > Interface.",
+        "a photo from your phone or plain black, and lighten the shade Pinterest puts over it. Starts off. Turn " +
+        "them on in HushPinterest settings > Interface.",
 ) {
     category("Navigation")
     dependsOn(settingsPatch, pinterestExtensionPatch)

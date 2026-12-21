@@ -313,7 +313,8 @@ val hideNavigationButtonsPatch = bytecodePatch(
         "switch. The Create and Notifications switches also cover those buttons at the top of Home. Home and " +
         "Profile stay. Two more switches take the row of tabs off the top of Home and make a second press on " +
         "Search open the keyboard. Another hides the red dot on Notifications, and a color row paints that dot " +
-        "when it shows. An Opening tab row picks the tab Pinterest opens on when you start it from its icon. " +
+        "when it shows. An Opening tab row picks the tab Pinterest opens on when you start it from its icon, and an " +
+        "Opening board row names the board tab Home opens on instead of All. " +
         "Starts off. Turn them on in HushPinterest settings > Interface.",
 ) {
     category("Navigation")

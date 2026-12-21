@@ -17,7 +17,10 @@ import java.util.Arrays;
 import app.hushpinterest.extension.pinterest.ui.PostedDate;
 import app.hushpinterest.extension.shared.L10n;
 
-/** Image size shows (#55): whether Show image size gives the width and height, the file size or both. */
+/**
+ * Image size shows (#55): whether Show image size gives the width and height, the file size, both,
+ * or the original a download saves (#67).
+ */
 @SuppressWarnings("deprecation") // Framework preferences are what the shared settings page builds on.
 public final class ImageSizeShowsPreference extends Preference {
     ImageSizeShowsPreference(Context context) {
@@ -32,9 +35,13 @@ public final class ImageSizeShowsPreference extends Preference {
     }
 
     @Override public CharSequence getSummary() {
+        String choice = PostedDate.SIZE_SHOWS.savedValue();
+        if (PostedDate.ORIGINAL.equals(choice)) {
+            return L10n.f("%s. HushPinterest reads the start of the file a download would save, the original when "
+                    + "Pinterest's image server has it, once per pin.", label(choice));
+        }
         return L10n.f("%s. The file size is for the copy Pinterest sends the app, which can be smaller than the "
-                + "original upload. HushPinterest asks Pinterest's image server for it once per pin.",
-                label(PostedDate.SIZE_SHOWS.savedValue()));
+                + "original upload. HushPinterest asks Pinterest's image server for it once per pin.", label(choice));
     }
 
     @Override protected void onBindView(View view) {
@@ -48,6 +55,7 @@ public final class ImageSizeShowsPreference extends Preference {
         switch (choice) {
             case PostedDate.FILE_SIZE: return L10n.t("File size");
             case PostedDate.BOTH: return L10n.t("Width, height and file size");
+            case PostedDate.ORIGINAL: return L10n.t("The original a download saves");
             default: return L10n.t("Width and height");
         }
     }

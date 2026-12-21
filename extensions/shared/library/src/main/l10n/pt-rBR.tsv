@@ -932,7 +932,7 @@ Removes the creator's whole row, picture and name included, from under a pin you
 Hide pin title and description	Ocultar título e descrição do pin
 Removes the title and description under a pin you open. The likes and comments bar stays, and so do the posted date and image size when they're on. The change shows on the next pin you open.	Remove o título e a descrição abaixo do pin que você abre. A barra de curtidas e comentários continua, assim como a data de publicação e o tamanho da imagem quando estão ativados. A mudança aparece no próximo pin que você abrir.
 Show image size	Mostrar tamanho da imagem
-Shows a picture's size under it when you open a pin, beside the posted date when that's on. Pick width and height, file size or both in the next row. It reads the largest copy Pinterest sends the app, which can be smaller than the original upload. Videos show nothing. The change shows on the next pin you open.	Mostra o tamanho da imagem abaixo dela ao abrir um pin, ao lado da data de publicação quando ela está ativada. Escolha largura e altura, tamanho do arquivo ou os dois na próxima linha. O valor vem da maior cópia que o Pinterest envia ao app, que pode ser menor que o original enviado. Vídeos não mostram nada. A mudança aparece no próximo pin que você abrir.
+Shows a picture's size under it when you open a pin, beside the posted date when that's on. Pick what it shows in the next row. It reads the largest copy Pinterest sends the app, which can be smaller than the original upload, unless you pick the original a download saves. Videos show nothing. The change shows on the next pin you open.	Mostra o tamanho da imagem abaixo dela ao abrir um pin, ao lado da data de publicação quando ela está ativada. Escolha o que aparece na próxima linha. O valor vem da maior cópia que o Pinterest envia ao app, que pode ser menor que o original enviado, a menos que você escolha o original que um download salva. Vídeos não mostram nada. A mudança aparece no próximo pin que você abrir.
 Hide blue highlight ring	Ocultar anel azul de destaque
 # context: Pin page switch. Save is Pinterest's own Save button, under its label in this language.
 Stops the thick blue ring Pinterest draws over buttons such as Save to point out a feature.	Impede o anel azul grosso que o Pinterest desenha sobre botões como Salvar para apontar um recurso.
@@ -1162,3 +1162,20 @@ Next pin arrow	Seta do próximo pin
 At the side	Na lateral
 # context: in that preview line, where a dragged arrow sits: %1$d is how far across the pin page it is from the left edge and %2$d how far down from the top, each a percentage; %% is the percent sign
 %1$d%% across, %2$d%% down	%1$d%% da esquerda, %2$d%% do topo
+# context: Show image size (#67): the size line under a pin starts with this word when it describes the original upload; %s is the width, height, megapixels and file size
+Original %s	Original %s
+# context: a choice in Image size shows: the size of the file Download pin saves, the original upload when Pinterest's image server has it
+The original a download saves	O original que um download salva
+%s. HushPinterest reads the start of the file a download would save, the original when Pinterest's image server has it, once per pin.	%s. O HushPinterest lê o começo do arquivo que um download salvaria, o original quando o servidor de imagens do Pinterest o tem, uma vez por pin.
+# context: Board cover dimming (#67), a choice under Choose board tab covers: how dark the shade Pinterest draws over the picture at the top of a board tab on Home is
+Board cover dimming	Escurecimento das capas das pastas
+%s. How dark the shade over the picture at the top of a board tab on Home is. The change shows the next time the tab opens.	%s. O quanto é escura a sombra sobre a imagem no topo de uma aba de pasta no Início. A mudança aparece na próxima vez que a aba for aberta.
+Pinterest's shade	Sombra do Pinterest
+Light shade	Sombra leve
+No shade	Sem sombra
+# context: Opening board (#67), a row under Opening tab: the board tab at the top of Home that Pinterest opens on, typed by its name. All is Pinterest's first Home tab
+Opening board	Pasta ao abrir
+All, as Pinterest opens Home. Type a board's name to open Home on its tab when you start Pinterest from its icon.	Tudo, como o Pinterest abre o Início. Digite o nome de uma pasta para abrir o Início na aba dela quando você abrir o Pinterest pelo ícone.
+%s. Home opens on this board's tab when you start Pinterest from its icon and the opening tab is Home. Clear the name for All.	%s. O Início abre na aba desta pasta quando você abre o Pinterest pelo ícone e a aba ao abrir é o Início. Apague o nome para voltar a Tudo.
+Type the board's name the way its tab at the top of Home shows it. Leave it empty for All.	Digite o nome da pasta do jeito que a aba dela aparece no topo do Início. Deixe vazio para Tudo.
+Couldn't open the name box. Try again.	Não foi possível abrir a caixa do nome. Tente de novo.

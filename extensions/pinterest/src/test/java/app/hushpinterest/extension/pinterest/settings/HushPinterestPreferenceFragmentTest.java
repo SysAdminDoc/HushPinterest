@@ -896,7 +896,50 @@ public class HushPinterestPreferenceFragmentTest {
         try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
             HushPinterestPreferenceFragment page = pageOf(controller);
             assertNull(page.findPreference("action_landing_tab"));
+            assertNull("it rides the same hook", page.findPreference("action_opening_board"));
             assertNotNull(page.findPreference("action_nav_badge_color"));
+        }
+    }
+
+    /** #67: Opening board sits under Opening tab. Without that hook neither shows (the test above). */
+    @Test
+    public void openingBoardSitsUnderOpeningTabOnlyWhereItsHookWentIn() {
+        PatchFamily.inBuildForTests = EnumSet.allOf(PatchFamily.class);
+        PatchFamily.capabilitiesForTests = EnumSet.allOf(PatchFamily.Capability.class);
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            HushPinterestPreferenceFragment page = pageOf(controller);
+            List<Preference> rows = new ArrayList<>();
+            collect(page.getPreferenceScreen(), rows);
+            Preference board = page.findPreference("action_opening_board");
+            assertNotNull(board);
+            assertEquals("Opening board", String.valueOf(board.getTitle()));
+            assertTrue(String.valueOf(board.getSummary()), String.valueOf(board.getSummary()).startsWith("All, as Pinterest opens Home. "));
+            assertEquals(indexOfKey(rows, "action_landing_tab") + 1, indexOfKey(rows, "action_opening_board"));
+        }
+    }
+
+    /** #67: Board cover dimming sits under Choose board tab covers and shows only where that hook went in. */
+    @Test
+    public void boardCoverDimmingSitsUnderChooseBoardTabCoversOnlyWhereItsHookWentIn() {
+        PatchFamily.inBuildForTests = EnumSet.allOf(PatchFamily.class);
+        PatchFamily.capabilitiesForTests = EnumSet.allOf(PatchFamily.Capability.class);
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            HushPinterestPreferenceFragment page = pageOf(controller);
+            List<Preference> rows = new ArrayList<>();
+            collect(page.getPreferenceScreen(), rows);
+            Preference dimming = page.findPreference("action_board_cover_dimming");
+            assertNotNull(dimming);
+            assertEquals("Board cover dimming", String.valueOf(dimming.getTitle()));
+            assertTrue(String.valueOf(dimming.getSummary()), String.valueOf(dimming.getSummary()).startsWith("Pinterest's shade. "));
+            assertEquals(indexOfKey(rows, Settings.BOARD_TAB_COVERS.key) + 1, indexOfKey(rows, "action_board_cover_dimming"));
+        }
+        Set<PatchFamily.Capability> without = EnumSet.allOf(PatchFamily.Capability.class);
+        without.remove(PatchFamily.Capability.BOARD_TAB_COVERS);
+        PatchFamily.capabilitiesForTests = without;
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            HushPinterestPreferenceFragment page = pageOf(controller);
+            assertNull(page.findPreference("action_board_cover_dimming"));
+            assertNotNull(page.findPreference("action_opening_board"));
         }
     }
 

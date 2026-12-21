@@ -31,6 +31,14 @@ public final class PinFacts {
     }
 
     /**
+     * True when the copy {@link #imageSize} measures is the original upload, which Pinterest sends as
+     * images.orig when the app asks for it, rather than a display size such as 736x.
+     */
+    public static boolean original(@Nullable Object pin) {
+        return imageSize(pin) != null && !PinMedia.standIn(PinMedia.resolve(pin));
+    }
+
+    /**
      * The media host's address for the copy {@link #imageSize} measures. Null whenever that is, and
      * for an address off Pinterest's media host.
      */

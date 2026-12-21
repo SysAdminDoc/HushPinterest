@@ -64,6 +64,7 @@ import java.util.concurrent.atomic.AtomicReference;
 import app.hushpinterest.extension.pinterest.ads.AiPins;
 import app.hushpinterest.extension.pinterest.ads.SeenPins;
 import app.hushpinterest.extension.pinterest.ui.BoardSheet;
+import app.hushpinterest.extension.pinterest.ui.BoardTabCovers;
 import app.hushpinterest.extension.pinterest.ui.BoardTabs;
 import app.hushpinterest.extension.pinterest.ui.LandingTab;
 import app.hushpinterest.extension.pinterest.ui.LoadAhead;
@@ -503,6 +504,7 @@ public class SettingsBackupPreference extends Preference implements ImmediateAct
         if (choice == SaveSound.VOLUME) return L10n.t("Save sound volume");
         if (choice == SaveSound.STREAM) return L10n.t("Save sound follows");
         if (choice == BoardTabs.POSITION) return L10n.t("Board name position");
+        if (choice == BoardTabCovers.DIMMING) return L10n.t("Board cover dimming");
         if (choice == PinMenuRows.PICKED) return L10n.t("Pick pin menu rows");
         if (choice == BoardSheet.SIZE) return L10n.t("Board list height");
         throw new IllegalArgumentException("Unlisted backup choice");
@@ -523,6 +525,7 @@ public class SettingsBackupPreference extends Preference implements ImmediateAct
                     : SaveSound.MEDIA);
         }
         if (choice == BoardTabs.POSITION) return BoardTabPositionPreference.label(saved);
+        if (choice == BoardTabCovers.DIMMING) return BoardCoverDimmingPreference.label(saved);
         if (choice == PinMenuRows.PICKED) return rowCount(saved);
         if (choice == BoardSheet.SIZE) return BoardSheetSizePreference.label(saved);
         throw new IllegalArgumentException("Unlisted backup choice");
@@ -566,6 +569,9 @@ public class SettingsBackupPreference extends Preference implements ImmediateAct
         }
         if (choice == SaveSound.VOLUME || choice == SaveSound.STREAM) return PatchFamily.CUSTOM_SAVE_SOUND.inBuild();
         if (choice == BoardTabs.POSITION) return PatchFamily.BOARD_TABS.inBuild();
+        if (choice == BoardTabCovers.DIMMING) {
+            return PatchFamily.BOARD_TABS.inBuild() && PatchFamily.Capability.BOARD_TAB_COVERS.installed();
+        }
         if (choice == PinMenuRows.PICKED) {
             return PatchFamily.HIDE_PIN_MENU_ITEMS.inBuild() && PatchFamily.Capability.PIN_MENU_ROWS.installed();
         }

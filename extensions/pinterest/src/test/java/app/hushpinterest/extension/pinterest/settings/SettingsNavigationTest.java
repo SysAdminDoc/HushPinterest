@@ -1360,7 +1360,8 @@ public class SettingsNavigationTest {
                 "still opens their profile", "next pin you open");
         summaryContains(Settings.HIDE_PIN_AUTHOR.key, "creator's whole row", "picture and name", "next pin you open");
         summaryContains(Settings.HIDE_PIN_DESCRIPTION.key, "title and description", "likes and comments bar stays", "posted date and image size");
-        summaryContains(Settings.SHOW_IMAGE_SIZE.key, "width and height", "largest copy", "Videos show nothing");
+        summaryContains(Settings.SHOW_IMAGE_SIZE.key, "picture's size", "largest copy", "original a download saves",
+                "Videos show nothing");
         summaryContains(Settings.SWIPE_TO_CLOSE_PINS.key, "pulling it down", "Back and the back arrow", "next pin you open");
         summaryContains(Settings.PIN_PAGE_ARROWS.key, "arrow buttons", "pins before and after it", "Swiping works either way",
                 "Drag an arrow", "next pin you open");

@@ -645,6 +645,7 @@ public final class HushPinterestPreferenceFragment extends AbstractPreferenceFra
             }
             if (build.contains(PatchFamily.HIDE_NAVIGATION_BUTTONS) && PatchFamily.Capability.LANDING_TAB.installed()) {
                 ui.addPreference(mark(new LandingTabPreference(context), SettingsIcons.SETTINGS));
+                ui.addPreference(mark(new OpeningBoardPreference(context), SettingsIcons.SETTINGS));
             }
             patchToggle(ui, context, build, PatchFamily.HIDE_HEADER_BUTTONS, Settings.HIDE_HEADER_BUTTONS,
                     L10n.t("Hide header buttons"),
@@ -831,9 +832,9 @@ public final class HushPinterestPreferenceFragment extends AbstractPreferenceFra
             patchToggle(ui, context, build, PatchFamily.SHOW_IMAGE_SIZE, Settings.SHOW_IMAGE_SIZE,
                     L10n.t("Show image size"),
                     L10n.t("Shows a picture's size under it when you open a pin, beside the posted date when that's "
-                        + "on. Pick width and height, file size or both in the next row. It reads the largest copy "
-                        + "Pinterest sends the app, which can be smaller than the original upload. Videos show "
-                        + "nothing. The change shows on the next pin you open."), SettingsIcons.TOOLS);
+                        + "on. Pick what it shows in the next row. It reads the largest copy Pinterest sends the app, "
+                        + "which can be smaller than the original upload, unless you pick the original a download "
+                        + "saves. Videos show nothing. The change shows on the next pin you open."), SettingsIcons.TOOLS);
             if (build.contains(PatchFamily.SHOW_IMAGE_SIZE) && PatchFamily.Capability.IMAGE_SIZE.installed()) {
                 ui.addPreference(mark(new ImageSizeShowsPreference(context), SettingsIcons.SETTINGS));
             }
@@ -949,6 +950,7 @@ public final class HushPinterestPreferenceFragment extends AbstractPreferenceFra
                 ui.addPreference(mark(toggle(context, Settings.BOARD_TAB_COVERS, L10n.t("Choose board tab covers"),
                         L10n.t("Long-press the picture at the top of a board tab on Home to keep it, use a pin "
                             + "or a photo, or go black.")), SettingsIcons.SETTINGS));
+                ui.addPreference(mark(new BoardCoverDimmingPreference(context), SettingsIcons.SETTINGS));
             }
             patchToggle(ui, context, build, PatchFamily.HIDE_PIN_MENU_ITEMS, Settings.HIDE_PIN_MENU_COLLAGE,
                     L10n.t("Hide collage menu items"),

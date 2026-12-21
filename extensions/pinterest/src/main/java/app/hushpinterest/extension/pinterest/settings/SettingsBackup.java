@@ -50,6 +50,7 @@ import org.json.JSONObject;
 import app.hushpinterest.extension.pinterest.ads.AiPins;
 import app.hushpinterest.extension.pinterest.ads.SeenPins;
 import app.hushpinterest.extension.pinterest.ui.BoardSheet;
+import app.hushpinterest.extension.pinterest.ui.BoardTabCovers;
 import app.hushpinterest.extension.pinterest.ui.BoardTabs;
 import app.hushpinterest.extension.pinterest.ui.LandingTab;
 import app.hushpinterest.extension.pinterest.ui.LoadAhead;
@@ -157,7 +158,7 @@ public final class SettingsBackup {
     static final List<StringSetting> CHOICES = Collections.unmodifiableList(Arrays.asList(
             AiPins.LABEL, SeenPins.FOR, SeenPins.KEEP, LandingTab.TAB, PostedDate.SIZE_SHOWS,
             PinPageArrows.PREVIOUS_SPOT, PinPageArrows.NEXT_SPOT, LoadAhead.PINS_AHEAD, SaveSound.VOLUME, SaveSound.STREAM,
-            BoardTabs.POSITION, PinMenuRows.PICKED, BoardSheet.SIZE));
+            BoardTabs.POSITION, BoardTabCovers.DIMMING, PinMenuRows.PICKED, BoardSheet.SIZE));
 
     /**
      * The text settings a file carries beside the switches, in the same settings object: the muted
@@ -420,6 +421,7 @@ public final class SettingsBackup {
         if (setting == SaveSound.VOLUME) return SaveSound.VOLUMES;
         if (setting == SaveSound.STREAM) return SaveSound.STREAMS;
         if (setting == BoardTabs.POSITION) return BoardTabs.POSITIONS;
+        if (setting == BoardTabCovers.DIMMING) return BoardTabCovers.DIMMINGS;
         if (setting == BoardSheet.SIZE) return BoardSheet.SIZES;
         return null;
     }
