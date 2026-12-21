@@ -232,6 +232,12 @@ public class Settings extends BaseSettings {
     /** The button that sends straight to WhatsApp or the app last shared with (#35). */
     public static final BooleanSetting LONG_PRESS_HIDE_SEND_APP =
             new BooleanSetting("hushpinterest_long_press_hide_send_app", FALSE);
+    /** Pinterest's See more and See less buttons in the long-press menu, one experiment for both (#69). */
+    public static final BooleanSetting LONG_PRESS_HIDE_SEE_MORE =
+            new BooleanSetting("hushpinterest_long_press_hide_see_more", FALSE);
+    /** The long-press menu as Pinterest's list of buttons instead of the round menu (#69). */
+    public static final BooleanSetting LONG_PRESS_LIST =
+            new BooleanSetting("hushpinterest_long_press_list", FALSE);
     public static final BooleanSetting EXTERNAL_BROWSER =
             new BooleanSetting("hushpinterest_external_browser", FALSE);
     public static final BooleanSetting SYSTEM_SHARE =

@@ -54,9 +54,16 @@ internal fun BytecodePatchContext.experimentGroupLookup(): Method {
     return lookup
 }
 
+/** See more and See less in a grid pin's long-press menu, both behind this one experiment (#69). */
+internal const val SEE_MORE_EXPERIMENT = "android_see_more_see_less_long_press"
+
+/** Whether Pinterest's own code still reads [experiment]. */
+internal fun BytecodePatchContext.pinterestReads(experiment: String) =
+    methodsWithString(experiment).any { !it.definingClass.startsWith(EXTENSION_ROOT) }
+
 /** An experiment a HushPinterest switch answers for, still read by Pinterest's own code. */
 internal fun BytecodePatchContext.requireExperiment(patch: String, experiment: String) {
-    if (methodsWithString(experiment).none { !it.definingClass.startsWith(EXTENSION_ROOT) }) {
+    if (!pinterestReads(experiment)) {
         throw PatchException("$patch: Pinterest no longer checks $experiment, so the switch would do nothing")
     }
 }

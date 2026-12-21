@@ -47,7 +47,7 @@ family|gmsCoreSupport|GmsCore support|signInFailure
 family|changePackageName|Change package name|
 family|downloadPins|Download pins|pinDownloads,copyImage,shareImage,saveAndDownload
 family|downloadBoard|Download board|boardMenu,boardPins
-family|longPressDownload|Long-press download|longPressMenu,longPressChoices,longPressView,longPressStays
+family|longPressDownload|Long-press download|longPressMenu,longPressChoices,longPressView,longPressStays,longPressSeeMore,longPressList
 family|externalBrowser|Open links in your browser|visitLinks
 family|systemShare|System share sheet|pinShare
 family|hideScreenshotShare|No screenshot share menu|screenshotShare
@@ -201,7 +201,7 @@ mutation|blackSettingsCard|blackSettingsCard|Lapp/hushpinterest/extension/pinter
 mutation|blackSearchBubbles|blackSearchBubbles|Lapp/hushpinterest/extension/pinterest/ui/AmoledBlack;->searchBubble(Landroid/view/View;)V
 mutation|homeTabs|homeTabs|Lapp/hushpinterest/extension/pinterest/ui/InterfaceControls;->homeTabsHeight(Landroid/view/View;II)I
 mutation|searchLanding|searchLanding|Lapp/hushpinterest/extension/pinterest/ui/InterfaceControls;->searchLanding(Landroid/view/View;)V|Lapp/hushpinterest/extension/pinterest/ui/InterfaceControls;->searchBarBelow(I)I
-mutation|pullToDismiss,profilePhotoSheet,videoSizeCap,transparentGestureBar|experimentGroup|Lapp/hushpinterest/extension/pinterest/ui/Experiments;->group(Ljava/lang/String;)Ljava/lang/String;
+mutation|pullToDismiss,profilePhotoSheet,videoSizeCap,transparentGestureBar,longPressSeeMore,longPressList|experimentGroup|Lapp/hushpinterest/extension/pinterest/ui/Experiments;->group(Ljava/lang/String;)Ljava/lang/String;
 mutation|pinPageArrows|pinPageArrows|Lapp/hushpinterest/extension/pinterest/ui/PinPageArrows;->pager(Landroid/view/View;)V|Lcom/pinterest/closeup/screens/PinFeatureLocation$PIN_PAGER;
 mutation|volumeKeys|volumeKeys|Lapp/hushpinterest/extension/pinterest/ui/VolumeKeys;->down(Landroid/app/Activity;ILandroid/view/KeyEvent;)I|Lapp/hushpinterest/extension/pinterest/ui/VolumeKeys;->up(Landroid/app/Activity;ILandroid/view/KeyEvent;)I|Lcom/pinterest/activityLibrary/activity/task/activity/MainActivity;
 mutation|searchSuggestions|searchSuggestions|Lapp/hushpinterest/extension/pinterest/ui/SearchSuggestions;->drop(Ljava/lang/Object;)Z

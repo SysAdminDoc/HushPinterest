@@ -14,6 +14,10 @@ import app.morphe.PatchContexts
 import app.morphe.patcher.patch.BytecodePatchContext
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patches.pinterest.misc.extension.SETTINGS_STATUS
+import app.morphe.patches.pinterest.ui.EXPERIMENT_ACTIVATED
+import app.morphe.patches.pinterest.ui.EXPERIMENT_HOOK
+import app.morphe.patches.pinterest.ui.SEE_MORE_EXPERIMENT
+import app.morphe.patches.pinterest.ui.experimentGroupLookup
 import app.morphe.patches.pinterest.ui.mutable
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
@@ -61,11 +65,18 @@ class LongPressDownloadFixtureTest {
             val stockTouch = stays!!.touch.implementation!!
             val stockLandings = landings(stockTouch.instructions.toList())
             val original = found.show.implementation!!
+            val lookup = context.experimentGroupLookup()
             longPressDownloadPatch.execute(context)
             assertFlag(context, "longPressDownload", 1)
             assertFlag(context, "longPressMenu", 1)
             assertFlag(context, "longPressChoices", 1)
             assertFlag(context, "longPressStays", 1)
+            // #69: both experiments are still Pinterest's own reads, and the group lookup asks the extension first.
+            assertFlag(context, "longPressSeeMore", 1)
+            assertFlag(context, "longPressList", 1)
+            val asked = context.mutable(lookup).implementation!!.instructions.toList()
+            assertEquals("${build.name} the lookup asks first", EXPERIMENT_HOOK, (asked[0] as ReferenceInstruction).reference.toString())
+            assertEquals("${build.name} one ask", 1, asked.count { (it as? ReferenceInstruction)?.reference?.toString() == EXPERIMENT_HOOK })
 
             val show = context.mutableClassDefBy(CONTEXT_MENU).methods.single { it.signature() == found.show.signature() }
             val body = show.implementation!!.instructions.toList()
@@ -405,6 +416,34 @@ class LongPressDownloadFixtureTest {
         }
     }
 
+    /**
+     * #69: Hide See more and See less and the list menu answer Pinterest's experiments in its one group
+     * lookup. A build where that lookup changed keeps both switches out, and the rest still goes in.
+     */
+    @Test
+    fun `a build without the experiment lookup leaves the two experiment switches out and still adds Download`() {
+        val original = read(Fixtures.declaredBuilds().first())
+        val classes = original.map { owner -> owner.withMethods(owner.methods.filterNot { EXPERIMENT_ACTIVATED in it.strings() }) }
+        val context = PatchContexts.of(ExtensionDex.classes() + classes)
+        longPressDownloadPatch.execute(context)
+        assertFlag(context, "longPressMenu", 1)
+        assertFlag(context, "longPressDownload", 1)
+        assertFlag(context, "longPressChoices", 1)
+        assertFlag(context, "longPressSeeMore", 0)
+        assertFlag(context, "longPressList", 0)
+    }
+
+    @Test
+    fun `a missing experiment switch status stub refuses before any edit`() {
+        for (name in listOf("longPressSeeMore", "longPressList")) {
+            refuses(extension = { classes ->
+                classes.map { owner ->
+                    if (owner.type != SETTINGS_STATUS) owner else owner.withMethods(owner.methods.filterNot { it.name == name })
+                }
+            }) { it }
+        }
+    }
+
     @Test
     fun `a missing Keep open stub or status stub refuses before any edit`() {
         for (name in STAYS_STUBS + "menuTouch") {
@@ -529,7 +568,7 @@ class LongPressDownloadFixtureTest {
             FixtureDex.forEach(build) { dex ->
                 for (owner in dex.classes) {
                     if (owner.type == CONTEXT_MENU || owner.type == PIN_MENU || owner.type == CONTEXT_MENU_ITEM ||
-                        owner.isStrings() || owner.methods.any { it.isCandidate() || it.isComposeCandidate() }) {
+                        owner.isStrings() || owner.methods.any { it.isCandidate() || it.isComposeCandidate() || it.isExperimentCandidate() }) {
                         wanted[owner.type] = ImmutableClassDef.of(owner)
                     }
                 }
@@ -579,6 +618,9 @@ class LongPressDownloadFixtureTest {
         /** The newer menu's option types, its dispatcher and the effect that reads which option was tapped. */
         private fun Method.isComposeCandidate() = name == "iconAndLabel" || LONG_PRESS_V2_FLAG in strings() ||
             name == "invokeSuspend" && implementation?.instructions?.any { ((it as? ReferenceInstruction)?.reference as? FieldReference)?.name == "REPIN" } == true
+
+        /** Pinterest's experiment group lookup and every reader of the See more and See less experiment (#69). */
+        private fun Method.isExperimentCandidate() = strings().let { EXPERIMENT_ACTIVATED in it || SEE_MORE_EXPERIMENT in it }
 
         private fun ClassDef.isStrings(): Boolean {
             val names = staticFields.filter { it.type == "I" }.map { it.name }

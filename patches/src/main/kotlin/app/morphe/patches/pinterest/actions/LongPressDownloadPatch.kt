@@ -21,7 +21,10 @@ import app.morphe.patches.pinterest.misc.extension.requireThisIntact
 import app.morphe.patches.pinterest.misc.extension.writeStub
 import app.morphe.patches.pinterest.misc.settings.EXTENSION_ROOT
 import app.morphe.patches.pinterest.misc.settings.settingsPatch
+import app.morphe.patches.pinterest.ui.SEE_MORE_EXPERIMENT
+import app.morphe.patches.pinterest.ui.askExtensionFirstForExperiments
 import app.morphe.patches.pinterest.ui.methodsWithString
+import app.morphe.patches.pinterest.ui.pinterestReads
 import app.morphe.patches.shared.compat.AppCompatibilities
 import app.morphe.util.literalReads
 import app.morphe.util.readsAfter
@@ -365,8 +368,9 @@ private fun Instruction.namedRegistersOf(): List<Int> = when (this) {
 val longPressDownloadPatch = bytecodePatch(
     name = PATCH,
     description = "Adds a Download button to the menu you get when you long-press a pin in a grid, the round one " +
-        "and the newer list, so you can save a pin without opening it. Needs Download pins on too. Four more " +
-        "switches take Pinterest's Save, Send, Search image or Send with an app button out of that menu, and " +
+        "and the newer list, so you can save a pin without opening it. Needs Download pins on too. Five more " +
+        "switches take Pinterest's Save, Send, Search image, Send with an app or See more and See less buttons " +
+        "out of that menu, one swaps the round menu for Pinterest's list, and " +
         "another adds View, which shows the pin's picture full screen, with arrow buttons to the next pin on one " +
         "more switch. With Keep the long-press menu open on, the round menu stays open when you lift your finger " +
         "without choosing, so you can tap a button. All start off. Turn them on in HushPinterest settings > Pin actions.",
@@ -381,6 +385,8 @@ val longPressDownloadPatch = bytecodePatch(
         requireStatusMethod("longPressChoices")
         requireStatusMethod("longPressView")
         requireStatusMethod("longPressStays")
+        requireStatusMethod("longPressSeeMore")
+        requireStatusMethod("longPressList")
         val found = longPressMenu()
         // Accounts in android_longpress_menu_v2 get a Compose list instead of the round menu, and
         // the round menu's show method never runs for them (#16, #18), so both have to be found.
@@ -527,10 +533,23 @@ val longPressDownloadPatch = bytecodePatch(
             applyLongPressComposeView(found)
         }
         if (stays != null) applyLongPressStays(stays)
+        // See more and See less (#69) and the list menu are Pinterest experiments its one group lookup
+        // answers, so the lookup asks the extension first. Here, not as a dependency, so a lookup that
+        // changes costs these two switches and nothing else.
+        val experiments = try {
+            askExtensionFirstForExperiments()
+            true
+        } catch (_: PatchException) {
+            false
+        }
+        val seeMore = experiments && pinterestReads(SEE_MORE_EXPERIMENT)
+        val list = experiments && pinterestReads(LONG_PRESS_V2_FLAG)
         enableCapability("longPressMenu")
         if (ids != null) enableCapability("longPressChoices")
         if (viewIcon) enableCapability("longPressView")
         if (stays != null) enableCapability("longPressStays")
+        if (seeMore) enableCapability("longPressSeeMore")
+        if (list) enableCapability("longPressList")
         enableStatus("longPressDownload")
     }
 }

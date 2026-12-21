@@ -571,6 +571,18 @@ public final class HushPinterestPreferenceFragment extends AbstractPreferenceFra
                         L10n.t("Hide Search image in the long-press menu"), L10n.t("Takes Pinterest's Search image button "
                             + "out of a grid pin's long-press menu. The lens on a pin you open still searches.")), SettingsIcons.BLOCK));
             }
+            // Both are Pinterest experiments its lookup answers (#69): a build where the lookup or the
+            // experiment wasn't found has no row for it.
+            if (build.contains(PatchFamily.LONG_PRESS_DOWNLOAD) && PatchFamily.Capability.LONG_PRESS_SEE_MORE.installed()) {
+                actions.addPreference(mark(toggle(context, Settings.LONG_PRESS_HIDE_SEE_MORE,
+                        L10n.t("Hide See more and See less in the long-press menu"), L10n.t("Takes the heart and the crossed-out "
+                            + "eye out of a grid pin's long-press menu.")), SettingsIcons.BLOCK));
+            }
+            if (build.contains(PatchFamily.LONG_PRESS_DOWNLOAD) && PatchFamily.Capability.LONG_PRESS_LIST.installed()) {
+                actions.addPreference(mark(toggle(context, Settings.LONG_PRESS_LIST, L10n.t("Long-press menu as a list"),
+                        L10n.t("Long-pressing a grid pin opens Pinterest's list of named buttons instead of the round "
+                            + "menu. Keep the long-press menu open works only on the round one.")), SettingsIcons.DOWNLOADS));
+            }
             patchToggle(actions, context, build, PatchFamily.SYSTEM_SHARE, Settings.SYSTEM_SHARE,
                     L10n.t("System share sheet"), L10n.t("Sharing a pin link opens Android's own share menu."), SettingsIcons.EXPORT);
         }

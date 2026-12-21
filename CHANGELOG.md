@@ -4,6 +4,8 @@ Every HushPinterest release, newest first.
 
 ## Unreleased
 
+* New `Hide See more and See less in the long-press menu` switch under Pin actions takes the heart and the crossed-out eye out of a grid pin's long-press menu. Pinterest started adding them on 14.47.0 for some accounts. (#69)
+* New `Long-press menu as a list` switch under Pin actions opens Pinterest's list of named buttons when you long-press a grid pin, instead of the round menu. Download, View and the hide switches work there too. (#69)
 * **Tooling:** The build runs on Morphe's 2.3.1 Gradle plugin. It keeps 2.3.0's Android Gradle Plugin 9.5.3 and Kotlin 2.4.21 and only lets its tasks run under Gradle's configuration cache. The new jar, module and marker pom checksums match the Gradle Plugin Portal's published ones.
 * **Tooling:** The release walk no longer waits for a quiet phone before it taps. It used to hold every tap, swipe and key while a call was live or the phone was ringing, so a phone with a work line couldn't take the walk.
 * **Tooling:** Each unit test run empties its temporary folder first. The test JVMs left unpacked class files there on every run (7,889 had piled up here), and Morphe's settings plugin walks that folder before every build, so builds took longer to start the more piled up.

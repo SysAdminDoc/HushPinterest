@@ -598,6 +598,10 @@ public class PausedHooksTest {
         probes.put(Settings.LONG_PRESS_HIDE_SEND, Collections.singletonList(() -> LongPressDownloadForTests.hidesButton(LongPressDownloadForTests.SEND)));
         probes.put(Settings.LONG_PRESS_HIDE_SEARCH, Collections.singletonList(() -> LongPressDownloadForTests.hidesButton(LongPressDownloadForTests.SEARCH)));
         probes.put(Settings.LONG_PRESS_HIDE_SEND_APP, Collections.singletonList(() -> LongPressDownloadForTests.hidesButton(LongPressDownloadForTests.SEND_APP)));
+        probes.put(Settings.LONG_PRESS_HIDE_SEE_MORE, Collections.singletonList(
+                () -> Experiments.group("android_see_more_see_less_long_press") != null));
+        probes.put(Settings.LONG_PRESS_LIST, Collections.singletonList(
+                () -> Experiments.group("android_longpress_menu_v2") != null));
         probes.put(Settings.EXTERNAL_BROWSER, Collections.singletonList(() -> withActivity(activity -> {
             ResolveInfo browser = new ResolveInfo();
             browser.activityInfo = new ActivityInfo();
