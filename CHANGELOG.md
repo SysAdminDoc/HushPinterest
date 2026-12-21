@@ -4,6 +4,8 @@ Every HushPinterest release, newest first.
 
 ## Unreleased
 
+* `Plain arrows` under Interface now styles the arrow buttons in full-screen View mode too, not only on pin pages. (#67)
+* New `Load pins ahead` switch and `Pins loaded ahead` choice (2, 3 or 5 pins on each side) under Interface keep more neighboring pins ready while swiping through open pins. (#67)
 * New `Hide See more and See less in the long-press menu` switch under Pin actions takes the heart and the crossed-out eye out of a grid pin's long-press menu. Pinterest started adding them on 14.47.0 for some accounts. (#69)
 * New `Long-press menu as a list` switch under Pin actions opens Pinterest's list of named buttons when you long-press a grid pin, instead of the round menu. Download, View and the hide switches work there too. (#69)
 * `Export settings` (under Pause, backup and diagnostics) saves your list choices now too, like `AI label`, `Opening tab`, `Save sound volume`, the hidden pin menu rows and where you dragged the pin page arrows. `Import settings` shows each one with what it was and what it becomes, and `Undo import` puts them back. A file saved by an older version leaves them as they are.

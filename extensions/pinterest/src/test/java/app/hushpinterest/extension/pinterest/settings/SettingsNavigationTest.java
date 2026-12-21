@@ -1368,6 +1368,8 @@ public class SettingsNavigationTest {
                 "white picture");
         summaryContains(Settings.VOLUME_KEYS_CHANGE_PINS.key, "in View", "volume down goes to the next pin",
                 "don't change the volume there", "work as always");
+        summaryContains(Settings.LOAD_PINS_AHEAD.key, "keeps more pins ready", "quick swipes don't wait",
+                "Pinterest keeps one", "next pin you open");
         summaryContains(Settings.FULL_SIZE_PROFILE_PHOTOS.key, "profile photo", "full size", "next profile you open");
         summaryContains(Settings.BEST_VIDEO_QUALITY.key, "largest size", "more data", "next video you open");
         summaryContains(Settings.BOARD_ORDER_WHEN_SAVING.key, "Save to sheet", "custom order", "A to Z");

@@ -737,6 +737,8 @@ public class PausedHooksTest {
         probes.put(Settings.PIN_PAGE_ARROWS, Collections.singletonList(UiHooksForTests::pinPageArrows));
         probes.put(Settings.PLAIN_ARROWS, Collections.singletonList(UiHooksForTests::plainArrows));
         probes.put(Settings.VOLUME_KEYS_CHANGE_PINS, Collections.singletonList(UiHooksForTests::volumeKeys));
+        // #67: a pin page keeps more pins ready only while running.
+        probes.put(Settings.LOAD_PINS_AHEAD, Collections.singletonList(UiHooksForTests::loadsPinsAhead));
         probes.put(Settings.FULL_SIZE_PROFILE_PHOTOS, Collections.singletonList(
                 () -> Experiments.group("ce_android_enlarge_other_user_profile_pic") != null));
         probes.put(Settings.BEST_VIDEO_QUALITY, Collections.singletonList(

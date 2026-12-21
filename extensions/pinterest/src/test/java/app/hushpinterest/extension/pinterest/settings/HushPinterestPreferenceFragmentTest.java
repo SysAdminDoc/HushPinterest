@@ -1187,6 +1187,37 @@ public class HushPinterestPreferenceFragmentTest {
         }
     }
 
+    /**
+     * Load pins ahead (#67) and its count follow the volume buttons' row, start off, and show only
+     * where their own hook went in.
+     */
+    @Test
+    public void loadPinsAheadShowsOnlyWhereItsHookWentIn() {
+        PatchFamily.inBuildForTests = EnumSet.allOf(PatchFamily.class);
+        Set<PatchFamily.Capability> withoutIt = EnumSet.allOf(PatchFamily.Capability.class);
+        withoutIt.remove(PatchFamily.Capability.LOAD_AHEAD);
+        PatchFamily.capabilitiesForTests = withoutIt;
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            HushPinterestPreferenceFragment page = pageOf(controller);
+            assertNull(page.findPreference(Settings.LOAD_PINS_AHEAD.key));
+            assertNull(page.findPreference("action_pins_ahead"));
+            assertNotNull("the volume buttons keep their row", page.findPreference(Settings.VOLUME_KEYS_CHANGE_PINS.key));
+        }
+        PatchFamily.capabilitiesForTests = EnumSet.allOf(PatchFamily.Capability.class);
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            HushPinterestPreferenceFragment page = pageOf(controller);
+            List<Preference> rows = new ArrayList<>();
+            collect(page.getPreferenceScreen(), rows);
+            SwitchPreference row = (SwitchPreference) page.findPreference(Settings.LOAD_PINS_AHEAD.key);
+            assertNotNull(row);
+            assertEquals("Load pins ahead", String.valueOf(row.getTitle()));
+            assertFalse("it starts off", row.isChecked());
+            int volume = indexOfKey(rows, Settings.VOLUME_KEYS_CHANGE_PINS.key);
+            assertEquals(volume + 1, indexOfKey(rows, Settings.LOAD_PINS_AHEAD.key));
+            assertEquals(volume + 2, indexOfKey(rows, "action_pins_ahead"));
+        }
+    }
+
     /** Put the arrows back (#48) clears where either arrow was dragged to, and says so. */
     @Test
     public void putTheArrowsBackForgetsWhereTheyWereDragged() {

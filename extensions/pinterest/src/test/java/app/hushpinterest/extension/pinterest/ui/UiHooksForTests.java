@@ -301,6 +301,11 @@ public final class UiHooksForTests {
         return PinPageArrows.plain();
     }
 
+    /** True when a pin page would keep more pins ready on each side (#67). Nothing loads. */
+    public static boolean loadsPinsAhead() {
+        return LoadAhead.on();
+    }
+
     /** True when the volume buttons would change pins instead of the volume (#48). Nothing pages. */
     public static boolean volumeKeys() {
         return VolumeKeys.on();

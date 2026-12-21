@@ -970,6 +970,13 @@ Both arrows sit at the sides of the pin. Drag one on a pin page to move it.	Kedu
 # context: Volume buttons change pins, a switch under the arrows rows on the Interface page. With it on, volume down shows the next pin and volume up the one before, on a pin page and in View (the long-press full-screen picture); the phone's volume doesn't change there.
 Volume buttons change pins	Tombol volume mengganti pin
 On a pin you opened, and in View, volume down goes to the next pin and volume up to the one before. While it's on, the volume buttons don't change the volume there, videos included. Everywhere else they work as always.	Di pin yang kamu buka, dan di Lihat, tombol volume turun pindah ke pin berikutnya dan volume naik ke pin sebelumnya. Selama ini aktif, tombol volume tidak mengubah volume di sana, termasuk video. Di tempat lain tombolnya bekerja seperti biasa.
+# context: Load pins ahead and Pins loaded ahead sit under Volume buttons change pins on the Interface page. Pinterest builds only the pin on each side of the open one; with the switch on it keeps 2, 3 or 5 ready on each side, picked in the second row, whose summary starts with the count ("2 pins on each side").
+Load pins ahead	Muat pin lebih dulu
+A pin you opened keeps more pins ready before and after it, so quick swipes don't wait for each one to load. Pinterest keeps one. Pick how many in the next row. The change shows on the next pin you open.	Pin yang kamu buka menyiapkan lebih banyak pin sebelum dan sesudahnya, jadi geser cepat tidak perlu menunggu tiap pin dimuat. Pinterest menyiapkan satu. Pilih jumlahnya di baris berikutnya. Perubahan terlihat di pin berikutnya yang kamu buka.
+Pins loaded ahead	Pin yang dimuat lebih dulu
+%1$s. More means quicker swipes and more memory and data while a pin is open.	%1$s. Lebih banyak berarti geser lebih cepat, tapi lebih banyak memori dan data selama pin terbuka.
+%1$d pin on each side	%1$d pin di tiap sisi
+%1$d pins on each side	%1$d pin di tiap sisi
 Full-size profile photos	Foto profil ukuran penuh
 Tap someone's profile photo on their profile to see it full size. Pinterest already does this for some accounts. The change shows on the next profile you open.	Ketuk foto profil seseorang di profilnya untuk melihatnya dalam ukuran penuh. Pinterest sudah melakukan ini untuk sebagian akun. Perubahannya terlihat di profil berikutnya yang kamu buka.
 Best video quality	Kualitas video terbaik

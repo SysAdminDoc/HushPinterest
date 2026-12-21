@@ -302,7 +302,7 @@ public class DexDiff {
             Map.entry("downloadToasts", 1),
             Map.entry("blackToasts", 1), Map.entry("blackButtons", 1), Map.entry("blackSearchGuides", 1), Map.entry("blackSettingsCard", 1), Map.entry("blackSearchBubbles", 1),
             Map.entry("homeTabs", 1),
-            Map.entry("searchLanding", 2), Map.entry("searchSuggestions", 1), Map.entry("experimentGroup", 1), Map.entry("pinPageArrows", 2), Map.entry("volumeKeys", 3),
+            Map.entry("searchLanding", 2), Map.entry("searchSuggestions", 1), Map.entry("experimentGroup", 1), Map.entry("pinPageArrows", 2), Map.entry("volumeKeys", 3), Map.entry("loadAhead", 3),
             Map.entry("searchKeyboard", 1),
             Map.entry("navBadge", 1), Map.entry("tips", 2), Map.entry("landingTab", 1),
             Map.entry("pinMenuRows", 2),
@@ -3825,26 +3825,35 @@ public class DexDiff {
          */
         void pinPageArrows(Contract c) {
             String hook = c.strings.get(0);
-            ClassDef location = clean.classes.get(c.strings.get(1));
-            Set<String> screens = new TreeSet<>();
-            if (location != null) for (Method m : location.getMethods()) if (m.getName().equals("<init>"))
-                for (Instruction i : instructions(m)) if (i.getOpcode() == Opcode.CONST_CLASS) screens.add(String.valueOf(reference(i)));
-            List<Method> created = new ArrayList<>();
-            for (String screen : screens) {
-                ClassDef owner = clean.classes.get(screen);
-                List<Method> found = new ArrayList<>();
-                if (owner != null) for (Method m : owner.getMethods())
-                    if (m.getName().equals("onViewCreated") && descriptor(m).equals("(Landroid/view/View;Landroid/os/Bundle;)V")
-                            && m.getImplementation() != null && !AccessFlags.STATIC.isSet(m.getAccessFlags())) found.add(m);
-                if (found.size() != 1) { created = null; break; }
-                created.add(found.get(0));
-            }
-            if (screens.isEmpty() || created == null) { capability(c.callee, false); return; }
+            List<Method> created = pinScreens(c.strings.get(1));
+            if (created == null) { capability(c.callee, false); return; }
             for (Method original : created) {
                 Method m = actual(original);
                 if (m != null) prefix(m, hook, List.of(parameter(m, 0)), false);
             }
             capability(c.callee, true);
+        }
+
+        /**
+         * The clean onViewCreated of every screen class the pin pager [location]'s constructor names,
+         * where the arrows' hook goes, or null when it names none or a screen hasn't exactly one.
+         */
+        List<Method> pinScreens(String location) {
+            ClassDef owner = clean.classes.get(location);
+            Set<String> screens = new TreeSet<>();
+            if (owner != null) for (Method m : owner.getMethods()) if (m.getName().equals("<init>"))
+                for (Instruction i : instructions(m)) if (i.getOpcode() == Opcode.CONST_CLASS) screens.add(String.valueOf(reference(i)));
+            List<Method> created = new ArrayList<>();
+            for (String screen : screens) {
+                ClassDef holder = clean.classes.get(screen);
+                List<Method> found = new ArrayList<>();
+                if (holder != null) for (Method m : holder.getMethods())
+                    if (m.getName().equals("onViewCreated") && descriptor(m).equals("(Landroid/view/View;Landroid/os/Bundle;)V")
+                            && m.getImplementation() != null && !AccessFlags.STATIC.isSet(m.getAccessFlags())) found.add(m);
+                if (found.size() != 1) return null;
+                created.add(found.get(0));
+            }
+            return screens.isEmpty() ? null : created;
         }
 
         /**
@@ -3882,6 +3891,39 @@ public class DexDiff {
                         && body.get(4).getOpcode() == Opcode.RETURN && firstRegister(body.get(4)) == code;
                 if (placed) remove(m, 0, 5);
                 else fail(hook + " doesn't ask first and go on to the original key handling in " + m);
+            }
+            capability(c.callee, true);
+        }
+
+        /** What the library pager's offscreen page limit setter logs for a limit below one. */
+        static final String OFFSCREEN_LIMIT_LOG = "Requested offscreen page limit ";
+
+        /**
+         * Load pins ahead (#67): the library pager's offscreen page limit setter, its one instance
+         * (I)V that logs a limit below one, asks its hook first with this and the limit, and keeps
+         * the answer as the limit. A pager without that setter, or a pin pager location the arrows'
+         * hook can't use, leaves the switch out, since the hook knows a pin page by the arrows.
+         */
+        void loadAhead(Contract c) {
+            String hook = c.strings.get(0);
+            ClassDef pager = clean.classes.get(c.strings.get(1));
+            List<Method> setters = new ArrayList<>();
+            if (pager != null) for (Method m : pager.getMethods()) {
+                if (AccessFlags.STATIC.isSet(m.getAccessFlags()) || m.getImplementation() == null || !descriptor(m).equals("(I)V")) continue;
+                for (Instruction i : instructions(m))
+                    if (reference(i) instanceof StringReference s && s.getString().equals(OFFSCREEN_LIMIT_LOG)) { setters.add(m); break; }
+            }
+            if (setters.size() != 1 || pinScreens(c.strings.get(2)) == null) { capability(c.callee, false); return; }
+            Method m = actual(setters.get(0));
+            List<Integer> sites = calls(m, hook, 1);
+            if (m != null && sites.size() == 1) {
+                List<Instruction> body = instructions(m);
+                int limit = parameter(m, 0);
+                boolean placed = sites.get(0) == 0 && body.size() > 2
+                        && arguments(body.get(0)).equals(List.of(parameter(m, -1), limit))
+                        && body.get(1).getOpcode() == Opcode.MOVE_RESULT && firstRegister(body.get(1)) == limit;
+                if (placed) remove(m, 0, 2);
+                else fail(hook + " doesn't ask first and keep its answer as the limit in " + m);
             }
             capability(c.callee, true);
         }
@@ -12142,6 +12184,7 @@ public class DexDiff {
                     case "experimentGroup": experimentGroup(c); break;
                     case "pinPageArrows": pinPageArrows(c); break;
                     case "volumeKeys": volumeKeys(c); break;
+                    case "loadAhead": loadAhead(c); break;
                     case "searchKeyboard": searchKeyboard(c); break;
                     case "navBadge": navBadge(c); break;
                     case "landingTab": landingTab(c); break;

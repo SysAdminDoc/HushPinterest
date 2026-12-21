@@ -52,6 +52,7 @@ import app.hushpinterest.extension.pinterest.ads.SeenPins;
 import app.hushpinterest.extension.pinterest.ui.BoardSheet;
 import app.hushpinterest.extension.pinterest.ui.BoardTabs;
 import app.hushpinterest.extension.pinterest.ui.LandingTab;
+import app.hushpinterest.extension.pinterest.ui.LoadAhead;
 import app.hushpinterest.extension.pinterest.ui.PinMenuRows;
 import app.hushpinterest.extension.pinterest.ui.PinPageArrows;
 import app.hushpinterest.extension.pinterest.ui.PostedDate;
@@ -130,7 +131,7 @@ public final class SettingsBackup {
             Settings.HIDE_COMMENTS, Settings.HIDE_SUGGESTED_REPLIES, Settings.HIDE_COMMENT_PREVIEWS,
             Settings.HIDE_TOPIC_SUGGESTIONS, Settings.HIDE_INBOX_UPDATES,
             Settings.QUIET_EMAIL_REMINDER, Settings.HIDE_SURVEY_PROMPTS, Settings.HIDE_POPUP_BANNERS, Settings.HIDE_OFFLINE_BANNER, Settings.HIDE_TIPS, Settings.HIDE_SAVE_BUTTON_HINT,
-            Settings.HIDE_RELATED_PINS, Settings.HIDE_CREATOR_NAME, Settings.HIDE_PIN_AUTHOR, Settings.HIDE_PIN_DESCRIPTION, Settings.HIDE_GRID_TITLES, Settings.HIDE_GRID_MENU_BUTTON, Settings.SHOW_IMAGE_SIZE, Settings.SWIPE_TO_CLOSE_PINS, Settings.PIN_PAGE_ARROWS, Settings.PLAIN_ARROWS, Settings.VOLUME_KEYS_CHANGE_PINS, Settings.FULL_SIZE_PROFILE_PHOTOS, Settings.BEST_VIDEO_QUALITY, Settings.HIDE_HIGHLIGHT_RING, Settings.HIDE_VISUAL_SEARCH_THUMBNAILS, Settings.FOLD_RELATED_PINS, Settings.LET_SCREEN_SLEEP, Settings.CUSTOM_SAVE_SOUND, Settings.CUSTOM_SPLASH_LOGO, Settings.CUSTOM_FONT,
+            Settings.HIDE_RELATED_PINS, Settings.HIDE_CREATOR_NAME, Settings.HIDE_PIN_AUTHOR, Settings.HIDE_PIN_DESCRIPTION, Settings.HIDE_GRID_TITLES, Settings.HIDE_GRID_MENU_BUTTON, Settings.SHOW_IMAGE_SIZE, Settings.SWIPE_TO_CLOSE_PINS, Settings.PIN_PAGE_ARROWS, Settings.PLAIN_ARROWS, Settings.VOLUME_KEYS_CHANGE_PINS, Settings.LOAD_PINS_AHEAD, Settings.FULL_SIZE_PROFILE_PHOTOS, Settings.BEST_VIDEO_QUALITY, Settings.HIDE_HIGHLIGHT_RING, Settings.HIDE_VISUAL_SEARCH_THUMBNAILS, Settings.FOLD_RELATED_PINS, Settings.LET_SCREEN_SLEEP, Settings.CUSTOM_SAVE_SOUND, Settings.CUSTOM_SPLASH_LOGO, Settings.CUSTOM_FONT,
             Settings.HIDE_BOARD_TAB_BUTTON, Settings.HIDE_BOARD_TAB_SUBTITLE, Settings.BOARD_TAB_COVERS,
             Settings.HIDE_SAVE_TOASTS, Settings.HIDE_DOWNLOAD_TOASTS, Settings.ORIGINAL_IMAGES, Settings.SHOW_POSTED_DATE,
             Settings.HIDE_SUGGESTED_BOARDS, Settings.EXPAND_BOARD_LIST, Settings.SAVE_RIGHT_AWAY, Settings.BOARD_ORDER_WHEN_SAVING, Settings.ALWAYS_ASK_FOR_BOARD,
@@ -155,7 +156,7 @@ public final class SettingsBackup {
      */
     static final List<StringSetting> CHOICES = Collections.unmodifiableList(Arrays.asList(
             AiPins.LABEL, SeenPins.FOR, SeenPins.KEEP, LandingTab.TAB, PostedDate.SIZE_SHOWS,
-            PinPageArrows.PREVIOUS_SPOT, PinPageArrows.NEXT_SPOT, SaveSound.VOLUME, SaveSound.STREAM,
+            PinPageArrows.PREVIOUS_SPOT, PinPageArrows.NEXT_SPOT, LoadAhead.PINS_AHEAD, SaveSound.VOLUME, SaveSound.STREAM,
             BoardTabs.POSITION, PinMenuRows.PICKED, BoardSheet.SIZE));
 
     /**
@@ -415,6 +416,7 @@ public final class SettingsBackup {
         if (setting == SeenPins.FOR) return SeenPins.DURATIONS;
         if (setting == LandingTab.TAB) return LandingTab.TABS;
         if (setting == PostedDate.SIZE_SHOWS) return PostedDate.SHOWS;
+        if (setting == LoadAhead.PINS_AHEAD) return LoadAhead.CHOICES;
         if (setting == SaveSound.VOLUME) return SaveSound.VOLUMES;
         if (setting == SaveSound.STREAM) return SaveSound.STREAMS;
         if (setting == BoardTabs.POSITION) return BoardTabs.POSITIONS;

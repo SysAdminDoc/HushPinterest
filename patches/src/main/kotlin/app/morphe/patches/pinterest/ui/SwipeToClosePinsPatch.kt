@@ -28,6 +28,7 @@ import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.builder.BuilderInstruction
 import com.android.tools.smali.dexlib2.iface.Method
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
+import com.android.tools.smali.dexlib2.iface.reference.StringReference
 import com.android.tools.smali.dexlib2.iface.reference.TypeReference
 
 private const val SWIPE_PATCH = "Swipe down to close pins"
@@ -44,20 +45,31 @@ internal const val PIN_PAGER_LOCATION = "Lcom/pinterest/closeup/screens/PinFeatu
 /** The extension class the volume buttons go to on a pin page. */
 internal const val VOLUME_KEYS = "$EXTENSION_PACKAGE/ui/VolumeKeys;"
 
+/** The extension class that tells a pin page's pager how many pins to keep ready on each side. */
+internal const val LOAD_AHEAD = "$EXTENSION_PACKAGE/ui/LoadAhead;"
+
+/** The library pager Pinterest's pin pager extends. Its class name stays; its members are renamed. */
+internal const val VIEW_PAGER = "Landroidx/viewpager/widget/ViewPager;"
+
+/** What the pager's offscreen page limit setter logs for a limit below one, which finds the setter. */
+internal const val OFFSCREEN_LIMIT_LOG = "Requested offscreen page limit "
+
 // Pin pages open in MAIN_ACTIVITY, named once for the package in HidePopupBannersPatch.kt.
 private val KEY_PARAMETERS = listOf("I", "Landroid/view/KeyEvent;")
 
 /**
  * Pinterest's own pull-down on a pin, which its servers give only some accounts, arrows on a pin
- * page for the pins before and after it, and volume buttons that change pins there (#48).
+ * page for the pins before and after it, volume buttons that change pins there (#48), and more
+ * pins kept ready on each side of the open one (#67).
  */
 @Suppress("unused")
 val swipeToClosePinsPatch = bytecodePatch(
     name = SWIPE_PATCH,
     description = "Lets you close a pin you opened by pulling it down, a gesture Pinterest has built but only gives " +
         "some accounts. It can also add arrows to a pin page for the pins before and after it, which you can drag " +
-        "anywhere, and let the volume buttons move to the next or previous pin there. Back and the back arrow work " +
-        "as before. All three start off. Turn them on in HushPinterest settings > Interface.",
+        "anywhere, let the volume buttons move to the next or previous pin there, and keep more pins ready on each " +
+        "side so quick swipes don't wait. Back and the back arrow work as before. All four start off. Turn them on " +
+        "in HushPinterest settings > Interface.",
 ) {
     category("Pin page")
     dependsOn(settingsPatch, pinterestExtensionPatch, experimentHookPatch)
@@ -67,13 +79,24 @@ val swipeToClosePinsPatch = bytecodePatch(
         requireStatusMethod("pullToDismiss")
         requireStatusMethod("pinPageArrows")
         requireStatusMethod("volumeKeys")
+        requireStatusMethod("loadAhead")
         requireStub(PIN_PAGE_ARROWS, "pager")
         requireStub(VOLUME_KEYS, "down")
         requireStub(VOLUME_KEYS, "up")
+        requireStub(LOAD_AHEAD, "limit")
         requireExperiment(SWIPE_PATCH, PULL_TO_DISMISS_EXPERIMENT)
         enableCapability("pullToDismiss")
-        optionalTarget(SWIPE_PATCH, "Arrows on pin pages") { installPinPageArrows() }
+        var pinPages = false
+        optionalTarget(SWIPE_PATCH, "Arrows on pin pages") {
+            installPinPageArrows()
+            pinPages = true
+        }
         optionalTarget(SWIPE_PATCH, "Volume buttons change pins") { installVolumeKeys() }
+        // A pin page's pager is known by the arrows' hook, so without it nothing would load ahead.
+        optionalTarget(SWIPE_PATCH, "Load pins ahead") {
+            if (!pinPages) throw PatchException("the pin pages' own hook is left out")
+            installLoadAhead()
+        }
         enableStatus("swipeToClosePins")
     }
 }
@@ -127,6 +150,34 @@ private fun BytecodePatchContext.firstDeclared(start: String, name: String): Met
         type = owner.superclass
     }
     throw PatchException("$start has no $name of its own or above it in the app")
+}
+
+/**
+ * The library pager's offscreen page limit setter, the one instance (int) void that logs a limit
+ * below one, asks the extension first with the pager and the limit, and sets what it answers. The
+ * extension raises it only for a pager the arrows' hook got from a pin page.
+ */
+private fun BytecodePatchContext.installLoadAhead() {
+    val pager = classDefByOrNull(VIEW_PAGER) ?: throw PatchException("no $VIEW_PAGER")
+    val setter = pager.methods.filter { method ->
+        method.name != "<init>" && method.returnType == "V" && !AccessFlags.STATIC.isSet(method.accessFlags) &&
+            method.parameterTypes.map(CharSequence::toString) == listOf("I") && method.implementation != null &&
+            method.instructions().any { ((it as? ReferenceInstruction)?.reference as? StringReference)?.string == OFFSCREEN_LIMIT_LOG }
+    }.one("$VIEW_PAGER offscreen page limit setter")
+    val method = mutable(setter)
+    if ((method.implementation!!.instructions[0] as BuilderInstruction).location.labels.isNotEmpty()) {
+        throw PatchException("${method.definingClass}->${method.name}: its first instruction is also a branch target")
+    }
+    method.requireThisIntact(SWIPE_PATCH, listOf(0))
+    method.requireParameterIntact(SWIPE_PATCH, 0, listOf(0))
+    method.addInstructions(
+        0,
+        """
+            invoke-static/range { p0 .. p1 }, $LOAD_AHEAD->limit(Landroid/view/View;I)I
+            move-result p1
+        """,
+    )
+    enableCapability("loadAhead")
 }
 
 /**

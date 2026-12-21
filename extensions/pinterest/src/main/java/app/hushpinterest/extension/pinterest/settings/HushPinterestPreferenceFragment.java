@@ -860,6 +860,14 @@ public final class HushPinterestPreferenceFragment extends AbstractPreferenceFra
                             + "one before. While it's on, the volume buttons don't change the volume there, videos "
                             + "included. Everywhere else they work as always.")), SettingsIcons.TOOLS));
             }
+            // Its own hook in the pager, which finds pin pages through the arrows' hook.
+            if (build.contains(PatchFamily.SWIPE_TO_CLOSE_PINS) && PatchFamily.Capability.LOAD_AHEAD.installed()) {
+                ui.addPreference(mark(toggle(context, Settings.LOAD_PINS_AHEAD, L10n.t("Load pins ahead"),
+                        L10n.t("A pin you opened keeps more pins ready before and after it, so quick swipes don't wait "
+                            + "for each one to load. Pinterest keeps one. Pick how many in the next row. The change "
+                            + "shows on the next pin you open.")), SettingsIcons.TOOLS));
+                ui.addPreference(mark(new PinsAheadPreference(context), SettingsIcons.SETTINGS));
+            }
             patchToggle(ui, context, build, PatchFamily.FULL_SIZE_PROFILE_PHOTOS, Settings.FULL_SIZE_PROFILE_PHOTOS,
                     L10n.t("Full-size profile photos"),
                     L10n.t("Tap someone's profile photo on their profile to see it full size. Pinterest already does this "

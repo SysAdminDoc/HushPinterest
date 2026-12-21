@@ -970,6 +970,13 @@ Both arrows sit at the sides of the pin. Drag one on a pin page to move it.	Beid
 # context: Volume buttons change pins, a switch under the arrows rows on the Interface page. With it on, volume down shows the next pin and volume up the one before, on a pin page and in View (the long-press full-screen picture); the phone's volume doesn't change there.
 Volume buttons change pins	Lautstärketasten wechseln Pins
 On a pin you opened, and in View, volume down goes to the next pin and volume up to the one before. While it's on, the volume buttons don't change the volume there, videos included. Everywhere else they work as always.	Auf einem geöffneten Pin und in Anzeigen geht Leiser zum nächsten Pin und Lauter zum vorherigen. Solange das an ist, ändern die Lautstärketasten dort nicht die Lautstärke, auch nicht bei Videos. Überall sonst funktionieren sie wie immer.
+# context: Load pins ahead and Pins loaded ahead sit under Volume buttons change pins on the Interface page. Pinterest builds only the pin on each side of the open one; with the switch on it keeps 2, 3 or 5 ready on each side, picked in the second row, whose summary starts with the count ("2 pins on each side").
+Load pins ahead	Pins vorausladen
+A pin you opened keeps more pins ready before and after it, so quick swipes don't wait for each one to load. Pinterest keeps one. Pick how many in the next row. The change shows on the next pin you open.	Ein geöffneter Pin hält mehr Pins davor und danach bereit, damit schnelles Wischen nicht auf jeden einzelnen warten muss. Pinterest hält einen bereit. Wie viele, wählst du in der nächsten Zeile. Die Änderung gilt ab dem nächsten Pin, den du öffnest.
+Pins loaded ahead	Vorausgeladene Pins
+%1$s. More means quicker swipes and more memory and data while a pin is open.	%1$s. Mehr heißt schnelleres Wischen, aber mehr Speicher und Daten, solange ein Pin offen ist.
+%1$d pin on each side	%1$d Pin auf jeder Seite
+%1$d pins on each side	%1$d Pins auf jeder Seite
 Full-size profile photos	Profilfotos in voller Größe
 Tap someone's profile photo on their profile to see it full size. Pinterest already does this for some accounts. The change shows on the next profile you open.	Tippe auf jemandes Profilfoto in seinem Profil, um es in voller Größe zu sehen. Pinterest macht das schon für manche Konten. Die Änderung zeigt sich beim nächsten Profil, das du öffnest.
 Best video quality	Beste Videoqualität

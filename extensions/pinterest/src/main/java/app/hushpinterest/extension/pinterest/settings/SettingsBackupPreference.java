@@ -66,6 +66,7 @@ import app.hushpinterest.extension.pinterest.ads.SeenPins;
 import app.hushpinterest.extension.pinterest.ui.BoardSheet;
 import app.hushpinterest.extension.pinterest.ui.BoardTabs;
 import app.hushpinterest.extension.pinterest.ui.LandingTab;
+import app.hushpinterest.extension.pinterest.ui.LoadAhead;
 import app.hushpinterest.extension.pinterest.ui.PinMenuRows;
 import app.hushpinterest.extension.pinterest.ui.PinPageArrows;
 import app.hushpinterest.extension.pinterest.ui.PostedDate;
@@ -498,6 +499,7 @@ public class SettingsBackupPreference extends Preference implements ImmediateAct
         if (choice == PostedDate.SIZE_SHOWS) return L10n.t("Image size shows");
         if (choice == PinPageArrows.PREVIOUS_SPOT) return L10n.t("Previous pin arrow");
         if (choice == PinPageArrows.NEXT_SPOT) return L10n.t("Next pin arrow");
+        if (choice == LoadAhead.PINS_AHEAD) return L10n.t("Pins loaded ahead");
         if (choice == SaveSound.VOLUME) return L10n.t("Save sound volume");
         if (choice == SaveSound.STREAM) return L10n.t("Save sound follows");
         if (choice == BoardTabs.POSITION) return L10n.t("Board name position");
@@ -514,6 +516,7 @@ public class SettingsBackupPreference extends Preference implements ImmediateAct
         if (choice == LandingTab.TAB) return LandingTabPreference.label(saved);
         if (choice == PostedDate.SIZE_SHOWS) return ImageSizeShowsPreference.label(saved);
         if (choice == PinPageArrows.PREVIOUS_SPOT || choice == PinPageArrows.NEXT_SPOT) return spotName(saved);
+        if (choice == LoadAhead.PINS_AHEAD) return PinsAheadPreference.label(saved);
         if (choice == SaveSound.VOLUME) return SaveSoundVolumePreference.label(saved);
         if (choice == SaveSound.STREAM) {
             return SaveSoundVolumePreference.label(SaveSound.NOTIFICATION.equals(saved) ? SaveSound.NOTIFICATION
@@ -557,6 +560,9 @@ public class SettingsBackupPreference extends Preference implements ImmediateAct
         }
         if (choice == PinPageArrows.PREVIOUS_SPOT || choice == PinPageArrows.NEXT_SPOT) {
             return PatchFamily.SWIPE_TO_CLOSE_PINS.inBuild() && PatchFamily.Capability.PIN_PAGE_ARROWS.installed();
+        }
+        if (choice == LoadAhead.PINS_AHEAD) {
+            return PatchFamily.SWIPE_TO_CLOSE_PINS.inBuild() && PatchFamily.Capability.LOAD_AHEAD.installed();
         }
         if (choice == SaveSound.VOLUME || choice == SaveSound.STREAM) return PatchFamily.CUSTOM_SAVE_SOUND.inBuild();
         if (choice == BoardTabs.POSITION) return PatchFamily.BOARD_TABS.inBuild();
@@ -678,6 +684,7 @@ public class SettingsBackupPreference extends Preference implements ImmediateAct
             case "hushpinterest_pin_page_arrows": return L10n.t("Arrows on pin pages");
             case "hushpinterest_plain_pin_page_arrows": return L10n.t("Plain arrows");
             case "hushpinterest_volume_keys_change_pins": return L10n.t("Volume buttons change pins");
+            case "hushpinterest_load_pins_ahead": return L10n.t("Load pins ahead");
             case "hushpinterest_full_size_profile_photos": return L10n.t("Full-size profile photos");
             case "hushpinterest_best_video_quality": return L10n.t("Best video quality");
             case "hushpinterest_hide_highlight_ring": return L10n.t("Hide blue highlight ring");

@@ -155,7 +155,7 @@ public final class PinPageArrows {
         }
     }
 
-    /** The arrows a pager got, or null. For tests. */
+    /** The arrows a pager got, or null: null for any pager that isn't a pin page's. */
     @Nullable
     static Arrows arrowsOf(View pager) {
         WeakReference<Arrows> held = HELD.get(pager);

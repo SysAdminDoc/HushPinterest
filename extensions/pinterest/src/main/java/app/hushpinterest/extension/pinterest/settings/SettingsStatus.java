@@ -177,6 +177,7 @@ public final class SettingsStatus {
     public static boolean pullToDismiss() { return false; }
     public static boolean pinPageArrows() { return false; }
     public static boolean volumeKeys() { return false; }
+    public static boolean loadAhead() { return false; }
     public static boolean fullSizeProfilePhotos() { return false; }
     public static boolean profilePhotoSheet() { return false; }
     public static boolean bestVideoQuality() { return false; }

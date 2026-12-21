@@ -96,6 +96,7 @@ import app.hushpinterest.extension.pinterest.ads.SeenPins;
 import app.hushpinterest.extension.pinterest.ui.BoardSheet;
 import app.hushpinterest.extension.pinterest.ui.BoardTabs;
 import app.hushpinterest.extension.pinterest.ui.LandingTab;
+import app.hushpinterest.extension.pinterest.ui.LoadAhead;
 import app.hushpinterest.extension.pinterest.ui.PinMenuRows;
 import app.hushpinterest.extension.pinterest.ui.PinPageArrows;
 import app.hushpinterest.extension.pinterest.ui.PostedDate;
@@ -289,7 +290,7 @@ public class SettingsBackupTest {
         assertEquals("a setting in Settings isn't a switch or a list, and a settings file has no format for it",
                 Collections.emptyList(), notSwitches);
         assertEquals(Arrays.asList(AiPins.LABEL, SeenPins.FOR, SeenPins.KEEP, LandingTab.TAB, PostedDate.SIZE_SHOWS,
-                PinPageArrows.PREVIOUS_SPOT, PinPageArrows.NEXT_SPOT, SaveSound.VOLUME, SaveSound.STREAM,
+                PinPageArrows.PREVIOUS_SPOT, PinPageArrows.NEXT_SPOT, LoadAhead.PINS_AHEAD, SaveSound.VOLUME, SaveSound.STREAM,
                 BoardTabs.POSITION, PinMenuRows.PICKED, BoardSheet.SIZE), SettingsBackup.CHOICES);
         List<StringSetting> texts = new ArrayList<>(Arrays.asList(Settings.MUTED_WORDS,
                 SaveButtonColorSetting.SAVE_BUTTON_COLOR, SaveButtonColorSetting.NAV_BADGE_COLOR));
@@ -317,7 +318,7 @@ public class SettingsBackupTest {
                         Settings.HIDE_PIN_MENU_COLLAGE, Settings.HIDE_PIN_MENU_VISUAL_SEARCH,
                         Settings.HIDE_PIN_MENU_PIN_BOOST, Settings.HIDE_PIN_MENU_ROWS, Settings.HIDE_COMMENTS, Settings.HIDE_SUGGESTED_REPLIES, Settings.HIDE_COMMENT_PREVIEWS,
                         Settings.HIDE_TOPIC_SUGGESTIONS,
-                        Settings.HIDE_INBOX_UPDATES, Settings.QUIET_EMAIL_REMINDER, Settings.HIDE_SURVEY_PROMPTS, Settings.HIDE_POPUP_BANNERS, Settings.HIDE_OFFLINE_BANNER, Settings.HIDE_TIPS, Settings.HIDE_SAVE_BUTTON_HINT, Settings.HIDE_RELATED_PINS, Settings.HIDE_CREATOR_NAME, Settings.HIDE_PIN_AUTHOR, Settings.HIDE_PIN_DESCRIPTION, Settings.HIDE_GRID_TITLES, Settings.HIDE_GRID_MENU_BUTTON, Settings.SHOW_IMAGE_SIZE, Settings.SWIPE_TO_CLOSE_PINS, Settings.PIN_PAGE_ARROWS, Settings.PLAIN_ARROWS, Settings.VOLUME_KEYS_CHANGE_PINS, Settings.FULL_SIZE_PROFILE_PHOTOS, Settings.BEST_VIDEO_QUALITY, Settings.HIDE_HIGHLIGHT_RING, Settings.HIDE_VISUAL_SEARCH_THUMBNAILS, Settings.FOLD_RELATED_PINS, Settings.LET_SCREEN_SLEEP, Settings.CUSTOM_SAVE_SOUND, Settings.CUSTOM_SPLASH_LOGO, Settings.CUSTOM_FONT, Settings.HIDE_BOARD_TAB_BUTTON, Settings.HIDE_BOARD_TAB_SUBTITLE, Settings.BOARD_TAB_COVERS, Settings.HIDE_SAVE_TOASTS, Settings.HIDE_DOWNLOAD_TOASTS, Settings.ORIGINAL_IMAGES,
+                        Settings.HIDE_INBOX_UPDATES, Settings.QUIET_EMAIL_REMINDER, Settings.HIDE_SURVEY_PROMPTS, Settings.HIDE_POPUP_BANNERS, Settings.HIDE_OFFLINE_BANNER, Settings.HIDE_TIPS, Settings.HIDE_SAVE_BUTTON_HINT, Settings.HIDE_RELATED_PINS, Settings.HIDE_CREATOR_NAME, Settings.HIDE_PIN_AUTHOR, Settings.HIDE_PIN_DESCRIPTION, Settings.HIDE_GRID_TITLES, Settings.HIDE_GRID_MENU_BUTTON, Settings.SHOW_IMAGE_SIZE, Settings.SWIPE_TO_CLOSE_PINS, Settings.PIN_PAGE_ARROWS, Settings.PLAIN_ARROWS, Settings.VOLUME_KEYS_CHANGE_PINS, Settings.LOAD_PINS_AHEAD, Settings.FULL_SIZE_PROFILE_PHOTOS, Settings.BEST_VIDEO_QUALITY, Settings.HIDE_HIGHLIGHT_RING, Settings.HIDE_VISUAL_SEARCH_THUMBNAILS, Settings.FOLD_RELATED_PINS, Settings.LET_SCREEN_SLEEP, Settings.CUSTOM_SAVE_SOUND, Settings.CUSTOM_SPLASH_LOGO, Settings.CUSTOM_FONT, Settings.HIDE_BOARD_TAB_BUTTON, Settings.HIDE_BOARD_TAB_SUBTITLE, Settings.BOARD_TAB_COVERS, Settings.HIDE_SAVE_TOASTS, Settings.HIDE_DOWNLOAD_TOASTS, Settings.ORIGINAL_IMAGES,
                         Settings.SHOW_POSTED_DATE, Settings.HIDE_SUGGESTED_BOARDS, Settings.EXPAND_BOARD_LIST, Settings.SAVE_RIGHT_AWAY, Settings.BOARD_ORDER_WHEN_SAVING, Settings.ALWAYS_ASK_FOR_BOARD,
                         Settings.NO_PIN_VIDEO_AUTOPLAY, Settings.START_PIN_VIDEOS_MUTED, Settings.PINCH_TO_ZOOM_ONLY,
                         Settings.DISABLE_UPDATE_NAG, Settings.FIX_PUSH_NOTIFICATIONS),
@@ -1557,6 +1558,7 @@ public class SettingsBackupTest {
         picked.put(PostedDate.SIZE_SHOWS, PostedDate.SHOWS[2]);
         picked.put(PinPageArrows.PREVIOUS_SPOT, PinPageArrows.spot(0.25f, 0.75f));
         picked.put(PinPageArrows.NEXT_SPOT, PinPageArrows.spot(0.9f, 0.1f));
+        picked.put(LoadAhead.PINS_AHEAD, "5");
         picked.put(SaveSound.VOLUME, "50");
         picked.put(SaveSound.STREAM, SaveSound.NOTIFICATION);
         picked.put(BoardTabs.POSITION, BoardTabs.POSITIONS[3]);
@@ -1680,6 +1682,7 @@ public class SettingsBackupTest {
         wrong.put(PinPageArrows.PREVIOUS_SPOT, new String[]{"1.5,0.5", "0.5", ",0.5", "abc,def", "0.5,-0.1",
                 "NaN,0.5", "0.5,0.5,0.5"});
         wrong.put(PinPageArrows.NEXT_SPOT, new String[]{"2,0.5"});
+        wrong.put(LoadAhead.PINS_AHEAD, new String[]{"", "1", "4", "10", "two"});
         wrong.put(SaveSound.VOLUME, new String[]{"60", "0", "", "100%"});
         wrong.put(SaveSound.STREAM, new String[]{"alarm", ""});
         wrong.put(BoardTabs.POSITION, new String[]{"sideways"});
