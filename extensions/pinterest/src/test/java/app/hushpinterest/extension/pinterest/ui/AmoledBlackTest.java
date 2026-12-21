@@ -997,6 +997,91 @@ public class AmoledBlackTest {
         assertEquals("off under the logo", ELEVATION, rowFill(veiled).getColor().getDefaultColor());
     }
 
+    /** Pinterest's background_lilypad_scrim on 14.47.0: clear at the top, darkest along the bottom edge. */
+    private static GradientDrawable lilypadScrim() {
+        return new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[] {0x00000000, 0x2E000000, 0x66000000});
+    }
+
+    /**
+     * #70: with Transparent gesture bar on, Pinterest's see-through bar experiment gives the floating
+     * bar a scrim as its own background, a gradient that darkens toward the bottom edge, and a dark
+     * band stayed around the gesture handle under the tabs. The scrim draws nothing from the bar's
+     * first frame, and so does one Pinterest builds again as the bar lays out or restyles, while the
+     * tab row keeps its fill. Off or paused, the scrim is Pinterest's again.
+     */
+    @Test @Config(sdk = {30, 36}, qualifiers = "night")
+    public void transparentGestureBarClearsTheFloatingBarsScrim() {
+        Settings.TRANSPARENT_GESTURE_BAR.save(true);
+        AmoledStrip.gestureStrip = STRIP;
+        MainActivity main = starting(MainActivity.class);
+        AmoledBlack.windowStarting(main);
+        FloatingBottomNavBar bar = floatingBar(main);
+        GradientDrawable scrim = lilypadScrim();
+        bar.setBackground(scrim);
+        nextFrame(main);
+        assertEquals("before the bar's own first draw", 0, scrim.getAlpha());
+        assertEquals("the tab row keeps its fill", ELEVATION, rowFill(bar).getColor().getDefaultColor());
+        AmoledBlack.bottomBar(bar);
+        assertEquals(0, scrim.getAlpha());
+        // Pinterest builds the scrim again as the bar lays out, inset in a layer.
+        LayerDrawable inset = new LayerDrawable(new Drawable[] {lilypadScrim()});
+        bar.setBackground(inset);
+        bar.layout(0, 0, 1080, 300);
+        assertEquals("on the bar's layout pass", 0, inset.getAlpha());
+        GradientDrawable restyled = lilypadScrim();
+        bar.setBackground(restyled);
+        nextFrame(main);
+        assertEquals("before its next frame", 0, restyled.getAlpha());
+        Settings.TRANSPARENT_GESTURE_BAR.save(false);
+        nextFrame(main);
+        assertEquals("off", 255, restyled.getAlpha());
+        Settings.TRANSPARENT_GESTURE_BAR.save(true);
+        nextFrame(main);
+        assertEquals("on again", 0, restyled.getAlpha());
+        PauseForTests.pause(HushPinterestPause.Reason.SWITCH);
+        nextFrame(main);
+        assertEquals("paused", 255, restyled.getAlpha());
+    }
+
+    /** The scrim goes in light mode too, where nothing of the bar turns black. */
+    @Test public void transparentGestureBarClearsTheScrimInLightMode() {
+        Settings.TRANSPARENT_GESTURE_BAR.save(true);
+        AmoledStrip.gestureStrip = STRIP;
+        MainActivity light = starting(MainActivity.class);
+        AmoledBlack.windowStarting(light);
+        FloatingBottomNavBar bar = floatingBar(light);
+        GradientDrawable scrim = lilypadScrim();
+        bar.setBackground(scrim);
+        nextFrame(light);
+        assertEquals(0, scrim.getAlpha());
+        assertEquals(ELEVATION, rowFill(bar).getColor().getDefaultColor());
+    }
+
+    /**
+     * Black bottom bar alone leaves the scrim as Pinterest draws it, and a bar whose own background
+     * is a solid fill, its tray where it spans the screen, has no scrim to clear.
+     */
+    @Test @Config(qualifiers = "night")
+    public void theScrimStaysWithoutTransparentGestureBarAndASolidTrayIsNoScrim() {
+        Settings.BLACK_BOTTOM_BAR.save(true);
+        AmoledStrip.gestureStrip = STRIP;
+        MainActivity main = starting(MainActivity.class);
+        AmoledBlack.windowStarting(main);
+        FloatingBottomNavBar bar = floatingBar(main);
+        GradientDrawable scrim = lilypadScrim();
+        bar.setBackground(scrim);
+        nextFrame(main);
+        AmoledBlack.bottomBar(bar);
+        nextFrame(main);
+        assertEquals("Black bottom bar alone", 255, scrim.getAlpha());
+        assertArrayEquals(new int[] {0x00000000, 0x2E000000, 0x66000000}, scrim.getColors());
+        Settings.TRANSPARENT_GESTURE_BAR.save(true);
+        GradientDrawable tray = solid();
+        bar.setBackground(tray);
+        nextFrame(main);
+        assertEquals("a solid tray", 255, tray.getAlpha());
+    }
+
     /**
      * Pinterest's bars and the window's, described: the window's colors, contrast and icons, and
      * each band's fill and alpha.
@@ -1467,10 +1552,10 @@ public class AmoledBlackTest {
      * page by the status bar's height. Before the page's first frame that height moves to the top
      * padding of the list inside it, which the list draws past, and the floating bar, the gradient
      * and the "..." button move down by as much, so the page still looks as Pinterest laid it out
-     * until it scrolls. The frame that still held Pinterest's padding is skipped. Each time the
-     * window's insets come in, Pinterest pads the page again and it moves again, never twice. A
-     * "..." button brought in later from its stub moves once, and a taller status bar moves
-     * everything by its own height. Pinterest's own padding on the list stays under it.
+     * until it scrolls. No frame is held back for it. Each time the window's insets come in,
+     * Pinterest pads the page again and it moves again, never twice. A "..." button brought in
+     * later from its stub moves once, and a taller status bar moves everything by its own height.
+     * Pinterest's own padding on the list stays under it.
      */
     @Test @Config(sdk = {29, 30, 36})
     public void transparentStatusBarLetsAPinScrollUnderTheClock() {
@@ -1483,7 +1568,7 @@ public class AmoledBlackTest {
         // Pinterest pads the page for both system bars as it sets the view up.
         page.setPaddingRelative(0, CLOCK, 0, 48);
         show(main, page);
-        assertTrue("the frame with Pinterest's padding is skipped", skipped(main));
+        assertFalse("the first frame draws", skipped(main));
         assertEquals(0, page.getPaddingTop());
         assertEquals("the bottom inset stays", 48, page.getPaddingBottom());
         assertEquals(CLOCK, scroller.getPaddingTop());
@@ -1494,7 +1579,7 @@ public class AmoledBlackTest {
         assertFalse("the next frame draws", skipped(main));
         // The window's insets come in again, and Pinterest pads the page again.
         page.setPaddingRelative(0, CLOCK, 0, 48);
-        assertTrue(skipped(main));
+        assertFalse(skipped(main));
         assertEquals(0, page.getPaddingTop());
         assertEquals("not twice", CLOCK, scroller.getPaddingTop());
         assertEquals("not twice", CLOCK, margins(bar).topMargin);
@@ -1505,24 +1590,80 @@ public class AmoledBlackTest {
         assertEquals(CLOCK, margins(overflow).topMargin);
         // A taller status bar, with the phone turned or a cutout.
         page.setPaddingRelative(0, 80, 0, 48);
-        assertTrue(skipped(main));
+        assertFalse(skipped(main));
         assertEquals(0, page.getPaddingTop());
         assertEquals(80, scroller.getPaddingTop());
         assertEquals(80, margins(bar).topMargin);
         assertEquals(80, margins(gradient).topMargin);
         assertEquals(80, margins(overflow).topMargin);
-        assertFalse("the frame Android draws after a skip", skipped(main));
+        assertFalse("nothing more moves", skipped(main));
         // Pinterest pads the list itself.
         scroller.setPaddingRelative(0, 12, 0, 0);
-        assertTrue(skipped(main));
+        assertFalse(skipped(main));
         assertEquals(92, scroller.getPaddingTop());
-        // Padded again before the skipped frame came back: the page still moves and that frame
-        // draws, so a page Pinterest pads on every frame never stops drawing.
+        // Padded again on the very next frame: it moves again, and that frame draws too.
         page.setPaddingRelative(0, 80, 0, 48);
-        assertFalse("never two frames skipped in a row", skipped(main));
+        assertFalse(skipped(main));
         assertEquals(0, page.getPaddingTop());
         assertEquals(92, scroller.getPaddingTop());
         assertEquals(80, margins(bar).topMargin);
+    }
+
+    /** A frame's layout pass over the whole window, at a phone's size, as it comes before the frame's pre-draw. */
+    private static void layoutPass(Activity activity) {
+        View window = root(activity);
+        window.measure(View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(2400, View.MeasureSpec.EXACTLY));
+        window.layout(0, 0, 1080, 2400);
+    }
+
+    /** How far [view] was laid out below the top of [outer], which holds it. */
+    private static int laidOutBelow(View view, View outer) {
+        int top = 0;
+        for (View at = view; at != outer; at = (View) at.getParent()) top += at.getTop();
+        return top;
+    }
+
+    /**
+     * #56 (OnePlus Nord CE4): with Transparent status bar on, the band under the clock dropped in
+     * from the top of a pin page and went away again, opening a pin and tapping share. Pinterest
+     * pads the page again whenever the window's insets come in, which can be on frames in a row.
+     * Each of those frames was laid out with Pinterest's padding, and one in two drew that way,
+     * the page pushed down a status bar's height. Every frame now draws the page already moved,
+     * its content at the top under the clock and the list holding the height, and none is held
+     * back for it, under the swipe-down-to-close layout too.
+     */
+    @Test @Config(sdk = {30, 36})
+    public void aPinPageNeverDrawsPinterestsPaddingWhenItComesBackFrameAfterFrame() {
+        Settings.TRANSPARENT_STATUS_BAR.save(true);
+        for (boolean pulled : new boolean[] {false, true}) {
+            MainActivity main = pinWindow();
+            FrameLayout page = pinPage(main, pulled);
+            View pin = page.findViewById(PIN_FRAME), container = page.findViewById(PIN_CONTAINER);
+            View scroller = page.findViewById(PIN_SCROLLER);
+            AmoledBlack.pinPage(page);
+            show(main, page);
+            View content = (View) page.getParent();
+            int held = 0;
+            for (int frame = 0; frame < 4; frame++) {
+                // The window's insets come in again, and Pinterest pads the page again before the frame's layout.
+                if (pulled) {
+                    margins(pin).topMargin = CLOCK;
+                    pin.requestLayout();
+                } else {
+                    page.setPaddingRelative(0, CLOCK, 0, 48);
+                }
+                layoutPass(main);
+                String what = (pulled ? "swipe-down-to-close, frame " : "frame ") + frame;
+                if (skipped(main)) {
+                    held++;
+                    continue;
+                }
+                assertEquals(what + " drew the pin pushed down below the clock", 0, laidOutBelow(container, content));
+                assertEquals(what, CLOCK, scroller.getPaddingTop());
+            }
+            assertEquals((pulled ? "swipe-down-to-close: " : "") + "frames held back", 0, held);
+        }
     }
 
     /**
@@ -1540,21 +1681,21 @@ public class AmoledBlackTest {
         margins(pin).topMargin = CLOCK;
         margins(pin).bottomMargin = 48;
         show(main, page);
-        assertTrue(skipped(main));
+        assertFalse(skipped(main));
         assertEquals(0, margins(pin).topMargin);
         assertEquals("the bottom inset stays", 48, margins(pin).bottomMargin);
         assertEquals(0, page.getPaddingTop());
         assertEquals(CLOCK, scroller.getPaddingTop());
         assertEquals(CLOCK, margins(bar).topMargin);
-        assertFalse("the frame Android draws after a skip", skipped(main));
+        assertFalse("nothing more moves", skipped(main));
         margins(pin).topMargin = CLOCK;
         pin.requestLayout();
-        assertTrue(skipped(main));
+        assertFalse(skipped(main));
         assertEquals(0, margins(pin).topMargin);
         assertEquals("not twice", CLOCK, scroller.getPaddingTop());
         assertFalse(skipped(main));
         Settings.TRANSPARENT_STATUS_BAR.save(false);
-        assertTrue("the frame before Pinterest's margin is back is skipped", skipped(main));
+        assertFalse("the frame that gives Pinterest's margin back draws", skipped(main));
         assertEquals(CLOCK, margins(pin).topMargin);
         assertEquals(0, scroller.getPaddingTop());
         assertEquals(0, margins(bar).topMargin);
@@ -1564,8 +1705,8 @@ public class AmoledBlackTest {
     /**
      * A window that loses its top inset, full screen or the lower half of a split screen, is padded
      * by nothing: Pinterest sets the page's padding to none, and the list and the floating pieces
-     * give up the status bar's height they held, on one skipped frame, rather than leave a gap at
-     * the top. When the status bar is back, Pinterest pads again and the height moves again.
+     * give up the status bar's height they held, on that frame, rather than leave a gap at the
+     * top. When the status bar is back, Pinterest pads again and the height moves again.
      */
     @Test @Config(sdk = {29, 30, 36})
     public void aPinPageHoldsNoInsetInAWindowWithoutOne() {
@@ -1577,13 +1718,13 @@ public class AmoledBlackTest {
         AmoledBlack.pinPage(page);
         page.setPaddingRelative(0, CLOCK, 0, 48);
         show(main, page);
-        assertTrue(skipped(main));
+        assertFalse(skipped(main));
         assertEquals(CLOCK, scroller.getPaddingTop());
         assertFalse(skipped(main));
         // Full screen: the window has no top inset, and Pinterest pads the page by nothing.
         AmoledPinPage.pinWindowTopForTests = 0;
         page.setPaddingRelative(0, 0, 0, 48);
-        assertTrue("the frame that still held the old height is skipped", skipped(main));
+        assertFalse("the frame that lets the old height go draws", skipped(main));
         assertEquals(0, page.getPaddingTop());
         assertEquals(0, scroller.getPaddingTop());
         assertEquals(0, margins(bar).topMargin);
@@ -1592,7 +1733,7 @@ public class AmoledBlackTest {
         // The status bar is back.
         AmoledPinPage.pinWindowTopForTests = CLOCK;
         page.setPaddingRelative(0, CLOCK, 0, 48);
-        assertTrue(skipped(main));
+        assertFalse(skipped(main));
         assertEquals(0, page.getPaddingTop());
         assertEquals(CLOCK, scroller.getPaddingTop());
         assertEquals(CLOCK, margins(bar).topMargin);
@@ -1604,11 +1745,11 @@ public class AmoledBlackTest {
         AmoledBlack.pinPage(pulled);
         margins(pin).topMargin = CLOCK;
         show(other, pulled);
-        assertTrue(skipped(other));
+        assertFalse(skipped(other));
         assertEquals(CLOCK, pulledScroller.getPaddingTop());
         assertFalse(skipped(other));
         AmoledPinPage.pinWindowTopForTests = 0;
-        assertTrue(skipped(other));
+        assertFalse(skipped(other));
         assertEquals(0, margins(pin).topMargin);
         assertEquals(0, pulledScroller.getPaddingTop());
         assertFalse(skipped(other));
@@ -1649,23 +1790,23 @@ public class AmoledBlackTest {
         AmoledBlack.pinPage(page);
         page.setPaddingRelative(0, CLOCK, 0, 0);
         show(main, page);
-        assertTrue(skipped(main));
-        assertFalse("the frame Android draws after a skip", skipped(main));
+        assertFalse(skipped(main));
+        assertFalse("nothing more moves", skipped(main));
         Settings.TRANSPARENT_STATUS_BAR.save(false);
-        assertTrue(skipped(main));
+        assertFalse(skipped(main));
         assertEquals("off", CLOCK, page.getPaddingTop());
         assertEquals("off", 0, scroller.getPaddingTop());
         assertEquals("off", 0, margins(bar).topMargin);
         assertEquals("off", 0, margins(stub).topMargin);
         assertFalse(skipped(main));
         Settings.TRANSPARENT_STATUS_BAR.save(true);
-        assertTrue(skipped(main));
+        assertFalse(skipped(main));
         assertEquals("on again", 0, page.getPaddingTop());
         assertEquals("on again", CLOCK, scroller.getPaddingTop());
         assertEquals("on again", CLOCK, margins(bar).topMargin);
         assertFalse(skipped(main));
         PauseForTests.pause(HushPinterestPause.Reason.SWITCH);
-        assertTrue(skipped(main));
+        assertFalse(skipped(main));
         assertEquals("paused", CLOCK, page.getPaddingTop());
         assertEquals("paused", 0, scroller.getPaddingTop());
         assertEquals("paused", 0, margins(bar).topMargin);
@@ -2003,6 +2144,31 @@ public class AmoledBlackTest {
      * red Create board button keep their reds (painting them black was the trap with the grays
      * as Pinterest tints them). Off gives each its color back, and light mode is left alone.
      */
+    /**
+     * #67, item 3: the Create board row Pinterest pins under the list Save to sheet's boards once
+     * they load (create_board_cell_id, a plain color) comes in after the sheet is handed over, and
+     * it stayed gray with Black Save to sheet on. It turns black on the sheet's next layout pass,
+     * and off gives its color back.
+     */
+    @Test public void theListSaveSheetsCreateBoardRowTurnsBlackWhenItComesIn() {
+        Settings.BLACK_SAVE_SHEET.save(true);
+        FrameLayout root = sheet(true, "board_picker_bottom_sheet_view", "create_board_cell_id");
+        View outer = fill(root, 1, new ColorDrawable(ELEVATION));
+        FrameLayout boards = new FrameLayout(root.getContext());
+        root.addView(boards);
+        AmoledBlack.listSaveSheet(root);
+        assertEquals(Color.BLACK, color(outer));
+        LinearLayout row = new LinearLayout(root.getContext());
+        row.setId(2);
+        row.setBackground(new ColorDrawable(ELEVATION));
+        boards.addView(row);
+        root.layout(0, 0, 320, 480);
+        assertEquals("the Create board row", Color.BLACK, color(row));
+        Settings.BLACK_SAVE_SHEET.save(false);
+        root.layout(0, 0, 320, 520);
+        assertEquals("off", ELEVATION, color(row));
+    }
+
     @Test public void theListSaveSheetTurnsBlackAndKeepsItsReds() {
         Settings.BLACK_SAVE_SHEET.save(true);
         FrameLayout root = sheet(true, "board_picker_bottom_sheet_view", "bottom_sheet_view", "header_view",

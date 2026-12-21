@@ -79,7 +79,8 @@ final class AmoledSheets {
     static void listSaveSheet(View sheet) {
         built(sheet, Settings.BLACK_SAVE_SHEET, false, false, false, true, "board_picker_search_bar",
                 "board_picker_search_bar", "list Save to sheet", "board_picker_bottom_sheet_view", "bottom_sheet_view",
-                "header_view", "fl_empty_state_footer_text", "p_recycler_view", "loading_container", "section_picker_wrapper");
+                "header_view", "fl_empty_state_footer_text", "p_recycler_view", "loading_container", "section_picker_wrapper",
+                "create_board_cell_id");
     }
 
     /** See {@link AmoledBlack#gestaltSheet}. */

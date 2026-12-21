@@ -10,6 +10,7 @@ import android.app.Activity;
 import android.graphics.Color;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.LayerDrawable;
 import android.os.SystemClock;
 import android.view.View;
 import android.view.ViewGroup;
@@ -31,6 +32,12 @@ import app.hushpinterest.extension.shared.diagnostics.HookStatus;
  * each tab's rounded background and the search pill turn black in dark mode, and frosted glass
  * under the bar washes black. The main screen looks for its bar before each frame as it starts, and
  * a bar under Pinterest's launch logo stays out of sight until the logo leaves (#48).
+ *
+ * <p>Transparent gesture bar answers Pinterest's see-through bar experiment, and with it Pinterest
+ * lays a scrim over the bottom of the page as the floating bar's own background: a gradient, clear
+ * at the top and darkest along the bottom edge (background_lilypad_scrim, #00000000 to #66000000 on
+ * 14.47.0), which left a dark band around the gesture handle under the tabs (#70). With the switch
+ * on, that scrim draws nothing, on the light theme too, and off or paused it's Pinterest's again.
  */
 final class AmoledBottomBar {
     private AmoledBottomBar() {}
@@ -49,6 +56,8 @@ final class AmoledBottomBar {
     private static final Map<View, Boolean> barsStarting = new WeakHashMap<>();
     /** The bars kept out of sight under Pinterest's launch logo, each with its alpha before. */
     private static final Map<View, Float> veiled = new WeakHashMap<>();
+    /** The floating bar's scrims cleared under Transparent gesture bar, each with its alpha before. */
+    private static final Map<Drawable, Integer> scrims = new WeakHashMap<>();
     /** Pinterest's bottom bar, told apart by its simple name. */
     private static final String BOTTOM_BAR = "FloatingBottomNavBar";
 
@@ -64,6 +73,7 @@ final class AmoledBottomBar {
                     boolean black = wanted(bar);
                     paintBar(bar, black);
                     veil(bar, black);
+                    scrim(bar);
                 } catch (Throwable failure) {
                     HookStatus.threw(FamilyNames.AMOLED_BLACK, "bottom bar layout", failure);
                 }
@@ -80,6 +90,7 @@ final class AmoledBottomBar {
             boolean black = UiHooks.enabled(FamilyNames.AMOLED_BLACK, Settings.BLACK_BOTTOM_BAR) && AmoledPaint.night(bar);
             paintBar(bar, black);
             veil(bar, black);
+            scrim(bar);
             View strip = AmoledStrip.gestureStrip(bar);
             if (strip != null) AmoledStrip.paintStrip(strip, AmoledStrip.stripWanted(bar.getRootView(), null));
         } catch (Throwable failure) {
@@ -104,6 +115,43 @@ final class AmoledBottomBar {
         boolean black = wanted(bar);
         veil(bar, black);
         if (black || Boolean.TRUE.equals(bars.get(bar))) paintBar(bar, black);
+        scrim(bar);
+    }
+
+    /**
+     * The floating bar's scrim, cleared with Transparent gesture bar on and given back off or paused.
+     * Pinterest builds a new one as the bar lays out or restyles, with no draw of the bar to catch
+     * it, so this runs on the bar's layout passes and before its frames too (#70).
+     */
+    private static void scrim(View bar) {
+        Drawable background = bar.getBackground();
+        if (AmoledStrip.seeThroughNav()) {
+            if (!scrimOf(background)) return;
+            if (!scrims.containsKey(background)) scrims.put(background, background.getAlpha());
+            if (background.getAlpha() != 0) background.setAlpha(0);
+            return;
+        }
+        if (scrims.isEmpty()) return;
+        for (Map.Entry<Drawable, Integer> cleared : scrims.entrySet()) {
+            Drawable scrim = cleared.getKey();
+            if (scrim != null && scrim.getAlpha() == 0) scrim.setAlpha(cleared.getValue());
+        }
+        scrims.clear();
+    }
+
+    /**
+     * Whether the bar's own background is a scrim: a gradient, or layers of gradients as Pinterest
+     * insets one. A solid fill, the bar's tray where it spans the screen, is no scrim.
+     */
+    private static boolean scrimOf(Drawable background) {
+        if (background instanceof GradientDrawable) return ((GradientDrawable) background).getColors() != null;
+        if (!(background instanceof LayerDrawable)) return false;
+        LayerDrawable layers = (LayerDrawable) background;
+        if (layers.getNumberOfLayers() == 0) return false;
+        for (int index = 0; index < layers.getNumberOfLayers(); index++) {
+            if (!scrimOf(layers.getDrawable(index))) return false;
+        }
+        return true;
     }
 
     /** See {@link AmoledBlack#blurFill}. */
@@ -121,10 +169,12 @@ final class AmoledBottomBar {
      * its window yet. The bar was painted in its own first draw, so its tabs showed Pinterest's gray
      * for a moment as Pinterest started (#48). Before each frame the window is searched for the bar,
      * which is handed over the moment it turns up, before its first frame, until the hold runs out.
+     * With Transparent gesture bar on, in either theme, the same goes for the bar's scrim (#70).
      */
     static void barStarting(Activity activity, View root) {
         if (!"MainActivity".equals(activity.getClass().getSimpleName()) || barsStarting.containsKey(root) || barIn(root)) return;
-        if (!UiHooks.enabled(FamilyNames.AMOLED_BLACK, Settings.BLACK_BOTTOM_BAR) || !AmoledPaint.night(root)) return;
+        boolean black = UiHooks.enabled(FamilyNames.AMOLED_BLACK, Settings.BLACK_BOTTOM_BAR) && AmoledPaint.night(root);
+        if (!black && !UiHooks.enabled(FamilyNames.AMOLED_BLACK, Settings.TRANSPARENT_GESTURE_BAR)) return;
         barsStarting.put(root, Boolean.TRUE);
         root.getViewTreeObserver().addOnPreDrawListener(new BarStart(root));
     }
@@ -141,7 +191,7 @@ final class AmoledBottomBar {
             View window = root.get();
             try {
                 if (window == null) return true;
-                if (barIn(window) || SystemClock.uptimeMillis() > until || !wanted(window)) {
+                if (barIn(window) || SystemClock.uptimeMillis() > until || (!wanted(window) && !AmoledStrip.seeThroughNav())) {
                     done(window);
                     return true;
                 }

@@ -4,6 +4,9 @@ Every HushPinterest release, newest first.
 
 ## Unreleased
 
+* `Transparent gesture bar` clears the dark gradient scrim behind the floating bottom bar so no shadow band stays behind the gesture handle. (#70)
+* `Transparent status bar` re-lays out moved pin pages in place instead of skipping a frame, stopping the brief status-bar band flash on pin pages and transitions. (#56)
+* `Black Save to sheet` now paints the `Create board` row pinned at the bottom of the list Save to sheet pure black. (#67)
 * `Plain arrows` under Interface now styles the arrow buttons in full-screen View mode too, not only on pin pages. (#67)
 * New `Load pins ahead` switch and `Pins loaded ahead` choice (2, 3 or 5 pins on each side) under Interface keep more neighboring pins ready while swiping through open pins. (#67)
 * New `Hide See more and See less in the long-press menu` switch under Pin actions takes the heart and the crossed-out eye out of a grid pin's long-press menu. Pinterest started adding them on 14.47.0 for some accounts. (#69)

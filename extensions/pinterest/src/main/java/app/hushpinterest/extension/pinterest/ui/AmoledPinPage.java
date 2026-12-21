@@ -79,9 +79,11 @@ final class AmoledPinPage {
      * One pin page while Transparent status bar is on. Pinterest puts the status bar's height on
      * the page's top padding, or on fragment_pin's top margin under its swipe-down-to-close layout,
      * and does it again each time the window's insets come in. Before each frame that height is
-     * taken off again and held by the list and the floating pieces instead, and a frame that would
-     * still show Pinterest's padding is skipped for the next one. Pinterest's own padding on the
-     * list and margins on the pieces are kept under it. Off or paused, Pinterest's padding goes back
+     * taken off again and held by the list and the floating pieces instead, and the page is laid
+     * out again right then, so that frame draws it moved. However many frames in a row the padding
+     * comes back on, none of them shows the page dropped by a status bar's height with the band
+     * under the clock in view (#56), and no frame is held back. Pinterest's own padding on the list
+     * and margins on the pieces are kept under it. Off or paused, Pinterest's padding goes back
      * where Pinterest put it, and the list and the pieces lose what was added. In a window with no
      * inset at its top (full screen, the lower half of a split screen) Pinterest pads by nothing,
      * so nothing is held there either.
@@ -99,8 +101,6 @@ final class AmoledPinPage {
         /** Each floating piece's layout, with its own top margin and what was added to it. */
         private final Map<ViewGroup.LayoutParams, int[]> shifted = new WeakHashMap<>();
         private ViewTreeObserver observer;
-        /** The frame before was skipped here, so this one draws whatever it holds. */
-        private boolean skipped;
 
         PinPage(View page, View pin, ViewGroup container, View list) {
             this.page = new WeakReference<>(page);
@@ -130,15 +130,26 @@ final class AmoledPinPage {
         @Override public boolean onPreDraw() {
             try {
                 View root = page.get();
-                if (root != null && moved(root) && !skipped) {
-                    skipped = true;
-                    return false;
-                }
+                if (root != null && moved(root)) layOutAgain(root);
             } catch (Throwable failure) {
                 HookStatus.threw(FamilyNames.AMOLED_BLACK, "pin page frame", failure);
             }
-            skipped = false;
             return true;
+        }
+
+        /**
+         * This frame was laid out before anything moved, so the page is laid out again now, at the
+         * size and place it has, and the frame draws what moved. A page that is fragment_pin itself
+         * has its margin placed by its parent, so the parent is laid out again instead. A page with
+         * no size yet draws nothing this frame, and its first layout pass finds everything moved.
+         */
+        private void layOutAgain(View root) {
+            View host = root;
+            if (pin.get() == root && root.getParent() instanceof View) host = (View) root.getParent();
+            if (host.getWidth() == 0 || host.getHeight() == 0) return;
+            host.measure(View.MeasureSpec.makeMeasureSpec(host.getWidth(), View.MeasureSpec.EXACTLY),
+                    View.MeasureSpec.makeMeasureSpec(host.getHeight(), View.MeasureSpec.EXACTLY));
+            host.layout(host.getLeft(), host.getTop(), host.getRight(), host.getBottom());
         }
 
         /** Moves the inset or gives it back, and answers whether anything moved. */

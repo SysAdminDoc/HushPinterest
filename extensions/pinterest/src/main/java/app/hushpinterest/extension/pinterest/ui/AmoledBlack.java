@@ -26,7 +26,8 @@ import app.hushpinterest.extension.shared.diagnostics.HookStatus;
  * tabs are frosted glass they have no fill, and the color Pinterest washes the glass with is
  * answered black instead. The search pill is the one see-through fill that changes: on a phone
  * that doesn't blur it carries that wash as its own fill. Gradients stay, so the shadow strip above
- * the bar and the scrim behind a floating bar keep their look, and so do the icons, each tab's
+ * the bar and the scrim behind a floating bar keep their look (Transparent gesture bar clears that
+ * scrim, below), and so do the icons, each tab's
  * outline and the selected-tab marker. The strip Pinterest draws behind the gesture handle keeps
  * its color under the bar, as it does stock, so only the tray of tabs turns black (#56). Pinterest
  * restyles a tab or the pill on its own, after a pin's menu closes or as search results come in,
@@ -45,7 +46,9 @@ import app.hushpinterest.extension.shared.diagnostics.HookStatus;
  * Android 14 and older still gives the window opaque bar colors, so with either switch on each
  * window's bars are looked after before every frame: the window's band clear, Android's contrast
  * scrim off and Pinterest's own band there see-through, with the clock and icons kept readable.
- * With the switches off or paused nothing of the bars changes (#56, #59, #64). A pin page with
+ * With the switches off or paused nothing of the bars changes (#56, #59, #64). With Transparent
+ * gesture bar on, the scrim Pinterest's see-through bar lays behind the gesture handle is cleared
+ * too, so no dark band stays under the tabs (#70). A pin page with
  * Transparent status bar on also scrolls up under the clock: Pinterest's top inset moves from the
  * page to its list, and the floating back button bar moves down to where it was (#56). Pages whose
  * header stays pinned at the top keep Pinterest's layout.
@@ -218,7 +221,9 @@ public final class AmoledBlack {
      * list, empty-state footer and loading frame carry the gray, as plain colors or a rounded card.
      * The search field at the top carries it as a shape and as the tints of its parts, and only its
      * grays turn black: a part Pinterest tints light red keeps its red, and the red Create board
-     * button sits outside every view painted here.
+     * button sits outside every view painted here. The Create board row Pinterest pins under the
+     * list once its boards load (create_board_cell_id, a plain color) comes after this call, and
+     * turns black on the sheet's next layout pass (#67).
      */
     public static void listSaveSheet(View sheet) {
         AmoledSheets.listSaveSheet(sheet);
