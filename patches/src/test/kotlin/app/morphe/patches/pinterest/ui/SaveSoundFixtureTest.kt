@@ -161,7 +161,7 @@ class SaveSoundFixtureTest {
     }
 
     /** A sheet's onCreateView hands the view it answers over right before each return, and a branch onto a return runs the hook. */
-    private fun assertAnswersSilenced(name: String, view: Method, context: BytecodePatchContext) {
+    private fun assertAnswersSilenced(name: String, view: Method, context: TestPatchContext) {
         val before = view.instructions()
         val after = patched(context, view)
         val hooks = after.indices.filter { target(after[it]) == SILENT_SHEET_HOOK }
