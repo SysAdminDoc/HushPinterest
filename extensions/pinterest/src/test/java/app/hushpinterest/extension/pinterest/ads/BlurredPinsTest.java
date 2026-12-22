@@ -476,7 +476,6 @@ public class BlurredPinsTest {
     /** A row from a person's own page says nothing about whose it is once it's the only thing on a page. It's still theirs. */
     @Test
     public void aRowFromAPersonsPageStaysWholeOnAPageOfItsOwn() {
-        Settings.HIDE_AI_PINS.save(true);
         Settings.HIDE_BLOCKED_PEOPLE.save(true);
         BlockedPeople.changed(blocked, blocked.id, 1);
         Pin more = new Pin("more");
@@ -513,6 +512,47 @@ public class BlurredPinsTest {
         assertTrue(blockedSince[0]);
         List<Object> items = page(new ScreenItem(theirs), new ScreenItem(plain));
         assertSame(items, FeedFilter.filterPage(items));
+    }
+
+    /** The same with a switch turned off and on again while the slow list loads. */
+    @Test
+    public void aListThatBeganWhileASwitchWasOffForgetsNothingFromALaterOne() {
+        Settings.HIDE_BLOCKED_PEOPLE.save(true);
+        Settings.BLUR_BLOCKED_PINS.save(true);
+        BlockedPeople.changed(blocked, blocked.id, 1);
+        plain.pinner = new User("5", "a_friend");
+        FeedFilter.filter(page(theirs, plain));
+        Settings.BLUR_BLOCKED_PINS.save(false);
+        boolean[] onAgain = {false};
+        List<Object> slow = new ArrayList<Object>(page(cake, plain)) {
+            @Override public Object get(int index) {
+                if (!onAgain[0]) {
+                    onAgain[0] = true;
+                    Settings.BLUR_BLOCKED_PINS.save(true);
+                    FeedFilter.filter(page(theirs, plain));
+                }
+                return super.get(index);
+            }
+        };
+        assertSame(slow, FeedFilter.filter(slow));
+        assertTrue(onAgain[0]);
+        List<Object> items = page(new ScreenItem(theirs), new ScreenItem(plain));
+        assertSame(items, FeedFilter.filterPage(items));
+    }
+
+    /** Someone's own page, opened on purpose, shows their pins clear with no other filter on too. */
+    @Test
+    public void aBlockedPersonsOwnPageShowsTheirPinsClear() {
+        Settings.HIDE_BLOCKED_PEOPLE.save(true);
+        Settings.BLUR_BLOCKED_PINS.save(true);
+        BlockedPeople.changed(blocked, blocked.id, 1);
+        plain.pinner = new User("5", "a_friend");
+        FeedFilter.filter(page(theirs, plain));
+        View cell = cell(theirs);
+        assertEquals(BlurredPins.SOLID, draw(cell));
+        List<Object> own = page(theirs);
+        assertSame(own, FeedFilter.filter(own));
+        assertEquals(0xFFFF0000, draw(cell));
     }
 
     /** Pinterest's Blocked accounts list moves people around in the store. The same people are still the same. */

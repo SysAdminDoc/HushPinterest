@@ -64,7 +64,7 @@ public final class FeedFilter {
      * every page goes in, or two lists loading at once would forget each other's.
      */
     private static Object judgedUnder;
-    /** How many lists were begun, and which of them {@link #JUDGED} was last emptied for. Guarded by {@link #JUDGED}. */
+    /** How many lists were begun, and the newest of them {@link #JUDGED} holds. Guarded by {@link #JUDGED}. */
     private static long begun, judgedSince;
 
     /**
@@ -155,8 +155,8 @@ public final class FeedFilter {
                 if (began < judgedSince) return;
                 Arrays.fill(JUDGED, null);
                 nextJudged = 0;
-                judgedSince = began;
             }
+            judgedSince = Math.max(judgedSince, began);
             judgedUnder = switches;
             for (Object model : kept) {
                 JUDGED[nextJudged] = new Kept(model, ownPage);
@@ -219,7 +219,7 @@ public final class FeedFilter {
         boolean ownPage = !everyone.isEmpty() && BlockedPeople.ownPage(items, everyone);
         List<BlockedPeople.Match> people = ownPage ? Collections.<BlockedPeople.Match>emptyList() : everyone;
         if (!ads && !ai && !aiWords && !shopping && !paidLinks && !videos && !suggestions && !refine && muted.isEmpty()
-                && people.isEmpty()) {
+                && everyone.isEmpty()) {
             BoardDownloads.record(items);
             return items;
         }
