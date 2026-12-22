@@ -13,11 +13,18 @@ package app.hushpinterest.extension.pinterest.settings;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Rect;
+import android.os.Bundle;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewConfiguration;
+import android.view.ViewGroup;
+import android.view.accessibility.AccessibilityEvent;
+import android.view.accessibility.AccessibilityManager;
+import android.view.accessibility.AccessibilityNodeInfo;
+import android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction;
 import android.widget.AbsListView;
 import android.widget.LinearLayout;
+import android.widget.ListAdapter;
 import android.widget.ListView;
 
 /**
@@ -130,6 +137,7 @@ final class HeaderColumn extends LinearLayout {
      */
     void follow(ListView list) {
         list.setNestedScrollingEnabled(true);
+        list.setAccessibilityDelegate(new ReaderScroll());
         list.setOnScrollListener(new AbsListView.OnScrollListener() {
             private int state = SCROLL_STATE_IDLE;
 
@@ -150,6 +158,118 @@ final class HeaderColumn extends LinearLayout {
                 }
             }
         });
+    }
+
+    /**
+     * Moves the top by up to a screen, up under the bar or back down. False when there's nothing of
+     * it left to move that way.
+     */
+    private boolean turnPage(boolean down) {
+        int before = getScrollY();
+        int page = Math.max(1, getHeight() - getPaddingBottom() - pinnedBottom());
+        setOffset(down ? before + page : before - page);
+        return getScrollY() != before;
+    }
+
+    private static boolean forward(int action) {
+        return action == AccessibilityNodeInfo.ACTION_SCROLL_FORWARD || action == android.R.id.accessibilityActionScrollDown;
+    }
+
+    private static boolean backward(int action) {
+        return action == AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD || action == android.R.id.accessibilityActionScrollUp;
+    }
+
+    private static void addScrolls(AccessibilityNodeInfo info, boolean down, boolean up) {
+        if (down) {
+            info.addAction(AccessibilityAction.ACTION_SCROLL_FORWARD);
+            info.addAction(AccessibilityAction.ACTION_SCROLL_DOWN);
+        }
+        if (up) {
+            info.addAction(AccessibilityAction.ACTION_SCROLL_BACKWARD);
+            info.addAction(AccessibilityAction.ACTION_SCROLL_UP);
+        }
+        if (down || up) info.setScrollable(true);
+    }
+
+    /** A top taller than the screen, which large text makes it, can be read to its end and back. */
+    @Override
+    public void onInitializeAccessibilityNodeInfo(AccessibilityNodeInfo info) {
+        super.onInitializeAccessibilityNodeInfo(info);
+        addScrolls(info, hiddenBelow() > 0, getScrollY() > 0 && !(list() instanceof AbsListView && !atTop((AbsListView) list())));
+    }
+
+    @Override
+    public boolean performAccessibilityAction(int action, Bundle arguments) {
+        if (forward(action) && turnPage(true)) return true;
+        if (backward(action) && list() instanceof AbsListView && atTop((AbsListView) list()) && turnPage(false)) return true;
+        return super.performAccessibilityAction(action, arguments);
+    }
+
+    /**
+     * A screen reader's way through the list. The list is as tall as the screen below the bar, so
+     * while the top shows, its last rows lie past the bottom of the screen. Its own scroll moves by
+     * its whole height, which took those rows by without reading them, and a list short enough to
+     * fit said it doesn't scroll at all. Here the top goes up first and comes back last, as it does
+     * under a finger.
+     */
+    private final class ReaderScroll extends AccessibilityDelegate {
+        @Override
+        public void onInitializeAccessibilityNodeInfo(View host, AccessibilityNodeInfo info) {
+            super.onInitializeAccessibilityNodeInfo(host, info);
+            addScrolls(info, hiddenBelow() > 0, getScrollY() > 0 && atTop((AbsListView) host));
+        }
+
+        @Override
+        public boolean performAccessibilityAction(View host, int action, Bundle arguments) {
+            boolean moved = forward(action) ? turnPage(true)
+                    : backward(action) && atTop((AbsListView) host) && turnPage(false);
+            if (!moved) return super.performAccessibilityAction(host, action, arguments);
+            // The reader waits for the list it asked to say that it moved, and the list only says so
+            // when its own rows did.
+            host.post(() -> tellScrolled(host));
+            return true;
+        }
+
+        @Override
+        public boolean onRequestSendAccessibilityEvent(ViewGroup host, View child, AccessibilityEvent event) {
+            if (event.getEventType() == AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUSED) {
+                host.post(() -> select((ListView) host, child));
+            }
+            return super.onRequestSendAccessibilityEvent(host, child, event);
+        }
+    }
+
+    private static void tellScrolled(View list) {
+        AccessibilityManager reader = list.getContext().getSystemService(AccessibilityManager.class);
+        if (reader == null || !reader.isEnabled() || list.getParent() == null) return;
+        AccessibilityEvent event = AccessibilityEvent.obtain(AccessibilityEvent.TYPE_VIEW_SCROLLED);
+        list.onInitializeAccessibilityEvent(event);
+        event.setSource(list);
+        list.getParent().requestSendAccessibilityEvent(list, event);
+    }
+
+    /**
+     * Takes the list's selection along to the [row] a screen reader is on, without moving it. Outside
+     * touch mode, which a keyboard leaves, a list goes back to its selected row each time it lays out
+     * again: the page jumped, the reader's focus landed on another switch, and the next press
+     * flipped that one.
+     */
+    private static void select(ListView list, View row) {
+        ListAdapter rows = list.getAdapter();
+        if (list.isInTouchMode() || rows == null || row.getParent() != list) return;
+        int first = list.getFirstVisiblePosition();
+        int read = list.indexOfChild(row);
+        int count = Math.min(list.getChildCount(), rows.getCount() - first);
+        // A page's name can't be selected, so the nearest row that can stands in for it.
+        for (int away = 0; away < count; away++) {
+            for (int index : new int[]{read + away, read - away}) {
+                if (index < 0 || index >= count || !rows.isEnabled(first + index)) continue;
+                if (first + index != list.getSelectedItemPosition()) {
+                    list.setSelectionFromTop(first + index, list.getChildAt(index).getTop() - list.getListPaddingTop());
+                }
+                return;
+            }
+        }
     }
 
     /** Whether [list] shows its first row from its first pixel. */

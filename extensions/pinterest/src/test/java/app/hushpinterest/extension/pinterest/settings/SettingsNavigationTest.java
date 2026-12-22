@@ -524,6 +524,10 @@ public class SettingsNavigationTest {
         assertTrue(dialog.undoShown());
         View bar = dialog.getView().findViewWithTag(SettingsDialog.UNDO_BAR);
         assertTrue(allText(bar).contains("This page is back to its defaults."));
+        TextView said = dialog.getView().findViewWithTag(SettingsDialog.UNDO_STATUS);
+        assertEquals(View.ACCESSIBILITY_LIVE_REGION_POLITE, said.getAccessibilityLiveRegion());
+        untilSaid();
+        assertEquals("This page is back to its defaults.", said.getText().toString());
         TextView undo = bar.findViewWithTag(SettingsDialog.UNDO_ACTION);
         assertEquals("Undo", undo.getText().toString());
         assertEquals(android.widget.Button.class.getName(), String.valueOf(undo.createAccessibilityNodeInfo().getClassName()));
@@ -1150,9 +1154,15 @@ public class SettingsNavigationTest {
     }
 
     private TextView restartStatus() {
+        untilSaid();
         TextView status = dialog.getView().findViewWithTag(SettingsDialog.RESTART_STATUS);
         assertNotNull("no restart status for a screen reader", status);
         return status;
+    }
+
+    /** Past the wait before a live line's words are read. */
+    private static void untilSaid() {
+        ShadowLooper.idleMainLooper(SettingsDialog.SAID_AFTER_MS, java.util.concurrent.TimeUnit.MILLISECONDS);
     }
 
     /** Shows the screen again the way Pinterest does after the restart, from the marker it left. */
@@ -1463,6 +1473,8 @@ public class SettingsNavigationTest {
             assertTrue(checkNow.getOnPreferenceClickListener().onPreferenceClick(checkNow));
             ReleaseCheckForTests.settle();
             result = ReleaseCheck.checkNowSummary();
+            assertEquals("read while the list was still drawing again", java.util.Collections.emptyList(), read);
+            untilSaid();
             assertEquals(java.util.Collections.singletonList(result), read);
             assertEquals(result, String.valueOf(checkNow.getSummary()));
             // The next automatic ending is quiet again.
@@ -1497,26 +1509,26 @@ public class SettingsNavigationTest {
         String one = "Restart Pinterest to apply this change";
         try {
             share.setChecked(true);
-            ShadowLooper.idleMainLooper();
+            untilSaid();
             assertEquals(java.util.Collections.singletonList(one), read);
             assertEquals(View.VISIBLE, restartBar().getVisibility());
 
             // A switch that needs no restart, and the list drawn again: the count is the same, so nothing more is read.
             ((SwitchPreference) page.findPreference(Settings.HIDE_TOPIC_SUGGESTIONS.key)).setChecked(true);
             page.navigation.restartChanged();
-            ShadowLooper.idleMainLooper();
+            untilSaid();
             assertEquals(1, read.size());
 
             analytics.setChecked(!Settings.DISABLE_ANALYTICS.defaultValue);
-            ShadowLooper.idleMainLooper();
+            untilSaid();
             assertEquals(Arrays.asList(one, "Restart Pinterest to apply 2 changes"), read);
 
             // One put back: the count that's left is read. The other put back: the bar goes, and an empty line says nothing.
             analytics.setChecked(Settings.DISABLE_ANALYTICS.defaultValue);
-            ShadowLooper.idleMainLooper();
+            untilSaid();
             assertEquals(Arrays.asList(one, "Restart Pinterest to apply 2 changes", one), read);
             share.setChecked(false);
-            ShadowLooper.idleMainLooper();
+            untilSaid();
             assertEquals(3, read.size());
             assertEquals("", status.getText().toString());
             assertEquals(View.GONE, restartBar().getVisibility());
@@ -1900,6 +1912,101 @@ public class SettingsNavigationTest {
         dialog.getDialog().onBackPressed();
         ShadowLooper.idleMainLooper();
         assertFalse(controller.get().isFinishing());
+    }
+
+    /**
+     * A screen reader's scroll while the logo and the search show takes them up first. The list is
+     * as tall as the screen below the bar, so its own scroll went by the rows past the bottom edge.
+     */
+    @Test @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    @Config(qualifiers = "w390dp-h400dp-night-xhdpi")
+    public void aReadersScrollTakesTheTopUpBeforeTheRows() {
+        android.view.accessibility.AccessibilityManager a11y = controller.get().getSystemService(android.view.accessibility.AccessibilityManager.class);
+        org.robolectric.Shadows.shadowOf(a11y).setEnabled(true);
+        HeaderColumn column = SettingsL10nTest.columnOf(dialog);
+        // Tall enough that one page takes the whole top up.
+        layout(dialog.getView(), 1200);
+        assertTrue("nothing of the list is past the bottom", column.hiddenBelow() > 0);
+        assertEquals(0, column.getScrollY());
+        int sent = org.robolectric.Shadows.shadowOf(a11y).getSentAccessibilityEvents().size();
+
+        assertTrue(list().performAccessibilityAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_SCROLL_FORWARD, null));
+        ShadowLooper.idleMainLooper();
+        assertEquals("rows are still past the bottom", 0, column.hiddenBelow());
+        assertEquals("the rows went by with the top", 0, list().getFirstVisiblePosition());
+        assertEquals(0, list().getChildAt(0).getTop());
+        boolean told = false;
+        List<android.view.accessibility.AccessibilityEvent> events = org.robolectric.Shadows.shadowOf(a11y).getSentAccessibilityEvents();
+        for (android.view.accessibility.AccessibilityEvent event : events.subList(sent, events.size())) {
+            told |= event.getEventType() == android.view.accessibility.AccessibilityEvent.TYPE_VIEW_SCROLLED
+                    && android.widget.ListView.class.getName().contentEquals(event.getClassName());
+        }
+        assertTrue("the reader isn't told that the list it asked moved", told);
+
+        // From the first row the way back brings the top down again.
+        assertTrue(canScroll(list(), android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_BACKWARD));
+        assertTrue(list().performAccessibilityAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD, null));
+        assertEquals(0, column.getScrollY());
+        assertFalse(canScroll(list(), android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_BACKWARD));
+    }
+
+    /** A page that fits the list, with rows past the bottom while the top shows, says it scrolls. */
+    @Test @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    public void aShortPagesHiddenRowsCanBeReachedByAReader() {
+        page.navigation.navigate("Updates");
+        HeaderColumn column = SettingsL10nTest.columnOf(dialog);
+        int height = 400;
+        do layout(dialog.getView(), height += 20);
+        while (height < 3000 && list().canScrollVertically(1));
+        assertFalse("the page never fit its list", list().canScrollVertically(1));
+        assertTrue("nothing of the list is past the bottom", column.hiddenBelow() > 0);
+        assertTrue(canScroll(list(), android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_FORWARD));
+        assertTrue(list().performAccessibilityAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_SCROLL_FORWARD, null));
+        assertEquals(0, column.hiddenBelow());
+        assertFalse("there's nothing more to show", canScroll(list(), android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_FORWARD));
+    }
+
+    /**
+     * With a keyboard the list keeps a selected row and goes back to it whenever it lays out again.
+     * The row a screen reader is on becomes that row, so a change on the page leaves the list, and
+     * the reader's focus, where they are.
+     */
+    @Test @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    @Config(qualifiers = "w390dp-h400dp-night-xhdpi")
+    public void theListStaysWithTheReaderWhenItLaysOutAgain() {
+        android.view.accessibility.AccessibilityManager a11y = controller.get().getSystemService(android.view.accessibility.AccessibilityManager.class);
+        org.robolectric.Shadows.shadowOf(a11y).setEnabled(true);
+        page.navigation.navigate("Interface");
+        layout(dialog.getView(), 800);
+        // What the first key pressed does.
+        org.robolectric.util.ReflectionHelpers.callInstanceMethod(org.robolectric.util.ReflectionHelpers.callInstanceMethod(
+                dialog.getDialog().getWindow().getDecorView(), "getViewRootImpl"), "ensureTouchMode",
+                org.robolectric.util.ReflectionHelpers.ClassParameter.from(boolean.class, false));
+        assertFalse(list().isInTouchMode());
+        list().requestFocus();
+        list().setSelection(1);
+        layout(dialog.getView(), 800);
+        assertEquals(1, list().getSelectedItemPosition());
+        for (int i = 0; i < 4; i++) list().scrollListBy(300);
+        int first = list().getFirstVisiblePosition();
+        assertTrue("the page didn't scroll past its selected row", first > 1);
+        int top = list().getChildAt(0).getTop();
+
+        View row = list().getChildAt(1);
+        int read = list().getPositionForView(row);
+        row.sendAccessibilityEvent(android.view.accessibility.AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUSED);
+        ShadowLooper.idleMainLooper();
+        layout(dialog.getView(), 800);
+        page.navigation.restartChanged();
+        layout(dialog.getView(), 800);
+        assertEquals("the list jumped", first, list().getFirstVisiblePosition());
+        assertEquals(top, list().getChildAt(0).getTop());
+        assertEquals(read, list().getSelectedItemPosition());
+    }
+
+    private static boolean canScroll(View view, android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction way) {
+        android.view.accessibility.AccessibilityNodeInfo info = view.createAccessibilityNodeInfo();
+        return info.isScrollable() && info.getActionList().contains(way);
     }
 
     // A window as short as the layouts below, 400 px, so the window's own layout leaves both the

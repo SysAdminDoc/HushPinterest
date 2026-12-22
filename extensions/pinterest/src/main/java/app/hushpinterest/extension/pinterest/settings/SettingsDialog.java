@@ -82,6 +82,7 @@ public final class SettingsDialog extends DialogFragment {
     static final String MOUNT_BACK = "hushpinterest_mount_back";
     static final String RESTART_STATUS = "hushpinterest_restart_status";
     static final String CHECK_STATUS = "hushpinterest_check_status";
+    static final String UNDO_STATUS = "hushpinterest_undo_status";
     static final String PAGE_TITLE = "hushpinterest_page_title";
     static final String VIEW_TOGGLE = "hushpinterest_view_toggle";
     static final String RISK_NOTICE = "hushpinterest_risk_notice";
@@ -139,9 +140,11 @@ public final class SettingsDialog extends DialogFragment {
     };
     private boolean settingSearch;
     /** How many changes wait for a restart, in the restart row's words. See {@link #liveStatus}. */
-    private TextView restartStatus;
+    private LiveLine restartStatus;
     /** What the last tapped Check now found. See {@link #liveStatus}. */
-    private TextView checkStatus;
+    private LiveLine checkStatus;
+    /** What Undo is for, while it shows. */
+    private LiveLine undoStatus;
     private FrameLayout container;
     private ScrollView recovery;
     private boolean mountFailed;
@@ -306,6 +309,7 @@ public final class SettingsDialog extends DialogFragment {
         labelBar();
         restartStatus = liveStatus(root, RESTART_STATUS);
         checkStatus = liveStatus(root, CHECK_STATUS);
+        undoStatus = liveStatus(root, UNDO_STATUS);
         strip = new CategoryStrip(getContext(), palette);
         strip.setVisibility(View.GONE);
         root.addView(strip, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
@@ -534,8 +538,6 @@ public final class SettingsDialog extends DialogFragment {
         undoMessage.setTextColor(palette.title);
         undoMessage.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
         undoMessage.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
-        // Said when it comes in, as a snackbar is.
-        undoMessage.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
         bar.addView(undoMessage, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
         TextView undo = new TextView(getContext());
         undo.setTag(UNDO_ACTION);
@@ -578,6 +580,8 @@ public final class SettingsDialog extends DialogFragment {
     void showUndo(CharSequence message, Runnable undo) {
         if (undoBar == null) return;
         undoMessage.setText(message);
+        // Said when it comes in, as a snackbar is.
+        undoStatus.say(message);
         undoAction = undo;
         undoBar.setVisibility(View.VISIBLE);
         undoBar.removeCallbacks(undoExpired);
@@ -596,6 +600,7 @@ public final class SettingsDialog extends DialogFragment {
     void hideUndo() {
         if (undoBar == null) return;
         undoBar.removeCallbacks(undoExpired);
+        undoStatus.say(null);
         undoAction = null;
         if (undoBar.getVisibility() != View.GONE) undoBar.setVisibility(View.GONE);
     }
@@ -797,8 +802,8 @@ public final class SettingsDialog extends DialogFragment {
      * to read, so the words are kept here, in a view that stays for as long as the screen does. The
      * line is one clear pixel laid over the top edge of the page, and takes no room.
      */
-    private TextView liveStatus(LinearLayout root, String tag) {
-        TextView status = new TextView(getContext());
+    private LiveLine liveStatus(LinearLayout root, String tag) {
+        LiveLine status = new LiveLine(getContext());
         status.setTag(tag);
         status.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
         status.setTextColor(android.graphics.Color.TRANSPARENT);
@@ -808,9 +813,34 @@ public final class SettingsDialog extends DialogFragment {
         return status;
     }
 
+    /** How long a live line waits before it's read. */
+    static final int SAID_AFTER_MS = 500;
+
+    /**
+     * One line of {@link #liveStatus}. Its words wait half a second. The tap they answer draws the
+     * list again, the row the reader is on takes its focus back in the new list, and that cut off
+     * anything a line had said by then: neither the restart count nor Check now's answer was heard.
+     */
+    private static final class LiveLine extends TextView {
+        private String words = "";
+        private final Runnable say = () -> setText(words);
+
+        LiveLine(Context context) { super(context); }
+
+        /** Words the line already holds are left alone: a screen reader reads a change, and reads it once. */
+        void say(@Nullable CharSequence next) {
+            String text = next == null ? "" : next.toString();
+            if (text.equals(words)) return;
+            words = text;
+            removeCallbacks(say);
+            if (text.isEmpty()) setText("");
+            else postDelayed(say, SAID_AFTER_MS);
+        }
+    }
+
     /** The restart row's title while a change waits for a restart, and null once none does. */
     void showRestartStatus(@Nullable CharSequence title) {
-        setLiveText(restartStatus, title);
+        restartStatus.say(title);
     }
 
     /** Closes the screen for a Pinterest page a row just opened, as the back arrow would, so it isn't reopened. */
@@ -854,13 +884,7 @@ public final class SettingsDialog extends DialogFragment {
 
     /** What a tapped Check now found, and null as the next one starts. */
     void showCheckResult(@Nullable CharSequence result) {
-        setLiveText(checkStatus, result);
-    }
-
-    /** Words the line already holds are left alone: a screen reader reads a change, and reads it once. */
-    private static void setLiveText(TextView line, @Nullable CharSequence words) {
-        String text = words == null ? "" : words.toString();
-        if (!text.contentEquals(line.getText())) line.setText(text);
+        checkStatus.say(result);
     }
 
     /** The least of its own size the search hint goes down to. */
