@@ -166,6 +166,7 @@ public class BlurredPinsTest {
         BlockedPeople.clearForTests();
         ModelFields.clearForTests();
         ModuleItems.clearForTests();
+        FeedFilter.clearForTests();
         HookStatus.clear();
     }
 
@@ -344,6 +345,71 @@ public class BlurredPinsTest {
         Pin noId = labeled(null);
         Module module = new Module(labeled("inside"), plain);
         assertEquals("[ideas[plain], labeled]", FeedFilter.filter(page(module, noId, labeled)).toString());
+    }
+
+    /** A newer screen's own object around a pin, which it draws itself. */
+    static final class ScreenItem {
+        final Object pin;
+
+        ScreenItem(Object pin) {
+            this.pin = pin;
+        }
+
+        @Override public String toString() {
+            return "item " + pin;
+        }
+    }
+
+    /**
+     * Visual search draws its pins itself, in no grid cell, so a pin Blur would keep goes there. One a
+     * grid list already kept to blur stays in the page made from that list, and is counted once.
+     */
+    @Test
+    public void aPinOnANewerScreenGoesUnlessAGridListAlreadyKeptIt() {
+        Settings.HIDE_AI_PINS.save(true);
+        Settings.BLUR_AI_PINS.save(true);
+        assertEquals("[item plain]", FeedFilter.filterPage(page(new ScreenItem(labeled), new ScreenItem(plain))).toString());
+        String ai = line(FamilyNames.HIDE_AI_PINS);
+        assertTrue(ai, ai.contains("AI-labeled pin removed 1"));
+        assertFalse(ai, ai.contains("blurred"));
+
+        Pin kept = labeled("kept");
+        FeedFilter.filter(page(kept));
+        List<Object> screen = page(new ScreenItem(kept));
+        assertSame(screen, FeedFilter.filterPage(screen));
+        ai = line(FamilyNames.HIDE_AI_PINS);
+        assertTrue(ai, ai.contains("AI-labeled pin blurred 1"));
+        assertTrue(ai, ai.contains("AI-labeled pin removed 1"));
+    }
+
+    /** Every other switch that takes a pin out of a grid takes it off a newer page too. */
+    @Test
+    public void everySwitchTakesItsPinOffANewerScreen() {
+        Pin video = new Pin("video");
+        video.isVideo = true;
+        Settings.HIDE_AI_SELF_DESCRIBED.save(true);
+        Settings.HIDE_VIDEO_PINS.save(true);
+        Settings.MUTED_WORDS.save("cake");
+        Settings.HIDE_BLOCKED_PEOPLE.save(true);
+        BlockedPeople.changed(blocked, blocked.id, 1);
+        assertEquals("[item plain, item labeled]", FeedFilter.filterPage(page(new ScreenItem(says), new ScreenItem(video),
+                new ScreenItem(plain), new ScreenItem(cake), new ScreenItem(theirs), new ScreenItem(labeled))).toString());
+        String feed = line(FamilyNames.FILTER_FEED);
+        assertTrue(feed, feed.contains("muted word pin removed 1"));
+        assertTrue(feed, feed.contains("blocked account pin removed 1"));
+    }
+
+    /** Whose page it is gets read off every pin on it, the ones another list already kept included. */
+    @Test
+    public void aBlockedPersonsPinGoesWhenTheRestOfThePageWasKeptBefore() {
+        Settings.HIDE_BLOCKED_PEOPLE.save(true);
+        BlockedPeople.changed(blocked, blocked.id, 1);
+        plain.pinner = new User("5", "someone_else");
+        FeedFilter.filter(page(plain));
+        assertEquals("[item plain]", FeedFilter.filterPage(page(new ScreenItem(plain), new ScreenItem(theirs))).toString());
+        // A page of nothing but theirs is their own, opened on purpose.
+        List<Object> own = page(new ScreenItem(theirs));
+        assertSame(own, FeedFilter.filterPage(own));
     }
 
     /**

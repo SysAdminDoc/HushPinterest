@@ -237,7 +237,10 @@ abstract class GuardRules extends RuleSupport {
 
     void feed(Contract c) {
         int count = 0;
-        for (String anchor : c.strings.subList(1, c.strings.size())) {
+        String hook = null;
+        for (String anchor : c.strings) {
+            // A hook goes for the anchors after it, up to the next one.
+            if (anchor.contains(";->")) { hook = anchor; continue; }
             List<Method> holders = new ArrayList<>();
             for (Method m : clean.holding(anchor)) if (m.getName().equals("toString") && descriptor(m).equals("()Ljava/lang/String;")) holders.add(m);
             if (holders.isEmpty()) continue;
@@ -252,7 +255,7 @@ abstract class GuardRules extends RuleSupport {
                 }
                 if (parameter < 0) continue;
                 Method m = actual(ctor);
-                if (m != null) prefix(m, c.strings.get(0), List.of(parameter(m, parameter)), true);
+                if (m != null) prefix(m, hook, List.of(parameter(m, parameter)), true);
                 count++;
             }
         }

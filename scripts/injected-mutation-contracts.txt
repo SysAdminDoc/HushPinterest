@@ -92,7 +92,7 @@ family|disableUpdateNag|Disable update nag|updateNag
 family|fixPushNotifications|Fix push notifications|firebaseCertificate
 
 mutation|settings|settings|Lcom/pinterest/ReleaseHiltApplication;|Lcom/pinterest/activity/PinterestActivity;|Lapp/hushpinterest/extension/pinterest/settings/SettingsEntry;|Lcom/pinterest/activityLibrary/activity/task/activity/MainActivity;
-mutation|feedAds,feedAiPins,feedShopping,feedVideoPins,feedMutedWords,feedHomeSuggestions,boardPins|feed|Lapp/hushpinterest/extension/pinterest/ads/FeedFilter;->filter(Ljava/util/List;)Ljava/util/List;|, _items count:|PagedResponse(bookmark=|ModelListWithBookmark(models=
+mutation|feedAds,feedAiPins,feedShopping,feedVideoPins,feedMutedWords,feedHomeSuggestions,boardPins|feed|Lapp/hushpinterest/extension/pinterest/ads/FeedFilter;->filter(Ljava/util/List;)Ljava/util/List;|, _items count:|PagedResponse(bookmark=|ModelListWithBookmark(models=|Lapp/hushpinterest/extension/pinterest/ads/FeedFilter;->filterPage(Ljava/util/List;)Ljava/util/List;|PagedResponse(items=
 mutation|adViews|views|Lapp/hushpinterest/extension/pinterest/ads/Ads;->adViewVisibility(I)I|Lapp/hushpinterest/extension/pinterest/ads/Ads;->adViewMeasureSpec(I)I|Lcom/pinterest/featurelibrary/textads/TextAdView;,Lcom/pinterest/activity/pin/view/modules/LegacyPromotedCloseupActionButtonModule;,Lcom/pinterest/feature/pin/closeup/view/PromotedPinCloseupFloatingActionBarModule;,Lcom/pinterest/feature/board/detail/header/view/lego/BoardSponsoredCuratorView;
 mutation|googleAds|guard|Lapp/hushpinterest/extension/pinterest/ads/Ads;->skipGoogleAds()Z|googleAds
 mutation|metaAds|guard|Lapp/hushpinterest/extension/pinterest/ads/Ads;->skipMetaConsent(Ljava/lang/Object;)Z|metaAds

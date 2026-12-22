@@ -6,7 +6,9 @@
  */
 package app.hushpinterest.extension.pinterest.ads;
 
+import java.lang.ref.WeakReference;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
@@ -17,15 +19,18 @@ import app.hushpinterest.extension.shared.settings.BaseSettings;
 import app.hushpinterest.extension.pinterest.actions.BoardDownloads;
 import app.hushpinterest.extension.pinterest.settings.FamilyNames;
 import app.hushpinterest.extension.pinterest.settings.PatchFamily;
+import app.hushpinterest.extension.pinterest.settings.Settings;
 
 /**
  * The one place both list families take items out.
  *
  * <p>Pinterest hands every page of a feed, search, related pins and boards to one of three list
- * holders before anything is drawn. The patch passes the list each holder is built with through
- * {@link #filter}, which drops what Hide ads and Hide AI-labeled pins each say to and hands back the
- * rest in order. A module that stays, such as a row of ideas or a group of products, has the same
- * done to the pins inside it, and goes when none are left ({@link ModuleItems}). A pin of yours, such
+ * holders before anything is drawn, and the pages built its newer way, such as visual search, to a
+ * fourth. The patch passes the list each holder is built with through {@link #filter}, or
+ * {@link #filterPage} for the fourth, which drops what Hide ads and Hide AI-labeled pins each say to
+ * and hands back the rest in order. A module that stays, such as a row of ideas or a group of
+ * products, has the same done to the pins inside it, and goes when none are left
+ * ({@link ModuleItems}). A pin of yours, such
  * as one on your own board, and a board of yours on your profile only ever go for being an ad
  * ({@link YourPins}). With every switch off, or paused, the list goes through untouched. A pin
  * Blur AI pins instead keeps stays in its place, marked for its grid cell to blur ({@link BlurredPins}).
@@ -36,11 +41,105 @@ import app.hushpinterest.extension.pinterest.settings.PatchFamily;
 public final class FeedFilter {
     private FeedFilter() {}
 
+    /** How many of the models kept last are remembered, a few pages' worth. */
+    static final int JUDGED_LIMIT = 1_024;
+    /** The models kept last, by identity, oldest replaced first. Guarded by itself. */
+    private static final WeakReference<?>[] JUDGED = new WeakReference<?>[JUDGED_LIMIT];
+    private static int nextJudged;
+    /** What the switches said when {@link #JUDGED} was filled. Under other switches nothing in it counts. */
+    private static Object judgedUnder;
+
     /**
      * Injected at the start of each list holder's constructor, on its list parameter. Returns the
      * same list when nothing goes, or a new one without the items that do. Never throws.
      */
     public static List<?> filter(List<?> items) {
+        return filter(items, true);
+    }
+
+    /**
+     * Injected at the start of the constructor of the page Pinterest's newer lists are loaded as, on
+     * its list parameter. Visual search (the lens) is one of them, and reads Pinterest's answer on
+     * its own, so its pins reach no other holder. Each item is the screen's own object around the pin
+     * or module it draws, and that model is what's judged. About half of these pages are made from a
+     * list {@link #filter} already went through, so a model kept there stays as it was decided.
+     *
+     * <p>A pin a Blur switch would keep in place goes instead: these screens draw it themselves, in
+     * no grid cell {@link BlurredPins} could blur. A page left empty makes Pinterest ask for the next
+     * one on its own, three times over. Returns the same list when nothing goes. Never throws.
+     */
+    public static List<?> filterPage(List<?> items) {
+        try {
+            int size = items == null ? 0 : items.size();
+            List<Object> models = new ArrayList<>(size);
+            boolean[] asked = new boolean[size];
+            for (int i = 0; i < size; i++) {
+                Object model = ModuleItems.model(items.get(i));
+                if (model == null) continue;
+                asked[i] = true;
+                models.add(model);
+            }
+            List<?> shown = filter(models, false);
+            if (shown.size() == models.size()) return items;
+            List<Object> kept = new ArrayList<>(size);
+            // What's shown is the models in their order without the ones that go, so one pass lines them up.
+            int next = 0, left = 0;
+            for (int i = 0; i < size; i++) {
+                if (asked[i]) {
+                    Object model = models.get(next++);
+                    if (left == shown.size() || shown.get(left) != model) continue;
+                    left++;
+                }
+                kept.add(items.get(i));
+            }
+            return kept;
+        } catch (Throwable t) {
+            HookStatus.threw(FamilyNames.HIDE_ADS, "page filter", t);
+            return items;
+        }
+    }
+
+    /** Whether [model] is one of the models kept last, the very same object, under the same [switches]. */
+    private static boolean judged(Object model, Object switches) {
+        synchronized (JUDGED) {
+            if (!switches.equals(judgedUnder)) return false;
+            for (WeakReference<?> seen : JUDGED) {
+                if (seen == null) return false;
+                if (seen.get() == model) return true;
+            }
+        }
+        return false;
+    }
+
+    /** Remembers what one page [kept] under [switches], in place of the models kept longest ago. */
+    private static void remember(List<?> kept, Object switches) {
+        synchronized (JUDGED) {
+            if (!switches.equals(judgedUnder)) {
+                Arrays.fill(JUDGED, null);
+                nextJudged = 0;
+                judgedUnder = switches;
+            }
+            for (Object model : kept) {
+                JUDGED[nextJudged] = new WeakReference<>(model);
+                nextJudged = (nextJudged + 1) % JUDGED_LIMIT;
+            }
+        }
+    }
+
+    /** Forgets every model kept so far. */
+    static void clearForTests() {
+        synchronized (JUDGED) {
+            Arrays.fill(JUDGED, null);
+            nextJudged = 0;
+            judgedUnder = null;
+        }
+    }
+
+    /**
+     * What {@link #filter} does. [cells] is whether the page's pins are drawn in grid cells a Blur
+     * switch can blur. On a page without them, a pin another list already kept stays as it is.
+     */
+    private static List<?> filter(List<?> items, boolean cells) {
         // Each family's patch marks its list capability once the hook is in.
         boolean ads = PatchFamily.Capability.FEED_ADS.installed();
         boolean ai = PatchFamily.Capability.FEED_AI_PINS.installed();
@@ -80,12 +179,15 @@ public final class FeedFilter {
         // failure keeps its own counts, since it did lose those entries. Pins of yours left in are
         // counted here too.
         List<String[]> removed = new ArrayList<>();
+        // Every model that stays, the ones inside a module too, for a newer page made from this one.
+        List<Object> stay = new ArrayList<>();
         // A pin you saved keeps its place on your boards and anywhere else it shows (#49), and your
         // boards keep theirs on your profile (#60). Ads still go.
         String viewer = YourPins.viewer();
         ModuleItems.Verdict verdict = model -> {
             String family = family(model, hideAds, hideAi, hideAiWords, hideShopping, paidLinks, hideVideos, muted,
                     people, hideSuggestions, hideRefine);
+            if (family == null) stay.add(model);
             if (family == null || FamilyNames.HIDE_ADS.equals(family)) return family;
             String yours = YourPins.why(model, viewer);
             if (yours == null) {
@@ -93,6 +195,7 @@ public final class FeedFilter {
                 return family;
             }
             String what = YourPins.isBoard(yours) ? "board" : "pin";
+            stay.add(model);
             removed.add(new String[]{owner(family), what + " of yours left in"});
             if (debug) Logger.printDebug(() -> "Kept a " + what + " of yours (" + yours + ") that " + family + " matched");
             return null;
@@ -106,6 +209,9 @@ public final class FeedFilter {
         List<BlockedPeople.Match> peopleForGood = forGood(people);
         ModuleItems.Verdict forGood = model -> family(model, hideAds, hideAi && !keepAi, hideAiWords && !keepAiWords,
                 hideShopping, paidLinks, hideVideos, mutedForGood, peopleForGood, hideSuggestions, hideRefine);
+        Object switches = Arrays.asList(hideAds, hideAi, hideAiWords, hideShopping, paidLinks, hideVideos, hideSuggestions,
+                hideRefine, muting ? Settings.MUTED_WORDS.get() : "", blocking && BlockedPeople.active(), keepAi, keepAiWords,
+                BlurredPins.blurs(MutedWords.MUTED), BlurredPins.blurs(BlockedPeople.BLOCKED));
         List<?> shown;
         try {
             List<Object> kept = null;
@@ -113,20 +219,22 @@ public final class FeedFilter {
             for (int i = 0; i < size; i++) {
                 Object item = items.get(i);
                 int counted = removed.size();
-                String family = judge(item, verdict, owner, debug, removed);
+                boolean known = !cells && judged(item, switches);
+                String family = known ? null : judge(item, verdict, owner, debug, removed);
                 // A Blur switch (AI, muted or blocked pins) keeps a pin its filter takes out, marked for
                 // its grid cell to blur, and counts it as blurred. Another filter that takes the same pin
                 // out for good wins, so an AI-labeled video still goes with Hide video pins on. A pin kept
                 // for any other reason loses an earlier mark.
-                if (family != null && removed.size() == counted + 1 && BlurredPins.blurs(family)) {
+                if (cells && family != null && removed.size() == counted + 1 && BlurredPins.blurs(family)) {
                     String gone = forGood.family(item);
                     if (gone != null) {
                         removed.set(counted, new String[]{owner(gone), removal(gone)});
                     } else if (BlurredPins.keep(item, family)) {
                         removed.set(counted, new String[]{owner(family), BlurredPins.counted(family)});
+                        stay.add(item);
                         family = null;
                     }
-                } else if (family == null) {
+                } else if (family == null && !known) {
                     BlurredPins.unmark(item);
                 }
                 if (family != null) {
@@ -141,6 +249,7 @@ public final class FeedFilter {
             return items;
         }
         for (String[] entry : removed) HookStatus.counted(entry[0], entry[1]);
+        remember(stay, switches);
         // What a Home page kept, so a report says what a suggestion row that got through is (#30).
         if (debug && suggestions) HomeSuggestions.logKept(shown);
         // Outside the filter's own failure handling: what's kept for a board never decides what's shown.
