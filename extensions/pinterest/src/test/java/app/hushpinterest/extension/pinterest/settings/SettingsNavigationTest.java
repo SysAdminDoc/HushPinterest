@@ -151,7 +151,7 @@ public class SettingsNavigationTest {
         page.navigation.navigate("Feed");
         assertTrue("Feed has no Reset to defaults", contains(SettingsNavigation.RESET));
         page.navigation.navigate("");
-        assertEquals(before, savedValues());
+        assertNothingChanged(before);
     }
 
     /**
@@ -258,7 +258,7 @@ public class SettingsNavigationTest {
         AccessibilityNodeInfo folded = visibleRow(SettingsNavigation.SUSPENDED).createAccessibilityNodeInfo();
         assertEquals("Collapsed", String.valueOf(folded.getStateDescription()));
         assertTrue(folded.getActionList().contains(AccessibilityNodeInfo.AccessibilityAction.ACTION_EXPAND));
-        assertEquals(before, savedValues());
+        assertNothingChanged(before);
     }
 
     /**
@@ -327,7 +327,7 @@ public class SettingsNavigationTest {
         assertFalse(page.navigation.listMode());
         assertEquals(HOME_ROWS, list().getCount());
         assertEquals(View.GONE, back.getVisibility());
-        assertEquals(before, savedValues());
+        assertNothingChanged(before);
     }
 
     /**
@@ -348,7 +348,7 @@ public class SettingsNavigationTest {
         assertFalse(page.navigation.gridMode());
         assertEquals("Show categories as a grid", titleOf(SettingsNavigation.GRID_TOGGLE));
         assertEquals(HOME_ROWS, list().getCount());
-        assertEquals(before, savedValues());
+        assertNothingChanged(before);
     }
 
     private static String allText(View view) {
@@ -408,7 +408,7 @@ public class SettingsNavigationTest {
         assertEquals("No app can open " + L10n.isolate("ko-fi.com/X8K126YVER") + ".",
                 ShadowToast.getTextOfLatestToast());
         assertFalse(controller.get().isFinishing());
-        assertEquals(before, savedValues());
+        assertNothingChanged(before);
     }
 
     /** The Notifications page leads to Android's page for this app's notifications, and a search finds the way. */
@@ -421,7 +421,7 @@ public class SettingsNavigationTest {
         assertNotNull("nothing opened", started);
         assertEquals(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS, started.getAction());
         assertEquals(controller.get().getPackageName(), started.getStringExtra(android.provider.Settings.EXTRA_APP_PACKAGE));
-        assertEquals(before, savedValues());
+        assertNothingChanged(before);
 
         while (page.navigation.back()) { }
         findSearch(dialog.getView()).setText("notification settings");
@@ -473,7 +473,7 @@ public class SettingsNavigationTest {
         assertEquals("", page.navigation.route());
         assertEquals(View.GONE, strip.getVisibility());
         assertFalse(page.navigation.back());
-        assertEquals(before, savedValues());
+        assertNothingChanged(before);
     }
 
     /**
@@ -1022,7 +1022,7 @@ public class SettingsNavigationTest {
         assertTrue(bar.performAccessibilityAction(AccessibilityNodeInfo.ACTION_CLICK, null));
         assertEquals("the tap didn't restart, or asked first", 1, restarted.size());
         assertNull("the restart waited on a dialog", org.robolectric.shadows.ShadowAlertDialog.getLatestAlertDialog());
-        assertEquals(before, savedValues());
+        assertNothingChanged(before);
         reopenFromRestart();
         assertEquals(HOME_ROWS, list().getCount());
         assertEquals("HushPinterest", screenTitle());
@@ -1042,7 +1042,7 @@ public class SettingsNavigationTest {
         Map<String, Object> before = savedValues();
         restartBar().performClick();
         assertEquals(1, restarted.size());
-        assertEquals(before, savedValues());
+        assertNothingChanged(before);
         reopenFromRestart();
         assertEquals("Notifications", page.navigation.route());
         assertEquals("Notifications", screenTitle());
@@ -1063,7 +1063,7 @@ public class SettingsNavigationTest {
         reopenFromRestart();
         assertEquals("Links", page.navigation.route());
         assertTrue(contains(Settings.EXTERNAL_BROWSER.key));
-        assertEquals(before, savedValues());
+        assertNothingChanged(before);
     }
 
     /** Asked to open on a page, as after that restart, the screen starts there with its title and an empty search box. */
@@ -1202,7 +1202,7 @@ public class SettingsNavigationTest {
         // Hide ads starts on, Hide AI-labeled pins starts off.
         assertTrue(decoded, decoded.contains("Switches on: Hide ads"));
         assertFalse(decoded, decoded.contains("Hide AI-labeled pins"));
-        assertEquals(before, savedValues());
+        assertNothingChanged(before);
 
         org.robolectric.Shadows.shadowOf(org.robolectric.RuntimeEnvironment.getApplication()).checkActivities(true);
         tap(SettingsNavigation.REPORT);
@@ -1712,7 +1712,7 @@ public class SettingsNavigationTest {
         assertEquals("Interface", ((Preference) list().getItemAtPosition(0)).getTitle());
         assertSame(page.findPreference(Settings.HIDE_HEADER_BUTTONS.key), list().getItemAtPosition(1));
         assertEquals("1 setting found", resultCount(dialog.getView()).getText().toString());
-        assertEquals(before, savedValues());
+        assertNothingChanged(before);
         search.setText("toolbar icons noSuchTerm987654");
         ShadowLooper.idleMainLooper(2, java.util.concurrent.TimeUnit.SECONDS);
         assertEquals("0 settings found", resultCount(dialog.getView()).getText().toString());
@@ -2405,6 +2405,17 @@ public class SettingsNavigationTest {
         Map<String, Object> values = new TreeMap<>();
         for (Setting<?> setting : Setting.allLoadedSettings()) values.put(setting.key, setting.savedValue());
         return values;
+    }
+
+    /**
+     * Every saved value is what [before] says. A setting whose class first loaded since then, as
+     * the download folder's does when its page opens, has nothing to compare with, so it has to be
+     * at its default.
+     */
+    private static void assertNothingChanged(Map<String, Object> before) {
+        Map<String, Object> expected = new TreeMap<>(before);
+        for (Setting<?> setting : Setting.allLoadedSettings()) expected.putIfAbsent(setting.key, setting.defaultValue);
+        assertEquals(expected, savedValues());
     }
 
     private void tap(String key) {
