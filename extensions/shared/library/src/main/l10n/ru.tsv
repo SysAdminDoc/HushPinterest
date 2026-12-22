@@ -519,6 +519,10 @@ Arrows in View	Стрелки в просмотре
 Adds arrow buttons to View's full-screen picture for the pins before and after it in the grid. Swiping sideways works either way.	Добавляет к полноэкранной картинке «Просмотра» кнопки-стрелки для пинов до и после неё в сетке. Листать вбок можно и так, и так.
 Previous pin	Предыдущий пин
 Next pin	Следующий пин
+# context: Long-press copy, a Copy button in the menu a held grid pin opens, after Download and View (Pinterest's own word for it: Копировать), and its switch on the Pin actions page. It puts the pin's full-size picture on the clipboard. The third line names this part of the patch in a coverage summary.
+Long-press copy	Копирование долгим нажатием
+Adds Copy to a grid pin's long-press menu. It puts the full-size picture on the clipboard, ready to paste into other apps. Videos don't get it.	Добавляет «Копировать» в меню долгого нажатия на пин в сетке. Картинка в полном размере попадает в буфер обмена, и её можно вставить в другие приложения. У видео этой кнопки нет.
+Copy in the long-press menu	«Копировать» в меню долгого нажатия
 # context: Keep the long-press menu open, a switch on the Pin actions page. With it on, lifting the finger off the round menu a held grid pin opens, without landing on a button, leaves the menu open so a button can be tapped. Back is the phone's Back button or gesture.
 Keep the long-press menu open	Не закрывать меню долгого нажатия
 Lifting your finger off a grid pin's long-press menu without choosing leaves it open, so you can tap a button. Tap outside it or press Back to close it.	Если отпустить палец с меню долгого нажатия на пин в сетке, ничего не выбрав, меню останется открытым и можно будет нажать кнопку. Чтобы закрыть его, нажмите за его пределами или «Назад».

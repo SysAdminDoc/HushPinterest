@@ -178,6 +178,9 @@ class LongPressDownloadFixtureTest {
             assertTrue(build.name, view.any { it.startsWith("${found.factory.definingClass}->${found.factory.name}(") })
             assertTrue(build.name, view.any { it.startsWith("${found.styler.definingClass}->${found.styler.name}(") })
             assertTrue(build.name, view.none { it.startsWith("${found.strings}->") })
+            // Copy (#72) likewise, with the clipboard icon.
+            assertFlag(context, "longPressCopy", 1)
+            assertEquals(build.name, view.map { it.replace("->MAXIMIZE:", "->COPY_TO_CLIPBOARD:") }, stub("copyItem"))
             assertEquals(build.name, listOf(CONTEXT_MENU, stays.choose.signature()), stub("menuChoice"))
             assertEquals(build.name, listOf(CONTEXT_MENU, stays.close.signature()), stub("closeMenu"))
             // The button's id field and the three ids it's compared with, pinned by hand on 14.44.0
@@ -213,7 +216,7 @@ class LongPressDownloadFixtureTest {
                 references(kinds))
             println("${build.name}: button ids ${ids.owner}, id field $idField")
             // Every member a stub names is declared where it says, so none of them fails to link at run time.
-            for (name in LONG_PRESS_STUBS + COMPOSE_STUBS + VIEW_STUBS + STAYS_STUBS) {
+            for (name in LONG_PRESS_STUBS + COMPOSE_STUBS + VIEW_STUBS + COPY_STUBS + STAYS_STUBS) {
                 for (target in extension.methods.single { it.name == name }.implementation!!.instructions.mapNotNull {
                     (it as? ReferenceInstruction)?.reference
                 }) {
@@ -316,6 +319,7 @@ class LongPressDownloadFixtureTest {
             assertTrue(build.name, "${menu.icon}->DOWNLOAD:${menu.icon}" in stub("composeIconAndLabel"))
             assertTrue(build.name, "${menu.strings}->download:I" in stub("composeIconAndLabel"))
             assertTrue(build.name, "${menu.icon}->MAXIMIZE:${menu.icon}" in stub("composeViewIconAndLabel"))
+            assertTrue(build.name, "${menu.icon}->COPY_TO_CLIPBOARD:${menu.icon}" in stub("composeCopyIconAndLabel"))
             val kinds = found.kinds.type
             assertEquals(build.name, listOf(kinds, "$kinds->REPIN:$kinds", "$kinds->SEND:$kinds", "$kinds->VISUAL_SEARCH:$kinds"), stub("composeKind"))
             println("${build.name}: newer menu ${found.face.type} ${found.kinds.type} list ${found.dispatcher.definingClass}->${found.dispatcher.name}@${found.listAt} " +
@@ -367,25 +371,32 @@ class LongPressDownloadFixtureTest {
         assertEquals(before, kinds())
     }
 
+    /** View's button needs MAXIMIZE and Copy's COPY_TO_CLIPBOARD. Each goes in or stays out by its own icon. */
     @Test
-    fun `an icon set without MAXIMIZE leaves View out and still adds Download`() {
+    fun `an icon set without one button's icon leaves that button out and still adds the rest`() {
+        withoutIcon("MAXIMIZE", VIEW_STUBS, "longPressView", "longPressCopy")
+        withoutIcon("COPY_TO_CLIPBOARD", COPY_STUBS, "longPressCopy", "longPressView")
+    }
+
+    private fun withoutIcon(name: String, stubs: List<String>, out: String, stays: String) {
         val original = read(Fixtures.declaredBuilds().first())
         val icon = PatchContexts.of(ExtensionDex.classes() + original).longPressMenu().icon
         val classes = original.map { owner ->
             if (owner.type != icon) owner
             else ImmutableClassDef(owner.type, owner.accessFlags, owner.superclass, owner.interfaces, owner.sourceFile, owner.annotations,
-                owner.fields.filterNot { it.name == "MAXIMIZE" }, owner.methods)
+                owner.fields.filterNot { it.name == name }, owner.methods)
         }
         val context = PatchContexts.of(ExtensionDex.classes() + classes)
-        fun view() = VIEW_STUBS.map { name ->
-            render(context.mutableClassDefBy(LONG_PRESS).methods.single { it.name == name }.implementation!!.instructions.toList())
+        fun written() = stubs.map { stub ->
+            render(context.mutableClassDefBy(LONG_PRESS).methods.single { it.name == stub }.implementation!!.instructions.toList())
         }
-        val before = view()
+        val before = written()
         longPressDownloadPatch.execute(context)
         assertFlag(context, "longPressMenu", 1)
         assertFlag(context, "longPressDownload", 1)
-        assertFlag(context, "longPressView", 0)
-        assertEquals(before, view())
+        assertFlag(context, out, 0)
+        assertFlag(context, stays, 1)
+        assertEquals(before, written())
     }
 
     /**
@@ -459,15 +470,17 @@ class LongPressDownloadFixtureTest {
     }
 
     @Test
-    fun `a missing View stub or status stub refuses before any edit`() {
-        refuses(message = "missing extension stub viewItem", extension = { classes ->
-            classes.map { owner -> if (owner.type != LONG_PRESS) owner else owner.withMethods(owner.methods.filterNot { it.name == "viewItem" }) }
-        }) { it }
-        refuses(extension = { classes ->
-            classes.map { owner ->
-                if (owner.type != SETTINGS_STATUS) owner else owner.withMethods(owner.methods.filterNot { it.name == "longPressView" })
-            }
-        }) { it }
+    fun `a missing View or Copy stub or status stub refuses before any edit`() {
+        for ((stub, status) in listOf("viewItem" to "longPressView", "copyItem" to "longPressCopy")) {
+            refuses(message = "missing extension stub $stub", extension = { classes ->
+                classes.map { owner -> if (owner.type != LONG_PRESS) owner else owner.withMethods(owner.methods.filterNot { it.name == stub }) }
+            }) { it }
+            refuses(extension = { classes ->
+                classes.map { owner ->
+                    if (owner.type != SETTINGS_STATUS) owner else owner.withMethods(owner.methods.filterNot { it.name == status })
+                }
+            }) { it }
+        }
     }
 
     @Test

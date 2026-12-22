@@ -500,6 +500,10 @@ Arrows in View	Setas no Ver
 Adds arrow buttons to View's full-screen picture for the pins before and after it in the grid. Swiping sideways works either way.	Adiciona botões de seta à imagem em tela cheia do Ver para os pins antes e depois dele na grade. Deslizar para o lado também funciona.
 Previous pin	Pin anterior
 Next pin	Próximo pin
+# context: Long-press copy, a Copy button in the menu a held grid pin opens, after Download and View (Pinterest's own word for it: Copiar), and its switch on the Pin actions page. It puts the pin's full-size picture on the clipboard. The third line names this part of the patch in a coverage summary.
+Long-press copy	Copiar com toque longo
+Adds Copy to a grid pin's long-press menu. It puts the full-size picture on the clipboard, ready to paste into other apps. Videos don't get it.	Adiciona Copiar ao menu de toque longo de um pin da grade. Coloca a imagem em tamanho original na área de transferência, pronta para colar em outros apps. Vídeos não ganham o botão.
+Copy in the long-press menu	Copiar no menu de toque longo
 # context: Keep the long-press menu open, a switch on the Pin actions page. With it on, lifting the finger off the round menu a held grid pin opens, without landing on a button, leaves the menu open so a button can be tapped. Back is the phone's Back button or gesture.
 Keep the long-press menu open	Manter aberto o menu de toque longo
 Lifting your finger off a grid pin's long-press menu without choosing leaves it open, so you can tap a button. Tap outside it or press Back to close it.	Se você tirar o dedo do menu de toque longo de um pin da grade sem escolher nada, ele fica aberto para você tocar em um botão. Toque fora dele ou pressione Voltar para fechá-lo.

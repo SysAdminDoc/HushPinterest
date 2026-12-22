@@ -91,6 +91,7 @@ public final class SettingsStatus {
     public static boolean longPressMenu() { return false; }
     public static boolean longPressChoices() { return false; }
     public static boolean longPressView() { return false; }
+    public static boolean longPressCopy() { return false; }
     public static boolean longPressStays() { return false; }
     public static boolean longPressSeeMore() { return false; }
     public static boolean longPressList() { return false; }

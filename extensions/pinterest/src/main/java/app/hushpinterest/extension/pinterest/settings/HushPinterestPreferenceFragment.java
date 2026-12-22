@@ -553,6 +553,12 @@ public final class HushPinterestPreferenceFragment extends AbstractPreferenceFra
                         L10n.t("Adds arrow buttons to View's full-screen picture for the pins before and after it in the "
                             + "grid. Swiping sideways works either way.")), SettingsIcons.SEARCH));
             }
+            // Copy (#72) likewise: a build without Pinterest's clipboard icon has no row for it.
+            if (build.contains(PatchFamily.LONG_PRESS_DOWNLOAD) && PatchFamily.Capability.LONG_PRESS_COPY.installed()) {
+                actions.addPreference(mark(toggle(context, Settings.LONG_PRESS_COPY, L10n.t("Long-press copy"),
+                        L10n.t("Adds Copy to a grid pin's long-press menu. It puts the full-size picture on the clipboard, "
+                            + "ready to paste into other apps. Videos don't get it.")), SettingsIcons.DOWNLOADS));
+            }
             // Its own hook in the menu's touch handling: a build where that wasn't found has no row.
             if (build.contains(PatchFamily.LONG_PRESS_DOWNLOAD) && PatchFamily.Capability.LONG_PRESS_STAYS.installed()) {
                 actions.addPreference(mark(toggle(context, Settings.LONG_PRESS_STAYS, L10n.t("Keep the long-press menu open"),
@@ -1960,13 +1966,14 @@ public final class HushPinterestPreferenceFragment extends AbstractPreferenceFra
 
     /**
      * A switch for one of Pinterest's long-press buttons. Turning on the last of the three while
-     * Long-press download and Long-press view are off would leave a menu with nothing in it, which
+     * Long-press download, view and copy are all off would leave a menu with nothing in it, which
      * keeps Pinterest's whole menu instead, so a toast says so then.
      */
     static SwitchPreference longPressChoice(Context context, BooleanSetting setting, String title, String summary) {
         SwitchPreference row = toggle(context, setting, title, summary);
         row.setOnPreferenceChangeListener((changed, value) -> {
-            if (Boolean.TRUE.equals(value) && !Settings.LONG_PRESS_DOWNLOAD.savedValue() && !Settings.LONG_PRESS_VIEW.savedValue()) {
+            if (Boolean.TRUE.equals(value) && !Settings.LONG_PRESS_DOWNLOAD.savedValue() && !Settings.LONG_PRESS_VIEW.savedValue()
+                    && !Settings.LONG_PRESS_COPY.savedValue()) {
                 boolean rest = true;
                 for (BooleanSetting other : new BooleanSetting[]{Settings.LONG_PRESS_HIDE_SAVE, Settings.LONG_PRESS_HIDE_SEND,
                         Settings.LONG_PRESS_HIDE_SEARCH}) {

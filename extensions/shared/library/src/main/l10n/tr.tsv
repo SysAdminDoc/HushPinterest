@@ -503,6 +503,10 @@ Arrows in View	Görüntüle'de oklar
 Adds arrow buttons to View's full-screen picture for the pins before and after it in the grid. Swiping sideways works either way.	Görüntüle'nin tam ekran görseline ızgarada önceki ve sonraki pinler için ok düğmeleri ekler. Yana kaydırmak da işe yarar.
 Previous pin	Önceki pin
 Next pin	Sonraki pin
+# context: Long-press copy, a Copy button in the menu a held grid pin opens, after Download and View (Pinterest's own word for it: Kopyala), and its switch on the Pin actions page. It puts the pin's full-size picture on the clipboard. The third line names this part of the patch in a coverage summary.
+Long-press copy	Uzun basarak kopyalama
+Adds Copy to a grid pin's long-press menu. It puts the full-size picture on the clipboard, ready to paste into other apps. Videos don't get it.	Izgaradaki bir pine uzun basınca açılan menüye Kopyala ekler. Görseli tam boyutuyla panoya koyar, diğer uygulamalara yapıştırmaya hazır. Videolarda bu düğme olmaz.
+Copy in the long-press menu	Uzun basma menüsünde Kopyala
 # context: Keep the long-press menu open, a switch on the Pin actions page. With it on, lifting the finger off the round menu a held grid pin opens, without landing on a button, leaves the menu open so a button can be tapped. Back is the phone's Back button or gesture.
 Keep the long-press menu open	Uzun basma menüsünü açık tut
 Lifting your finger off a grid pin's long-press menu without choosing leaves it open, so you can tap a button. Tap outside it or press Back to close it.	Izgaradaki bir pinin uzun basma menüsünden bir şey seçmeden parmağını kaldırırsan menü açık kalır, böylece bir düğmeye dokunabilirsin. Kapatmak için dışına dokun ya da Geri'ye bas.

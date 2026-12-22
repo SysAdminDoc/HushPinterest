@@ -182,11 +182,11 @@ internal fun BytecodePatchContext.longPressCompose(menu: LongPressMenu): LongPre
     return LongPressCompose(face, kinds, dispatcher, listAt, items, alias.registerA, pair, effect, clickAt, option, holder, pinRead, scratch, done)
 }
 
-/** View's icon and label for the newer list (#37): the full-screen icon and the string the extension passes. */
-internal fun BytecodePatchContext.applyLongPressComposeView(menu: LongPressMenu) {
-    writeStub(LONG_PRESS, "composeViewIconAndLabel", 4, """
+/** The icon and label of View (#37) or Copy (#72) for the newer list: [icon] and the string the extension passes. */
+internal fun BytecodePatchContext.writeComposeIconAndLabel(menu: LongPressMenu, stub: String, icon: String) {
+    writeStub(LONG_PRESS, stub, 4, """
         new-instance v0, $PAIR
-        sget-object v1, ${menu.icon}->$VIEW_ICON:${menu.icon}
+        sget-object v1, ${menu.icon}->$icon:${menu.icon}
         invoke-static { p0 }, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
         move-result-object v2
         invoke-direct { v0, v1, v2 }, $PAIR-><init>(Ljava/lang/Object;Ljava/lang/Object;)V

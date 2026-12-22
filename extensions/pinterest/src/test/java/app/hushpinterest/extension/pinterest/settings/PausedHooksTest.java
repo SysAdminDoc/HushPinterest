@@ -595,6 +595,7 @@ public class PausedHooksTest {
         probes.put(Settings.LONG_PRESS_DOWNLOAD, Collections.singletonList(PausedHooksTest::addsLongPressDownload));
         probes.put(Settings.LONG_PRESS_VIEW, Collections.singletonList(LongPressDownloadForTests::addsViewButton));
         probes.put(Settings.VIEWER_ARROWS, Collections.singletonList(LongPressDownloadForTests::viewerHasArrows));
+        probes.put(Settings.LONG_PRESS_COPY, Collections.singletonList(LongPressDownloadForTests::addsCopyButton));
         probes.put(Settings.LONG_PRESS_STAYS, Collections.singletonList(() -> withActivity(LongPressDownloadForTests::keepsMenuOpen)));
         probes.put(Settings.LONG_PRESS_HIDE_SAVE, Collections.singletonList(() -> LongPressDownloadForTests.hidesButton(LongPressDownloadForTests.SAVE)));
         probes.put(Settings.LONG_PRESS_HIDE_SEND, Collections.singletonList(() -> LongPressDownloadForTests.hidesButton(LongPressDownloadForTests.SEND)));

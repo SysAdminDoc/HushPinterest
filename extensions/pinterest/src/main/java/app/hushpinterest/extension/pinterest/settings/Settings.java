@@ -219,6 +219,9 @@ public class Settings extends BaseSettings {
     /** Arrows in View's full-screen picture to the pins before and after it in the grid (#48). Starts off. */
     public static final BooleanSetting VIEWER_ARROWS =
             new BooleanSetting("hushpinterest_viewer_arrows", FALSE);
+    /** Copy in the long-press menu (#72): the pin's full-size picture on the clipboard. Starts off. */
+    public static final BooleanSetting LONG_PRESS_COPY =
+            new BooleanSetting("hushpinterest_long_press_copy", FALSE);
     /** The round long-press menu stays open after a lift on no button, so a button can be tapped (#48). Starts off. */
     public static final BooleanSetting LONG_PRESS_STAYS =
             new BooleanSetting("hushpinterest_long_press_menu_stays", FALSE);

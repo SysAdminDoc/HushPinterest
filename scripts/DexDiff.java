@@ -298,7 +298,7 @@ public class DexDiff {
             Map.entry("aiLabel", 1), Map.entry("aiLabelFirst", 1), Map.entry("blurredPins", 5), Map.entry("gridTitles", 1), Map.entry("gridMenuButton", 1), Map.entry("boardSaveSound", 4), Map.entry("boardSavePause", 1),
             Map.entry("pinVideoAutoplay", 1), Map.entry("pinVideoSound", 1), Map.entry("pinchZoom", 1),
             Map.entry("blackSheets", 3), Map.entry("blackBoards", 7),
-            Map.entry("longPressChoices", 1), Map.entry("longPressView", 2), Map.entry("longPressStays", 2), Map.entry("savedElsewhere", 3), Map.entry("homeBack", 1), Map.entry("offlineBanner", 1), Map.entry("refreshPill", 1),
+            Map.entry("longPressChoices", 1), Map.entry("longPressView", 2), Map.entry("longPressCopy", 2), Map.entry("longPressStays", 2), Map.entry("savedElsewhere", 3), Map.entry("homeBack", 1), Map.entry("offlineBanner", 1), Map.entry("refreshPill", 1),
             Map.entry("downloadToasts", 1),
             Map.entry("blackToasts", 1), Map.entry("blackButtons", 1), Map.entry("blackSearchGuides", 1), Map.entry("blackSettingsCard", 1), Map.entry("blackSearchBubbles", 1),
             Map.entry("homeTabs", 1),
@@ -4681,26 +4681,26 @@ public class DexDiff {
         }
 
         /**
-         * Long-press View (#37): the round menu's button built the way Download's is, with Pinterest's
-         * full-screen icon and the label the extension hands it, and the newer list's icon and label
-         * pair. A build whose icon set has no public MAXIMIZE keeps both stubs answering null, and
-         * View stays out of both menus.
+         * Long-press View (#37) and Copy (#72): the round menu's button built the way Download's is, with
+         * another of Pinterest's icons and the label the extension hands it, and the newer list's icon
+         * and label pair. A build whose icon set has no public [iconName] keeps both stubs answering
+         * null, and the button stays out of both menus.
          */
-        void longPressView(Contract c) {
+        void longPressAdded(Contract c, String iconName, String named) {
             String item = c.strings.get(0), compose = c.strings.get(1), pair = "Lkotlin/Pair;";
             String[] button = longPressButton;
             ClassDef icons = button == null ? null : clean.classes.get(button[0]);
-            boolean maximize = false;
-            if (icons != null) for (Field f : icons.getStaticFields()) maximize |= f.getName().equals("MAXIMIZE") && f.getType().equals(button[0])
+            boolean present = false;
+            if (icons != null) for (Field f : icons.getStaticFields()) present |= f.getName().equals(iconName) && f.getType().equals(button[0])
                     && AccessFlags.PUBLIC.isSet(f.getAccessFlags());
-            if (!maximize) {
+            if (!present) {
                 for (String key : List.of(item, compose)) stub(key, List.of(Opcode.CONST_4, Opcode.RETURN_OBJECT), Arrays.asList(null, null));
                 capability(c.callee, false);
                 return;
             }
             String icon = button[0], model = button[1];
             Method view = stub(item, List.of(Opcode.NEW_INSTANCE, Opcode.SGET_OBJECT, Opcode.CONST_4, Opcode.INVOKE_DIRECT, Opcode.INVOKE_STATIC,
-                    Opcode.MOVE_RESULT_OBJECT, Opcode.INVOKE_STATIC, Opcode.RETURN_OBJECT), Arrays.asList(model, icon + "->MAXIMIZE:" + icon, null,
+                    Opcode.MOVE_RESULT_OBJECT, Opcode.INVOKE_STATIC, Opcode.RETURN_OBJECT), Arrays.asList(model, icon + "->" + iconName + ":" + icon, null,
                     model + "-><init>(" + icon + "IILkotlin/jvm/functions/Function0;)V", button[2], null, button[3], null));
             boolean built = view != null;
             if (view != null) {
@@ -4710,11 +4710,11 @@ public class DexDiff {
                         || ((NarrowLiteralInstruction) body.get(2)).getNarrowLiteral() != 0
                         || !arguments(body.get(4)).equals(List.of(parameter(view, 0), made))
                         || !arguments(body.get(6)).equals(List.of(shaped)) || firstRegister(body.get(7)) != shaped) {
-                    fail("long-press View button stub builds the button from the wrong registers"); built = false;
+                    fail("long-press " + named + " button stub builds the button from the wrong registers"); built = false;
                 }
             }
             Method label = stub(compose, List.of(Opcode.NEW_INSTANCE, Opcode.SGET_OBJECT, Opcode.INVOKE_STATIC, Opcode.MOVE_RESULT_OBJECT,
-                    Opcode.INVOKE_DIRECT, Opcode.RETURN_OBJECT), Arrays.asList(pair, icon + "->MAXIMIZE:" + icon,
+                    Opcode.INVOKE_DIRECT, Opcode.RETURN_OBJECT), Arrays.asList(pair, icon + "->" + iconName + ":" + icon,
                     "Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;", null, pair + "-><init>(Ljava/lang/Object;Ljava/lang/Object;)V", null));
             boolean paired = label != null;
             if (label != null) {
@@ -4722,7 +4722,7 @@ public class DexDiff {
                 int made = firstRegister(body.get(0)), boxed = firstRegister(body.get(3));
                 if (!arguments(body.get(2)).equals(List.of(parameter(label, 0)))
                         || !arguments(body.get(4)).equals(List.of(made, firstRegister(body.get(1)), boxed)) || firstRegister(body.get(5)) != made) {
-                    fail("newer long-press menu View stub pairs the wrong registers"); paired = false;
+                    fail("newer long-press menu " + named + " stub pairs the wrong registers"); paired = false;
                 }
             }
             capability(c.callee, built && paired);
@@ -12098,7 +12098,8 @@ public class DexDiff {
                     case "downloads": downloads(c); break;
                     case "longPress": longPress(c); break;
                     case "longPressChoices": longPressChoices(c); break;
-                    case "longPressView": longPressView(c); break;
+                    case "longPressView": longPressAdded(c, "MAXIMIZE", "View"); break;
+                    case "longPressCopy": longPressAdded(c, "COPY_TO_CLIPBOARD", "Copy"); break;
                     case "longPressStays": longPressStays(c); break;
                     case "savedElsewhere": savedElsewhere(c); break;
                     case "homeBack": homeBack(c); break;

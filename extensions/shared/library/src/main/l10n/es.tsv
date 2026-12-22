@@ -503,6 +503,10 @@ Arrows in View	Flechas en Ver
 Adds arrow buttons to View's full-screen picture for the pins before and after it in the grid. Swiping sideways works either way.	Añade botones de flecha a la imagen a pantalla completa de Ver para los pines anterior y siguiente de la cuadrícula. Deslizar de lado también funciona.
 Previous pin	Pin anterior
 Next pin	Pin siguiente
+# context: Long-press copy, a Copy button in the menu a held grid pin opens, after Download and View (Pinterest's own word for it: Copiar), and its switch on the Pin actions page. It puts the pin's full-size picture on the clipboard. The third line names this part of the patch in a coverage summary.
+Long-press copy	Copiar con pulsación larga
+Adds Copy to a grid pin's long-press menu. It puts the full-size picture on the clipboard, ready to paste into other apps. Videos don't get it.	Añade Copiar al menú que se abre al mantener pulsado un pin de la cuadrícula. Pone la imagen a tamaño completo en el portapapeles, lista para pegar en otras apps. Los vídeos no lo tienen.
+Copy in the long-press menu	Copiar en el menú al mantener pulsado
 # context: Keep the long-press menu open, a switch on the Pin actions page. With it on, lifting the finger off the round menu a held grid pin opens, without landing on a button, leaves the menu open so a button can be tapped. Back is the phone's Back button or gesture.
 Keep the long-press menu open	Mantener abierto el menú al mantener pulsado
 Lifting your finger off a grid pin's long-press menu without choosing leaves it open, so you can tap a button. Tap outside it or press Back to close it.	Si levantas el dedo del menú al mantener pulsado un pin de la cuadrícula sin elegir nada, se queda abierto para que puedas tocar un botón. Toca fuera o pulsa Atrás para cerrarlo.

@@ -618,6 +618,7 @@ public class SettingsBackupPreference extends Preference implements ImmediateAct
             case "hushpinterest_long_press_download": return L10n.t("Long-press download");
             case "hushpinterest_long_press_view": return L10n.t("Long-press view");
             case "hushpinterest_viewer_arrows": return L10n.t("Arrows in View");
+            case "hushpinterest_long_press_copy": return L10n.t("Long-press copy");
             case "hushpinterest_long_press_menu_stays": return L10n.t("Keep the long-press menu open");
             case "hushpinterest_long_press_hide_save": return L10n.t("Hide Save in the long-press menu");
             case "hushpinterest_long_press_hide_send": return L10n.t("Hide Send in the long-press menu");

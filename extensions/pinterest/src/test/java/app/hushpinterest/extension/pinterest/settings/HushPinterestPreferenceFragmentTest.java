@@ -1054,8 +1054,8 @@ public class HushPinterestPreferenceFragmentTest {
                 assertNotNull(row);
                 assertEquals(titles[n], String.valueOf(row.getTitle()));
                 assertFalse(titles[n] + " starts off", row.isChecked());
-                // After Long-press view, Arrows in View and Keep the long-press menu open.
-                assertEquals(indexOfKey(rows, Settings.LONG_PRESS_DOWNLOAD.key) + 4 + n, indexOfKey(rows, longPressHides()[n].key));
+                // After Long-press view, Arrows in View, Long-press copy and Keep the long-press menu open.
+                assertEquals(indexOfKey(rows, Settings.LONG_PRESS_DOWNLOAD.key) + 5 + n, indexOfKey(rows, longPressHides()[n].key));
             }
         }
     }
@@ -1134,7 +1134,32 @@ public class HushPinterestPreferenceFragmentTest {
         }
     }
 
-    /** Keep the long-press menu open (#48) sits under Arrows in View, starts off, and shows only where its hook went in. */
+    /** Long-press copy (#72) sits under Arrows in View, starts off, and shows only where its hook went in. */
+    @Test
+    public void longPressCopyShowsUnderViewOnlyWhereItsHookWentIn() {
+        PatchFamily.inBuildForTests = EnumSet.allOf(PatchFamily.class);
+        Set<PatchFamily.Capability> withoutIt = EnumSet.allOf(PatchFamily.Capability.class);
+        withoutIt.remove(PatchFamily.Capability.LONG_PRESS_COPY);
+        PatchFamily.capabilitiesForTests = withoutIt;
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            HushPinterestPreferenceFragment page = pageOf(controller);
+            assertNull(page.findPreference(Settings.LONG_PRESS_COPY.key));
+            assertNotNull(page.findPreference(Settings.LONG_PRESS_VIEW.key));
+        }
+        PatchFamily.capabilitiesForTests = EnumSet.allOf(PatchFamily.Capability.class);
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            HushPinterestPreferenceFragment page = pageOf(controller);
+            List<Preference> rows = new ArrayList<>();
+            collect(page.getPreferenceScreen(), rows);
+            SwitchPreference row = (SwitchPreference) page.findPreference(Settings.LONG_PRESS_COPY.key);
+            assertNotNull(row);
+            assertEquals("Long-press copy", String.valueOf(row.getTitle()));
+            assertFalse("Long-press copy starts off", row.isChecked());
+            assertEquals(indexOfKey(rows, Settings.VIEWER_ARROWS.key) + 1, indexOfKey(rows, Settings.LONG_PRESS_COPY.key));
+        }
+    }
+
+    /** Keep the long-press menu open (#48) sits under Long-press copy, starts off, and shows only where its hook went in. */
     @Test
     public void keepTheLongPressMenuOpenShowsOnlyWhereItsHookWentIn() {
         PatchFamily.inBuildForTests = EnumSet.allOf(PatchFamily.class);
@@ -1155,7 +1180,7 @@ public class HushPinterestPreferenceFragmentTest {
             assertNotNull(row);
             assertEquals("Keep the long-press menu open", String.valueOf(row.getTitle()));
             assertFalse("it starts off", row.isChecked());
-            assertEquals(indexOfKey(rows, Settings.VIEWER_ARROWS.key) + 1, indexOfKey(rows, Settings.LONG_PRESS_STAYS.key));
+            assertEquals(indexOfKey(rows, Settings.LONG_PRESS_COPY.key) + 1, indexOfKey(rows, Settings.LONG_PRESS_STAYS.key));
         }
     }
 
@@ -1325,6 +1350,12 @@ public class HushPinterestPreferenceFragmentTest {
             assertNull("View is still in the menu", ShadowToast.getTextOfLatestToast());
 
             Settings.LONG_PRESS_VIEW.save(false);
+            Settings.LONG_PRESS_COPY.save(true);
+            assertTrue(flip.onPreferenceChange(search, true));
+            ShadowLooper.idleMainLooper();
+            assertNull("Copy is still in the menu", ShadowToast.getTextOfLatestToast());
+
+            Settings.LONG_PRESS_COPY.save(false);
             assertTrue(flip.onPreferenceChange(search, true));
             ShadowLooper.idleMainLooper();
             assertEquals("With nothing left in it, the menu keeps Pinterest's buttons.", ShadowToast.getTextOfLatestToast());
@@ -1332,6 +1363,7 @@ public class HushPinterestPreferenceFragmentTest {
             for (BooleanSetting hide : longPressHides()) hide.resetToDefault();
             Settings.LONG_PRESS_DOWNLOAD.resetToDefault();
             Settings.LONG_PRESS_VIEW.resetToDefault();
+            Settings.LONG_PRESS_COPY.resetToDefault();
         }
     }
 
