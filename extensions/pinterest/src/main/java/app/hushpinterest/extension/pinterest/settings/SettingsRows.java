@@ -158,6 +158,9 @@ final class SettingsRows {
             super.onBindView(view);
             showAllText(view);
             ScreenColors.row(view, this);
+            // The row says it's a switch and whether it's on. Read as well, the drawn one said both again.
+            View drawn = view.findViewById(android.R.id.switch_widget);
+            if (drawn != null) drawn.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
             boolean behind = DescriptionInfo.behindInfo(this);
             if (behind) DescriptionInfo.bind(view, this, ScreenColors.DEFAULT);
             // A switch that changes what the app tells Pinterest wears a red ! and says so in red.

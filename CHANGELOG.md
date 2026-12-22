@@ -53,6 +53,7 @@ Every HushPinterest release, newest first.
 * The message after you save a full report names just the folder it went to, so it isn't cut off anymore.
 * Typing in the settings search is quicker. On a slow device with TalkBack on, it could stop responding.
 * TalkBack reaches every row in the settings. It used to jump over the ones that came up while the logo and the search box scrolled away, and a page could slip back so your next press flipped a different switch.
+* TalkBack says whether a switch is on once. It used to say it before the switch's name and again after.
 * TalkBack also says how many changes are waiting for a restart, what `Check now` found and that you can undo a reset. The page redrawing used to cut all three off.
 * **Tooling:** Building from source needs no GitHub token anymore. Morphe's patcher and Gradle plugin come from Maven Central and the Gradle Plugin Portal, so GitHub Packages is out of the build.
 * **Tooling:** The translation tables turn into code on every build instead of a script somebody has to remember, and the translated text takes about 110 KB less room inside Pinterest.
