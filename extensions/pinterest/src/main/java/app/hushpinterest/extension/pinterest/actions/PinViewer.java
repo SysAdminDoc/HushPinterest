@@ -195,7 +195,8 @@ final class PinViewer {
             HookStatus.threw(FamilyNames.LONG_PRESS_DOWNLOAD, "decode viewed picture", failure);
             return new Loaded(null, Result.NOT_IMAGE);
         } finally {
-            if (file.exists() && !file.delete()) file.deleteOnExit();
+            //noinspection ResultOfMethodCallIgnored
+            file.delete();
         }
     }
 

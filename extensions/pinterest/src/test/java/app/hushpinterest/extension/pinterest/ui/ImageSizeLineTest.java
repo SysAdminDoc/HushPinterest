@@ -56,7 +56,7 @@ public class ImageSizeLineTest {
 
     @Retention(RetentionPolicy.RUNTIME)
     @Target(ElementType.FIELD)
-    public @interface Json { String value(); }
+    public @interface Json { String value(); String[] alternate() default {}; }
 
     /** Stands in for Pinterest's pin model, with the fields the media lookup reads. */
     static final class Pin {

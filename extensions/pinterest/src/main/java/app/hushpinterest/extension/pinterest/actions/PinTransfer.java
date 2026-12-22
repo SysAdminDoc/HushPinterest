@@ -256,8 +256,10 @@ public final class PinTransfer {
                 return new java.io.FileOutputStream(into);
             }
 
+            // A part a delete missed is the caller's folder's to sweep.
             @Override public void discard() {
-                if (!into.delete() && into.exists()) into.deleteOnExit();
+                //noinspection ResultOfMethodCallIgnored
+                into.delete();
             }
         }, maxBytes, typeOk, factory, clock, budgetMs);
     }

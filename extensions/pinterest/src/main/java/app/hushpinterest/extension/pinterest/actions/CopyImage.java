@@ -215,7 +215,9 @@ final class CopyImage {
             HookStatus.counted(FamilyNames.DOWNLOAD_PINS, "image copy failed");
             return new Fetch(Result.FAILED, null, null);
         } finally {
-            if (part.exists() && !part.delete()) part.deleteOnExit();
+            // One a delete missed is the folder's next sweep's.
+            //noinspection ResultOfMethodCallIgnored
+            part.delete();
             if (!made) CopiedImages.failed(dir, id);
         }
     }

@@ -57,6 +57,8 @@ public class FeedFilterTest {
     @Target(ElementType.FIELD)
     @interface Json {
         String value();
+
+        String[] alternate() default {};
     }
 
     /** Shaped like Pinterest's pin: boxed flags, a promotion id, an ad payload, the AI labels and its own words. */

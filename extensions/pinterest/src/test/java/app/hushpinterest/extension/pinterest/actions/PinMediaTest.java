@@ -28,7 +28,7 @@ import java.util.Map;
 public class PinMediaTest {
     @Before @After public void clearRemembered() { PinMedia.forget(); }
     @Retention(RetentionPolicy.RUNTIME) @Target(ElementType.FIELD)
-    public @interface Json { String value(); }
+    public @interface Json { String value(); String[] alternate() default {}; }
 
     public static final class Pin {
         @Json("id") String id = "123456";
@@ -523,4 +523,24 @@ public class PinMediaTest {
         assertEquals("https://i.pinimg.com/736x/" + hashPath, with736.source.url);
         assertEquals("736x", with736.size);
     }
+
+    /** The precompiled id check answers exactly as String.matches("[0-9]{1,30}") did. */
+    @Test public void aNumericIdIsOneToThirtyAsciiDigits() {
+        String thirty = "123456789012345678901234567890";
+        String[] samples = {"0", "123456", thirty, thirty + "1", "", "12a", "-1", " 1", "1 ", "1\n",
+                "1.0", "+1", new String(new char[] {ARABIC_INDIC_FOUR})};
+        for (String sample : samples) {
+            assertEquals(sample, sample.matches("[0-9]{1,30}"), PinMedia.isNumericId(sample));
+        }
+        assertFalse(PinMedia.isNumericId(null));
+        assertTrue(PinMedia.isNumericId(thirty));
+        assertFalse(PinMedia.isNumericId(thirty + "1"));
+        assertEquals("123456", PinMedia.id(new Pin()));
+        Pin lettered = new Pin();
+        lettered.id = "12a";
+        assertNull(PinMedia.id(lettered));
+    }
+
+    /** A digit outside ASCII, which [0-9] never matched. */
+    private static final char ARABIC_INDIC_FOUR = (char) 0x0664;
 }

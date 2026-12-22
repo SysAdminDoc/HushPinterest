@@ -155,6 +155,8 @@ public class PausedHooksTest {
     @Target(ElementType.FIELD)
     public @interface Json {
         String value();
+
+        String[] alternate() default {};
     }
 
     /** A pin with the fields the feed families read. */

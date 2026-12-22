@@ -119,6 +119,23 @@ public final class UiHooks {
     /** The close button on Pinterest's pop-up banner, a resource name it keeps. */
     static final String BANNER_DISMISS = "bannerOverlay_dismiss_icon_button";
 
+    /** {@link #BANNER_DISMISS}'s id once looked up, 0 when the build has none; null until the first banner. */
+    @Nullable
+    private static volatile Integer bannerDismissId;
+
+    /** The X's id, looked up by name once per process: a resource's id doesn't change while the app runs. */
+    private static int bannerDismissId(View banner) {
+        Integer known = bannerDismissId;
+        if (known != null) return known;
+        int id = banner.getResources().getIdentifier(BANNER_DISMISS, "id", banner.getContext().getPackageName());
+        bannerDismissId = id;
+        return id;
+    }
+
+    static void forgetBannerDismissIdForTests() {
+        bannerDismissId = null;
+    }
+
     /**
      * Pinterest has finished putting up a pop-up banner over the feed, such as "Shop recommended
      * merchants", the education container's banner it hands over before anything is drawn. With
@@ -130,7 +147,7 @@ public final class UiHooks {
         if (!enabled(FamilyNames.HIDE_POPUP_BANNERS, Settings.HIDE_POPUP_BANNERS)) return;
         if (banner == null || banner.getVisibility() != View.VISIBLE) return;
         try {
-            int id = banner.getResources().getIdentifier(BANNER_DISMISS, "id", banner.getContext().getPackageName());
+            int id = bannerDismissId(banner);
             View dismiss = id == 0 ? null : banner.findViewById(id);
             if (dismiss != null && dismiss.performClick()) {
                 HookStatus.counted(FamilyNames.HIDE_POPUP_BANNERS, "pop-up banner dismissed");

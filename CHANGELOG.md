@@ -4,6 +4,10 @@ Every HushPinterest release, newest first.
 
 ## Unreleased
 
+* Hide pins you've already seen no longer loses pins when its sorted file can't be swapped in (storage that can't rename in one step falls back to a plain replace, and any other failure keeps every pin for the next save), and its count on the settings page reads no files.
+* Settings created on a background thread no longer race the settings screen or a backup reading the list, and exporting settings no longer reorders them.
+* Sharing a video caps generated preview frames at 2048 pixels on the longer side, and leftover share preview frames and stream download parts from a crash are swept automatically after an hour instead of accumulating.
+* Pin filters only read JSON names from Gson's own annotation shape so unrelated annotations on a model field cannot hide a field, and network-type checks no longer crash when no connectivity service is available.
 * The bundle is built with Morphe patcher 2.9.1, so it needs Morphe Manager 2.12.0 or newer (morphe-desktop 2.8.0 for desktop patching).
 * Fix opened-pin downloads saving a low-resolution `235x`/`236x` copy when the pin's closeup model carries only a small size or query-parameterized media links: `Download pins` now preserves the highest known resolution across feed and closeup for the same pin image, strips query parameters when checking `/originals/`, falls back to `736x` when `/originals/` is absent, and counts fallback outcomes in diagnostics. (#71)
 * `Board list height`'s `Fit your boards` now shrinks back to the measured rows when every board fits and the search box is empty, closing the gap above `Create board`. (#67)

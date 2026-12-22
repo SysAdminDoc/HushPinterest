@@ -48,6 +48,7 @@ import java.util.Map;
 import java.util.Set;
 
 import org.junit.After;
+import org.junit.Before;
 import org.junit.Rule;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -107,7 +108,12 @@ public class UiHooksTest {
             Settings.HIDE_NAV_BADGE, Settings.HIDE_TIPS, Settings.HIDE_SAVE_BUTTON_HINT
     }; }
 
+    @Before public void forgetLookups() {
+        UiHooks.forgetBannerDismissIdForTests();
+    }
+
     @After public void restore() {
+        UiHooks.forgetBannerDismissIdForTests();
         PauseForTests.resume();
         for (BooleanSetting setting : switches()) setting.resetToDefault();
         SaveSound.PICKED.resetToDefault();
@@ -962,6 +968,25 @@ public class UiHooksTest {
         UiHooks.creatorName(new View(app));
     }
 
+    @Test public void thePopUpBannersXIsLookedUpByNameOnceFoundOrNot() {
+        Settings.HIDE_POPUP_BANNERS.save(true);
+        int[] taps = {0};
+        int[] lookups = {0};
+        for (int i = 0; i < 3; i++) UiHooks.popupBanner(popupBanner(true, taps, lookups, 7));
+        assertEquals("every banner's X is tapped", 3, taps[0]);
+        assertEquals("the id is looked up for the first banner only", 1, lookups[0]);
+
+        UiHooks.forgetBannerDismissIdForTests();
+        lookups[0] = 0;
+        for (int i = 0; i < 3; i++) {
+            android.widget.FrameLayout banner = popupBanner(true, taps, lookups, 0);
+            UiHooks.popupBanner(banner);
+            assertEquals("a build without the X hides the banner", View.GONE, banner.getVisibility());
+        }
+        assertEquals(3, taps[0]);
+        assertEquals("a build without the X is asked once, too", 1, lookups[0]);
+    }
+
     @Test public void aPopUpBannerWhoseXDoesNothingIsHiddenInstead() {
         Settings.HIDE_POPUP_BANNERS.save(true);
         android.widget.FrameLayout banner = popupBanner(false, new int[1]);
@@ -976,11 +1001,17 @@ public class UiHooksTest {
      * and with [listening] the X closes the banner the way Pinterest's dismissal does, counted in [taps].
      */
     private static android.widget.FrameLayout popupBanner(boolean listening, int[] taps) {
+        return popupBanner(listening, taps, new int[1], 7);
+    }
+
+    /** The same, with the X's id the resources report as [found] (0 for none), each lookup counted in [lookups]. */
+    private static android.widget.FrameLayout popupBanner(boolean listening, int[] taps, int[] lookups, int found) {
         Context base = RuntimeEnvironment.getApplication();
         Resources original = base.getResources();
         Resources resources = new Resources(base.getAssets(), original.getDisplayMetrics(), original.getConfiguration()) {
             @Override public int getIdentifier(String name, String type, String owner) {
-                return UiHooks.BANNER_DISMISS.equals(name) && "id".equals(type) ? 7 : 0;
+                lookups[0]++;
+                return UiHooks.BANNER_DISMISS.equals(name) && "id".equals(type) ? found : 0;
             }
         };
         android.widget.FrameLayout banner = new android.widget.FrameLayout(base) {
@@ -1858,7 +1889,7 @@ public class UiHooksTest {
     }
 
     @Retention(RetentionPolicy.RUNTIME) @Target(ElementType.FIELD)
-    public @interface Json { String value(); }
+    public @interface Json { String value(); String[] alternate() default {}; }
 
     public static final class Pin {
         @Json("images") Map<String, Object> images = new HashMap<>();

@@ -6,6 +6,8 @@
  */
 package app.hushpinterest.extension.pinterest.actions;
 
+import androidx.annotation.Nullable;
+
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.ArrayList;
@@ -26,6 +28,18 @@ import app.hushpinterest.extension.shared.Logger;
 final class PinMedia {
     private PinMedia() {}
 
+    /** A pin's, board's or person's id: digits only, thirty at most. Compiled once, not per check. */
+    private static final Pattern NUMERIC_ID = Pattern.compile("[0-9]{1,30}");
+    /** An idea pin's total_video_duration that isn't all zeros. */
+    private static final Pattern SOME_DURATION = Pattern.compile(".*[1-9].*");
+    /** An images map's width-only size key, such as 736x. */
+    private static final Pattern SIZE_KEY = Pattern.compile("[1-9][0-9]{0,4}x");
+
+    /** True when [id] is a numeric id the way Pinterest writes a pin's, a board's or a person's. */
+    static boolean isNumericId(@Nullable String id) {
+        return id != null && NUMERIC_ID.matcher(id).matches();
+    }
+
     static Object field(Object model, String name) {
         if (model == null) return null;
         if (model instanceof Map<?, ?>) return ((Map<?, ?>) model).get(name);
@@ -36,7 +50,7 @@ final class PinMedia {
         // Download board keeps a loaded pin as its resolved media, which only a verified pin has.
         if (pin instanceof Resolution) return ((Resolution) pin).id;
         Object id = field(pin, "id");
-        if (!(id instanceof String) || !((String) id).matches("[0-9]{1,30}")) return null;
+        if (!(id instanceof String) || !isNumericId((String) id)) return null;
         // Boards and people also have numeric ids. A pin declares both media model fields,
         // even for an image whose videos field is null. A board cover can have images alone.
         if (pin instanceof Map<?, ?>) {
@@ -163,7 +177,7 @@ final class PinMedia {
         if (Boolean.TRUE.equals(field(pin, "is_video"))) return new Resolution(id, null, Refusal.MP4_MISSING, null, null);
         // A pin that says how long its pages run is a video even when none of them came with this model.
         Object duration = field(story, "total_video_duration");
-        if (duration instanceof String && ((String) duration).matches(".*[1-9].*")) {
+        if (duration instanceof String && SOME_DURATION.matcher((String) duration).matches()) {
             return new Resolution(id, null, Refusal.MP4_MISSING, null, null);
         }
         return imageFrom(id, field(pin, "images"));
@@ -192,7 +206,7 @@ final class PinMedia {
             // A size key bounds the width, so a wider key is never a smaller image. Keys with a
             // height too, such as 150x150, are crops of it.
             for (Map.Entry<?, ?> entry : ((Map<?, ?>) images).entrySet()) {
-                if (!(entry.getKey() instanceof String) || !((String) entry.getKey()).matches("[1-9][0-9]{0,4}x")) continue;
+                if (!(entry.getKey() instanceof String) || !SIZE_KEY.matcher((String) entry.getKey()).matches()) continue;
                 String key = (String) entry.getKey();
                 int width = Integer.parseInt(key.substring(0, key.length() - 1));
                 // Without an original, the widest size Pinterest supplied explains a refusal.

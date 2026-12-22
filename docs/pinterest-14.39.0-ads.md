@@ -61,7 +61,7 @@ In particular, an `analytics` path can retrieve a user's metrics. It is not auto
 
 ### Model fields worth preserving as anchors
 
-The serialized annotation is still `Lmp/b;` in 14.39.0. HushPinterest avoids depending on this obfuscated annotation name by finding a String-returning `value()` method. It caches field maps per native model class and walks superclasses. See [ModelFields.java](../extensions/pinterest/src/main/java/app/hushpinterest/extension/pinterest/ads/ModelFields.java#L35).
+The serialized annotation is still `Lmp/b;` in 14.39.0. HushPinterest avoids depending on this obfuscated annotation name by its shape instead: a String `value()` beside Gson's `String[] alternate()`, so a lone `value()` like an injection qualifier's doesn't count. It caches field maps per native model class and walks superclasses. See [ModelFields.java](../extensions/pinterest/src/main/java/app/hushpinterest/extension/pinterest/ads/ModelFields.java#L35).
 
 The pin model moved from `pe` to `oe`, and its field letters didn't change.
 

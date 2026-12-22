@@ -20,6 +20,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 import java.util.function.UnaryOperator;
+import java.util.regex.Pattern;
 
 import app.hushpinterest.extension.pinterest.actions.PinFacts;
 import app.hushpinterest.extension.pinterest.settings.FamilyNames;
@@ -314,8 +315,11 @@ public final class ActivityHistory {
         return null;
     }
 
+    /** A pin's id: digits only, thirty at most. Compiled once, not per like or comment. */
+    private static final Pattern PIN_ID = Pattern.compile("[0-9]{1,30}");
+
     static boolean validId(@Nullable String pinId) {
-        return pinId != null && pinId.matches("[0-9]{1,30}");
+        return pinId != null && PIN_ID.matcher(pinId).matches();
     }
 
     /** Trimmed and at most [limit] characters, never splitting a surrogate pair, or null when empty. */

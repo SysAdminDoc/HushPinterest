@@ -250,6 +250,20 @@ public class ActivityHistoryTest {
         assertNull(photo.text);
     }
 
+    /** The precompiled id check answers exactly as String.matches("[0-9]{1,30}") did. */
+    @Test public void aPinIdIsOneToThirtyAsciiDigits() {
+        String thirty = "123456789012345678901234567890";
+        String[] samples = {"0", "4242", thirty, thirty + "1", "", "12a", "-1", " 1", "1 ", "1\n", "+1",
+                new String(new char[] {ARABIC_INDIC_FOUR})};
+        for (String sample : samples) {
+            assertEquals(sample, sample.matches("[0-9]{1,30}"), ActivityHistory.validId(sample));
+        }
+        assertFalse(ActivityHistory.validId(null));
+    }
+
+    /** A digit outside ASCII, which [0-9] never matched. */
+    private static final char ARABIC_INDIC_FOUR = (char) 0x0664;
+
     @Test public void aLongCommentIsCutWithoutSplittingACharacter() {
         StringBuilder text = new StringBuilder();
         for (int i = 0; i < ActivityHistory.TEXT_LIMIT - 1; i++) text.append('a');
