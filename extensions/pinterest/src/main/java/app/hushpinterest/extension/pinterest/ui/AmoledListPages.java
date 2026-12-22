@@ -102,6 +102,10 @@ final class AmoledListPages {
         }
     }
 
+    private static boolean on() {
+        return Utils.settingsReady() && Settings.TRANSPARENT_STATUS_BAR.get();
+    }
+
     /** Whether [page] has its frames watched now. */
     static boolean watching(View page) {
         Page watch = pages.get(page);
@@ -158,6 +162,8 @@ final class AmoledListPages {
 
         @Override public void onViewAttachedToWindow(View view) {
             stop();
+            // Off, a page that never had its list moved has nothing to give back either.
+            if (!on() && reaches.isEmpty()) return;
             observer = view.getViewTreeObserver();
             observer.addOnPreDrawListener(this);
         }
@@ -175,7 +181,7 @@ final class AmoledListPages {
             try {
                 ViewGroup root = page.get();
                 if (root == null) return true;
-                boolean on = Utils.settingsReady() && Settings.TRANSPARENT_STATUS_BAR.get();
+                boolean on = on();
                 if (!on || !AmoledSystemBars.watched(root.getRootView())) giveBack();
                 // A page behind another tab keeps what it has until it's back.
                 else if (root.isShown()) reach(root);

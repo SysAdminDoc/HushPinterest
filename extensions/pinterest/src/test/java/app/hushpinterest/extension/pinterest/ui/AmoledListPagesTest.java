@@ -315,6 +315,20 @@ public class AmoledListPagesTest {
         }
     }
 
+    /** Off, a page's frames aren't watched even once, and it's still known for when the switch goes on. */
+    @Test public void aPageBuiltWhileItsOffIsntWatchedUntilTheSwitchIsOn() {
+        RelativeLayout page = home();
+        AmoledBlack.windowStarting(main);
+        AmoledBlack.listPage(page);
+        root().addView(page, new FrameLayout.LayoutParams(MATCH, MATCH));
+        assertFalse(AmoledListPages.watching(page));
+        Settings.TRANSPARENT_STATUS_BAR.save(true);
+        frame();
+        assertTrue(AmoledListPages.watching(page));
+        frame();
+        assertEquals(0, top(page.findViewById(HOME_LIST), page));
+    }
+
     private static void assertPinterests(View page) {
         int header = CLOCK + GREETING + TABS;
         View list = page.findViewById(HOME_LIST);
