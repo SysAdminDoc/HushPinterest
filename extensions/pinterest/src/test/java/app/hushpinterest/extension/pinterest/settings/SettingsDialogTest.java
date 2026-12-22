@@ -15,6 +15,7 @@ package app.hushpinterest.extension.pinterest.settings;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNotSame;
 import static org.junit.Assert.assertNull;
@@ -144,6 +145,18 @@ public class SettingsDialogTest {
                 assertEquals("summary at " + scale, wanted, summary.getHyphenationFrequency());
             }
         }
+    }
+
+    /** The largest display size leaves a small phone too narrow for a long word beside the ? and the switch. */
+    @Test @Config(qualifiers = "w262dp-h560dp-440dpi")
+    public void aNarrowScreenSplitsLongWordsAtTheUsualTextSize() {
+        Preference row = new Preference(controller.get());
+        row.setTitle("No screenshot share menu");
+        View view = row.getView(null, new FrameLayout(controller.get()));
+        TextView title = view.findViewById(android.R.id.title);
+        assertNotEquals("Android's rows hyphenate on their own", Layout.HYPHENATION_FREQUENCY_NORMAL, title.getHyphenationFrequency());
+        ScreenColors.DEFAULT.paintRow(view, row);
+        assertEquals(Layout.HYPHENATION_FREQUENCY_NORMAL, title.getHyphenationFrequency());
     }
 
     private static void layOut(View view) {

@@ -19,6 +19,7 @@ package app.hushpinterest.extension.pinterest.settings;
 import android.app.AlertDialog;
 import android.content.pm.ApplicationInfo;
 import android.content.res.ColorStateList;
+import android.content.res.Configuration;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.ColorFilter;
@@ -159,12 +160,16 @@ final class ScreenColors {
     /** From this text size on, one long word can be wider than its row. */
     private static final float LARGE_TEXT = 1.5f;
 
+    /** So can it at the usual text size on a screen narrower than this, such as a small phone at the largest display size. */
+    private static final int NARROW_SCREEN_DP = 300;
+
     /**
      * Has a word that's wider than its row split between syllables with a hyphen, in the language
      * the words are in. Android's own rows cut it after any letter ("Notificat", "ions").
      */
     private static void splitLongWords(TextView text) {
-        if (text.getResources().getConfiguration().fontScale < LARGE_TEXT) return;
+        Configuration screen = text.getResources().getConfiguration();
+        if (screen.fontScale < LARGE_TEXT && screen.screenWidthDp >= NARROW_SCREEN_DP) return;
         text.setTextLocale(L10n.textLocale(text.getContext()));
         text.setHyphenationFrequency(Layout.HYPHENATION_FREQUENCY_NORMAL);
     }
