@@ -17,7 +17,7 @@ Every HushPinterest release, newest first.
 * `Transparent gesture bar` clears the dark gradient scrim behind the floating bottom bar so no shadow band stays behind the gesture handle. (#70)
 * `Transparent status bar` re-lays out moved pin pages in place instead of skipping a frame, stopping the brief status-bar band flash on pin pages and transitions. (#56)
 * `Black Save to sheet` now paints the `Create board` row pinned at the bottom of the list Save to sheet pure black. (#67)
-* `Plain arrows` under Interface now styles the arrow buttons in full-screen View mode too, not only on pin pages. (#67)
+* `Plain arrows` under Interface now styles the arrow buttons in full-screen View mode too. (#67)
 * New `Load pins ahead` switch and `Pins loaded ahead` choice (2, 3 or 5 pins on each side) under Interface keep more neighboring pins ready while swiping through open pins. (#67)
 * New `Hide See more and See less in the long-press menu` switch under Pin actions takes the heart and the crossed-out eye out of a grid pin's long-press menu. Pinterest started adding them on 14.47.0 for some accounts. (#69)
 * New `Long-press menu as a list` switch under Pin actions opens Pinterest's list of named buttons when you long-press a grid pin, instead of the round menu. Download, View and the hide switches work there too. (#69)
@@ -33,6 +33,11 @@ Every HushPinterest release, newest first.
 * `Pin from this board`, in the menu you get when you hold a board tab's picture, now opens the board itself with every pin in it. It used to go where `See board` goes, and Pinterest sometimes sends that to a page with only a few of them. (#48)
 * Open a pin from `Your likes and comments` or `Download history` and Back takes you to that list again, on the same filter and row. It used to leave you wherever Pinterest was before. (#48)
 * `Like and comment history` now picks up pins you liked before you turned it on. Open one and it joins the list as `Liked earlier`. Pinterest has no list of its own to copy them from, so they come in one at a time. (#48)
+* The settings have a new look, the same one HushGram has. The main page puts its categories on cards under five headings, with the search box above them. `Show categories as a grid` turns the cards into tiles. On a category page, the chips at the top jump straight to the other pages.
+* A switch's description sits behind the `?` after its name now, so the pages are a lot shorter. When a switch changes how Pinterest looks, two small pictures in there show it off and on.
+* Flip a switch that needs a restart and a green `Tap to apply changes` button shows up under the page. Tap it and Pinterest reopens right where you were.
+* `Reset to defaults` at the bottom of a category page puts that page back the way it started, and `Undo` is right there if you tapped it by accident. It takes the place of Quick setups, which is gone.
+* Switches that change what Pinterest can see about you have a red `!` and say so. A short note about your account sits at the top of the main page until you tap `Got it`.
 * HushPinterest's settings, menus and messages come in Ukrainian, Polish and Arabic now. In Arabic the whole screen reads from right to left. If a line sounds off in your language, open an issue and I'll fix it.
 * `Seen pins to remember` takes Arabic digits, and the storage size in it follows the language you picked for HushPinterest.
 * Settings search finds a word whichever apostrophe your keyboard types.
