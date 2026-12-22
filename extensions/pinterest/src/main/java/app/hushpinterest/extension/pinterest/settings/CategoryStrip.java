@@ -75,7 +75,7 @@ final class CategoryStrip extends HorizontalScrollView {
         row.removeAllViews();
         shown = current;
         for (Chip chip : chips) row.addView(chip(chip, chip.id.equals(current), pick));
-        // The open one in the middle of the strip, once it's laid out.
+        // The open one in view, once it's laid out.
         post(this::centreShown);
     }
 
@@ -89,10 +89,15 @@ final class CategoryStrip extends HorizontalScrollView {
         shown = "";
     }
 
+    /** The open chip in the middle, or from its beginning when large text makes it wider than the strip. */
     private void centreShown() {
         View open = row.findViewWithTag(CHIP + shown);
         if (open == null || getWidth() == 0) return;
         int target = open.getLeft() + open.getWidth() / 2 - getWidth() / 2;
+        if (open.getWidth() > getWidth()) {
+            boolean rightToLeft = getLayoutDirection() == LAYOUT_DIRECTION_RTL;
+            target = rightToLeft ? open.getRight() + dp(14) - getWidth() : open.getLeft() - dp(14);
+        }
         scrollTo(Math.max(0, target), 0);
     }
 

@@ -943,10 +943,10 @@ final class SettingsNavigation extends BaseAdapter {
             }
             rebuild();
         });
-        // The overview gives its status action a full line. At larger text sizes, category
-        // notices do the same so the button never squeezes their explanation.
+        // The overview gives its status action a full line. At larger text sizes and on a narrow
+        // screen, category notices do the same so the button never squeezes their explanation.
         TextView summary = row.findViewById(android.R.id.summary);
-        if ((!pageStatusAction || screen.getContext().getResources().getConfiguration().fontScale >= 1.5f)
+        if ((!pageStatusAction || ScreenColors.crowded(screen.getContext()))
                 && summary != null && summary.getParent() instanceof android.widget.RelativeLayout) {
             android.widget.RelativeLayout.LayoutParams place = new android.widget.RelativeLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);

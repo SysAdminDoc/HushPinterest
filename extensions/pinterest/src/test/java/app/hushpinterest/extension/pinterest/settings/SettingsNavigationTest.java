@@ -1365,6 +1365,20 @@ public class SettingsNavigationTest {
         }
     }
 
+    /** Beside the button on the smallest screen, the card's words had room for a few letters a line. */
+    @Test @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    @Config(qualifiers = "w262dp-h567dp-night-440dpi")
+    public void onANarrowScreenResumeSitsUnderAPausedPagesLine() {
+        BaseSettings.PAUSED.save(true);
+        PauseForTests.pause(HushPinterestPause.Reason.SWITCH);
+        recreate();
+        page.navigation.navigate("Feed");
+        layout(dialog.getView(), 720, 1345);
+        TextView summary = list().getChildAt(1).findViewById(android.R.id.summary);
+        assertTrue("Resume still takes the words' room", pageAction().getTop() >= summary.getBottom()
+                && pageAction().getParent() == summary.getParent());
+    }
+
     /** The button on the status line in view, under a page's name or atop search results. */
     private android.widget.Button pageAction() {
         for (int i = 0; i < list().getChildCount(); i++) {

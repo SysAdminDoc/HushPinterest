@@ -17,6 +17,7 @@
 package app.hushpinterest.extension.pinterest.settings;
 
 import android.app.AlertDialog;
+import android.content.Context;
 import android.content.pm.ApplicationInfo;
 import android.content.res.ColorStateList;
 import android.content.res.Configuration;
@@ -163,13 +164,31 @@ final class ScreenColors {
     /** So can it at the usual text size on a screen narrower than this, such as a small phone at the largest display size. */
     private static final int NARROW_SCREEN_DP = 300;
 
+    /** Whether a row's words have little room, for the size of the text or of the screen. */
+    static boolean crowded(Context context) {
+        Configuration screen = context.getResources().getConfiguration();
+        return screen.fontScale >= LARGE_TEXT || screen.screenWidthDp < NARROW_SCREEN_DP;
+    }
+
+    /** With less than this much of the screen's width per unit of text size, a row's words need its icon's room too. */
+    private static final int ICON_SCREEN_DP = 200;
+
+    /**
+     * Whether a row that has [icon] shows it. The icon is decoration, and at the largest text it
+     * left a switch's name a column a few letters wide. A category's tile stays, since nothing
+     * else shares its row, and so does the red ! the account notice speaks of.
+     */
+    private static boolean showsIcon(Preference preference, View icon, int tile) {
+        Configuration screen = icon.getResources().getConfiguration();
+        return tile != 0 || PinterestSees.marked(preference) || screen.screenWidthDp >= ICON_SCREEN_DP * screen.fontScale;
+    }
+
     /**
      * Has a word that's wider than its row split between syllables with a hyphen, in the language
      * the words are in. Android's own rows cut it after any letter ("Notificat", "ions").
      */
-    private static void splitLongWords(TextView text) {
-        Configuration screen = text.getResources().getConfiguration();
-        if (screen.fontScale < LARGE_TEXT && screen.screenWidthDp >= NARROW_SCREEN_DP) return;
+    static void splitLongWords(TextView text) {
+        if (!crowded(text.getContext())) return;
         text.setTextLocale(L10n.textLocale(text.getContext()));
         text.setHyphenationFrequency(Layout.HYPHENATION_FREQUENCY_NORMAL);
     }
@@ -257,6 +276,7 @@ final class ScreenColors {
                 ViewGroup frame = (ViewGroup) icon.getParent();
                 frame.setPaddingRelative(0, 0, dp(row, ICON_GAP_DP), 0);
                 frame.setMinimumWidth(0);
+                frame.setVisibility(showsIcon(preference, icon, tile) ? View.VISIBLE : View.GONE);
                 ViewGroup.LayoutParams size = frame.getLayoutParams();
                 size.width = dp(row, glyphSize + ICON_GAP_DP);
                 size.height = dp(row, glyphSize);
@@ -931,6 +951,7 @@ final class ScreenColors {
         title.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
         title.setSingleLine(false);
         title.setMaxLines(Integer.MAX_VALUE);
+        splitLongWords(title);
     }
 
     /**

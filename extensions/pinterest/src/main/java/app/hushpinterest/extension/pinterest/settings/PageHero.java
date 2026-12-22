@@ -69,6 +69,7 @@ final class PageHero {
         fitOneLine(name, context.getResources().getConfiguration().screenWidthDp * density
                 - 2 * side - size - tileSpace.getMarginEnd());
         // A name too long for one line even then wraps under itself rather than losing its end.
+        ScreenColors.splitLongWords(name);
         name.setGravity(Gravity.CENTER_VERTICAL);
         name.setAccessibilityHeading(true);
         row.addView(name, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
