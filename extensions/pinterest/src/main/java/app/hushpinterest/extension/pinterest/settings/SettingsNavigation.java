@@ -622,6 +622,9 @@ final class SettingsNavigation extends BaseAdapter {
      */
     void restartChanged() { rebuild(); }
 
+    /** The words search looks through, kept for as long as the page is. */
+    private final SettingsSearch.Texts searched = new SettingsSearch.Texts();
+
     private void rebuild() {
         visible.clear();
         List<String> terms = SettingsSearch.terms(query);
@@ -638,25 +641,25 @@ final class SettingsNavigation extends BaseAdapter {
                     // Search only rows this build shows. An alias never creates an unavailable row.
                     // Text a row doesn't have adds nothing: a row with no summary used to carry the
                     // word "null" and come up for it.
-                    if (!SettingsSearch.matchesTerms(terms, section.category.getTitle(), row.getTitle(),
+                    if (!searched.match(terms, section.category.getTitle(), row.getTitle(),
                             row.getSummary(), searchAliases.get(row.getKey()), patchName(row))) continue;
                     if (!headingAdded) visible.add(section.category);
                     headingAdded = true;
                     visible.add(row);
                 }
             }
-            if (SettingsSearch.matchesTerms(terms, report.getTitle(), report.getSummary())) visible.add(report);
-            boolean suspendedMatches = SettingsSearch.matchesTerms(terms, suspended.getTitle(), suspended.getSummary());
+            if (searched.match(terms, report.getTitle(), report.getSummary())) visible.add(report);
+            boolean suspendedMatches = searched.match(terms, suspended.getTitle(), suspended.getSummary());
             List<Preference> steps = new ArrayList<>();
             for (Preference step : suspendedRows()) {
-                if (suspendedMatches || SettingsSearch.matchesTerms(terms, step.getTitle(), step.getSummary())) steps.add(step);
+                if (suspendedMatches || searched.match(terms, step.getTitle(), step.getSummary())) steps.add(step);
             }
             if (suspendedMatches || !steps.isEmpty()) {
                 visible.add(suspended);
                 visible.addAll(steps);
             }
             // Ko-fi is a name, the same in every language.
-            if (SettingsSearch.matchesTerms(terms, support.getTitle(), "Ko-fi")) visible.add(support);
+            if (searched.match(terms, support.getTitle(), "Ko-fi")) visible.add(support);
             host.showResults(visible.size() - headings());
             if (visible.isEmpty()) visible.add(empty);
             else addPageStatus(0);
