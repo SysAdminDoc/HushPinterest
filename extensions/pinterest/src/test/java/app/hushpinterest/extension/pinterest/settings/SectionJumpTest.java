@@ -121,15 +121,20 @@ public class SectionJumpTest {
         Preference privacy = sectionTitled(page, "Feed");
         assertTrue(page.jumpTo(privacy));
         relayout(list);
-        assertEquals(((android.preference.PreferenceCategory) privacy).getPreferenceCount(), list.getCount());
-        assertEquals(privacy, ((Preference) list.getItemAtPosition(0)).getParent());
+        // The page's name on top, its rows, then Reset to defaults.
+        int rows = ((android.preference.PreferenceCategory) privacy).getPreferenceCount();
+        assertEquals(rows + 2, list.getCount());
+        assertTrue(list.getItemAtPosition(0) instanceof SettingsNavigation.Hero);
+        assertEquals("the page doesn't open at its name", 0, list.getFirstVisiblePosition());
+        for (int row = 1; row <= rows; row++) {
+            assertEquals(privacy, ((Preference) list.getItemAtPosition(row)).getParent());
+        }
+        assertEquals(SettingsNavigation.RESET, ((Preference) list.getItemAtPosition(rows + 1)).getKey());
 
         dialog.getDialog().onBackPressed();
         relayout(list);
         assertTrue("Back closed the page instead of going back", dialog.getDialog().isShowing());
-        // The first group's name at 0 can't be selected, so outside touch mode the same rule lands
-        // on the row under it, that group's first section.
-        assertTrue("Back didn't return to the top: " + list.getFirstVisiblePosition(), list.getFirstVisiblePosition() <= 1);
+        assertEquals("Back didn't return to the top", 0, list.getFirstVisiblePosition());
 
         dialog.getDialog().onBackPressed();
         assertFalse("a second Back should close the page", dialog.getDialog().isShowing());

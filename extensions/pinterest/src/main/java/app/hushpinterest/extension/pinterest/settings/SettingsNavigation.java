@@ -579,6 +579,10 @@ final class SettingsNavigation extends BaseAdapter {
         // selection in touch mode. Rebind when changing pages; normal preference updates
         // still keep their current views and scroll position through notifyDataSetChanged.
         list.setAdapter(this);
+        // A list bound afresh starts at its top. Asked for row 0 outside touch mode (a keyboard, a
+        // screen reader) it goes to the first row that can be selected instead, and a page's name
+        // or the status card, which can't be, ends up above the screen.
+        if (position == 0 && offset >= 0) return;
         list.setSelectionFromTop(position, offset);
     }
 
