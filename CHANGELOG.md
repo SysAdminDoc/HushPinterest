@@ -38,6 +38,7 @@ Every HushPinterest release, newest first.
 * **Tooling:** The translation tables turn into code on every build instead of a script somebody has to remember, and the translated text takes about 110 KB less room inside Pinterest.
 * **Tooling:** The code that stamps and signs the bundle and lists its libraries moved out of the patches build script into `buildSrc/`. The release check that refuses a bundle older than its sources, and the push gate, both count that folder now.
 * **Tooling:** Building from source on Linux or macOS no longer stops at Android's resource compiler. The build checks every download against a reviewed hash, and only the Windows copy had one.
+* **Tooling:** Every push and pull request runs the unit tests and Android lint on GitHub. It never builds a release.
 * **Tooling:** The build runs on Morphe's 2.3.1 Gradle plugin. It keeps 2.3.0's Android Gradle Plugin 9.5.3 and Kotlin 2.4.21 and only lets its tasks run under Gradle's configuration cache. The new jar, module and marker pom checksums match the Gradle Plugin Portal's published ones.
 * **Tooling:** The release walk no longer waits for a quiet phone before it taps. It used to hold every tap, swipe and key while a call was live or the phone was ringing, so a phone with a work line couldn't take the walk.
 * **Tooling:** Each unit test run empties its temporary folder first. The test JVMs left unpacked class files there on every run (7,889 had piled up here), and Morphe's settings plugin walks that folder before every build, so builds took longer to start the more piled up.
