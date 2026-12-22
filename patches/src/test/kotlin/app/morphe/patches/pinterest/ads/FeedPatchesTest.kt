@@ -73,9 +73,9 @@ class FeedPatchesTest {
             }
             if (present.isEmpty()) continue
             // One warning per missing holder and per missing ad-only view, one for no view at all, one for no Google ad SDK
-            // start, one for no Meta consent check, one for no interstitial checks, one for no pin AI label,
-            // one for no AI label with the pin and one for no pin grid cell to blur in.
-            assertEquals("subset $present warnings: $warnings", 3 - present.size + AD_ONLY_VIEWS.size + 7, warnings.size)
+            // start, one for no Meta consent check, one for no interstitial checks, one for no Search story source,
+            // one for no pin AI label, one for no AI label with the pin and one for no pin grid cell to blur in.
+            assertEquals("subset $present warnings: $warnings", 3 - present.size + AD_ONLY_VIEWS.size + 8, warnings.size)
             assertTrue(warnings.toString(), warnings.any { it.contains("blurred pins left out") })
             assertFlag(context, "aiLabel", false)
             assertFlag(context, "aiLabelFirst", false)
@@ -124,7 +124,7 @@ class FeedPatchesTest {
             feedListHookPatch.execute(context)
             hideAdsPatch.execute(context)
         }
-        assertEquals("only the absent Google ad SDK start, Meta consent check and interstitial checks: $warnings", 3, warnings.size)
+        assertEquals("only the absent Google ad SDK start, Meta consent check, interstitial checks and Search story: $warnings", 4, warnings.size)
         assertEquals("feedList=2/2;pagedResponse=1/1;modelList=1/1", recorded(context, "feedLists"))
         assertEquals(allViews, recorded(context, "adViews"))
         assertFlag(context, "feedAds", true)
@@ -198,7 +198,7 @@ class FeedPatchesTest {
             feedListHookPatch.execute(context)
             hideAdsPatch.execute(context)
         }
-        assertEquals(warnings.toString(), AD_ONLY_VIEWS.size + 2, warnings.size)
+        assertEquals(warnings.toString(), AD_ONLY_VIEWS.size + 3, warnings.size)
         assertFlag(context, "adViews", true)
         val view = context.mutableClassDefBy(type)
         val visibility = view.methods.single { it.name == "setVisibility" }

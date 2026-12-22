@@ -89,6 +89,7 @@ class FeedFixtureTest {
             for (flag in listOf("hideAds", "feedAds", "adViews", "googleAds", "metaAds", "interstitialAds", "hideAiPins", "feedAiPins", "hideShopping", "feedShopping", "closeupShopping",
                     "filterFeed", "feedVideoPins", "feedMutedWords", "feedSavedPins", "feedSavedSearch", "feedSavedRelated", "feedSeenPins", "feedHomeSuggestions",
                     "feedbackFlyout", "feedBlockedPeople", "boardsOpenOnSaves", "aiLabel", "aiLabelFirst", "blurAiPins", "blurFilteredPins")) assertFlag(context, flag)
+            assertStorySource(build, context)
             // #6: Shop the look under a pin is a closeup module of its own, and Hide shopping folds it.
             val shopTheLook = classes.filter { it.isShopTheLookModule() }
             assertEquals("${build.name}: $SHOP_THE_LOOK_COMPONENT modules", 1, shopTheLook.size)
@@ -587,6 +588,7 @@ class FeedFixtureTest {
         val pageHanders = mutableMapOf<ClassDef, Set<String>>()
         val blockRequests = mutableSetOf<String>()
         val blockedLists = mutableSetOf<String>()
+        val stories = mutableSetOf<String>()
         FixtureDex.forEach(build) { dex ->
             for (classDef in dex.classes) {
                 if (classDef.fields.any { it.name == META_AUDIENCE_NETWORK && it.type == classDef.type && AccessFlags.STATIC.isSet(it.accessFlags) }) {
@@ -647,8 +649,16 @@ class FeedFixtureTest {
                 // #48: every class naming the AI kind's request field, and every closeup module binding a pin.
                 val labelFirst = classDef.methods.any { method -> method.name == "updatePin" || method.implementation?.instructions?.any {
                     ((it as? ReferenceInstruction)?.reference as? StringReference)?.string == AI_TYPE_FIELD } == true }
+                // #67: whatever names the seasonal promos, and the classes they read their source from.
+                val seasonal = classDef.methods.any { method -> method.implementation?.instructions?.any {
+                    ((it as? ReferenceInstruction)?.reference as? StringReference)?.string == SEASONAL_PROMO } == true }
+                if (seasonal) {
+                    classDef.methods.filter { it.returnType == "Ljava/lang/String;" && it.parameterTypes.isEmpty() }
+                        .flatMap { it.implementation?.instructions?.toList() ?: emptyList() }
+                        .mapNotNullTo(stories) { (((it as? ReferenceInstruction)?.reference as? FieldReference)?.type)?.takeIf(::isAppClass) }
+                }
                 if (matched.isNotEmpty() || classDef.type in AD_ONLY_VIEWS || googleAds || home || interstitial || elsewhere ||
-                    pinCell || blocking || labelFirst || classDef.isShopTheLookModule()) {
+                    pinCell || blocking || labelFirst || seasonal || classDef.isShopTheLookModule()) {
                     wanted[classDef.type] = ImmutableClassDef.of(classDef)
                 }
             }
@@ -662,7 +672,7 @@ class FeedFixtureTest {
                     (reference as? MethodReference)?.definingClass in blockedLists
             } == true
         }.forEach { wanted.putIfAbsent(it.type, it) }
-        wanted += FixtureDex.classes(build, (vendors.flatMap { askers[it].orEmpty() } + models).toSet() - wanted.keys)
+        wanted += FixtureDex.classes(build, (vendors.flatMap { askers[it].orEmpty() } + models + stories).toSet() - wanted.keys)
         // The board tab enum and the board's tab select, for Open boards on All saves.
         boardTabClasses(build).forEach { wanted.putIfAbsent(it.type, it) }
         var above = wanted.values.mapNotNull { it.superclass }.toSet() - wanted.keys
@@ -672,6 +682,28 @@ class FeedFixtureTest {
             above = found.values.mapNotNull { it.superclass }.toSet() - wanted.keys
         }
         return wanted.values.toList() to holders
+    }
+
+    /**
+     * #67 on a patched [context]: the stub reads a Search story's `referring_source`, the field the
+     * story's own JSON reader fills under that name, or the link of the action it opens.
+     */
+    private fun assertStorySource(build: File, context: BytecodePatchContext) {
+        val story = context.storySource()!!
+        val filled = FixtureDex.classesWhere(build, { true }) { method ->
+            val code = method.implementation?.instructions?.toList() ?: emptyList()
+            code.any { ((it as? ReferenceInstruction)?.reference as? StringReference)?.string == "referring_source" } &&
+                code.any { it.opcode == Opcode.IPUT_OBJECT && (it as ReferenceInstruction).reference.toString() == story.source.toString() }
+        }
+        assertEquals("${build.name}: readers filling ${story.source} from referring_source", 1, filled.size)
+        val stub = context.mutableClassDefBy("$EXTENSION_PACKAGE/ads/Ads;").methods.single { it.name == STORY_SOURCE }
+            .implementation!!.instructions.toList()
+        assertEquals(build.name, listOf(Opcode.INSTANCE_OF, Opcode.IF_EQZ, Opcode.CHECK_CAST, Opcode.IF_NEZ, Opcode.IGET_OBJECT,
+            Opcode.RETURN_OBJECT, Opcode.IGET_OBJECT, Opcode.IF_EQZ, Opcode.INVOKE_VIRTUAL, Opcode.MOVE_RESULT_OBJECT,
+            Opcode.RETURN_OBJECT, Opcode.CONST_4, Opcode.RETURN_OBJECT), stub.map { it.opcode })
+        val type = story.source.definingClass
+        assertEquals(build.name, listOf(type, type, story.source.toString(), story.action.toString(), story.link.toString()),
+            stub.mapNotNull { (it as? ReferenceInstruction)?.reference?.toString() })
     }
 
     private fun recorded(context: BytecodePatchContext, name: String): String {
