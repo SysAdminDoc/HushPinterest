@@ -1604,7 +1604,7 @@ public final class HushPinterestPreferenceFragment extends AbstractPreferenceFra
     }
 
     /**
-     * HushPinterest's own language: Pinterest's, or English whatever Pinterest is in. It's the
+     * HushPinterest's own language: Pinterest's, or one of its own whatever Pinterest is in. It's the
      * extension's own state, so it works while paused and stays out of settings files. The row's
      * line names the choice in force.
      */
@@ -1622,21 +1622,24 @@ public final class HushPinterestPreferenceFragment extends AbstractPreferenceFra
     }
 
     private static String languageName(AppLanguage language) {
-        return language == AppLanguage.EN ? L10n.t("English") : L10n.t("Same as Pinterest");
+        return language == AppLanguage.DEFAULT ? L10n.t("Same as Pinterest") : L10n.nameOf(language);
     }
 
-    /** The two choices, the one in force marked. A tap on one applies it and closes the list. */
+    /** Pinterest's language, then each one there's text in, the one in force marked. A tap applies it and closes the list. */
     void showLanguages() {
         Context context = getContext();
         if (context == null) return;
-        AppLanguage[] choices = {AppLanguage.DEFAULT, AppLanguage.EN};
-        CharSequence[] names = {languageName(AppLanguage.DEFAULT), languageName(AppLanguage.EN)};
+        List<AppLanguage> choices = new ArrayList<>();
+        choices.add(AppLanguage.DEFAULT);
+        choices.addAll(L10n.languages());
+        CharSequence[] names = new CharSequence[choices.size()];
+        for (int i = 0; i < names.length; i++) names[i] = languageName(choices.get(i));
         show(new AlertDialog.Builder(themed(context))
                 .setTitle(L10n.t("HushPinterest language"))
-                .setSingleChoiceItems(names, BaseSettings.HUSH_LANGUAGE.savedValue() == AppLanguage.EN ? 1 : 0,
+                .setSingleChoiceItems(names, choices.indexOf(BaseSettings.HUSH_LANGUAGE.savedValue()),
                         (shown, which) -> {
                             shown.dismiss();
-                            chooseLanguage(choices[which]);
+                            chooseLanguage(choices.get(which));
                         })
                 .setNegativeButton(L10n.t("Cancel"), null));
     }

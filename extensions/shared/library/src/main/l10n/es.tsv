@@ -679,10 +679,8 @@ Report a problem	Informar de un problema
 Opens a GitHub report with your versions and settings filled in. Add what happened.	Abre un informe en GitHub con tus versiones y ajustes ya puestos. Añade qué pasó.
 # context: row on the Pause, backup and diagnostics page, and the title of its list of choices: the language HushPinterest's own pages, menus and messages use. Pinterest's language isn't changed
 HushPinterest language	Idioma de HushPinterest
-# context: the first language choice and the row's line while it's in force: HushPinterest uses whatever language Pinterest is in
+# context: the first language choice and the row's line while it's in force: HushPinterest uses whatever language Pinterest is in. The other choices are languages by their own names
 Same as Pinterest	El mismo que en Pinterest
-# context: the second language choice and the row's line while it's in force: the English language, by its name in this language
-English	Inglés
 The app with the last pin list hasn't answered. Try later.	La app de la última lista de pines no responde. Inténtalo luego.
 # context: a Feed row under Hide video pins, from the Filter feed patch. A tap opens a box where the person types words and phrases, and pins whose title or description holds one leave the feed. Also the name of that part of the patch in the build report and in the settings import preview
 Muted words	Palabras silenciadas

@@ -359,6 +359,24 @@ public class L10nTest {
      */
     @Test
     @Config(qualifiers = "tr")
+    public void everyLanguageOnTheListReadsFromItsOwnTable() {
+        List<AppLanguage> languages = L10n.languages();
+        assertEquals(L10nTranslations.LANGUAGES.length + 1, languages.size());
+        assertEquals(AppLanguage.EN, languages.get(0));
+        try {
+            for (int i = 0; i < L10nTranslations.LANGUAGES.length; i++) {
+                String tag = L10nTranslations.LANGUAGES[i];
+                assertTrue(BaseSettings.HUSH_LANGUAGE.save(languages.get(i + 1)));
+                assertEquals(tag, L10nTranslations.of(tag).get(KEY), L10n.t(KEY));
+            }
+        } finally {
+            BaseSettings.HUSH_LANGUAGE.resetToDefault();
+        }
+        assertEquals(table("tr").get(KEY), L10n.t(KEY));
+    }
+
+    @Test
+    @Config(qualifiers = "tr")
     public void aLanguagePickedForHushPinterestAnswersInsteadOfPinterests() {
         Context application = RuntimeEnvironment.getApplication();
         Locale defaultBefore = Locale.getDefault();

@@ -316,9 +316,49 @@ public final class L10n {
         List<String> tags = tags(context);
         if (pseudo(tags.get(0))) return Locale.ENGLISH;
         String tag = tableFor(tags).tag;
-        if (tag == null) return Locale.ENGLISH;
+        return tag == null ? Locale.ENGLISH : localeOf(tag);
+    }
+
+    /** The locale a table's tag stands for. */
+    private static Locale localeOf(String tag) {
         int region = tag.indexOf("-r");
         return region < 0 ? new Locale(tag) : new Locale(tag.substring(0, region), tag.substring(region + 2));
+    }
+
+    /** The languages this text can be read in: English, which it's written in, then each one with a table. */
+    public static List<AppLanguage> languages() {
+        List<AppLanguage> languages = new ArrayList<>(L10nTranslations.LANGUAGES.length + 1);
+        languages.add(AppLanguage.EN);
+        for (String tag : L10nTranslations.LANGUAGES) languages.add(languageOf(tag));
+        return languages;
+    }
+
+    /** The language of a table's tag, whatever its region. */
+    private static AppLanguage languageOf(String tag) {
+        int region = tag.indexOf("-r");
+        String code = region < 0 ? tag : tag.substring(0, region);
+        // Indonesian's table goes by the code Android still reports for it.
+        return code.equals("in") ? AppLanguage.ID : AppLanguage.valueOf(code.toUpperCase(Locale.ROOT));
+    }
+
+    /**
+     * The locale a picked language reads in: its table's, region included, since Brazil's Portuguese
+     * is the only one there is and plain "pt" would find nothing.
+     */
+    static Locale localeOf(AppLanguage language) {
+        for (String tag : L10nTranslations.LANGUAGES) {
+            if (languageOf(tag) == language) return localeOf(tag);
+        }
+        return language.getLocale();
+    }
+
+    /** What [language] calls itself, so its readers find it whatever language the list is in. */
+    public static String nameOf(AppLanguage language) {
+        Locale locale = localeOf(language);
+        String name = locale.getDisplayName(locale);
+        if (name.isEmpty()) return language.name();
+        int end = Character.charCount(name.codePointAt(0));
+        return name.substring(0, end).toUpperCase(locale) + name.substring(end);
     }
 
     /**
@@ -367,7 +407,7 @@ public final class L10n {
         if (!Utils.settingsReady()) return null;
         try {
             AppLanguage language = BaseSettings.HUSH_LANGUAGE.savedValue();
-            return language == AppLanguage.DEFAULT ? null : language.getLocale();
+            return language == AppLanguage.DEFAULT ? null : localeOf(language);
         } catch (Throwable ignored) {
             // The settings classes are still loading on this thread.
             return null;

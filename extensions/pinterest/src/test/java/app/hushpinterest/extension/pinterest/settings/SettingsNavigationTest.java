@@ -2189,6 +2189,21 @@ public class SettingsNavigationTest {
         app.hushpinterest.extension.shared.Utils.awaitBackgroundTasksForTests();
     }
 
+    /** A language Pinterest isn't in works the same way, Brazil's Portuguese included, whose table has a region. */
+    @Test @Config(qualifiers = "tr-w390dp-h844dp-night-xhdpi")
+    public void pickingAnotherLanguageDrawsThePageInIt() throws Exception {
+        Map<String, String> portuguese = SettingsL10nTest.TranslationsForTests.of("pt-rbr");
+        page.navigation.navigate("Pause, backup and diagnostics");
+        pickLanguage(1 + app.hushpinterest.extension.shared.L10n.languages().indexOf(AppLanguage.PT));
+        assertEquals(portuguese.get("Pause, backup and diagnostics"), screenTitle());
+        assertEquals(portuguese.get("Pause HushPinterest"), titleOf(BaseSettings.PAUSED.key));
+        assertEquals("Portugu" + (char) 0xEA + "s (Brasil)", summaryOf(HushPinterestPreferenceFragment.LANGUAGE));
+        assertEquals(AppLanguage.PT, BaseSettings.HUSH_LANGUAGE.persistedValue());
+        recreate();
+        assertEquals(portuguese.get("Pause HushPinterest"), titleOf(BaseSettings.PAUSED.key));
+        app.hushpinterest.extension.shared.Utils.awaitBackgroundTasksForTests();
+    }
+
     /**
      * On a phone where Pinterest is already in English the two choices read the same, so Android has
      * no configuration change to report. The choice is saved, shown and kept all the same, and the
@@ -2263,7 +2278,8 @@ public class SettingsNavigationTest {
         tap(HushPinterestPreferenceFragment.LANGUAGE);
         AlertDialog choices = (AlertDialog) org.robolectric.shadows.ShadowDialog.getLatestDialog();
         ListView options = choices.getListView();
-        assertEquals("the choice in force isn't the marked one", 1 - which, options.getCheckedItemPosition());
+        assertEquals("the choice in force isn't the marked one", 1 + app.hushpinterest.extension.shared.L10n.languages()
+                .indexOf(BaseSettings.HUSH_LANGUAGE.savedValue()), options.getCheckedItemPosition());
         assertTrue(options.performItemClick(options.getAdapter().getView(which, null, options), which,
                 options.getAdapter().getItemId(which)));
         ShadowLooper.idleMainLooper();

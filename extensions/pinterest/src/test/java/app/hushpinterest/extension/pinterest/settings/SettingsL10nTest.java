@@ -289,7 +289,7 @@ public class SettingsL10nTest {
             if (turkishOnly.contains(text)) shownTurkish.add(text);
         }
         assertEquals("shown in Pinterest's Turkish: " + shownTurkish, 0, shownTurkish.size());
-        for (String english : new String[] {"Hide ads", "Back", "Cancel", "HushPinterest language", "English",
+        for (String english : new String[] {"Hide ads", "Back", "Cancel", "HushPinterest language",
                 "Same as Pinterest"}) {
             assertTrue("the English screen lost \"" + english + "\": " + shown, shown.contains(english));
         }
@@ -475,6 +475,12 @@ public class SettingsL10nTest {
     }
 
     /** Titles, summaries, dialog text and toasts, from every state the screen can be drawn in. */
+    /** English, then every language with a table, each by its own name. */
+    private static final List<String> LANGUAGE_NAMES = Arrays.asList("English", "Deutsch", "Espa" + (char) 0xF1 + "ol",
+            "Indonesia", "Portugu" + (char) 0xEA + "s (Brasil)",
+            new String(new char[] {0x0420, 0x0443, 0x0441, 0x0441, 0x043A, 0x0438, 0x0439}),
+            "T" + (char) 0xFC + "rk" + (char) 0xE7 + "e");
+
     private static Set<String> everythingShown() throws Exception {
         return everythingShown(Activity.class);
     }
@@ -534,15 +540,18 @@ public class SettingsL10nTest {
             shown.add(cancel);
             choices.dismiss();
 
-            // The language row's list: its title, the two choices and Cancel.
+            // The language row's list: its title, the first choice and Cancel. The rest are languages
+            // by their own names, which read the same whatever language the list is in.
             page.showLanguages();
             ShadowLooper.idleMainLooper();
             AlertDialog languages = (AlertDialog) ShadowAlertDialog.getLatestDialog();
             assertNotNull("the language row opened no dialog", languages);
             shown.add(String.valueOf(org.robolectric.Shadows.shadowOf(languages).getTitle()));
             android.widget.ListAdapter names = languages.getListView().getAdapter();
-            assertEquals(2, names.getCount());
-            for (int i = 0; i < names.getCount(); i++) shown.add(String.valueOf(names.getItem(i)));
+            shown.add(String.valueOf(names.getItem(0)));
+            List<String> own = new ArrayList<>();
+            for (int i = 1; i < names.getCount(); i++) own.add(String.valueOf(names.getItem(i)));
+            assertEquals(LANGUAGE_NAMES, own);
             shown.add(String.valueOf(languages.getButton(AlertDialog.BUTTON_NEGATIVE).getText()));
             languages.dismiss();
 
