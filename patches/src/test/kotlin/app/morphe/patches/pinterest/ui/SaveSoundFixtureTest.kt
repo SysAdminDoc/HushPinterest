@@ -108,7 +108,7 @@ class SaveSoundFixtureTest {
     /**
      * #67: every Save button on a board tab is handed over right before it gets its tap, a save it
      * starts first asks Pinterest's sound [setting] and hands the answer over, and each sheet a
-     * board or its section is picked on hands its view over first. The rest is unchanged.
+     * board or its section is picked on hands its view over once it's built. The rest is unchanged.
      */
     private fun assertTapsSilenced(name: String, classes: List<ClassDef>, context: TestPatchContext, setting: String) {
         val stock = PatchContexts.of(ExtensionDex.classes() + classes)
@@ -149,16 +149,34 @@ class SaveSoundFixtureTest {
                 if (to > save.index) to + 4 else to, branch.target.location.index)
         }
 
-        val sheets = listOf(stock.asCurrent { legacyBoardSheetView("test") }, stock.asCurrent { sectionPickerView("test") })
-            .map { stock.classDefBy(it.definingClass).viewCreated()!! } + stock.asCurrent { boardPickerViewCreated("test") }
-        assertEquals("$name: three sheets of their own", 3, sheets.map { it.definingClass }.toSet().size)
-        for (sheet in sheets) {
-            val created = patched(context, sheet)
-            assertEquals("$name: $sheet", SILENT_SHEET_HOOK, target(created[0]))
-            assertEquals("$name: the sheet's view", sheet.implementation!!.registerCount - 2, (created[0] as RegisterRangeInstruction).startRegister)
-            assertEquals(name, 1, (created[0] as RegisterRangeInstruction).registerCount)
-            assertEquals("$name: the rest of $sheet is unchanged", sheet.instructions().plain(), created.drop(1).plain())
+        val grid = stock.asCurrent { boardPickerViewCreated("test") }
+        val views = listOf(stock.asCurrent { legacyBoardSheetView("test") }, stock.asCurrent { sectionPickerView("test") })
+        assertEquals("$name: three sheets of their own", 3, (views + grid).map { it.definingClass }.toSet().size)
+        views.forEach { assertAnswersSilenced(name, it, context) }
+        val created = patched(context, grid)
+        assertEquals("$name: $grid", SILENT_SHEET_HOOK, target(created[0]))
+        assertEquals("$name: the sheet's view", grid.implementation!!.registerCount - 2, (created[0] as RegisterRangeInstruction).startRegister)
+        assertEquals(name, 1, (created[0] as RegisterRangeInstruction).registerCount)
+        assertEquals("$name: the rest of $grid is unchanged", grid.instructions().plain(), created.drop(1).plain())
+    }
+
+    /** A sheet's onCreateView hands the view it answers over right before each return, and a branch onto a return runs the hook. */
+    private fun assertAnswersSilenced(name: String, view: Method, context: BytecodePatchContext) {
+        val before = view.instructions()
+        val after = patched(context, view)
+        val hooks = after.indices.filter { target(after[it]) == SILENT_SHEET_HOOK }
+        assertEquals("$name: $view", before.count { it.opcode == Opcode.RETURN_OBJECT }, hooks.size)
+        assertTrue("$name: $view answers its view", hooks.isNotEmpty())
+        for (at in hooks) {
+            assertEquals("$name: right before a return in $view", Opcode.RETURN_OBJECT, after[at + 1].opcode)
+            assertEquals("$name: the view $view answers", (after[at + 1] as OneRegisterInstruction).registerA,
+                (after[at] as RegisterRangeInstruction).startRegister)
+            assertEquals(name, 1, (after[at] as RegisterRangeInstruction).registerCount)
         }
+        for (branch in after.filterIsInstance<BuilderOffsetInstruction>()) {
+            assertTrue("$name: a branch in $view skips the hook", branch.target.location.index - 1 !in hooks)
+        }
+        assertEquals("$name: the rest of $view is unchanged", before.plain(), after.filterIndexed { at, _ -> at !in hooks }.plain())
     }
 
     /** What a body does, without the nops that only align a payload and with every goto width read as one. */
@@ -179,8 +197,7 @@ class SaveSoundFixtureTest {
         customSaveSoundPatch.execute(context)
         assertEquals("the picked sounds still go in", listOf(1, 1, 1, 0), SAVE_SOUND_FLAGS.map { flag(context, it) })
         val untouched = stock.asCurrent { boardTabSaveButtons("test") }.map { it.method } +
-            listOf(stock.asCurrent { legacyBoardSheetView("test") }, stock.asCurrent { sectionPickerView("test") }).map { stock.classDefBy(it.definingClass).viewCreated()!! } +
-            stock.asCurrent { boardPickerViewCreated("test") }
+            listOf(stock.asCurrent { legacyBoardSheetView("test") }, stock.asCurrent { sectionPickerView("test") }, stock.asCurrent { boardPickerViewCreated("test") })
         for (method in untouched) assertEquals("$method", method.instructions().map { it.render() }, patched(context, method).map { it.render() })
     }
 
@@ -195,8 +212,7 @@ class SaveSoundFixtureTest {
         assertEquals(listOf(1, 1, 1, 1), SAVE_SOUND_FLAGS.map { flag(context, it) })
         val stock = PatchContexts.of(ExtensionDex.classes() + without)
         for (sheet in listOf(stock.asCurrent { legacyBoardSheetView("test") }, stock.asCurrent { sectionPickerView("test") })) {
-            val created = patched(context, stock.classDefBy(sheet.definingClass).viewCreated()!!)
-            assertEquals(sheet.definingClass, SILENT_SHEET_HOOK, target(created[0]))
+            assertAnswersSilenced(build.name, sheet, context)
         }
     }
 

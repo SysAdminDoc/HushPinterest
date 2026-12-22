@@ -8,7 +8,6 @@ package app.morphe.patches.pinterest.ui
 
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.patch.PatchException
-import app.morphe.patcher.patch.classDefByOrNull
 import app.morphe.patcher.patch.classDefForEach
 import app.morphe.patches.pinterest.misc.extension.EXTENSION_PACKAGE
 import app.morphe.patches.pinterest.misc.settings.EXTENSION_ROOT
@@ -39,7 +38,7 @@ internal const val BOARD_TAB_TOGGLE = "is_undo"
 
 private const val CLICK_LISTENER = "Landroid/view/View\$OnClickListener;"
 
-/** Everything a silent save touches, found before any of it changes. */
+/** Everything a silent save touches, found before any of it changes. Each of [sheets] is an onCreateView. */
 internal class SilentSaveTargets(val buttons: List<SaveButtonTap>, val save: BoardTabSave, val sheets: List<Method>)
 
 /** Where in [method] a board tab pin's Save button, in register [button], gets its tap listener. */
@@ -54,18 +53,18 @@ internal data class BoardTabSave(val method: Method, val index: Int, val saved: 
 /**
  * The Save buttons on a board tab, the save they start, and the sheets a board or its section is
  * picked on (#67). Android clicks for a tapped view before its listener runs, so a button is handed
- * over as it gets its listener, and a sheet once it's built.
+ * over as it gets its listener, and a sheet as its onCreateView answers it. The section picker only
+ * inherits its onViewCreated, from a base many of Pinterest's lists share.
  */
 internal fun silentSaveTargets(what: String) = SilentSaveTargets(
     boardTabSaveButtons(what),
     boardTabSave(what),
-    listOf(legacyBoardSheetView(what), sectionPickerView(what)).map { view ->
-        classDefByOrNull(view.definingClass)?.viewCreated() ?: throw PatchException("$what: ${view.definingClass} has no onViewCreated")
-    },
+    listOf(legacyBoardSheetView(what), sectionPickerView(what)),
 )
 
 /** Hooks every one of [targets], with [setting] as Pinterest's own sound setting. */
-internal fun installSilentSaves(targets: SilentSaveTargets, setting: MethodReference) {
+internal fun installSilentSaves(what: String, targets: SilentSaveTargets, setting: MethodReference) {
+    handOverAnswers(what, targets.sheets, SILENT_SHEET_HOOK)
     targets.buttons.groupBy { it.method }.forEach { (method, taps) ->
         val target = mutable(method)
         // Later calls first, so the earlier indexes still point where they were found.
@@ -81,7 +80,6 @@ internal fun installSilentSaves(targets: SilentSaveTargets, setting: MethodRefer
         invoke-static { v$saved }, $BOARD_TAB_SAVE_HOOK
         const/4 v$saved, 0x0
     """)
-    targets.sheets.forEach(::silenceSheet)
 }
 
 /** Hands the view [created], a sheet's onViewCreated, gets to the extension, before Pinterest does anything with it. */

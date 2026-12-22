@@ -7741,8 +7741,9 @@ public class DexDiff {
 
         /**
          * True when every return-object of the view's onCreateView is reached only through a range
-         * call of [hook] right in front of it, on the register it returns, and the method returns
-         * from as many places as it did clean.
+         * call of [hook] in front of it, on the register it returns, and the method returns from as
+         * many places as it did clean. More than one patch hands these views over, so only other such
+         * calls may stand between the two.
          */
         boolean answersHandedOver(Method view, String hook) {
             long was = instructions(view).stream().filter(i -> i.getOpcode() == Opcode.RETURN_OBJECT).count();
@@ -7754,13 +7755,21 @@ public class DexDiff {
             for (int at = 0; at < body.size(); at++) if (body.get(at).getOpcode() == Opcode.RETURN_OBJECT) returns.add(at);
             boolean handed = returns.size() == was;
             for (int n = 0; n < sites.size() && handed; n++) {
-                int at = sites.get(n);
-                handed = returns.contains(at + 1) && body.get(at).getOpcode() == Opcode.INVOKE_STATIC_RANGE
-                        && arguments(body.get(at)).equals(List.of(firstRegister(body.get(at + 1)))) && onlyFrom(m, at + 1, at);
+                int end = sites.get(n);
+                while (end < body.size() && ownVoidRange(body.get(end))) end++;
+                handed = returns.contains(end) && end > sites.get(n);
+                for (int at = sites.get(n); at < end && handed; at++)
+                    handed = arguments(body.get(at)).equals(List.of(firstRegister(body.get(end)))) && onlyFrom(m, at + 1, at);
             }
             if (!handed) fail(hook + " doesn't take the view " + m + " answers, right in front of each of its returns");
             else for (int at : sites) remove(m, at, at + 1);
             return handed;
+        }
+
+        /** True for a range call into the extension that answers nothing. */
+        boolean ownVoidRange(Instruction i) {
+            return i.getOpcode() == Opcode.INVOKE_STATIC_RANGE && reference(i) instanceof MethodReference r
+                    && r.getDefiningClass().startsWith(OWN) && r.getReturnType().equals("V");
         }
 
         static final String GESTALT_SHEET_HEADER = "gestalt_sheet_header", GESTALT_SHEET_COORDINATOR = "draggable_sheet_coordinator",
@@ -8751,13 +8760,9 @@ public class DexDiff {
                             buttons.computeIfAbsent(m, k -> new ArrayList<>()).add(at);
                 }
             }
-            List<Method> toggles = new ArrayList<>(), sheets = new ArrayList<>();
+            List<Method> toggles = new ArrayList<>(), sheets = listSheetViews();
             for (Method m : clean.holding(BOARD_TAB_TOGGLE)) if (!m.getDefiningClass().startsWith(OWN)) toggles.add(m);
             int[] save = toggles.size() == 1 ? boardTabSave(toggles.get(0)) : null;
-            for (Method view : listSheetViews()) {
-                Method created = viewCreated(clean.classes.get(view.getDefiningClass()));
-                if (created != null) sheets.add(created);
-            }
             if (setting == null || buttons.isEmpty() || save == null || sheets.size() != 2) { capability(c.callee, false); return; }
             for (Map.Entry<Method, List<Integer>> taps : buttons.entrySet()) {
                 Method m = actual(taps.getKey());
@@ -8787,13 +8792,14 @@ public class DexDiff {
                 else remove(m, start, start + 4);
             }
             ClassDef grid = boardPicker();
-            if (grid != null) sheets.add(viewCreated(grid));
-            for (Method sheet : sheets) {
-                Method created = actual(sheet);
+            for (Method view : sheets) answersHandedOver(view, sheetHook);
+            if (grid != null) {
+                Method created = actual(viewCreated(grid));
                 List<Integer> at = calls(created, sheetHook, 1);
-                if (created == null || at.size() != 1) continue;
-                if (!leadsWithView(created, at.get(0))) fail(sheetHook + " doesn't take the sheet's view first in " + created);
-                else remove(created, at.get(0), at.get(0) + 1);
+                if (created != null && at.size() == 1) {
+                    if (!leadsWithView(created, at.get(0))) fail(sheetHook + " doesn't take the sheet's view first in " + created);
+                    else remove(created, at.get(0), at.get(0) + 1);
+                }
             }
             capability(c.callee, true);
         }

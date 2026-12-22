@@ -9,6 +9,7 @@ package app.morphe.patches.pinterest.ui
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.classDefForEach
 import app.morphe.patches.pinterest.misc.settings.EXTENSION_ROOT
+import app.morphe.util.addInstructionsAtControlFlowLabel
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.Method
 import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
@@ -132,6 +133,25 @@ internal fun sectionPickerView(what: String): Method =
     methodsWithString(SECTION_PICKER_STATE).filter { method ->
         method.name == "onCreateView" && method.returnType == "Landroid/view/View;"
     }.one("$what: board section picker")
+
+/**
+ * Hands the view each of [views], a sheet's onCreateView, answers to [hook], in front of every one of
+ * its returns. Every one is checked before any changes, and another patch's hook there stays.
+ */
+internal fun handOverAnswers(what: String, views: List<Method>, hook: String) {
+    val answers = views.map { view ->
+        val body = view.instructions()
+        val returns = body.indices.filter { body[it].opcode == Opcode.RETURN_OBJECT }
+        if (returns.isEmpty()) throw PatchException("$what: ${view.definingClass} never answers its view")
+        returns.sortedDescending().map { at -> at to (body[at] as OneRegisterInstruction).registerA }
+    }
+    views.zip(answers).forEach { (view, returns) ->
+        val method = mutable(view)
+        for ((at, answer) in returns) {
+            method.addInstructionsAtControlFlowLabel(at, "invoke-static/range { v$answer .. v$answer }, $hook")
+        }
+    }
+}
 
 /**
  * Where the list's sheet is told which state to open in, once the fragment shows: the one call of

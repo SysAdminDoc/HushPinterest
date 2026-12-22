@@ -290,17 +290,7 @@ val amoledBlackPatch = patch(
                         // a board's sections, are fragments of their own (#48). Each hands its whole view
                         // over as its onCreateView answers it, in front of every return. Both are found
                         // before either changes.
-                        val views = listOf(legacyBoardSheetView(PATCH), sectionPickerView(PATCH))
-                        for (view in views) {
-                            val body = view.instructions()
-                            val returns = body.indices.filter { body[it].opcode == Opcode.RETURN_OBJECT }
-                            if (returns.isEmpty()) throw PatchException("$PATCH: ${view.definingClass} never answers its view")
-                            val method = mutable(view)
-                            for (at in returns.sortedDescending()) {
-                                val answer = (body[at] as OneRegisterInstruction).registerA
-                                method.addInstructionsAtControlFlowLabel(at, "invoke-static/range { v$answer .. v$answer }, $LIST_SAVE_SHEET_HOOK")
-                            }
-                        }
+                        handOverAnswers(PATCH, listOf(legacyBoardSheetView(PATCH), sectionPickerView(PATCH)), LIST_SAVE_SHEET_HOOK)
                         enableCapability("blackSaveSheet")
                     }
                     else -> {

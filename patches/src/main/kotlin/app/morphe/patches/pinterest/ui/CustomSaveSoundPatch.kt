@@ -203,7 +203,7 @@ val customSaveSoundPatch = patch(
             var silent = false
             optionalTarget(PATCH, "the taps without a sound") {
                 val setting = soundSetting(click)
-                installSilentSaves(silentSaveTargets(PATCH), setting)
+                installSilentSaves(PATCH, silentSaveTargets(PATCH), setting)
                 silent = true
                 enableCapability("silentSaveTaps")
             }
