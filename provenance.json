@@ -50,20 +50,6 @@
     },
     {
       "paths": [
-        "extensions/shared/library/src/main/java/app/hushpinterest/extension/shared/L10nTranslations.java"
-      ],
-      "origin": "ported",
-      "upstream": "https://github.com/SysAdminDoc/HushTelegram",
-      "commit": "8c54a1d9992f5a19c39dd0246abe74dec1292e05",
-      "via": [
-        "https://github.com/SysAdminDoc/HushThreads",
-        "https://github.com/SysAdminDoc/Hushfacebook"
-      ],
-      "license": "GPL-3.0-only",
-      "changes": "Renamed for Pinterest: packages app.hushpinterest.extension.pinterest, app.hushpinterest.extension.shared and app.morphe.patches.pinterest, so the payload can't collide with another Morphe source's classes. Pinterest's application, launcher activity, target build and signer in place of Telegram's, Pinterest's own feature families and wording, and the Telegram-only features taken out. Earlier history: Renamed for Telegram: packages app.hushtelegram.extension.telegram, app.hushtelegram.extension.shared and app.morphe.patches.telegram, so the payload can't collide with another Morphe source's classes. Telegram's application, launcher activity, target build and signer in place of Threads', Telegram's own feature families and wording, and the Threads-only features taken out. Earlier history: Renamed for Threads: packages app.morphe.patches.threads and app.morphe.extension.hushthreads, Threads' names, targets and signers in place of Facebook's, and Facebook-only features taken out."
-    },
-    {
-      "paths": [
         "extensions/pinterest/src/main/java/app/hushpinterest/extension/pinterest/settings/SettingsBackup.java"
       ],
       "origin": "ported",
@@ -131,6 +117,7 @@
     },
     {
       "paths": [
+        "extensions/shared/library/src/main/java/app/hushpinterest/extension/shared/L10nTable.java",
         "extensions/pinterest/src/main/java/app/hushpinterest/extension/pinterest/ads/**",
         "patches/src/main/kotlin/app/morphe/patches/pinterest/ads/**",
         "extensions/pinterest/src/main/java/app/hushpinterest/extension/pinterest/privacy/**",

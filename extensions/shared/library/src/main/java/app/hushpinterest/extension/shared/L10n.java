@@ -45,9 +45,8 @@ import app.hushpinterest.extension.shared.settings.BaseSettings;
  * HushPinterest alone ({@link BaseSettings#HUSH_LANGUAGE}) answers instead of Pinterest's, for the
  * text, its numbers, its list word, its plural rule and the direction its screens lay out in.
  *
- * <p>The English string in the code is the lookup key. The translations are generated into
- * {@link L10nTranslations} from extensions/shared/library/src/main/l10n by scripts/gen-l10n.py,
- * so they travel in the extension's own code. HushPinterest adds no resources to Pinterest, and a
+ * <p>The English string in the code is the lookup key. The build writes the tables in
+ * extensions/shared/library/src/main/l10n into {@link L10nTranslations}, so the translations travel in the extension's own code. HushPinterest adds no resources to Pinterest, and a
  * string resource would have to be merged into Pinterest's resource table to be read.
  *
  * <p>A language with no table, or a string nobody translated yet, falls back to the English
