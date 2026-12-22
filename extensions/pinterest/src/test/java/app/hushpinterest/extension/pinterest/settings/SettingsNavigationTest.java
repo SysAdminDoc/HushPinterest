@@ -527,7 +527,7 @@ public class SettingsNavigationTest {
         TextView said = dialog.getView().findViewWithTag(SettingsDialog.UNDO_STATUS);
         assertEquals(View.ACCESSIBILITY_LIVE_REGION_POLITE, said.getAccessibilityLiveRegion());
         untilSaid();
-        assertEquals("This page is back to its defaults.", said.getText().toString());
+        assertEquals("This page is back to its defaults. Undo", said.getText().toString());
         TextView undo = bar.findViewWithTag(SettingsDialog.UNDO_ACTION);
         assertEquals("Undo", undo.getText().toString());
         assertEquals(android.widget.Button.class.getName(), String.valueOf(undo.createAccessibilityNodeInfo().getClassName()));
@@ -2050,6 +2050,15 @@ public class SettingsNavigationTest {
         assertTrue(list().performAccessibilityAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD, null));
         assertEquals(0, column.getScrollY());
         assertFalse(canScroll(list(), android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_BACKWARD));
+
+        // The column itself goes the same way: up, and back only while the list is at its first row.
+        assertTrue(column.performAccessibilityAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_SCROLL_FORWARD, null));
+        assertTrue(canScroll(column, android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_BACKWARD));
+        list().scrollListBy(100);
+        assertFalse(canScroll(column, android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_BACKWARD));
+        list().scrollListBy(-100);
+        assertTrue(column.performAccessibilityAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD, null));
+        assertEquals(0, column.getScrollY());
     }
 
     /** A page that fits the list, with rows past the bottom while the top shows, says it scrolls. */
@@ -2160,6 +2169,57 @@ public class SettingsNavigationTest {
             assertTrue("the key didn't move the selection", from != list().getSelectedItemPosition());
             assertEquals("the reader isn't told that a key moved the selection", sent + 1, selectedEvents(a11y));
         }
+    }
+
+    /**
+     * Undo comes up under the page and takes its height from the list. Reset to defaults is the last
+     * row, so it slid past the end and the list put the reader on the switch above it, which talked
+     * over the offer. The row stays in view under the reader, and Undo stays long enough to reach.
+     */
+    @Test @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    @Config(qualifiers = "w390dp-h400dp-night-xhdpi")
+    public void theReaderStaysOnResetWhenUndoComesUp() {
+        android.view.accessibility.AccessibilityManager a11y = controller.get().getSystemService(android.view.accessibility.AccessibilityManager.class);
+        org.robolectric.Shadows.shadowOf(a11y).setEnabled(true);
+        org.robolectric.Shadows.shadowOf(a11y).setTouchExplorationEnabled(true);
+        page.navigation.navigate("Feed");
+        tap(Settings.HIDE_ADS.key);
+        layout(dialog.getView(), 800);
+        SettingsL10nTest.columnOf(dialog).collapse();
+        for (int i = 0; i < 40 && list().canScrollVertically(1); i++) list().scrollListBy(300);
+        layout(dialog.getView(), 800);
+        int reset = position(SettingsNavigation.RESET);
+        View row = list().getChildAt(reset - list().getFirstVisiblePosition());
+        assertNotNull("Reset to defaults isn't on the screen", row);
+        // The event alone: Robolectric's window takes the focus itself away on its next traversal.
+        row.sendAccessibilityEvent(android.view.accessibility.AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUSED);
+        ShadowLooper.idleMainLooper();
+        assertEquals("Reset to defaults", focusedTitle(a11y));
+        int tall = list().getHeight();
+
+        page.navigation.resetPage();
+        layout(dialog.getView(), 800);
+        ShadowLooper.idleMainLooper(1, java.util.concurrent.TimeUnit.SECONDS);
+        layout(dialog.getView(), 800);
+        assertTrue(dialog.undoShown());
+        assertTrue("Undo took no height from the list", list().getHeight() < tall);
+        row = list().getChildAt(reset - list().getFirstVisiblePosition());
+        assertNotNull("the row under the reader slid past the end", row);
+        assertTrue(row.getBottom() <= list().getHeight());
+        assertEquals("Reset to defaults", focusedTitle(a11y));
+
+        // It outlasts its usual time, and a reader on it keeps it.
+        ShadowLooper.idleMainLooper(SettingsDialog.UNDO_SHOWN_MS + 1000, java.util.concurrent.TimeUnit.MILLISECONDS);
+        assertTrue("Undo left before a reader could get to it", dialog.undoShown());
+        View undo = dialog.getView().findViewWithTag(SettingsDialog.UNDO_ACTION);
+        assertTrue(undo.performAccessibilityAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS, null));
+        assertTrue(undo.isAccessibilityFocused());
+        assertTrue(undo.performClick());
+        ShadowLooper.idleMainLooper();
+        layout(dialog.getView(), 800);
+        assertFalse(dialog.undoShown());
+        assertFalse(Settings.HIDE_ADS.savedValue());
+        assertEquals("the reader was left nowhere", "Reset to defaults", focusedTitle(a11y));
     }
 
     /** How often the settings list said that its selection moved. */

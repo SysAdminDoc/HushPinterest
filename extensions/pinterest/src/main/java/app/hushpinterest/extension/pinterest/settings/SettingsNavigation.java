@@ -533,6 +533,11 @@ final class SettingsNavigation extends BaseAdapter {
         host.showUndo(L10n.t("This page is back to its defaults."), () -> {
             for (Map.Entry<Preference, Object> row : before.entrySet()) page.putBack(row.getKey(), row.getValue());
             Utils.showToastLong(L10n.t("Settings restored."));
+            // Undo goes with the press on it, so a screen reader goes back to Reset to defaults.
+            list.post(() -> {
+                View row = list.getChildAt(visible.indexOf(reset) - list.getFirstVisiblePosition());
+                if (row != null) row.performAccessibilityAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS, null);
+            });
         });
     }
 

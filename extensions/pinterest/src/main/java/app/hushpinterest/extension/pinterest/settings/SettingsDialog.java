@@ -90,6 +90,8 @@ public final class SettingsDialog extends DialogFragment {
     static final String UNDO_BAR = "hushpinterest_undo_bar";
     static final String UNDO_ACTION = "hushpinterest_undo_action";
     static final int UNDO_SHOWN_MS = 8000;
+    /** With a screen reader Undo stays longer: it's read out before anyone can get to it. */
+    static final int UNDO_READ_MS = 20_000;
     static final String RESTART_BAR = "hushpinterest_restart_bar";
     /** Material green 800, the same in every look. */
     static final int RESTART_GREEN = 0xFF2E7D32;
@@ -122,7 +124,7 @@ public final class SettingsDialog extends DialogFragment {
     private TextView undoMessage;
     @Nullable
     private Runnable undoAction;
-    private final Runnable undoExpired = this::hideUndo;
+    private final Runnable undoExpired = this::expireUndo;
     private android.widget.ImageButton backButton;
     private android.widget.ImageButton clearButton;
     private LinearLayout searchBox;
@@ -574,8 +576,8 @@ public final class SettingsDialog extends DialogFragment {
     void showUndo(CharSequence message, Runnable undo) {
         if (undoBar == null) return;
         undoMessage.setText(message);
-        // Said when it comes in, as a snackbar is.
-        undoStatus.speak(message);
+        // Said when it comes in with what can be done about it, as a snackbar is.
+        undoStatus.speak(message + " " + L10n.t("Undo"));
         undoAction = undo;
         undoBar.setVisibility(View.VISIBLE);
         undoBar.removeCallbacks(undoExpired);
@@ -586,8 +588,16 @@ public final class SettingsDialog extends DialogFragment {
             shown = accessibility.getRecommendedTimeoutMillis(UNDO_SHOWN_MS,
                     android.view.accessibility.AccessibilityManager.FLAG_CONTENT_TEXT
                             | android.view.accessibility.AccessibilityManager.FLAG_CONTENT_CONTROLS);
+            if (accessibility.isTouchExplorationEnabled()) shown = Math.max(shown, UNDO_READ_MS);
         }
         undoBar.postDelayed(undoExpired, shown);
+    }
+
+    /** Undo's time is up. It stays while a screen reader is on it, or the reader would lose its place. */
+    private void expireUndo() {
+        View undo = undoBar.findViewWithTag(UNDO_ACTION);
+        if (undo != null && undo.isAccessibilityFocused()) undoBar.postDelayed(undoExpired, UNDO_SHOWN_MS);
+        else hideUndo();
     }
 
     /** Takes Undo away, if it's there. */

@@ -55,6 +55,10 @@ final class HeaderColumn extends LinearLayout {
     private View sticky;
     /** The row the screen itself made the list's selection, or none once a key moved it on. */
     private int placed = AdapterView.INVALID_POSITION;
+    /** The settings list. The column's last child is the container the page puts it in. */
+    private ListView rows;
+    /** Which of the list's rows a screen reader is on, or none while it's somewhere else. */
+    private int read = AdapterView.INVALID_POSITION;
 
     HeaderColumn(Context context) {
         super(context);
@@ -139,6 +143,8 @@ final class HeaderColumn extends LinearLayout {
      * leaves its top or a fling that reaches it moves the top to match.
      */
     void follow(ListView list) {
+        rows = list;
+        read = AdapterView.INVALID_POSITION;
         list.setNestedScrollingEnabled(true);
         list.setAccessibilityDelegate(new ReaderScroll());
         list.setOnScrollListener(new AbsListView.OnScrollListener() {
@@ -214,13 +220,13 @@ final class HeaderColumn extends LinearLayout {
     @Override
     public void onInitializeAccessibilityNodeInfo(AccessibilityNodeInfo info) {
         super.onInitializeAccessibilityNodeInfo(info);
-        addScrolls(info, hiddenBelow() > 0, getScrollY() > 0 && !(list() instanceof AbsListView && !atTop((AbsListView) list())));
+        addScrolls(info, hiddenBelow() > 0, getScrollY() > 0 && (rows == null || atTop(rows)));
     }
 
     @Override
     public boolean performAccessibilityAction(int action, Bundle arguments) {
         if (forward(action) && turnPage(true)) return true;
-        if (backward(action) && list() instanceof AbsListView && atTop((AbsListView) list()) && turnPage(false)) return true;
+        if (backward(action) && (rows == null || atTop(rows)) && turnPage(false)) return true;
         return super.performAccessibilityAction(action, arguments);
     }
 
@@ -252,7 +258,11 @@ final class HeaderColumn extends LinearLayout {
         @Override
         public boolean onRequestSendAccessibilityEvent(ViewGroup host, View child, AccessibilityEvent event) {
             if (event.getEventType() == AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUSED) {
+                read = ((ListView) host).getPositionForView(child);
                 host.post(() -> select((ListView) host, child));
+            } else if (event.getEventType() == AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUS_CLEARED
+                    && read == ((ListView) host).getPositionForView(child)) {
+                read = AdapterView.INVALID_POSITION;
             }
             return super.onRequestSendAccessibilityEvent(host, child, event);
         }
@@ -306,6 +316,29 @@ final class HeaderColumn extends LinearLayout {
         }
     }
 
+    /**
+     * A bar coming up under the page takes its height from the list, which keeps its first row where
+     * it is and lets the last ones go. A reader on one of those was put on the last row left, so the
+     * next press flipped that one. Here the rows move up with the list's end. False when the list
+     * isn't getting shorter under a reader.
+     */
+    private boolean holdRead() {
+        View row = readRow();
+        if (row == null || rows.getMeasuredHeight() >= rows.getHeight()) return false;
+        int end = rows.getMeasuredHeight() - rows.getPaddingBottom();
+        int over = Math.min(row.getBottom() - end, row.getTop() - rows.getPaddingTop());
+        // The list lays its rows out again from where they are now.
+        for (int index = 0; over > 0 && index < rows.getChildCount(); index++) {
+            rows.getChildAt(index).offsetTopAndBottom(-over);
+        }
+        return true;
+    }
+
+    /** The row a screen reader is on, or null while it's somewhere else or the row is out of sight. */
+    private View readRow() {
+        return rows == null || read < 0 ? null : rows.getChildAt(read - rows.getFirstVisiblePosition());
+    }
+
     /** Whether [list] shows its first row from its first pixel. */
     static boolean atTop(AbsListView list) {
         if (list.getChildCount() == 0) return true;
@@ -344,11 +377,20 @@ final class HeaderColumn extends LinearLayout {
 
     @Override
     protected void onLayout(boolean changed, int left, int top, int right, int bottom) {
+        boolean held = holdRead();
         super.onLayout(changed, left, top, right, bottom);
         // A search line coming or going changes how far the top goes.
         int range = range();
         if (collapsed && getScrollY() != range) scrollTo(0, range);
         else if (getScrollY() > range) scrollTo(0, range);
+        View row = held ? readRow() : null;
+        if (row == null) return;
+        // With the top in view the list runs past the bottom, so the top may have to go up as well.
+        Rect shown = new Rect(0, 0, row.getWidth(), row.getHeight());
+        offsetDescendantRectToMyCoords(row, shown);
+        View list = list();
+        shown.offset(-list.getLeft(), -list.getTop());
+        requestChildRectangleOnScreen(list, shown, true);
     }
 
     @Override
