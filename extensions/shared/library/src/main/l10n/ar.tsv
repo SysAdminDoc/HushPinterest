@@ -1,7 +1,7 @@
 # Arabic for HushPinterest: the English key, a tab, the translation. One row per string.
 # Counts take Arabic's two, few and many forms as extra rows: the other form's key, a bar and the form's name.
 # One and two are said in words with the number after them in parentheses, the way Android does it.
-# After editing, run python scripts/gen-l10n.py from the repository root.
+# The build writes these rows into the extension and stops on one it can't use.
 %1$d item in that file isn't a setting this version of HushPinterest knows, so it'll be left out.	في ذلك الملف عنصر واحد (%1$d) ليس من الإعدادات التي يعرفها هذا الإصدار من HushPinterest، لذا سيتم استبعاده.
 %1$d items in that file aren't settings this version of HushPinterest knows, so they'll be left out.	في ذلك الملف %1$d عنصر ليست من الإعدادات التي يعرفها هذا الإصدار من HushPinterest، لذا سيتم استبعادها.
 %1$d items in that file aren't settings this version of HushPinterest knows, so they'll be left out.|two	في ذلك الملف عنصران (%1$d) ليسا من الإعدادات التي يعرفها هذا الإصدار من HushPinterest، لذا سيتم استبعادهما.

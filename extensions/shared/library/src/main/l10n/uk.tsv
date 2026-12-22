@@ -1,7 +1,7 @@
 # Ukrainian for HushPinterest: the English key, a tab, the translation. One row per string.
 # Counts take Ukrainian's few and many forms as extra rows: the other form's key, a bar and the form's name.
 # A |one row carries the count for 21, 31 and the like, where the one form's own row says one in words.
-# After editing, run python scripts/gen-l10n.py from the repository root.
+# The build writes these rows into the extension and stops on one it can't use.
 %1$d item in that file isn't a setting this version of HushPinterest knows, so it'll be left out.	%1$d елемент у цьому файлі не є налаштуванням, яке знає ця версія HushPinterest, тому його буде пропущено.
 %1$d items in that file aren't settings this version of HushPinterest knows, so they'll be left out.	%1$d елемента в цьому файлі не є налаштуваннями, які знає ця версія HushPinterest, тому їх буде пропущено.
 %1$d items in that file aren't settings this version of HushPinterest knows, so they'll be left out.|few	%1$d елементи в цьому файлі не є налаштуваннями, які знає ця версія HushPinterest, тому їх буде пропущено.

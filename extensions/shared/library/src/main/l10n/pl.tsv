@@ -1,6 +1,6 @@
 # Polish for HushPinterest: the English key, a tab, the translation. One row per string.
 # Counts take Polish's few and many forms as extra rows: the other form's key, a bar and the form's name.
-# After editing, run python scripts/gen-l10n.py from the repository root.
+# The build writes these rows into the extension and stops on one it can't use.
 %1$d item in that file isn't a setting this version of HushPinterest knows, so it'll be left out.	%1$d element w tym pliku nie jest ustawieniem znanym tej wersji HushPinterest, więc zostanie pominięty.
 %1$d items in that file aren't settings this version of HushPinterest knows, so they'll be left out.	%1$d elementu w tym pliku nie jest ustawieniami znanymi tej wersji HushPinterest, więc zostanie pominięte.
 %1$d items in that file aren't settings this version of HushPinterest knows, so they'll be left out.|few	%1$d elementy w tym pliku nie są ustawieniami znanymi tej wersji HushPinterest, więc zostaną pominięte.

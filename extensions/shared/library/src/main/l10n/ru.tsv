@@ -614,7 +614,7 @@ Queued means Android's download manager took the download, not that the file fin
 HushPinterest closed, so the batch results are gone.	HushPinterest закрылся, поэтому результаты пакета пропали.
 # context: toast after a tap on Save results in an older progress dialog, when a newer batch has started since
 A newer batch replaced these results.	Эти результаты заменил более новый пакет.
-Use Download again	Снова использовать «Скачать»
+Use Download again	Снова сохранять в папку Download
 Media details	Сведения о медиа
 Width: %s	Ширина: %s
 Height: %s	Высота: %s

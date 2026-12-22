@@ -33,6 +33,10 @@ Every HushPinterest release, newest first.
 * `Pin from this board`, in the menu you get when you hold a board tab's picture, now opens the board itself with every pin in it. It used to go where `See board` goes, and Pinterest sometimes sends that to a page with only a few of them. (#48)
 * Open a pin from `Your likes and comments` or `Download history` and Back takes you to that list again, on the same filter and row. It used to leave you wherever Pinterest was before. (#48)
 * `Like and comment history` now picks up pins you liked before you turned it on. Open one and it joins the list as `Liked earlier`. Pinterest has no list of its own to copy them from, so they come in one at a time. (#48)
+* HushPinterest's settings, menus and messages come in Ukrainian, Polish and Arabic now. In Arabic the whole screen reads from right to left. If a line sounds off in your language, open an issue and I'll fix it.
+* `Seen pins to remember` takes Arabic digits, and the storage size in it follows the language you picked for HushPinterest.
+* Settings search finds a word whichever apostrophe your keyboard types.
+* In Russian, the button that goes back to the Download folder says so. It read as if it would use a button called Download.
 * `HushPinterest language` (under Pause, backup and diagnostics) lists every language HushPinterest is translated into now, each by its own name. It used to offer only Pinterest's language and English.
 * **Tooling:** Building from source needs no GitHub token anymore. Morphe's patcher and Gradle plugin come from Maven Central and the Gradle Plugin Portal, so GitHub Packages is out of the build.
 * **Tooling:** The translation tables turn into code on every build instead of a script somebody has to remember, and the translated text takes about 110 KB less room inside Pinterest.
