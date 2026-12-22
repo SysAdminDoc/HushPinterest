@@ -581,7 +581,7 @@ public final class SettingsDialog extends DialogFragment {
         if (undoBar == null) return;
         undoMessage.setText(message);
         // Said when it comes in, as a snackbar is.
-        undoStatus.say(message);
+        undoStatus.speak(message);
         undoAction = undo;
         undoBar.setVisibility(View.VISIBLE);
         undoBar.removeCallbacks(undoExpired);
@@ -600,7 +600,7 @@ public final class SettingsDialog extends DialogFragment {
     void hideUndo() {
         if (undoBar == null) return;
         undoBar.removeCallbacks(undoExpired);
-        undoStatus.say(null);
+        undoStatus.speak(null);
         undoAction = null;
         if (undoBar.getVisibility() != View.GONE) undoBar.setVisibility(View.GONE);
     }
@@ -828,7 +828,7 @@ public final class SettingsDialog extends DialogFragment {
         LiveLine(Context context) { super(context); }
 
         /** Words the line already holds are left alone: a screen reader reads a change, and reads it once. */
-        void say(@Nullable CharSequence next) {
+        void speak(@Nullable CharSequence next) {
             String text = next == null ? "" : next.toString();
             if (text.equals(words)) return;
             words = text;
@@ -840,7 +840,7 @@ public final class SettingsDialog extends DialogFragment {
 
     /** The restart row's title while a change waits for a restart, and null once none does. */
     void showRestartStatus(@Nullable CharSequence title) {
-        restartStatus.say(title);
+        restartStatus.speak(title);
     }
 
     /** Closes the screen for a Pinterest page a row just opened, as the back arrow would, so it isn't reopened. */
@@ -884,7 +884,7 @@ public final class SettingsDialog extends DialogFragment {
 
     /** What a tapped Check now found, and null as the next one starts. */
     void showCheckResult(@Nullable CharSequence result) {
-        checkStatus.say(result);
+        checkStatus.speak(result);
     }
 
     /** The least of its own size the search hint goes down to. */
