@@ -275,7 +275,10 @@ final class ScreenColors {
         int vertical = overview ? 6 : 10;
         row.setPaddingRelative(dp(row, horizontal), dp(row, vertical + above),
                 dp(row, horizontal), dp(row, vertical + below));
-        row.setMinimumHeight(dp(row, (overview ? 56 : 64) + above + below));
+        // The widget's frame takes the row's height and never adds to it, so a switch gets its
+        // whole 48 dp only from a row that leaves it that much between the paddings.
+        int height = overview ? 56 : row.findViewById(android.R.id.switch_widget) != null ? 48 + 2 * vertical : 64;
+        row.setMinimumHeight(dp(row, height + above + below));
         // Two rows of one card meet at a hairline that starts where the text does.
         if (first) {
             row.setForeground(null);
