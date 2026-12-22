@@ -341,12 +341,14 @@ class UiFixtureTest {
                     ?.let { it.definingClass == owner && it.name == name } == true
             }
             // Home's greeting header hands its button row over once the bell frame, its last button, is in.
+            // On 14.47.0 that's Home's onViewCreated, where AMOLED black takes the page first (#56).
             val wasGreeting = classes.flatMap { it.methods }.single { method ->
                 method.fields().any { it.name == GREETING_ROW } && method.fields().any { it.name == GREETING_NEWSHUB }
             }
             val greeting = context.mutable(wasGreeting).instructions()
             val greeted = greeting.indices.single { isCall(greeting[it], INTERFACE_CONTROLS, "greetingHeader") }
-            assertEquals("${build.name}: the greeting header gained the one call", wasGreeting.instructions().size + 1, greeting.size)
+            assertTrue("${build.name}: the page goes to AMOLED black first", isCall(greeting[0], AMOLED_BLACK, "listPage"))
+            assertEquals("${build.name}: the greeting header gained the two calls", wasGreeting.instructions().size + 2, greeting.size)
             assertTrue("${build.name}: it follows the row's last addView", isCall(greeting[greeted - 1], "Landroid/view/ViewGroup;", "addView"))
             val handed = greeting[greeted] as RegisterRangeInstruction
             assertEquals("${build.name}: it hands over the row the views went into",
