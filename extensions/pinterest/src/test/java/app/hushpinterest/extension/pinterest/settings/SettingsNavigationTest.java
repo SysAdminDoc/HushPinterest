@@ -2477,6 +2477,8 @@ public class SettingsNavigationTest {
         AlertDialog choices = (AlertDialog) org.robolectric.shadows.ShadowDialog.getLatestDialog();
         ShadowLooper.idleMainLooper();
         assertEquals(View.LAYOUT_DIRECTION_LTR, choices.getListView().getLayoutDirection());
+        assertEquals("Cancel's strip still reads right to left", View.LAYOUT_DIRECTION_LTR,
+                ((View) choices.getButton(AlertDialog.BUTTON_NEGATIVE).getParent()).getLayoutDirection());
         assertEquals("Android's own window direction was changed", View.LAYOUT_DIRECTION_RTL,
                 choices.getWindow().getDecorView().getLayoutDirection());
         choices.dismiss();
@@ -2517,6 +2519,8 @@ public class SettingsNavigationTest {
         AlertDialog choices = (AlertDialog) org.robolectric.shadows.ShadowDialog.getLatestDialog();
         ShadowLooper.idleMainLooper();
         assertEquals(View.LAYOUT_DIRECTION_RTL, choices.getListView().getLayoutDirection());
+        assertEquals("Cancel's strip still reads left to right", View.LAYOUT_DIRECTION_RTL,
+                ((View) choices.getButton(AlertDialog.BUTTON_NEGATIVE).getParent()).getLayoutDirection());
         choices.dismiss();
         assertEquals("Pinterest's direction changed", View.LAYOUT_DIRECTION_LTR,
                 controller.get().getResources().getConfiguration().getLayoutDirection());

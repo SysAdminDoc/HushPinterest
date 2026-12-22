@@ -48,7 +48,7 @@ Every HushPinterest release, newest first.
 * In Russian, the button that goes back to the Download folder says so. It read as if it would use a button called Download.
 * `HushPinterest language` (under Pause, backup and diagnostics) lists every language HushPinterest is translated into now, each by its own name. It used to offer only Pinterest's language and English.
 * With the phone's text at its largest, the settings page keeps HushPinterest's whole name and the whole search hint on a narrow screen, and a word too long for its line splits with a hyphen instead of after any letter.
-* The settings read right to left all the way through in Arabic now. The bar and the search box already did, but every row kept its icon on the left and its switch on the right.
+* The settings read right to left all the way through in Arabic now. The bar and the search box already did, but every row kept its icon on the left and its switch on the right, and a dialog kept its buttons on the right.
 * Pick a language for the settings and the page buttons along the top switch to it right away. They used to stay in the old one until you left the page.
 * The message after you save a full report names just the folder it went to, so it isn't cut off anymore.
 * Typing in the settings search is quicker. On a slow device with TalkBack on, it could stop responding.

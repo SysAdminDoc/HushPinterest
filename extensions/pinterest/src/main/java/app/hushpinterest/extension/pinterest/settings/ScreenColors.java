@@ -852,6 +852,11 @@ final class ScreenColors {
         for (int which : new int[]{AlertDialog.BUTTON_POSITIVE, AlertDialog.BUTTON_NEGATIVE, AlertDialog.BUTTON_NEUTRAL}) {
             Button button = dialog.getButton(which);
             if (button == null) continue;
+            // The strip the buttons sit in asks for Pinterest's language itself, so it doesn't follow
+            // the content above.
+            if (button.getParent() instanceof View) {
+                ((View) button.getParent()).setLayoutDirection(L10n.layoutDirection());
+            }
             boolean primary = which == AlertDialog.BUTTON_POSITIVE;
             RippleDrawable background = (RippleDrawable) buttonBackground(button, primary);
             // The framework button's own insets: the 48dp touch height keeps a 36dp fill, clear of
