@@ -2292,6 +2292,10 @@ public class SettingsNavigationTest {
                 Character.getDirectionality(title.codePointAt(0)));
         assertEquals(View.LAYOUT_DIRECTION_RTL, dialog.getView().getLayoutDirection());
         assertEquals(View.LAYOUT_DIRECTION_RTL, list().getLayoutDirection());
+        View row = list().getChildAt(position(BaseSettings.PAUSED.key) - list().getFirstVisiblePosition());
+        View control = row.findViewById(android.R.id.widget_frame);
+        assertTrue("the switch isn't on the left", control.getWidth() > 0
+                && offsetIn(control, row).right < offsetIn(row.findViewById(android.R.id.title), row).right);
         assertEquals(View.LAYOUT_DIRECTION_RTL, SettingsL10nTest.backOf(dialog).getDrawable().getLayoutDirection());
         assertTrue("the way back isn't on the right", SettingsL10nTest.backOf(dialog).getLeft()
                 > ((View) SettingsL10nTest.backOf(dialog).getParent()).getWidth() / 2);
@@ -2308,6 +2312,25 @@ public class SettingsNavigationTest {
         assertEquals(View.LAYOUT_DIRECTION_LTR, SettingsL10nTest.backOf(dialog).getDrawable().getLayoutDirection());
         assertEquals(View.LAYOUT_DIRECTION_LTR, list().getLayoutDirection());
         app.hushpinterest.extension.shared.Utils.awaitBackgroundTasksForTests();
+    }
+
+    /**
+     * Pinterest's own style for lists is fixed to left to right, and the page's list is built with
+     * it, so an Arabic page kept its icons on the left and its switches on the right.
+     */
+    @Test public void pinterestsListStyleDoesNotDecideWhichWayTheRowsRead() {
+        android.widget.ListView styled = new android.widget.ListView(controller.get());
+        styled.setId(android.R.id.list);
+        styled.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
+        android.widget.FrameLayout parent = new android.widget.FrameLayout(controller.get());
+        parent.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+        parent.addView(styled);
+        controller.get().setContentView(parent);
+        assertEquals("the control: the style's own direction", View.LAYOUT_DIRECTION_LTR, styled.getLayoutDirection());
+
+        page.onViewCreated(parent, null);
+        layout(parent);
+        assertEquals(View.LAYOUT_DIRECTION_RTL, styled.getLayoutDirection());
     }
 
     /** Taps the language row, then the choice at [which] in its list. The page is a new one afterwards. */
@@ -2439,6 +2462,13 @@ public class SettingsNavigationTest {
 
     private boolean contains(String key) {
         return position(key) >= 0;
+    }
+
+    /** Where [view] is in [row], one of its parents. */
+    private static android.graphics.Rect offsetIn(View view, View row) {
+        android.graphics.Rect bounds = new android.graphics.Rect(0, 0, view.getWidth(), view.getHeight());
+        ((android.view.ViewGroup) row).offsetDescendantRectToMyCoords(view, bounds);
+        return bounds;
     }
 
     private int position(String key) {
