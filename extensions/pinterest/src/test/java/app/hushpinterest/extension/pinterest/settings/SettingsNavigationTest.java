@@ -1752,7 +1752,7 @@ public class SettingsNavigationTest {
 
     @Test public void alternateSearchWordsFindTheActualRowsInEveryShippedLanguage() {
         String[][] languages = {{"en", null}, {"de", "de"}, {"es", "es"}, {"in-rID", "in"}, {"pt-rBR", "pt-rbr"},
-                {"ru", "ru"}, {"tr", "tr"}};
+                {"ru", "ru"}, {"tr", "tr"}, {"uk", "uk"}};
         Map<String, String> english = SettingsNavigation.localizedSearchAliases();
         for (String[] language : languages) {
             controller.close();
@@ -1966,7 +1966,7 @@ public class SettingsNavigationTest {
      */
     @Test public void theAccountScopeIsSearchableInEveryShippedLanguage() {
         String[][] languages = {{"en", null}, {"de", "de"}, {"es", "es"}, {"in-rID", "in"}, {"pt-rBR", "pt-rbr"},
-                {"ru", "ru"}, {"tr", "tr"}};
+                {"ru", "ru"}, {"tr", "tr"}, {"uk", "uk"}};
         for (String[] language : languages) {
             controller.close();
             org.robolectric.RuntimeEnvironment.setQualifiers("+" + language[0]);

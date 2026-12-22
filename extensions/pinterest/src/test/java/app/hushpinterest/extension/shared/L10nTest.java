@@ -56,7 +56,7 @@ public class L10nTest {
 
     @Test
     public void everyLanguageTheBundleCarriesHasATableWithTheKey() {
-        assertEquals(Arrays.asList("de", "es", "in", "pt-rbr", "ru", "tr"), Arrays.asList(L10nTranslations.LANGUAGES));
+        assertEquals(Arrays.asList("de", "es", "in", "pt-rbr", "ru", "tr", "uk"), Arrays.asList(L10nTranslations.LANGUAGES));
         for (String language : L10nTranslations.LANGUAGES) {
             Map<String, String> table = L10nTranslations.of(language);
             assertNotNull(language, table);
@@ -191,6 +191,9 @@ public class L10nTest {
         assertEquals("a, b y c", L10n.join(in(new Locale("es", "ES")), three));
         assertEquals("a, b ve c", L10n.join(in(new Locale("tr", "TR")), three));
         assertEquals("a, b e c", L10n.join(in(new Locale("pt", "BR")), three));
+        // Ukrainian's word for and is a letter or two of Cyrillic, which one is up to Android's version.
+        String ukrainian = L10n.join(in(new Locale("uk", "UA")), three);
+        assertTrue(ukrainian, ukrainian.matches("a, b \\p{IsCyrillic}{1,2} c"));
         // Android calls Indonesian "in", which ICU knows as "id".
         String indonesian = L10n.join(in(new Locale("in", "ID")), three);
         assertTrue(indonesian, indonesian.contains(" dan c"));
@@ -256,6 +259,24 @@ public class L10nTest {
         assertNull(ru.get(counts + "|one"));
         assertEquals(String.format(ru.get(counted), 21), L10n.quantity(russian, 21, counted, counts));
         assertEquals(String.format(ru.get(counts + "|few"), 22), L10n.quantity(russian, 22, counted, counts));
+    }
+
+    /** Ukrainian counts the way Russian does: 21 is "one" again, and 11 to 14 are "many". */
+    @Test
+    public void ukrainianCountsTakeOneFewAndManyAndTwentyOneKeepsItsCount() {
+        Context ukrainian = in(new Locale("uk", "UA"));
+        Map<String, String> uk = table("uk");
+        String one = "Forgot one blocked account.";
+        String other = "Forgot %d blocked accounts.";
+        assertEquals(uk.get(one), L10n.quantity(ukrainian, 1, one, other));
+        for (int count : new int[]{2, 4, 22}) {
+            assertEquals(String.format(uk.get(other + "|few"), count), L10n.quantity(ukrainian, count, one, other));
+        }
+        for (int count : new int[]{0, 5, 11, 12, 25}) {
+            assertEquals(String.format(uk.get(other + "|many"), count), L10n.quantity(ukrainian, count, one, other));
+        }
+        assertEquals(String.format(uk.get(other + "|one"), 21), L10n.quantity(ukrainian, 21, one, other));
+        assertTrue(uk.get(other + "|one"), uk.get(other + "|one").contains("%d"));
     }
 
     @Test

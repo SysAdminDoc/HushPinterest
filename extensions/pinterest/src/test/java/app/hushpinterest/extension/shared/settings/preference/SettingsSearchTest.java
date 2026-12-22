@@ -44,6 +44,17 @@ public class SettingsSearchTest {
         assertEquals(Arrays.asList("icons", "toolbar"), SettingsSearch.terms("  ÍCONS \t toolbar "));
     }
 
+    /** Ukrainian writes an apostrophe inside words, and keyboards type three different ones for it. */
+    @Test
+    public void everyApostropheIsTheSameOne() {
+        String curly = "im" + (char) 0x2019 + "ja";
+        for (char typed : new char[]{'\'', (char) 0x2019, (char) 0x02BC}) {
+            assertTrue(SettingsSearch.matches("im" + typed + "ja", curly));
+            assertTrue(SettingsSearch.matches("don" + typed + "t", "Don't autoplay pin videos"));
+        }
+        assertFalse(SettingsSearch.matches("im'ja", "imja"));
+    }
+
     @Test
     public void extraWordsFindARowButTheKeyDoesNot() {
         assertEquals(keys("header"), keys(SettingsSearch.filter(ROWS, "toolbar")));
