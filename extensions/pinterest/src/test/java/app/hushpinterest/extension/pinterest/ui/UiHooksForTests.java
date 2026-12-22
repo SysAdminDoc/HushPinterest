@@ -306,6 +306,15 @@ public final class UiHooksForTests {
         return LoadAhead.on();
     }
 
+    /** True when a Save button and a Save to sheet lose the click Android plays for a tap (#67). */
+    public static boolean silencesSaveTaps() {
+        View button = new View(RuntimeEnvironment.getApplication());
+        LinearLayout sheet = new LinearLayout(RuntimeEnvironment.getApplication());
+        SilentSaves.saveButton(button);
+        SilentSaves.sheet(sheet);
+        return !button.isSoundEffectsEnabled() || !sheet.isSoundEffectsEnabled();
+    }
+
     /** True when a pin Pinterest would open alone opens with its neighbors (#67). Nothing opens. */
     public static boolean swipesBetweenPins() {
         return !SwipePins.keep(1);

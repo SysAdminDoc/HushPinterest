@@ -424,6 +424,9 @@ public class Settings extends BaseSettings {
             new BooleanSetting("hushpinterest_let_screen_sleep", FALSE);
     public static final BooleanSetting CUSTOM_SAVE_SOUND =
             new BooleanSetting("hushpinterest_custom_save_sound", FALSE);
+    /** The click heard as a pin is saved, on a Save button or in the Save to sheet, is off (#67). */
+    public static final BooleanSetting SILENT_SAVE_TAPS =
+            new BooleanSetting("hushpinterest_silent_save_taps", FALSE);
     /**
      * The logo picked when patching on the screen Android shows while Pinterest starts, on Android
      * 13 and newer ({@link app.hushpinterest.extension.pinterest.ui.SplashLogo}). Android keeps the

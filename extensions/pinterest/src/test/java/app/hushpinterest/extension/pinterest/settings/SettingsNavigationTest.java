@@ -1390,6 +1390,8 @@ public class SettingsNavigationTest {
                 "next pin you open");
         summaryContains(Settings.CUSTOM_SAVE_SOUND.key, "sound you pick below", "when you save a pin",
                 "With no sound picked, Pinterest's plays");
+        summaryContains(Settings.SILENT_SAVE_TAPS.key, "soft tap", "tap Save on a pin", "pick a board",
+                "sound you picked above still plays", "next pins and boards");
         summaryContains(Settings.CUSTOM_FONT.key, "font you pick below", "the system font or a font file", "Icons keep their own font",
                 "Restart Pinterest");
         summaryContains(Settings.CUSTOM_SPLASH_LOGO.key, "logo picked when patching", "Android 13 and newer",

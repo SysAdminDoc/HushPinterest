@@ -285,6 +285,9 @@ Save sound follows	Kaydetme sesi şunu izler
 %s. Which of your phone's volumes the sounds you pick follow.	%s. Seçtiğin seslerin telefonunun hangi ses düzeyini izleyeceği.
 Media volume	Medya ses düzeyi
 Notification volume	Bildirim ses düzeyi
+# context: No tap sound when saving sits under the save sound rows on the Interface page. The soft tap is the short click heard as you tap Save on a pin, or a board in the list you save to. The sound picked above is the one from Pick a save sound or Pick a board save sound.
+No tap sound when saving	Kaydederken dokunma sesi yok
+Turns off the soft tap you hear when you tap Save on a pin or pick a board to save it to. A sound you picked above still plays. The change shows on the next pins and boards that load.	Bir pinde Kaydet'e dokunduğunda veya kaydedeceğin panoyu seçtiğinde duyduğun hafif dokunma sesini kapatır. Yukarıda seçtiğin ses çalmaya devam eder. Değişiklik, bundan sonra yüklenen pinlerde ve panolarda geçerli olur.
 Custom splash logo	Özel açılış logosu
 Shows the logo picked when patching on the screen you see while Pinterest starts, instead of Pinterest's. Android 13 and newer. It shows from the next start.	Yamalama sırasında seçilen logoyu, Pinterest açılırken gördüğün ekranda Pinterest'inkinin yerine gösterir. Android 13 ve sonrası. Bir sonraki açılıştan itibaren görünür.
 Disable update nag	Güncelleme uyarısını kapat

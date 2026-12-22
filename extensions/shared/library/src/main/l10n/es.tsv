@@ -285,6 +285,9 @@ Save sound follows	El sonido al guardar sigue
 %s. Which of your phone's volumes the sounds you pick follow.	%s. Qué volumen del teléfono siguen los sonidos que eliges.
 Media volume	Volumen multimedia
 Notification volume	Volumen de notificaciones
+# context: No tap sound when saving sits under the save sound rows on the Interface page. The soft tap is the short click heard as you tap Save on a pin, or a board in the list you save to. The sound picked above is the one from Pick a save sound or Pick a board save sound.
+No tap sound when saving	Sin sonido de toque al guardar
+Turns off the soft tap you hear when you tap Save on a pin or pick a board to save it to. A sound you picked above still plays. The change shows on the next pins and boards that load.	Quita el toque suave que oyes al tocar Guardar en un pin o al elegir el tablero donde guardarlo. El sonido que elegiste arriba sigue sonando. El cambio se ve en los próximos pines y tableros que se carguen.
 Custom splash logo	Logo de inicio personalizado
 Shows the logo picked when patching on the screen you see while Pinterest starts, instead of Pinterest's. Android 13 and newer. It shows from the next start.	Muestra el logo elegido al parchear en la pantalla que ves mientras Pinterest se inicia, en lugar del de Pinterest. Android 13 y posteriores. Se ve desde el próximo inicio.
 Disable update nag	Ocultar aviso de actualización

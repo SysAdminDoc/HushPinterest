@@ -72,7 +72,7 @@ internal fun BytecodePatchContext.boardPicker(what: String): ClassDef =
 internal fun BytecodePatchContext.boardPickerViewCreated(what: String): Method =
     boardPicker(what).viewCreated() ?: throw PatchException("$what: the Save to sheet has no onViewCreated")
 
-private fun ClassDef.viewCreated(): Method? = methods.singleOrNull {
+internal fun ClassDef.viewCreated(): Method? = methods.singleOrNull {
     it.name == "onViewCreated" && it.returnType == "V" && it.implementation != null &&
         !AccessFlags.STATIC.isSet(it.accessFlags) && it.parameters().joinToString(",") == VIEW_CREATED_PARAMETERS
 }

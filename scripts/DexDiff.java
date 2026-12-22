@@ -302,7 +302,7 @@ public class DexDiff {
             Map.entry("downloadToasts", 1),
             Map.entry("blackToasts", 1), Map.entry("blackButtons", 1), Map.entry("blackSearchGuides", 1), Map.entry("blackSettingsCard", 1), Map.entry("blackSearchBubbles", 1),
             Map.entry("homeTabs", 1),
-            Map.entry("searchLanding", 2), Map.entry("searchSuggestions", 1), Map.entry("experimentGroup", 1), Map.entry("pinPageArrows", 2), Map.entry("volumeKeys", 3), Map.entry("loadAhead", 3), Map.entry("swipeBetweenPins", 3),
+            Map.entry("searchLanding", 2), Map.entry("searchSuggestions", 1), Map.entry("experimentGroup", 1), Map.entry("pinPageArrows", 2), Map.entry("volumeKeys", 3), Map.entry("loadAhead", 3), Map.entry("swipeBetweenPins", 3), Map.entry("silentSaveTaps", 3),
             Map.entry("searchKeyboard", 1),
             Map.entry("navBadge", 1), Map.entry("tips", 2), Map.entry("landingTab", 1),
             Map.entry("pinMenuRows", 2),
@@ -7672,15 +7672,30 @@ public class DexDiff {
                 List<Integer> sites = calls(m, hook, 1);
                 placed = false;
                 if (m != null && sites.size() == 1) {
-                    Instruction first = instructions(m).get(0);
-                    placed = sites.get(0) == 0 && first.getOpcode() == Opcode.INVOKE_STATIC_RANGE && arguments(first).equals(List.of(parameter(m, 0)));
+                    placed = leadsWithView(m, sites.get(0));
                     if (!placed) fail(hook + " isn't the first call, on the sheet's view, in " + m);
-                    else remove(m, 0, 1);
+                    else remove(m, sites.get(0), sites.get(0) + 1);
                 }
             }
             boolean listed = true;
             for (Method view : lists) listed &= answersHandedOver(view, c.strings.get(1));
             capability(c.callee, placed && listed);
+        }
+
+        /**
+         * True when the call at [at] and every instruction in front of it is a range call into the
+         * extension with the view an onViewCreated gets: more than one patch hands a sheet over at
+         * its start, in whichever order they went in.
+         */
+        boolean leadsWithView(Method m, int at) {
+            List<Instruction> body = instructions(m);
+            for (int k = 0; k <= at; k++) {
+                Instruction i = body.get(k);
+                if (i.getOpcode() != Opcode.INVOKE_STATIC_RANGE || !arguments(i).equals(List.of(parameter(m, 0)))
+                        || !(reference(i) instanceof MethodReference r) || !r.getDefiningClass().startsWith(OWN) || !r.getReturnType().equals("V")
+                        || k > 0 && !onlyFrom(m, k, k - 1)) return false;
+            }
+            return true;
         }
 
         /**
@@ -8632,6 +8647,162 @@ public class DexDiff {
 
         static final String REPIN_ANIMATION = "Lcom/pinterest/feature/pin/animation/RepinAnimationData;";
 
+        /** Pinterest's helper for the sound on a save into a board, with where in it that sound's check is asked. */
+        record BoardSound(Method helper, int gate) {}
+
+        /** The clean build's [BoardSound] as boardSaveSound describes it, or null in a build that has none. */
+        BoardSound boardSound() {
+            Set<String> runnables = new TreeSet<>();
+            for (ClassDef cd : clean.classes.values()) {
+                if (cd.getType().startsWith(OWN)) continue;
+                for (Method m : cd.getMethods()) if (m.getName().equals("run") && descriptor(m).equals("()V")) {
+                    List<Instruction> body = instructions(m);
+                    for (int at : callSites(body, MEDIA_PLAYER_CREATE)) if (makesSaveChime(body, at)) runnables.add(cd.getType());
+                }
+            }
+            if (runnables.size() != 1) return null;
+            String runnable = runnables.iterator().next();
+            List<Method> helpers = new ArrayList<>();
+            for (Method m : clean.methods.values()) if (!m.getDefiningClass().startsWith(OWN) && AccessFlags.STATIC.isSet(m.getAccessFlags())
+                    && descriptor(m).equals("(ZLandroid/view/View;Landroid/content/Context;)V") && instructions(m).stream().anyMatch(i ->
+                    i.getOpcode() == Opcode.NEW_INSTANCE && reference(i) instanceof TypeReference t && t.getType().equals(runnable))) helpers.add(m);
+            if (helpers.size() != 1) return null;
+            Method helper = helpers.get(0);
+            List<Instruction> was = instructions(helper);
+            int made = -1, gate = -1;
+            for (int k = 0; k < was.size() && made < 0; k++)
+                if (was.get(k).getOpcode() == Opcode.NEW_INSTANCE && reference(was.get(k)) instanceof TypeReference t && t.getType().equals(runnable)) made = k;
+            for (int k = made - 1; k >= 0 && gate < 0; k--) {
+                Instruction i = was.get(k);
+                if (i.getOpcode() == Opcode.INVOKE_STATIC && arguments(i).size() == 1 && reference(i) instanceof MethodReference r
+                        && descriptor(r).equals("(Landroid/content/Context;)Z")) gate = k;
+            }
+            if (gate < 0 || gate + 2 >= was.size() || was.get(gate + 1).getOpcode() != Opcode.MOVE_RESULT || was.get(gate + 2).getOpcode() != Opcode.IF_EQZ
+                    || firstRegister(was.get(gate + 2)) != firstRegister(was.get(gate + 1))) return null;
+            return new BoardSound(helper, gate);
+        }
+
+        /** Pinterest's own sound setting: the first static call in the check [sound] asks, or null. */
+        MethodReference soundSetting(BoardSound sound) {
+            Method asked = clean.methods.get(reference(instructions(sound.helper).get(sound.gate)).toString());
+            if (asked != null) for (Instruction i : instructions(asked))
+                if (i.getOpcode() == Opcode.INVOKE_STATIC && reference(i) instanceof MethodReference r) return r;
+            return null;
+        }
+
+        /** True when the clean build's [type] is one of Android's views or is built on one. */
+        boolean isView(String type) {
+            Set<String> seen = new HashSet<>();
+            for (String at = type; at != null && seen.add(at); ) {
+                if (at.startsWith("Landroid/view/") || at.startsWith("Landroid/widget/")) return true;
+                ClassDef cd = clean.classes.get(at);
+                at = cd == null ? null : cd.getSuperclass();
+            }
+            return false;
+        }
+
+        static final String SAVE_BUTTON_LISTENER = "setOneTapButtonClickListener", BOARD_TAB_TOGGLE = "is_undo";
+
+        /**
+         * No tap sound when saving (#67). Every call that gives a board tab pin's Save button its tap (a
+         * virtual call answering nothing that takes a click listener alone, on a view, in a method named
+         * [SAVE_BUTTON_LISTENER]) has the button handed over right in front of it. The one method logging
+         * [BOARD_TAB_TOGGLE] branches on the answer it logs, and where that branch lands on a no it asks
+         * Pinterest's own sound setting, hands it over and zeroes the register again. The list Save to
+         * sheet and the section picker hand their view over first in onViewCreated, and so does the grid
+         * sheet where a build has it. A build without the board sound's check, a button, the branch or
+         * either list sheet leaves the switch out.
+         */
+        void silentSaveTaps(Contract c) {
+            String buttonHook = c.strings.get(0), saveHook = c.strings.get(1), sheetHook = c.strings.get(2);
+            BoardSound sound = boardSound();
+            MethodReference setting = sound == null ? null : soundSetting(sound);
+            Map<Method, List<Integer>> buttons = new LinkedHashMap<>();
+            for (ClassDef cd : clean.classes.values()) {
+                if (cd.getType().startsWith(OWN)) continue;
+                for (Method m : cd.getMethods()) {
+                    if (!m.getName().equals(SAVE_BUTTON_LISTENER) || !m.getReturnType().equals("V") || m.getImplementation() == null) continue;
+                    List<Instruction> body = instructions(m);
+                    for (int at = 0; at < body.size(); at++)
+                        if (body.get(at).getOpcode() == Opcode.INVOKE_VIRTUAL && reference(body.get(at)) instanceof MethodReference r
+                                && descriptor(r).equals("(Landroid/view/View$OnClickListener;)V") && isView(r.getDefiningClass()))
+                            buttons.computeIfAbsent(m, k -> new ArrayList<>()).add(at);
+                }
+            }
+            List<Method> toggles = new ArrayList<>(), sheets = new ArrayList<>();
+            for (Method m : clean.holding(BOARD_TAB_TOGGLE)) if (!m.getDefiningClass().startsWith(OWN)) toggles.add(m);
+            int[] save = toggles.size() == 1 ? boardTabSave(toggles.get(0)) : null;
+            for (Method view : listSheetViews()) {
+                Method created = viewCreated(clean.classes.get(view.getDefiningClass()));
+                if (created != null) sheets.add(created);
+            }
+            if (setting == null || buttons.isEmpty() || save == null || sheets.size() != 2) { capability(c.callee, false); return; }
+            for (Map.Entry<Method, List<Integer>> taps : buttons.entrySet()) {
+                Method m = actual(taps.getKey());
+                List<Integer> sites = calls(m, buttonHook, taps.getValue().size());
+                if (m == null || sites.size() != taps.getValue().size()) continue;
+                List<Instruction> body = instructions(m), was = instructions(taps.getKey());
+                for (int n = 0; n < sites.size(); n++) {
+                    int at = sites.get(n), stock = taps.getValue().get(n);
+                    if (at != stock + n || at + 1 >= body.size() || !arguments(body.get(at)).equals(List.of(arguments(was.get(stock)).get(0)))
+                            || !onlyFrom(m, at + 1, at)) fail(buttonHook + " doesn't take the Save button right before its listener in " + m);
+                    else remove(m, at, at + 1);
+                }
+            }
+            Method m = actual(toggles.get(0));
+            List<Integer> sites = calls(m, saveHook, 1);
+            if (m != null && sites.size() == 1) {
+                List<Instruction> body = instructions(m);
+                int start = save[0], saved = save[1];
+                boolean ok = sites.get(0) == start + 2 && start + 4 < body.size() && body.get(start).getOpcode() == Opcode.INVOKE_STATIC
+                        && String.valueOf(reference(body.get(start))).equals(setting.toString()) && arguments(body.get(start)).isEmpty()
+                        && body.get(start + 1).getOpcode() == Opcode.MOVE_RESULT && firstRegister(body.get(start + 1)) == saved
+                        && arguments(body.get(start + 2)).equals(List.of(saved))
+                        && body.get(start + 3).getOpcode() == Opcode.CONST_4 && firstRegister(body.get(start + 3)) == saved
+                        && ((WideLiteralInstruction) body.get(start + 3)).getWideLiteral() == 0;
+                for (int k = 1; ok && k <= 4; k++) ok = onlyFrom(m, start + k, start + k - 1);
+                if (!ok) fail(saveHook + " doesn't start the save on a board tab with Pinterest's sound setting in " + m);
+                else remove(m, start, start + 4);
+            }
+            ClassDef grid = boardPicker();
+            if (grid != null) sheets.add(viewCreated(grid));
+            for (Method sheet : sheets) {
+                Method created = actual(sheet);
+                List<Integer> at = calls(created, sheetHook, 1);
+                if (created == null || at.size() != 1) continue;
+                if (!leadsWithView(created, at.get(0))) fail(sheetHook + " doesn't take the sheet's view first in " + created);
+                else remove(created, at.get(0), at.get(0) + 1);
+            }
+            capability(c.callee, true);
+        }
+
+        /**
+         * Where the clean [m] starts saving a pin into a board tab's board, with the register that holds
+         * whether it's saved, or null: the if-eqz on the answer it logs under [BOARD_TAB_TOGGLE] lands
+         * there, nothing else does, and nothing writes the answer in between.
+         */
+        int[] boardTabSave(Method m) {
+            List<Instruction> body = instructions(m);
+            int named = -1, text = -1, test = -1;
+            for (int k = 0; k < body.size() && test < 0; k++) {
+                Instruction i = body.get(k);
+                if (named < 0) { if (reference(i) instanceof StringReference s && s.getString().equals(BOARD_TAB_TOGGLE)) named = k; }
+                else if (text < 0) {
+                    if (k > named + 3) return null;
+                    if (i.getOpcode() == Opcode.INVOKE_STATIC && String.valueOf(reference(i)).equals("Ljava/lang/String;->valueOf(Z)Ljava/lang/String;")) text = k;
+                } else {
+                    int saved = arguments(body.get(text)).get(0);
+                    if (i.getOpcode() == Opcode.IF_EQZ && firstRegister(i) == saved) test = k;
+                    else if (writes(i, saved)) return null;
+                }
+            }
+            if (test < 0) return null;
+            Layout layout = new Layout(m.getImplementation());
+            int saved = arguments(body.get(text)).get(0);
+            int start = layout.addresses.indexOf(layout.addresses.get(test) + ((OffsetInstruction) body.get(test)).getCodeOffset());
+            return start > 0 && saved <= 15 && onlyFrom(new FeatureFlow(m), start, test) ? new int[] {start, saved} : null;
+        }
+
         /**
          * The sound for a save into a board (#48). The runnable whose run() makes the save chime's
          * player is posted by one static helper taking (Z, View, Context). Its last static call
@@ -8644,33 +8815,11 @@ public class DexDiff {
          */
         void boardSaveSound(Contract c) {
             String hook = c.strings.get(0), quickHook = c.strings.get(1), pickHook = c.strings.get(2), pickerHook = c.strings.get(3);
-            Set<String> runnables = new TreeSet<>();
-            for (ClassDef cd : clean.classes.values()) {
-                if (cd.getType().startsWith(OWN)) continue;
-                for (Method m : cd.getMethods()) if (m.getName().equals("run") && descriptor(m).equals("()V")) {
-                    List<Instruction> body = instructions(m);
-                    for (int at : callSites(body, MEDIA_PLAYER_CREATE)) if (makesSaveChime(body, at)) runnables.add(cd.getType());
-                }
-            }
-            if (runnables.size() != 1) { capability(c.callee, false); return; }
-            String runnable = runnables.iterator().next();
-            List<Method> helpers = new ArrayList<>();
-            for (Method m : clean.methods.values()) if (!m.getDefiningClass().startsWith(OWN) && AccessFlags.STATIC.isSet(m.getAccessFlags())
-                    && descriptor(m).equals("(ZLandroid/view/View;Landroid/content/Context;)V") && instructions(m).stream().anyMatch(i ->
-                    i.getOpcode() == Opcode.NEW_INSTANCE && reference(i) instanceof TypeReference t && t.getType().equals(runnable))) helpers.add(m);
-            if (helpers.size() != 1) { capability(c.callee, false); return; }
-            Method helper = helpers.get(0);
+            BoardSound sound = boardSound();
+            if (sound == null) { capability(c.callee, false); return; }
+            Method helper = sound.helper;
+            int gate = sound.gate;
             List<Instruction> was = instructions(helper);
-            int made = -1, gate = -1;
-            for (int k = 0; k < was.size() && made < 0; k++)
-                if (was.get(k).getOpcode() == Opcode.NEW_INSTANCE && reference(was.get(k)) instanceof TypeReference t && t.getType().equals(runnable)) made = k;
-            for (int k = made - 1; k >= 0 && gate < 0; k--) {
-                Instruction i = was.get(k);
-                if (i.getOpcode() == Opcode.INVOKE_STATIC && arguments(i).size() == 1 && reference(i) instanceof MethodReference r
-                        && descriptor(r).equals("(Landroid/content/Context;)Z")) gate = k;
-            }
-            if (gate < 0 || gate + 2 >= was.size() || was.get(gate + 1).getOpcode() != Opcode.MOVE_RESULT || was.get(gate + 2).getOpcode() != Opcode.IF_EQZ
-                    || firstRegister(was.get(gate + 2)) != firstRegister(was.get(gate + 1))) { capability(c.callee, false); return; }
             int allowed = firstRegister(was.get(gate + 1)), context = arguments(was.get(gate)).get(0);
             Method m = actual(helper);
             List<Integer> sites = calls(m, hook, 1);
@@ -12247,6 +12396,7 @@ public class DexDiff {
                     case "volumeKeys": volumeKeys(c); break;
                     case "loadAhead": loadAhead(c); break;
                     case "swipeBetweenPins": swipeBetweenPins(c); break;
+                    case "silentSaveTaps": silentSaveTaps(c); break;
                     case "searchKeyboard": searchKeyboard(c); break;
                     case "navBadge": navBadge(c); break;
                     case "landingTab": landingTab(c); break;

@@ -97,9 +97,10 @@ internal data class BoardSaveClick(val helper: Method, val index: Int, val allow
 val customSaveSoundPatch = bytecodePatch(
     name = PATCH,
     description = "Plays a sound file you pick on your phone when you save a pin, in place of Pinterest's chime, " +
-        "and for a one-tap save on a board tab, where Pinterest plays nothing. A second sound for saves into a board " +
+        "and for a one-tap save on a board tab, where Pinterest plays no chime. A second sound for saves into a board " +
         "and the volume are optional, and the sounds follow your media or notification volume, whichever you " +
-        "pick. Each save plays one sound. " +
+        "pick. Each save plays one sound. A switch of its own, No tap sound when saving, turns off the soft tap you " +
+        "hear on Save and on the boards you pick. " +
         "Pinterest's other sounds stay. Starts off. Pick the sound with Pick a save sound in HushPinterest " +
         "settings > Interface, which turns the switch on for you.",
 ) {
@@ -111,12 +112,16 @@ val customSaveSoundPatch = bytecodePatch(
         requireStatusMethod("customSaveSound")
         requireStatusMethod("saveSound")
         requireStatusMethod("boardSaveSound")
+        requireStatusMethod("silentSaveTaps")
         requireHook("saveSound", RAW_PLAYER_SHAPE, MEDIA_PLAYER)
         requireHook("boardSaveSound", listOf("I", "Landroid/content/Context;"), "I")
         requireHook("quickSaveSound", listOf("I"), "V")
         requireHook("saveTapSound", RAW_PLAYER_SHAPE, MEDIA_PLAYER)
         requireHook("boardPickSound", listOf("I", "Landroid/content/Context;"), "V")
         requireHook("savePickerOpening", listOf(), "V")
+        requireHook("boardTabSaveSound", listOf("I"), "V")
+        requireHook("saveButton", listOf("Landroid/view/View;"), "V", SILENT_SAVES)
+        requireHook("sheet", listOf("Landroid/view/View;"), "V", SILENT_SAVES)
         val chimes = saveChimes()
         if (chimes.none { it.sound == SAVE_CHIME }) throw PatchException("$PATCH: this Pinterest build makes no player for its save chime")
         // Each player goes to a hook, which takes the same registers in the same order and answers
@@ -189,6 +194,20 @@ val customSaveSoundPatch = bytecodePatch(
                 """)
             }
         }
+        // A board tab's Save button and a board picked on a Save to sheet click only because Android
+        // clicks for every tapped view (#67). The extension turns that off before the tap, and plays
+        // the picked sound for a board tab's save, which never passes the one-tap save above.
+        boardSave?.let { click ->
+            var silent = false
+            optionalTarget(PATCH, "the taps without a sound") {
+                val setting = soundSetting(click)
+                installSilentSaves(silentSaveTargets(PATCH), setting)
+                silent = true
+                enableCapability("silentSaveTaps")
+            }
+            // The grid Save to sheet is a fragment of its own, which some builds don't have.
+            if (silent) optionalTarget(PATCH, "the taps on the grid Save to sheet") { silenceSheet(boardPickerViewCreated(PATCH)) }
+        }
         enableCapability("saveSound")
         enableStatus("customSaveSound")
     }
@@ -196,13 +215,13 @@ val customSaveSoundPatch = bytecodePatch(
 
 private val WIDE = setOf("J", "D")
 
-/** Throws unless UiHooks has a public static [name] that takes [parameters] and answers [returns]. */
-private fun BytecodePatchContext.requireHook(name: String, parameters: List<String>, returns: String) {
-    mutableClassDefBy(UI_HOOKS).methods.singleOrNull { method ->
+/** Throws unless [owner] has a public static [name] that takes [parameters] and answers [returns]. */
+private fun BytecodePatchContext.requireHook(name: String, parameters: List<String>, returns: String, owner: String = UI_HOOKS) {
+    mutableClassDefBy(owner).methods.singleOrNull { method ->
         method.name == name && method.parameterTypes.map(CharSequence::toString) == parameters &&
             method.returnType == returns &&
             AccessFlags.PUBLIC.isSet(method.accessFlags) && AccessFlags.STATIC.isSet(method.accessFlags)
-    } ?: throw PatchException("$UI_HOOKS has no $name(${parameters.joinToString("")})$returns")
+    } ?: throw PatchException("$owner has no $name(${parameters.joinToString("")})$returns")
 }
 
 /**

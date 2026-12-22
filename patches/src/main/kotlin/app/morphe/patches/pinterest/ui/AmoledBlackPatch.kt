@@ -673,7 +673,7 @@ private fun BytecodePatchContext.handOver(builder: Method, what: String, hook: S
 }
 
 /** Whether [type] is one of Android's views or a class of Pinterest's built on one. */
-private fun BytecodePatchContext.isView(type: String): Boolean {
+internal fun BytecodePatchContext.isView(type: String): Boolean {
     val seen = mutableSetOf<String>()
     var at: String? = type
     while (at != null && seen.add(at)) at = (classDefByOrNull(at) ?: break).superclass

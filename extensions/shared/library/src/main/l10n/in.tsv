@@ -285,6 +285,9 @@ Save sound follows	Suara simpan mengikuti
 %s. Which of your phone's volumes the sounds you pick follow.	%s. Volume ponselmu yang diikuti suara pilihanmu.
 Media volume	Volume media
 Notification volume	Volume notifikasi
+# context: No tap sound when saving sits under the save sound rows on the Interface page. The soft tap is the short click heard as you tap Save on a pin, or a board in the list you save to. The sound picked above is the one from Pick a save sound or Pick a board save sound.
+No tap sound when saving	Tanpa suara ketukan saat menyimpan
+Turns off the soft tap you hear when you tap Save on a pin or pick a board to save it to. A sound you picked above still plays. The change shows on the next pins and boards that load.	Mematikan suara ketukan pelan yang terdengar saat kamu mengetuk Simpan di pin atau memilih papan untuk menyimpannya. Suara yang kamu pilih di atas tetap diputar. Perubahan berlaku untuk pin dan papan berikutnya yang dimuat.
 Custom splash logo	Logo pembuka khusus
 Shows the logo picked when patching on the screen you see while Pinterest starts, instead of Pinterest's. Android 13 and newer. It shows from the next start.	Menampilkan logo yang dipilih saat menambal di layar yang kamu lihat saat Pinterest dimulai, bukan logo Pinterest. Android 13 dan yang lebih baru. Tampil mulai dari pembukaan berikutnya.
 Disable update nag	Sembunyikan pemberitahuan pembaruan

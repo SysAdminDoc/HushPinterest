@@ -700,6 +700,7 @@ public class SettingsBackupPreference extends Preference implements ImmediateAct
             case "hushpinterest_fold_related_pins": return L10n.t("Fold related pins");
             case "hushpinterest_let_screen_sleep": return L10n.t("Let the screen sleep");
             case "hushpinterest_custom_save_sound": return L10n.t("Custom save sound");
+            case "hushpinterest_silent_save_taps": return L10n.t("No tap sound when saving");
             case "hushpinterest_custom_splash_logo": return L10n.t("Custom splash logo");
             case "hushpinterest_custom_font": return L10n.t("Custom font");
             case "hushpinterest_hide_board_tab_button": return L10n.t("Hide See board on board tabs");

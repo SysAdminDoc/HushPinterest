@@ -759,6 +759,8 @@ public class PausedHooksTest {
         probes.put(Settings.LET_SCREEN_SLEEP, Collections.singletonList(UiHooksForTests::letsScreenSleep));
         probes.put(Settings.CUSTOM_SAVE_SOUND, Arrays.asList(() -> UiHooksForTests.playsPickedSaveSound(false),
                 () -> UiHooksForTests.playsPickedSaveSound(true)));
+        // #67: a save's taps lose their click only while running.
+        probes.put(Settings.SILENT_SAVE_TAPS, Collections.singletonList(UiHooksForTests::silencesSaveTaps));
         probes.put(Settings.CUSTOM_SPLASH_LOGO, Collections.singletonList(UiHooksForTests::nextStartShowsPickedLogo));
         probes.put(Settings.CUSTOM_FONT, Collections.singletonList(CustomFontForTests::swaps));
         probes.put(Settings.HIDE_BOARD_TAB_BUTTON, Collections.singletonList(UiHooksForTests::foldsBoardTabButton));

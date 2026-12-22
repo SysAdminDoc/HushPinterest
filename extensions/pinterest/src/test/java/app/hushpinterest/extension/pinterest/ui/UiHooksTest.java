@@ -38,6 +38,7 @@ import java.lang.annotation.Target;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -63,6 +64,8 @@ import org.robolectric.shadows.ShadowMediaPlayer;
 import org.robolectric.shadows.ShadowToast;
 import org.robolectric.shadows.util.DataSource;
 
+import app.hushpinterest.extension.pinterest.settings.PatchFamily;
+import app.hushpinterest.extension.pinterest.settings.PatchFamilyForTests;
 import app.hushpinterest.extension.pinterest.settings.Settings;
 import app.hushpinterest.extension.shared.SettingsContextRule;
 import app.hushpinterest.extension.shared.Utils;
@@ -99,7 +102,7 @@ public class UiHooksTest {
             Settings.HIDE_PIN_MENU_ROWS,
             Settings.HIDE_COMMENTS, Settings.HIDE_SUGGESTED_REPLIES, Settings.HIDE_COMMENT_PREVIEWS,
             Settings.HIDE_TOPIC_SUGGESTIONS, Settings.HIDE_INBOX_UPDATES, Settings.QUIET_EMAIL_REMINDER,
-            Settings.HIDE_SURVEY_PROMPTS, Settings.HIDE_POPUP_BANNERS, Settings.HIDE_OFFLINE_BANNER, Settings.HIDE_RELATED_PINS, Settings.HIDE_CREATOR_NAME, Settings.HIDE_HIGHLIGHT_RING, Settings.LET_SCREEN_SLEEP, Settings.HIDE_VISUAL_SEARCH_THUMBNAILS, Settings.CUSTOM_SAVE_SOUND, Settings.HIDE_BOARD_TAB_BUTTON, Settings.HIDE_BOARD_TAB_SUBTITLE, Settings.BOARD_TAB_COVERS, Settings.HIDE_SAVE_TOASTS, Settings.HIDE_DOWNLOAD_TOASTS, Settings.ORIGINAL_IMAGES, Settings.SHOW_POSTED_DATE,
+            Settings.HIDE_SURVEY_PROMPTS, Settings.HIDE_POPUP_BANNERS, Settings.HIDE_OFFLINE_BANNER, Settings.HIDE_RELATED_PINS, Settings.HIDE_CREATOR_NAME, Settings.HIDE_HIGHLIGHT_RING, Settings.LET_SCREEN_SLEEP, Settings.HIDE_VISUAL_SEARCH_THUMBNAILS, Settings.CUSTOM_SAVE_SOUND, Settings.SILENT_SAVE_TAPS, Settings.HIDE_BOARD_TAB_BUTTON, Settings.HIDE_BOARD_TAB_SUBTITLE, Settings.BOARD_TAB_COVERS, Settings.HIDE_SAVE_TOASTS, Settings.HIDE_DOWNLOAD_TOASTS, Settings.ORIGINAL_IMAGES, Settings.SHOW_POSTED_DATE,
             Settings.HIDE_SUGGESTED_BOARDS, Settings.EXPAND_BOARD_LIST, Settings.SAVE_RIGHT_AWAY,
             Settings.SWIPE_TO_CLOSE_PINS, Settings.PIN_PAGE_ARROWS, Settings.PLAIN_ARROWS, Settings.VOLUME_KEYS_CHANGE_PINS, Settings.FULL_SIZE_PROFILE_PHOTOS,
             Settings.BEST_VIDEO_QUALITY, Settings.BOARD_ORDER_WHEN_SAVING, Settings.ALWAYS_ASK_FOR_BOARD,
@@ -123,6 +126,8 @@ public class UiHooksTest {
         SaveSound.VOLUME.resetToDefault();
         SaveSound.STREAM.resetToDefault();
         SaveSound.stopForTests();
+        SilentSaves.tapSoundForTests(-1);
+        PatchFamilyForTests.capabilities(null);
         BoardSheet.SIZE.resetToDefault();
         HookStatus.clear();
     }
@@ -813,6 +818,88 @@ public class UiHooksTest {
         UiHooks.boardPickSound(1, app);
         assertEquals("and the next pick plays again", 0, UiHooks.boardSaveSound(1, app));
         assertEquals(2, plays());
+    }
+
+    /** #67, #48: a pin saved straight into a board tab's board, which Pinterest plays nothing for. */
+    @Test public void aSaveOnABoardTabPlaysThePickedSoundOnceAtTheTap() {
+        Context app = soundsReady();
+        Uri board = Uri.parse(SaveSound.BOARD.file.get());
+        UiHooks.boardTabSaveSound(0);
+        assertEquals("Pinterest's sound setting is off", 0, plays());
+        UiHooks.boardTabSaveSound(1);
+        assertEquals("no sheet opens and no chime follows, so it plays right away", 1, plays());
+        assertEquals("a board tab saves into a board", DataSource.toDataSource(app, board), playingFile());
+        nextSave(1);
+        UiHooks.boardTabSaveSound(1);
+        UiHooks.boardTabSaveSound(1);
+        assertEquals("two pins saved one after the other each sound", 2, plays());
+        String report = String.join("\n", HookStatus.report());
+        assertTrue(report, report.contains("board tab save sounded"));
+        nextSave(2);
+
+        // A sound held for a one-tap save of another pin goes, so the two don't overlap.
+        UiHooks.quickSaveSound(1);
+        UiHooks.boardTabSaveSound(1);
+        nextSave(1);
+
+        Settings.CUSTOM_SAVE_SOUND.save(false);
+        UiHooks.boardTabSaveSound(1);
+        Settings.CUSTOM_SAVE_SOUND.save(true);
+        PauseForTests.pause(HushPinterestPause.Reason.SWITCH);
+        UiHooks.boardTabSaveSound(1);
+        PauseForTests.resume();
+        SettingsContextRule.withContext(null, () -> UiHooks.boardTabSaveSound(1));
+        SaveSound.PICKED.save("");
+        SaveSound.BOARD.file.save("");
+        UiHooks.boardTabSaveSound(1);
+        assertEquals("off, paused, without a context or with nothing picked, nothing plays", 0, plays());
+    }
+
+    /** #67: the tap sound gets no player with the switch on, and Pinterest's chime keeps its own. */
+    @Test public void withNoTapSoundWhenSavingOnlyPinterestsTapSoundGoes() {
+        Context app = soundsReady();
+        Settings.CUSTOM_SAVE_SOUND.save(false);
+        int tap = CHIME + 1;
+        ShadowMediaPlayer.addMediaInfo(DataSource.toDataSource("android.resource://" + app.getPackageName() + "/" + tap),
+                new ShadowMediaPlayer.MediaInfo(300, 0));
+        SilentSaves.tapSoundForTests(tap);
+        PatchFamilyForTests.capabilities(EnumSet.of(PatchFamily.Capability.SILENT_SAVE_TAPS));
+        MediaPlayer player = UiHooks.saveTapSound(app, tap);
+        assertNotNull("off by default", player);
+        player.release();
+        Settings.SILENT_SAVE_TAPS.save(true);
+        assertNull(UiHooks.saveTapSound(app, tap));
+        MediaPlayer chime = UiHooks.saveTapSound(app, CHIME);
+        assertNotNull("the chime some builds play at the tap stays", chime);
+        chime.release();
+        String report = String.join("\n", HookStatus.report());
+        assertTrue(report, report.contains("save tap sound silenced"));
+
+        Settings.CUSTOM_SAVE_SOUND.save(true);
+        assertNull(UiHooks.saveTapSound(app, tap));
+        assertNull(UiHooks.saveSound(app, CHIME));
+        assertEquals("the picked sound still plays as the save lands", 1, plays());
+        nextSave(1);
+
+        // A picked file that won't open: Pinterest's tap sound doesn't come back in its place.
+        Uri gone = Uri.parse("content://com.android.providers.media.documents/document/audio%3A94");
+        ShadowMediaPlayer.addException(DataSource.toDataSource(app, gone), new IOException("deleted"));
+        SaveSound.PICKED.save(gone.toString());
+        List<ShadowMediaPlayer> made = new ArrayList<>();
+        ShadowMediaPlayer.setCreateListener((created, shadow) -> made.add(shadow));
+        try {
+            assertNull(UiHooks.saveTapSound(app, tap));
+            tapWaitPasses();
+        } finally {
+            ShadowMediaPlayer.setCreateListener(null);
+        }
+        assertEquals("only the picked file was tried", 1, made.size());
+        assertEquals(0, plays());
+
+        PauseForTests.pause(HushPinterestPause.Reason.SWITCH);
+        MediaPlayer paused = UiHooks.saveTapSound(app, tap);
+        assertNotNull("paused, Pinterest's tap sound is back", paused);
+        paused.release();
     }
 
     /** #63: one save after another on the grid each get their sound. */

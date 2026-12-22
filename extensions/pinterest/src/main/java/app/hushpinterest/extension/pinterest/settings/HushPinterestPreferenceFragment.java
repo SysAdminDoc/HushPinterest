@@ -937,6 +937,12 @@ public final class HushPinterestPreferenceFragment extends AbstractPreferenceFra
                 ui.addPreference(mark(new SaveSoundVolumePreference(context), SettingsIcons.BELL));
                 ui.addPreference(mark(new SaveSoundVolumePreference(context, true), SettingsIcons.BELL));
             }
+            if (build.contains(PatchFamily.CUSTOM_SAVE_SOUND) && PatchFamily.Capability.SILENT_SAVE_TAPS.installed()) {
+                ui.addPreference(mark(toggle(context, Settings.SILENT_SAVE_TAPS, L10n.t("No tap sound when saving"),
+                        L10n.t("Turns off the soft tap you hear when you tap Save on a pin or pick a board to save it "
+                            + "to. A sound you picked above still plays. The change shows on the next pins and "
+                            + "boards that load.")), SettingsIcons.BELL));
+            }
             patchToggle(ui, context, build, PatchFamily.CUSTOM_SPLASH_LOGO, Settings.CUSTOM_SPLASH_LOGO,
                     L10n.t("Custom splash logo"),
                     L10n.t("Shows the logo picked when patching on the screen you see while Pinterest starts, "

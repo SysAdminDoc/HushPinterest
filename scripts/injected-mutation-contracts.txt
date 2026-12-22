@@ -76,7 +76,7 @@ family|hideHighlightRing|Hide blue highlight ring|highlightRing
 family|hideVisualSearchThumbnails|Hide visual search thumbnails|visualSearchThumbnails
 family|foldRelatedPins|Fold related pins|relatedPinsFold
 family|letScreenSleep|Let the screen sleep|screenSleep
-family|customSaveSound|Custom save sound|saveSound,boardSaveSound
+family|customSaveSound|Custom save sound|saveSound,boardSaveSound,silentSaveTaps
 family|customSplashLogo|Custom splash logo|
 family|customFont|Custom font|
 family|boardTabs|Customize board tabs|boardTabHeader,boardTabCovers
@@ -174,6 +174,7 @@ mutation|screenSleep|screenSleep|Lapp/hushpinterest/extension/pinterest/ui/UiHoo
 mutation|relatedPinsFold|relatedPinsFold|Lapp/hushpinterest/extension/pinterest/ui/RelatedPinsFold;->folded()Z|Lapp/hushpinterest/extension/pinterest/ui/RelatedPinsFold;->bind(Ljava/lang/Object;)V|Lapp/hushpinterest/extension/pinterest/ui/RelatedPinsFold;->module(Landroid/view/View;I)I
 mutation|saveSound|saveSound|Lapp/hushpinterest/extension/pinterest/ui/UiHooks;->saveSound(Landroid/content/Context;I)Landroid/media/MediaPlayer;|Lapp/hushpinterest/extension/pinterest/ui/UiHooks;->saveTapSound(Landroid/content/Context;I)Landroid/media/MediaPlayer;
 mutation|boardSaveSound|boardSaveSound|Lapp/hushpinterest/extension/pinterest/ui/UiHooks;->boardSaveSound(ILandroid/content/Context;)I|Lapp/hushpinterest/extension/pinterest/ui/UiHooks;->quickSaveSound(I)V|Lapp/hushpinterest/extension/pinterest/ui/UiHooks;->boardPickSound(ILandroid/content/Context;)V|Lapp/hushpinterest/extension/pinterest/ui/UiHooks;->savePickerOpening()V
+mutation|silentSaveTaps|silentSaveTaps|Lapp/hushpinterest/extension/pinterest/ui/SilentSaves;->saveButton(Landroid/view/View;)V|Lapp/hushpinterest/extension/pinterest/ui/UiHooks;->boardTabSaveSound(I)V|Lapp/hushpinterest/extension/pinterest/ui/SilentSaves;->sheet(Landroid/view/View;)V
 mutation|saveToasts|guard|Lapp/hushpinterest/extension/pinterest/ui/UiHooks;->hideSaveToast(Ljava/lang/Object;)Z|saveToast|Lapp/hushpinterest/extension/pinterest/ui/UiHooks;->androidToast(Landroid/content/Context;Ljava/lang/CharSequence;I)Landroid/widget/Toast;|androidToast|Lapp/hushpinterest/extension/pinterest/ui/UiHooks;->androidToast(Landroid/content/Context;II)Landroid/widget/Toast;|androidToast
 mutation|imageChooser|imageOrder|Lapp/hushpinterest/extension/pinterest/ui/UiHooks;->originalImages()Z
 mutation|closeupImage|closeupImage|Lapp/hushpinterest/extension/pinterest/ui/UiHooks;->imageSizes(Ljava/util/Set;)V|Lapp/hushpinterest/extension/pinterest/ui/UiHooks;->closeupImage(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;|Lapp/hushpinterest/extension/pinterest/ui/UiHooks;->requestFields(Ljava/lang/Object;Ljava/lang/String;)Ljava/lang/String;

@@ -1286,6 +1286,32 @@ public class HushPinterestPreferenceFragmentTest {
         }
     }
 
+    /** No tap sound when saving (#67) follows the save sound's rows, starts off, and shows only where its hooks went in. */
+    @Test
+    public void noTapSoundWhenSavingShowsOnlyWhereItsHooksWentIn() {
+        PatchFamily.inBuildForTests = EnumSet.allOf(PatchFamily.class);
+        Set<PatchFamily.Capability> withoutIt = EnumSet.allOf(PatchFamily.Capability.class);
+        withoutIt.remove(PatchFamily.Capability.SILENT_SAVE_TAPS);
+        PatchFamily.capabilitiesForTests = withoutIt;
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            HushPinterestPreferenceFragment page = pageOf(controller);
+            assertNull(page.findPreference(Settings.SILENT_SAVE_TAPS.key));
+            assertNotNull("the save sound keeps its row", page.findPreference(Settings.CUSTOM_SAVE_SOUND.key));
+        }
+        PatchFamily.capabilitiesForTests = EnumSet.allOf(PatchFamily.Capability.class);
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            HushPinterestPreferenceFragment page = pageOf(controller);
+            List<Preference> rows = new ArrayList<>();
+            collect(page.getPreferenceScreen(), rows);
+            SwitchPreference row = (SwitchPreference) page.findPreference(Settings.SILENT_SAVE_TAPS.key);
+            assertNotNull(row);
+            assertEquals("No tap sound when saving", String.valueOf(row.getTitle()));
+            assertFalse("it starts off", row.isChecked());
+            assertTrue("under the save sound it leaves playing",
+                    indexOfKey(rows, Settings.CUSTOM_SAVE_SOUND.key) < indexOfKey(rows, Settings.SILENT_SAVE_TAPS.key));
+        }
+    }
+
     /**
      * Swipe between pins (#67) follows the pins loaded ahead, starts off, and shows only where its
      * own hook went in.

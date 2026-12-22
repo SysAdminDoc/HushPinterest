@@ -26,9 +26,11 @@ import com.android.tools.smali.dexlib2.iface.instruction.NarrowLiteralInstructio
 import com.android.tools.smali.dexlib2.iface.instruction.OffsetInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.RegisterRangeInstruction
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import com.android.tools.smali.dexlib2.iface.reference.StringReference
+import com.android.tools.smali.dexlib2.iface.reference.TypeReference
 import com.android.tools.smali.dexlib2.immutable.ImmutableClassDef
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
@@ -46,7 +48,7 @@ class SaveSoundFixtureTest {
             val clean = players(classes)
             val context = PatchContexts.of(ExtensionDex.classes() + classes)
             customSaveSoundPatch.execute(context)
-            for (flag in listOf("customSaveSound", "saveSound", "boardSaveSound")) assertEquals("${build.name}: $flag", 1, flag(context, flag))
+            for (flag in SAVE_SOUND_FLAGS) assertEquals("${build.name}: $flag", 1, flag(context, flag))
 
             var hooked = 0
             var tapped = 0
@@ -93,8 +95,111 @@ class SaveSoundFixtureTest {
             val check = assertBoardClickHooked(build.name, classes, context)
             assertOneTapHooked(build.name, classes, context, check)
             assertPickersHooked(build.name, classes, context)
+            assertTapsSilenced(build.name, classes, context, soundSetting(classes, check))
         }
     }
+
+    /** Pinterest's sound setting: the first static call its sound [check] makes. */
+    private fun soundSetting(classes: List<ClassDef>, check: MethodReference): String =
+        classes.flatMap { it.methods }.single { it.toString() == check.toString() }.implementation!!.instructions
+            .first { it.opcode == Opcode.INVOKE_STATIC }.let { (it as ReferenceInstruction).reference.toString() }
+
+    /**
+     * #67: every Save button on a board tab is handed over right before it gets its tap, a save it
+     * starts first asks Pinterest's sound [setting] and hands the answer over, and each sheet a
+     * board or its section is picked on hands its view over first. The rest is unchanged.
+     */
+    private fun assertTapsSilenced(name: String, classes: List<ClassDef>, context: BytecodePatchContext, setting: String) {
+        val stock = PatchContexts.of(ExtensionDex.classes() + classes)
+        val buttons = stock.boardTabSaveButtons("test")
+        // 14.47.0: two on the pin cell, one on the carousel and one on the video cell.
+        assertEquals("$name: Save buttons on a board tab", 4, buttons.size)
+        for ((method, taps) in buttons.groupBy { it.method }) {
+            val before = method.instructions()
+            val after = patched(context, method)
+            val hooks = after.indices.filter { target(after[it]) == SAVE_BUTTON_TAP_HOOK }
+            assertEquals("$name: $method", taps.size, hooks.size)
+            for ((hook, tap) in hooks.zip(taps.sortedBy { it.index })) {
+                assertEquals("$name: the Save button goes over", tap.button, (after[hook] as RegisterRangeInstruction).startRegister)
+                assertEquals(name, 1, (after[hook] as RegisterRangeInstruction).registerCount)
+                assertEquals("$name: right before its tap listener", before[tap.index].render(), after[hook + 1].render())
+            }
+            assertEquals("$name: the rest of $method is unchanged", before.plain(), after.filterIndexed { at, _ -> at !in hooks }.plain())
+        }
+
+        val save = stock.boardTabSave("test")
+        val before = save.method.instructions()
+        val after = patched(context, save.method)
+        assertEquals("$name: the save asks Pinterest's sound setting", setting, target(after[save.index]))
+        assertEquals(name, Opcode.MOVE_RESULT, after[save.index + 1].opcode)
+        assertEquals(name, save.saved, (after[save.index + 1] as OneRegisterInstruction).registerA)
+        val hook = after[save.index + 2] as FiveRegisterInstruction
+        assertEquals(name, BOARD_TAB_SAVE_HOOK, target(after[save.index + 2]))
+        assertEquals("$name: the hook takes the answer", listOf(1, save.saved), listOf(hook.registerCount, hook.registerC))
+        val back = after[save.index + 3]
+        assertEquals("$name: the register says not saved again", listOf(Opcode.CONST_4, save.saved, 0),
+            listOf(back.opcode, (back as OneRegisterInstruction).registerA, (back as NarrowLiteralInstruction).narrowLiteral))
+        assertEquals("$name: the rest of the save is unchanged", before.plain(),
+            (after.take(save.index) + after.drop(save.index + 4)).plain())
+        for ((from, to) in stockLandings(save.method)) {
+            if (before[from].opcode == Opcode.FILL_ARRAY_DATA) continue
+            val branch = after[if (from >= save.index) from + 4 else from] as BuilderOffsetInstruction
+            assertEquals("$name: the branch at $from still lands on its instruction, a save's on the hook",
+                if (to > save.index) to + 4 else to, branch.target.location.index)
+        }
+
+        val sheets = listOf(stock.legacyBoardSheetView("test"), stock.sectionPickerView("test"))
+            .map { stock.classDefBy(it.definingClass).viewCreated()!! } + stock.boardPickerViewCreated("test")
+        assertEquals("$name: three sheets of their own", 3, sheets.map { it.definingClass }.toSet().size)
+        for (sheet in sheets) {
+            val created = patched(context, sheet)
+            assertEquals("$name: $sheet", SILENT_SHEET_HOOK, target(created[0]))
+            assertEquals("$name: the sheet's view", sheet.implementation!!.registerCount - 2, (created[0] as RegisterRangeInstruction).startRegister)
+            assertEquals(name, 1, (created[0] as RegisterRangeInstruction).registerCount)
+            assertEquals("$name: the rest of $sheet is unchanged", sheet.instructions().plain(), created.drop(1).plain())
+        }
+    }
+
+    /** What a body does, without the nops that only align a payload and with every goto width read as one. */
+    private fun List<Instruction>.plain() = filter { it.opcode != Opcode.NOP }.map {
+        if (it.opcode in GOTOS) "goto" else it.render()
+    }
+
+    private fun target(instruction: Instruction) = (instruction as? ReferenceInstruction)?.reference?.toString()
+
+    @Test
+    fun `a build without a board tab save keeps the picked sounds and every tap`() {
+        val build = Fixtures.declaredBuilds().last()
+        val classes = read(build)
+        val without = classes.filterNot { classDef -> classDef.methods.any { it.loads(BOARD_TAB_TOGGLE) } }
+        assertTrue("the board tab save was left out", without.size < classes.size)
+        val stock = PatchContexts.of(ExtensionDex.classes() + without)
+        val context = PatchContexts.of(ExtensionDex.classes() + without)
+        customSaveSoundPatch.execute(context)
+        assertEquals("the picked sounds still go in", listOf(1, 1, 1, 0), SAVE_SOUND_FLAGS.map { flag(context, it) })
+        val untouched = stock.boardTabSaveButtons("test").map { it.method } +
+            listOf(stock.legacyBoardSheetView("test"), stock.sectionPickerView("test")).map { stock.classDefBy(it.definingClass).viewCreated()!! } +
+            stock.boardPickerViewCreated("test")
+        for (method in untouched) assertEquals("$method", method.instructions().map { it.render() }, patched(context, method).map { it.render() })
+    }
+
+    @Test
+    fun `a build without the grid Save to sheet still silences the other two`() {
+        val build = Fixtures.declaredBuilds().last()
+        val classes = read(build)
+        val without = classes.filterNot { classDef -> classDef.methods.any { it.loads(SUGGESTED_BOARD_STATE) } }
+        assertTrue("the grid sheet's model was left out", without.size < classes.size)
+        val context = PatchContexts.of(ExtensionDex.classes() + without)
+        customSaveSoundPatch.execute(context)
+        assertEquals(listOf(1, 1, 1, 1), SAVE_SOUND_FLAGS.map { flag(context, it) })
+        val stock = PatchContexts.of(ExtensionDex.classes() + without)
+        for (sheet in listOf(stock.legacyBoardSheetView("test"), stock.sectionPickerView("test"))) {
+            val created = patched(context, stock.classDefBy(sheet.definingClass).viewCreated()!!)
+            assertEquals(sheet.definingClass, SILENT_SHEET_HOOK, target(created[0]))
+        }
+    }
+
+    private fun Method.loads(text: String) = instructions().any { ((it as? ReferenceInstruction)?.reference as? StringReference)?.string == text }
 
     /** #63: every Save to sheet's onCreate starts by telling the extension it's opening, and the rest is unchanged. */
     private fun assertPickersHooked(name: String, classes: List<ClassDef>, context: BytecodePatchContext) {
@@ -214,6 +319,7 @@ class SaveSoundFixtureTest {
         assertEquals(1, flag(context, "customSaveSound"))
         assertEquals(1, flag(context, "saveSound"))
         assertEquals("no click hooked, so its settings row stays hidden", 0, flag(context, "boardSaveSound"))
+        assertEquals("nor any tap silenced, without the sound setting that click asks", 0, flag(context, "silentSaveTaps"))
         for (save in oneTapSaves(classes) + pickerStarts(classes)) {
             assertEquals("without the sound setting $save is left alone",
                 save.implementation!!.instructions.map { it.render() }, patched(context, save).map { it.render() })
@@ -242,6 +348,10 @@ class SaveSoundFixtureTest {
             "missing boardPickSound hook" to (without(UI_HOOKS, "boardPickSound") + classes to
                 "no boardPickSound(ILandroid/content/Context;)V"),
             "missing savePickerOpening hook" to (without(UI_HOOKS, "savePickerOpening") + classes to "no savePickerOpening()V"),
+            "missing silentSaveTaps stub" to (without(SETTINGS_STATUS, "silentSaveTaps") + classes to "silentSaveTaps"),
+            "missing boardTabSaveSound hook" to (without(UI_HOOKS, "boardTabSaveSound") + classes to "no boardTabSaveSound(I)V"),
+            "missing saveButton hook" to (without(SILENT_SAVES, "saveButton") + classes to "no saveButton(Landroid/view/View;)V"),
+            "missing sheet hook" to (without(SILENT_SAVES, "sheet") + classes to "no sheet(Landroid/view/View;)V"),
             "no save chime" to (extension + noChime to "makes no player for its save chime"),
         )
         for ((reason, case) in cases) {
@@ -249,7 +359,7 @@ class SaveSoundFixtureTest {
             val context = PatchContexts.of(input)
             val thrown = assertThrows(reason, PatchException::class.java) { customSaveSoundPatch.execute(context) }
             assertTrue("$reason: ${thrown.message}", thrown.message.orEmpty().contains(message))
-            for (name in listOf("customSaveSound", "saveSound", "boardSaveSound")) {
+            for (name in SAVE_SOUND_FLAGS) {
                 if (context.mutableClassDefBy(SETTINGS_STATUS).methods.any { it.name == name }) {
                     assertEquals("$reason left $name set", 0, flag(context, name))
                 }
@@ -324,19 +434,41 @@ class SaveSoundFixtureTest {
 
     /**
      * Every class in the APK that makes a player from a raw resource or holds a method shaped like
-     * the click helper or the one-tap save.
+     * the click helper or the one-tap save, and what a silent save touches (#67): the pins on a
+     * board tab with the views their Save buttons are built on, the save they start, and the sheets
+     * a board or its section is picked on.
      */
     private fun read(build: java.io.File): List<ClassDef> {
         val found = FixtureDex.classesWhere(build, { true }) { method ->
-            method.implementation?.instructions?.any { it.isCreate() || it.loadsCloseupSource() } == true ||
-                method.isClickHelperShape() || method.isOneTapSave()
-        }
+            method.implementation?.instructions?.any { it.isCreate() || it.loadsCloseupSource() || it.loadsAnyOf(SILENT_SAVE_TEXTS) } == true ||
+                method.isClickHelperShape() || method.isOneTapSave() || method.name == SAVE_BUTTON_LISTENER
+        }.associateByTo(linkedMapOf()) { it.type }
         check(found.isNotEmpty()) { "${build.name}: nothing makes a MediaPlayer from a raw resource" }
-        return found
+        val model = found.values.single { owner -> owner.methods.any { it.name == "toString" && it.loads(SUGGESTED_BOARD_STATE) } }.type
+        FixtureDex.classesWhere(build, { true }) { method ->
+            method.implementation?.instructions?.any {
+                it.opcode == Opcode.NEW_INSTANCE && ((it as ReferenceInstruction).reference as TypeReference).type == model
+            } == true
+        }.forEach { found.putIfAbsent(it.type, it) }
+        var wanted = found.values.flatMap { it.methods }.filter { it.name == SAVE_BUTTON_LISTENER }.flatMap { it.instructions() }
+            .mapNotNull { ((it as? ReferenceInstruction)?.reference as? MethodReference)?.definingClass }.toSet()
+        while (wanted.isNotEmpty()) {
+            val parents = FixtureDex.classes(build, wanted).values
+            parents.forEach { found.putIfAbsent(it.type, it) }
+            wanted = parents.mapNotNull { it.superclass }.filterNot { it in found || it.startsWith("Landroid/") || it.startsWith("Ljava/") }.toSet()
+        }
+        return found.values.toList()
     }
+
+    /** Loads a text that starts with one of [texts]. */
+    private fun Instruction.loadsAnyOf(texts: List<String>): Boolean =
+        ((this as? ReferenceInstruction)?.reference as? StringReference)?.string?.let { text -> texts.any(text::startsWith) } == true
 }
 
 private const val CREATE = "Landroid/media/MediaPlayer;->create(Landroid/content/Context;I)Landroid/media/MediaPlayer;"
 private const val ORGANIC_PRESENTER = "Lcom/pinterest/feature/pin/closeup/presenter/OrganicPinCloseupPresenter;"
 private const val PROMOTED_PRESENTER = "Lcom/pinterest/feature/pin/closeup/presenter/PromotedPinCloseupPresenter;"
 private val SWITCHES = setOf(Opcode.PACKED_SWITCH, Opcode.SPARSE_SWITCH)
+private val GOTOS = setOf(Opcode.GOTO, Opcode.GOTO_16, Opcode.GOTO_32)
+private val SAVE_SOUND_FLAGS = listOf("customSaveSound", "saveSound", "boardSaveSound", "silentSaveTaps")
+private val SILENT_SAVE_TEXTS = listOf(BOARD_TAB_TOGGLE, FULL_SCREEN_EXTRA, SECTION_PICKER_STATE, SUGGESTED_BOARD_STATE)
