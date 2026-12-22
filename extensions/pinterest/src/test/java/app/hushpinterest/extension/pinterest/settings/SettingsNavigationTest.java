@@ -2061,6 +2061,73 @@ public class SettingsNavigationTest {
         assertEquals(0, column.getScrollY());
     }
 
+    /**
+     * A search typed on a hardware keyboard leaves touch mode, so the list keeps its first switch in
+     * view and can end a little off its top, with the header pulled halfway down to show the box.
+     * The first touch then took the rest of the header up before it landed, and hit another row.
+     */
+    @Test @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    @Config(qualifiers = "w262dp-h567dp-night-440dpi")
+    public void aTouchAfterTypingLeavesThePageWhereItWas() {
+        BaseSettings.PAUSED.save(true);
+        PauseForTests.pause(HushPinterestPause.Reason.SWITCH);
+        recreate();
+        HeaderColumn column = SettingsL10nTest.columnOf(dialog);
+        EditText search = findSearch(dialog.getView());
+        touchMode(true);
+        search.requestFocus();
+        touchMode(false);
+        // The keyboard takes the lower part of the screen, then goes again.
+        layout(dialog.getView(), 720, 790);
+        search.setText("Pause HushPinterest");
+        search.setSelection(search.length());
+        layout(dialog.getView(), 720, 790);
+        ShadowLooper.idleMainLooper(2, java.util.concurrent.TimeUnit.SECONDS);
+        // The window's own layout shows every row. The screen under test is 9 px too short for them.
+        assertEquals("the results don't fit the window", list().getCount(), list().getChildCount());
+        int rows = list().getChildAt(list().getChildCount() - 1).getBottom() - list().getChildAt(0).getTop();
+        layout(dialog.getView(), 720, 790);
+        int screen = 790 - list().getHeight() + rows - 9;
+        layout(dialog.getView(), 720, screen);
+        search.setSelection(0);
+        search.setSelection(search.length());
+        layout(dialog.getView(), 720, screen);
+        assertFalse("the list is at its top, so nothing is left to test", HeaderColumn.atTop(list()));
+        assertTrue("the search box left the screen while typing", shows(search));
+        int was = column.getScrollY();
+        assertTrue("the header is out of the way already", was > 0 && column.hiddenBelow() > 0);
+
+        // The tap goes to whatever is under the finger right after this.
+        touchMode(true);
+        assertEquals("the page moved under the finger", was, column.getScrollY());
+        layout(dialog.getView(), 720, screen);
+        assertTrue(search.isFocused());
+        assertEquals("the page moved after the touch", was, column.getScrollY());
+
+        // Flinging through the results still takes the header out of the way.
+        search.setText("Hide");
+        layout(dialog.getView(), 720, screen);
+        assertTrue("the header is out of the way already", column.hiddenBelow() > 0);
+        list().fling(4000);
+        ShadowLooper.idleMainLooper(2, java.util.concurrent.TimeUnit.SECONDS);
+        assertEquals("the header stayed halfway over a fling", 0, column.hiddenBelow());
+    }
+
+    /** Switches between a touch and a hardware keyboard, as Android does on the first of either. */
+    private void touchMode(boolean on) {
+        org.robolectric.util.ReflectionHelpers.callInstanceMethod(org.robolectric.util.ReflectionHelpers.callInstanceMethod(
+                dialog.getDialog().getWindow().getDecorView(), "getViewRootImpl"), "ensureTouchMode",
+                org.robolectric.util.ReflectionHelpers.ClassParameter.from(boolean.class, on));
+    }
+
+    /** Whether the middle of [view], where a field has its text, shows below the bar. */
+    private boolean shows(View view) {
+        HeaderColumn column = SettingsL10nTest.columnOf(dialog);
+        android.graphics.Rect at = new android.graphics.Rect(0, 0, view.getWidth(), view.getHeight());
+        column.offsetDescendantRectToMyCoords(view, at);
+        return at.centerY() > column.getScrollY() + column.pinnedBottom() && at.centerY() < column.getScrollY() + column.getHeight();
+    }
+
     /** A page that fits the list, with rows past the bottom while the top shows, says it scrolls. */
     @Test @GraphicsMode(GraphicsMode.Mode.NATIVE)
     public void aShortPagesHiddenRowsCanBeReachedByAReader() {
@@ -2761,13 +2828,17 @@ public class SettingsNavigationTest {
     }
 
     private static void layout(View root, int height) {
-        root.measure(View.MeasureSpec.makeMeasureSpec(780, View.MeasureSpec.EXACTLY),
+        layout(root, 780, height);
+    }
+
+    private static void layout(View root, int width, int height) {
+        root.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
                 View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.EXACTLY));
-        root.layout(0, 0, 780, height);
+        root.layout(0, 0, width, height);
         ShadowLooper.idleMainLooper();
-        root.measure(View.MeasureSpec.makeMeasureSpec(780, View.MeasureSpec.EXACTLY),
+        root.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
                 View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.EXACTLY));
-        root.layout(0, 0, 780, height);
+        root.layout(0, 0, width, height);
     }
 
     private void recreate() {

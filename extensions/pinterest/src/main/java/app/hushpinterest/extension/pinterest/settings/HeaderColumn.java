@@ -24,6 +24,7 @@ import android.view.accessibility.AccessibilityNodeInfo;
 import android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction;
 import android.widget.AbsListView;
 import android.widget.AdapterView;
+import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ListAdapter;
 import android.widget.ListView;
@@ -159,14 +160,22 @@ final class HeaderColumn extends LinearLayout {
             public void onScroll(AbsListView view, int first, int count, int total) {
                 if (!atTop(view)) {
                     // A fling, a jump to a section or a reader moved the list on: the rows own the
-                    // screen, so the top can't be halfway.
-                    if (!collapsed) collapse();
+                    // screen, so the top can't be halfway. While someone types in the search, only
+                    // a fling does that. With a hardware keyboard the list keeps its first switch in
+                    // view, so it can be off its top from laying out alone. Then the search box went
+                    // out of sight, or the first touch moved the page and landed on another row.
+                    if (!collapsed && (state == SCROLL_STATE_FLING || !typing())) collapse();
                 } else if (state == SCROLL_STATE_FLING && getScrollY() > 0) {
                     // Flinging back to the first row brings the top with it.
                     expand();
                 }
             }
         });
+    }
+
+    /** Whether the search box, the column's only text field, has the focus. */
+    private boolean typing() {
+        return findFocus() instanceof EditText;
     }
 
     /**

@@ -54,6 +54,7 @@ Every HushPinterest release, newest first.
 * Typing in the settings search is quicker. On a slow device with TalkBack on, it could stop responding.
 * TalkBack reaches every row in the settings. It used to jump over the ones that came up while the logo and the search box scrolled away, and a page could slip back so your next press flipped a different switch.
 * With a keyboard and TalkBack, going back from a settings page puts you on the row you opened. TalkBack used to jump between two rows of the main page without stopping.
+* If you type in the settings search on a hardware keyboard and then touch the screen, the row you touched is the one that reacts. The page used to jump first, so another row got the tap.
 * TalkBack says whether a switch is on once. It used to say it before the switch's name and again after.
 * TalkBack also says how many changes are waiting for a restart, what `Check now` found and that you can undo a reset. The page redrawing used to cut all three off.
 * When Undo or the restart button comes up at the bottom, TalkBack stays on the row you pressed. It used to move to the row above it. Undo also waits 20 seconds with TalkBack on, and stays as long as you're on it.
