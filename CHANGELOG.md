@@ -32,6 +32,7 @@ Every HushPinterest release, newest first.
 * A board name long enough to wrap is now lined up line by line when you move it with `Board name position`. Its second line used to hang to the left. (#48)
 * `Pin from this board`, in the menu you get when you hold a board tab's picture, now opens the board itself with every pin in it. It used to go where `See board` goes, and Pinterest sometimes sends that to a page with only a few of them. (#48)
 * Open a pin from `Your likes and comments` or `Download history` and Back takes you to that list again, on the same filter and row. It used to leave you wherever Pinterest was before. (#48)
+* `Download history` stays where you scrolled to when you tap a download. It used to jump back to the top behind the menu. (#48)
 * `Like and comment history` now picks up pins you liked before you turned it on. Open one and it joins the list as `Liked earlier`. Pinterest has no list of its own to copy them from, so they come in one at a time. (#48)
 * The settings have a new look, the same one HushGram has. The main page puts its categories on cards under five headings, with the search box above them. `Show categories as a grid` turns the cards into tiles. On a category page, the chips at the top jump straight to the other pages.
 * A switch's description sits behind the `?` after its name now, so the pages are a lot shorter. When a switch changes how Pinterest looks, two small pictures in there show it off and on.
