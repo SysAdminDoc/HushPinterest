@@ -73,6 +73,7 @@ public final class SettingsStatus {
     public static boolean browserId() { return false; }
     public static boolean likeCommentHistory() { return false; }
     public static boolean likeHistory() { return false; }
+    public static boolean earlierLikes() { return false; }
     public static boolean commentHistory() { return false; }
     public static boolean historyReturn() { return false; }
     public static boolean removeAdTrackingPermissions() { return false; }

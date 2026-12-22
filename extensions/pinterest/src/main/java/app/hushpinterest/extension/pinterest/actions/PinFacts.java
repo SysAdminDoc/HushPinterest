@@ -49,6 +49,15 @@ public final class PinFacts {
         return source == null || PinMedia.mediaUri(source.url) == null ? null : source.url;
     }
 
+    /**
+     * Pinterest's type for the reaction you have on the pin, or 0 when you have none or the pin
+     * came without it. Pinterest only asks for it when a pin's own page loads.
+     */
+    public static int reaction(@Nullable Object pin) {
+        Object value = pin == null ? null : PinMedia.field(pin, "reaction_by_me");
+        return value instanceof Number ? ((Number) value).intValue() : 0;
+    }
+
     /** The pin's title as Pinterest sent it, else its grid title, trimmed. Null when it has neither. */
     @Nullable
     public static String title(@Nullable Object pin) {

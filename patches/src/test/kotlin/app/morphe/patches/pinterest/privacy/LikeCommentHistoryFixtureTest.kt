@@ -16,6 +16,7 @@ import app.morphe.execute
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patches.pinterest.misc.extension.localRegisterCount
 import app.morphe.patches.pinterest.misc.extension.parameterRegisterNumber
+import app.morphe.patches.pinterest.ui.PIN_CLOSEUP_BASE_MODULE
 import app.morphe.patches.pinterest.ui.PinPageKit
 import app.morphe.patches.pinterest.ui.instructions
 import app.morphe.patches.pinterest.ui.passed
@@ -165,6 +166,28 @@ class LikeCommentHistoryFixtureTest {
                         expected.none { it in hookStart + 1..hookStart + size(site) })
                 }
             }
+        }
+    }
+
+    @Test
+    fun `each declared APK shows the extension the pin every part of its pin page takes`() {
+        for (build in Fixtures.declaredBuilds()) {
+            val classes = read(build)
+            val page = FixtureDex.classes(build, setOf(PIN_CLOSEUP_BASE_MODULE)).values
+            val stock = PatchContexts.of(page.toList()).asCurrent { pinPageTaker() }
+            val context = PatchContexts.of(ExtensionDex.classes() + classes + page)
+            likeCommentHistoryPatch.execute(context)
+            assertEquals("${build.name}: earlierLikes", 1, PinPageKit.flag(context, "earlierLikes"))
+            val after = PinPageKit.patched(context, stock)
+            assertEquals("${build.name}: the hook comes first", PIN_OPENED_HOOK, PinPageKit.target(after[0]))
+            assertEquals("${build.name}: with the pin", listOf(stock.parameterRegisterNumber(0)), after[0].passed())
+            assertEquals("${build.name}: the rest is Pinterest's", PinPageKit.kinds(stock.instructions()), PinPageKit.kinds(after.drop(1)))
+
+            // Without the pin page the rest still goes in, and the report says the part is missing.
+            val without = PatchContexts.of(ExtensionDex.classes() + classes)
+            likeCommentHistoryPatch.execute(without)
+            assertEquals("${build.name}: earlierLikes without the page", 0, PinPageKit.flagOrZero(without, "earlierLikes"))
+            assertEquals("${build.name}: likeHistory without the page", 1, PinPageKit.flag(without, "likeHistory"))
         }
     }
 

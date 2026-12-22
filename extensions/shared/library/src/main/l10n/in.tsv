@@ -977,6 +977,8 @@ All	Semua
 Likes	Suka
 Comments	Komentar
 Liked	Menyukai
+# context: under a pin in Your likes and comments, in place of Liked and the date. It's a pin you liked before the list started, so there's no date.
+Liked earlier	Disukai sebelumnya
 Commented	Berkomentar
 Replied	Membalas
 One entry. Tap it to open its pin.	Satu entri. Ketuk untuk membuka pinnya.
@@ -989,6 +991,7 @@ Couldn't open the list. Try again.	Tidak dapat membuka daftar. Coba lagi.
 Cleared your likes and comments.	Suka dan komentarmu sudah dihapus.
 Couldn't clear the list. Try again.	Tidak dapat menghapus daftar. Coba lagi.
 likes	suka
+likes from before	suka dari sebelumnya
 comments and replies	komentar dan balasan
 Back from a pin to the list	Kembali dari pin ke daftar
 # context: the name of a part of the AMOLED black patch in the build report and patch status, under the Black buttons switch. In dark mode it paints the gray chips over search results, such as Filter and the suggested searches, black.

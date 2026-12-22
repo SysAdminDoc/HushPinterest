@@ -977,6 +977,8 @@ All	Alle
 Likes	Likes
 Comments	Kommentare
 Liked	Gelikt
+# context: under a pin in Your likes and comments, in place of Liked and the date. It's a pin you liked before the list started, so there's no date.
+Liked earlier	Früher gelikt
 Commented	Kommentiert
 Replied	Geantwortet
 One entry. Tap it to open its pin.	Ein Eintrag. Tippe darauf, um seinen Pin zu öffnen.
@@ -989,6 +991,7 @@ Couldn't open the list. Try again.	Die Liste konnte nicht geöffnet werden. Vers
 Cleared your likes and comments.	Deine Likes und Kommentare wurden gelöscht.
 Couldn't clear the list. Try again.	Die Liste konnte nicht geleert werden. Versuche es erneut.
 likes	Likes
+likes from before	Likes von früher
 comments and replies	Kommentare und Antworten
 Back from a pin to the list	Zurück vom Pin zur Liste
 # context: the name of a part of the AMOLED black patch in the build report and patch status, under the Black buttons switch. In dark mode it paints the gray chips over search results, such as Filter and the suggested searches, black.

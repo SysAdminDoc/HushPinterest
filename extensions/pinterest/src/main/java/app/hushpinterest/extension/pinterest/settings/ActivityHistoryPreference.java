@@ -126,6 +126,8 @@ public final class ActivityHistoryPreference extends DialogPreference implements
     }
 
     private String detail(ActivityHistory.Entry entry) {
+        // A like found on an opened pin, from before the switch went on: nothing says when it was.
+        if (entry.time <= 0) return L10n.t(getContext(), "Liked earlier");
         String what = L10n.t(getContext(), entry.kind == ActivityHistory.Kind.LIKE ? "Liked"
                 : entry.kind == ActivityHistory.Kind.REPLY ? "Replied" : "Commented");
         Date when = new Date(entry.time);

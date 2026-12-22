@@ -977,6 +977,8 @@ All	Todo
 Likes	Me gusta
 Comments	Comentarios
 Liked	Te gustó
+# context: under a pin in Your likes and comments, in place of Liked and the date. It's a pin you liked before the list started, so there's no date.
+Liked earlier	Te gustó antes
 Commented	Comentaste
 Replied	Respondiste
 One entry. Tap it to open its pin.	Una entrada. Tócala para abrir su pin.
@@ -989,6 +991,7 @@ Couldn't open the list. Try again.	No se pudo abrir la lista. Inténtalo de nuev
 Cleared your likes and comments.	Se borraron tus me gusta y comentarios.
 Couldn't clear the list. Try again.	No se pudo borrar la lista. Inténtalo de nuevo.
 likes	me gusta
+likes from before	me gusta de antes
 comments and replies	comentarios y respuestas
 Back from a pin to the list	Volver de un pin a la lista
 # context: the name of a part of the AMOLED black patch in the build report and patch status, under the Black buttons switch. In dark mode it paints the gray chips over search results, such as Filter and the suggested searches, black.

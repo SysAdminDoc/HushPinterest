@@ -302,7 +302,7 @@ public class DexDiff {
             Map.entry("downloadToasts", 1),
             Map.entry("blackToasts", 1), Map.entry("blackButtons", 1), Map.entry("blackSearchGuides", 1), Map.entry("blackSettingsCard", 1), Map.entry("blackSearchBubbles", 1),
             Map.entry("homeTabs", 1),
-            Map.entry("searchLanding", 2), Map.entry("searchSuggestions", 1), Map.entry("experimentGroup", 1), Map.entry("pinPageArrows", 2), Map.entry("volumeKeys", 3), Map.entry("loadAhead", 3), Map.entry("swipeBetweenPins", 3), Map.entry("historyReturn", 4), Map.entry("pinPageFullScreen", 2), Map.entry("silentSaveTaps", 3),
+            Map.entry("searchLanding", 2), Map.entry("searchSuggestions", 1), Map.entry("experimentGroup", 1), Map.entry("pinPageArrows", 2), Map.entry("volumeKeys", 3), Map.entry("loadAhead", 3), Map.entry("swipeBetweenPins", 3), Map.entry("historyReturn", 4), Map.entry("earlierLikes", 1), Map.entry("pinPageFullScreen", 2), Map.entry("silentSaveTaps", 3),
             Map.entry("searchKeyboard", 1),
             Map.entry("navBadge", 1), Map.entry("tips", 2), Map.entry("landingTab", 1),
             Map.entry("pinMenuRows", 2),
@@ -9911,6 +9911,26 @@ public class DexDiff {
         }
 
         /**
+         * Like and comment history's likes from before (#48). The method every part of the pin page
+         * takes its pin in, the closeup base module's updatePin, hands that pin to the hook first.
+         */
+        void earlierLikes(Contract c) {
+            ClassDef base = clean.classes.get(CLOSEUP_MODULE);
+            Set<String> pins = new HashSet<>();
+            List<Method> takers = new ArrayList<>();
+            if (base != null) {
+                for (Method m : base.getMethods()) if (m.getName().equals("getPin") && m.getParameterTypes().isEmpty()) pins.add(m.getReturnType());
+                for (Method m : base.getMethods()) if (m.getName().equals("updatePin") && m.getReturnType().equals("V")
+                        && m.getParameterTypes().size() == 1 && pins.contains(m.getParameterTypes().get(0).toString())
+                        && !AccessFlags.STATIC.isSet(m.getAccessFlags()) && m.getImplementation() != null) takers.add(m);
+            }
+            if (pins.size() != 1 || takers.size() != 1) { capability(c.callee, false); return; }
+            Method m = actual(takers.get(0));
+            if (m != null) prefix(m, c.strings.get(0), List.of(parameter(m, 0)), false);
+            capability(c.callee, true);
+        }
+
+        /**
          * Like and comment history's comments (#48). In front of every call that posts a comment on
          * a pin or a "did it" photo goes the comment hook, and in front of every reply the reply
          * hook, each with the pin's id and the text the call passes. A build that posts no comment on
@@ -12508,6 +12528,7 @@ public class DexDiff {
                     case "pinInvites": pinInvites(c); break;
                     case "likeHistory": likeHistory(c); break;
                     case "commentHistory": commentHistory(c); break;
+                    case "earlierLikes": earlierLikes(c); break;
                     case "downloadToasts": downloadToasts(c); break;
                     case "blackToasts": blackToasts(c); break;
                     case "homeTabs": homeTabs(c); break;

@@ -240,6 +240,7 @@ public enum PatchFamily {
         ADVERTISING_ID(HIDE_ADVERTISING_ID, "advertisingId", "Hide advertising ID"),
         BROWSER_ID(HIDE_ADVERTISING_ID, "browserId", "Block Store browser ID"),
         LIKE_HISTORY(LIKE_COMMENT_HISTORY, "likeHistory", "likes"),
+        EARLIER_LIKES(LIKE_COMMENT_HISTORY, "earlierLikes", "likes from before"),
         COMMENT_HISTORY(LIKE_COMMENT_HISTORY, "commentHistory", "comments and replies"),
         HISTORY_RETURN(LIKE_COMMENT_HISTORY, "historyReturn", "Back from a pin to the list"),
         PIN_DOWNLOADS(DOWNLOAD_PINS, "pinDownloads", "Download pins"),
