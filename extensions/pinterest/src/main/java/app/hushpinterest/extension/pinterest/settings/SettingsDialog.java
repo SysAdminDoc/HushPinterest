@@ -916,6 +916,9 @@ public final class SettingsDialog extends DialogFragment {
         relabelTop();
         // The last check's result was worded in the other language. The new page counts restarts itself.
         showCheckResult(null);
+        // Undo is for the rows of the page that goes.
+        hideUndo();
+        if (strip != null) strip.outdate();
         replaceFailedChild = true;
         mountPage(true);
     }

@@ -87,6 +87,11 @@ final class CategoryStrip extends HorizontalScrollView {
         return shown;
     }
 
+    /** The chips are in another language now, so the next page draws them again, on the same category too. */
+    void outdate() {
+        shown = "";
+    }
+
     private void centreShown() {
         View open = row.findViewWithTag(CHIP + shown);
         if (open == null || getWidth() == 0) return;

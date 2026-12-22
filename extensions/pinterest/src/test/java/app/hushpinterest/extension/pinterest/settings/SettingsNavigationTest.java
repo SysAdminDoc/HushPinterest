@@ -2149,8 +2149,12 @@ public class SettingsNavigationTest {
         assertEquals(turkish.get("Pause HushPinterest"), titleOf(BaseSettings.PAUSED.key));
         assertEquals(turkish.get("HushPinterest language"), titleOf(HushPinterestPreferenceFragment.LANGUAGE));
         assertEquals(turkish.get("Same as Pinterest"), summaryOf(HushPinterestPreferenceFragment.LANGUAGE));
+        View chip = dialog.getView().findViewWithTag(CategoryStrip.CHIP + "Links");
+        assertTrue(allText(chip), allText(chip).contains(turkish.get("Links")));
 
         pickLanguage(1);
+        chip = dialog.getView().findViewWithTag(CategoryStrip.CHIP + "Links");
+        assertTrue("the page's chips stayed Turkish: " + allText(chip), allText(chip).contains("Links"));
         assertSame("the activity was recreated", activity, controller.get());
         assertFalse(activity.isFinishing());
         assertTrue(dialog.getDialog().isShowing());
