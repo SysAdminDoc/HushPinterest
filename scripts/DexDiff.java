@@ -302,7 +302,7 @@ public class DexDiff {
             Map.entry("downloadToasts", 1),
             Map.entry("blackToasts", 1), Map.entry("blackButtons", 1), Map.entry("blackSearchGuides", 1), Map.entry("blackSettingsCard", 1), Map.entry("blackSearchBubbles", 1),
             Map.entry("homeTabs", 1),
-            Map.entry("searchLanding", 2), Map.entry("searchSuggestions", 1), Map.entry("experimentGroup", 1), Map.entry("pinPageArrows", 2), Map.entry("volumeKeys", 3), Map.entry("loadAhead", 3), Map.entry("swipeBetweenPins", 3), Map.entry("pinPageFullScreen", 2), Map.entry("silentSaveTaps", 3),
+            Map.entry("searchLanding", 2), Map.entry("searchSuggestions", 1), Map.entry("experimentGroup", 1), Map.entry("pinPageArrows", 2), Map.entry("volumeKeys", 3), Map.entry("loadAhead", 3), Map.entry("swipeBetweenPins", 3), Map.entry("historyReturn", 4), Map.entry("pinPageFullScreen", 2), Map.entry("silentSaveTaps", 3),
             Map.entry("searchKeyboard", 1),
             Map.entry("navBadge", 1), Map.entry("tips", 2), Map.entry("landingTab", 1),
             Map.entry("pinMenuRows", 2),
@@ -3980,6 +3980,98 @@ public class DexDiff {
                 else fail(hook + " doesn't ask about both reasons right before the account's branch in " + m);
             }
             capability(c.callee, true);
+        }
+
+        /** Pinterest's two ways to close the screen on top of a tab, each with its call that takes it off, and the list it's in. */
+        record ScreenClosers(Method back, int popped, Method close, int taken, Method screens) {}
+
+        /**
+         * Back from a pin to the list that opened it (#48): Pinterest's one class that keeps the open
+         * screens hands itself to the hook right before its Back button and its close by place take
+         * the last one off. One stub reads the list that close removes from, the other the id in each
+         * Bundle a screen answers. Like and comment history and Download pins share all of it, so
+         * it's there once with either.
+         */
+        void historyReturn(Contract c) {
+            String hook = c.strings.get(0), screen = c.strings.get(2), navigation = c.strings.get(3);
+            Set<String> managers = new TreeSet<>();
+            for (Method m : clean.holding(c.strings.get(1))) if (!m.getDefiningClass().startsWith(OWN)) managers.add(m.getDefiningClass());
+            ScreenClosers closers = managers.size() == 1 ? screenClosers(clean.classes.get(managers.iterator().next()), screen) : null;
+            List<String> bundles = new ArrayList<>();
+            ClassDef opened = clean.classes.get(screen), named = clean.classes.get(navigation);
+            if (opened != null) for (Method m : opened.getMethods()) if (descriptor(m).equals("()Landroid/os/Bundle;")) bundles.add(m.toString());
+            bundles.sort(null);
+            boolean id = false;
+            if (named != null) for (Method m : named.getMethods()) id |= m.getName().equals("getId") && descriptor(m).equals("()Ljava/lang/String;");
+            if (closers == null || bundles.isEmpty() || !id) { capability(c.callee, false); return; }
+            handsManagerOver(closers.back(), closers.popped(), hook);
+            handsManagerOver(closers.close(), closers.taken(), hook);
+
+            String own = hook.substring(0, hook.indexOf("->") + 2), manager = closers.back().getDefiningClass();
+            stub(own + "screens(Ljava/lang/Object;)Ljava/util/List;", List.of(Opcode.CHECK_CAST, Opcode.INVOKE_VIRTUAL,
+                    Opcode.MOVE_RESULT_OBJECT, Opcode.RETURN_OBJECT), Arrays.asList(manager, closers.screens().toString(), null, null));
+            String reader = own + "pinOf(Ljava/lang/Object;)Ljava/lang/String;";
+            // The key loads through the long form when it lands past the short one's reach in its dex.
+            Opcode key = actual(reader) != null && instructions(actual(reader)).stream().anyMatch(i -> i.getOpcode() == Opcode.CONST_STRING_JUMBO)
+                    ? Opcode.CONST_STRING_JUMBO : Opcode.CONST_STRING;
+            List<Opcode> code = new ArrayList<>(List.of(Opcode.INSTANCE_OF, Opcode.IF_EQZ, Opcode.CHECK_CAST));
+            List<String> names = new ArrayList<>(Arrays.asList(screen, null, screen));
+            for (String bundle : bundles) {
+                code.addAll(List.of(Opcode.INVOKE_INTERFACE, Opcode.MOVE_RESULT_OBJECT, Opcode.IF_EQZ, key, Opcode.INVOKE_VIRTUAL,
+                        Opcode.MOVE_RESULT_OBJECT, Opcode.INSTANCE_OF, Opcode.IF_EQZ, Opcode.CHECK_CAST, Opcode.INVOKE_INTERFACE,
+                        Opcode.MOVE_RESULT_OBJECT, Opcode.IF_EQZ, Opcode.RETURN_OBJECT));
+                names.addAll(Arrays.asList(bundle, null, null, "NAVIGATION_MODEL_BUNDLE_KEY",
+                        "Landroid/os/Bundle;->getParcelable(Ljava/lang/String;)Landroid/os/Parcelable;", null, navigation, null, navigation,
+                        navigation + "->getId()Ljava/lang/String;", null, null, null));
+            }
+            code.addAll(List.of(Opcode.CONST_4, Opcode.RETURN_OBJECT));
+            names.addAll(Arrays.asList(null, null));
+            stub(reader, code, names);
+            capability(c.callee, true);
+        }
+
+        /** The patched [clean] method hands its own object to [hook] right before the stock call at [at], and nothing jumps past it. */
+        void handsManagerOver(Method clean, int at, String hook) {
+            Method m = actual(clean);
+            List<Integer> sites = calls(m, hook, 1);
+            if (m == null || sites.size() != 1) return;
+            List<Instruction> body = instructions(m);
+            if (sites.get(0) != at || at + 1 >= body.size() || !arguments(body.get(at)).equals(List.of(parameter(m, -1)))
+                    || !String.valueOf(reference(body.get(at + 1))).equals(String.valueOf(reference(instructions(clean).get(at))))
+                    || !onlyFrom(m, at + 1, at)) fail(hook + " doesn't take the open screens right before one is taken off in " + m);
+            else remove(m, at, at + 1);
+        }
+
+        /** Reads both ways off the clean [manager], or null when it's built another way. */
+        ScreenClosers screenClosers(ClassDef manager, String screen) {
+            if (manager == null || !AccessFlags.PUBLIC.isSet(manager.getAccessFlags())) return null;
+            Set<String> tops = new HashSet<>(), lists = new HashSet<>();
+            List<Method> backs = new ArrayList<>(), places = new ArrayList<>(), screens = new ArrayList<>();
+            for (Method m : manager.getMethods()) {
+                if (AccessFlags.STATIC.isSet(m.getAccessFlags()) || m.getImplementation() == null) continue;
+                switch (descriptor(m)) {
+                    case "()Z" -> { if (instructions(m).stream().anyMatch(i -> reference(i) instanceof MethodReference r
+                            && r.getName().equals("onBackPressed") && r.getParameterTypes().isEmpty())) backs.add(m); }
+                    case "()Ljava/util/List;" -> lists.add(m.toString());
+                    default -> {
+                        if (descriptor(m).equals("()" + screen)) tops.add(m.toString());
+                        else if (descriptor(m).equals("(I)" + screen)) places.add(m);
+                    }
+                }
+            }
+            if (backs.size() != 1) return null;
+            List<Instruction> back = instructions(backs.get(0));
+            List<Integer> popped = new ArrayList<>();
+            for (int at = 0; at < back.size(); at++) if (tops.contains(String.valueOf(reference(back.get(at))))
+                    && (at + 1 == back.size() || back.get(at + 1).getOpcode() != Opcode.MOVE_RESULT_OBJECT)) popped.add(at);
+            if (popped.size() != 1) return null;
+            String pop = String.valueOf(reference(back.get(popped.get(0))));
+            places.removeIf(m -> callSites(instructions(m), pop).isEmpty());
+            if (places.size() != 1) return null;
+            List<Integer> taken = callSites(instructions(places.get(0)), pop);
+            for (Method m : manager.getMethods()) if (lists.contains(m.toString()) && !callSites(instructions(places.get(0)), m.toString()).isEmpty()) screens.add(m);
+            if (taken.size() != 1 || screens.size() != 1 || !AccessFlags.PUBLIC.isSet(screens.get(0).getAccessFlags())) return null;
+            return new ScreenClosers(backs.get(0), popped.get(0), places.get(0), taken.get(0), screens.get(0));
         }
 
         /** Where a clean check for opening a pin alone branches on the account, with that register and its group's, or null. */
@@ -12427,6 +12519,7 @@ public class DexDiff {
                     case "loadAhead": loadAhead(c); break;
                     case "swipeBetweenPins": swipeBetweenPins(c); break;
                     case "pinPageFullScreen": pinPageFullScreen(c); break;
+                    case "historyReturn": historyReturn(c); break;
                     case "silentSaveTaps": silentSaveTaps(c); break;
                     case "searchKeyboard": searchKeyboard(c); break;
                     case "navBadge": navBadge(c); break;

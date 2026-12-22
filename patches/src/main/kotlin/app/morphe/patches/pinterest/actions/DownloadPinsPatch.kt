@@ -27,9 +27,11 @@ import app.morphe.patches.pinterest.misc.extension.requireThisIntact
 import app.morphe.patches.pinterest.misc.extension.writeStub
 import app.morphe.patches.pinterest.misc.settings.EXTENSION_ROOT
 import app.morphe.patches.pinterest.misc.settings.settingsPatch
+import app.morphe.patches.pinterest.privacy.installHistoryReturn
 import app.morphe.patches.pinterest.ui.PIN_CLOSEUP_BASE_MODULE
 import app.morphe.patches.pinterest.ui.instructions
 import app.morphe.patches.pinterest.ui.mutable
+import app.morphe.patches.pinterest.ui.optionalTarget
 import app.morphe.patches.shared.compat.AppCompatibilities
 import app.morphe.util.addInstructionsAtControlFlowLabel
 import com.android.tools.smali.dexlib2.AccessFlags
@@ -131,6 +133,7 @@ val downloadPinsPatch = patch(
         requireStatusMethod("copyImage")
         requireStatusMethod("shareImage")
         requireStatusMethod("saveAndDownload")
+        requireStatusMethod("downloadReturn")
         val menu = pinMenu()
         val pin = pinType()
         val viewField = menu.fields.singleOrNull { it.name == "modalView" }
@@ -326,6 +329,7 @@ val downloadPinsPatch = patch(
         // come in with that hook.
         enableCapability("copyImage")
         enableCapability("shareImage")
+        optionalTarget(PATCH, "Back from a pin to the download list") { installHistoryReturn(PATCH, "downloadReturn") }
         enableStatus("downloadPins")
     }
 }

@@ -25,6 +25,7 @@ import app.morphe.patches.pinterest.misc.settings.EXTENSION_ROOT
 import app.morphe.patches.pinterest.misc.settings.settingsPatch
 import app.morphe.patches.pinterest.ui.instructions
 import app.morphe.patches.pinterest.ui.one
+import app.morphe.patches.pinterest.ui.optionalTarget
 import app.morphe.patches.pinterest.ui.passed
 import app.morphe.patches.shared.compat.AppCompatibilities
 import app.morphe.util.addInstructionsAtControlFlowLabel
@@ -264,6 +265,7 @@ val likeCommentHistoryPatch = patch(
     description = "Keeps a list on your phone of the pins you like and the comments and replies you post. Find it " +
         "under Your likes and comments in HushPinterest settings > Privacy, where you can show only likes or only " +
         "comments. Tapping a like opens its pin, and tapping a comment or reply opens the pin with its comments. " +
+        "Go back from that pin and the list opens again where you left it. " +
         "Unliking a pin takes it off the list. Starts off. Turn it on in HushPinterest settings > Privacy.",
 ) {
     category("Privacy")
@@ -274,6 +276,7 @@ val likeCommentHistoryPatch = patch(
         requireStatusMethod("likeCommentHistory")
         requireStatusMethod("likeHistory")
         requireStatusMethod("commentHistory")
+        requireStatusMethod("historyReturn")
         requireHistoryHooks()
         val endpoints = historyEndpoints()
         val sites = historySites(endpoints.all())
@@ -306,6 +309,7 @@ val likeCommentHistoryPatch = patch(
         }
         if (likes != null) enableCapability("likeHistory")
         if (comments != null) enableCapability("commentHistory")
+        optionalTarget(PATCH, "Back from a pin to the list") { installHistoryReturn(PATCH, "historyReturn") }
         enableStatus("likeCommentHistory")
     }
 }

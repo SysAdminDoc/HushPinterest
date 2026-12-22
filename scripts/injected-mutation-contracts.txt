@@ -40,12 +40,12 @@ family|keepHomeFeed|Keep Home feed|homeFeed,homeBack,refreshPill
 family|disableAnalytics|Disable analytics|analyticsTasks,analyticsUploads
 family|stripLinkTracking|Strip link tracking|linkTracking,plainPinLinks
 family|hideAdvertisingId|Hide advertising ID|advertisingId,browserId
-family|likeCommentHistory|Like and comment history|likeHistory,commentHistory
+family|likeCommentHistory|Like and comment history|likeHistory,commentHistory,historyReturn
 family|removeAdTrackingPermissions|Remove ad tracking permissions|
 family|spoofSignature|Spoof signature for Google sign-in|
 family|gmsCoreSupport|GmsCore support|signInFailure
 family|changePackageName|Change package name|
-family|downloadPins|Download pins|pinDownloads,copyImage,shareImage,saveAndDownload
+family|downloadPins|Download pins|pinDownloads,copyImage,shareImage,saveAndDownload,downloadReturn
 family|downloadBoard|Download board|boardMenu,boardPins
 family|longPressDownload|Long-press download|longPressMenu,longPressChoices,longPressView,longPressCopy,longPressStays,longPressSeeMore,longPressList
 family|externalBrowser|Open links in your browser|visitLinks
@@ -241,3 +241,7 @@ mutation|landingTab|landingTab|Lapp/hushpinterest/extension/pinterest/ui/Landing
 # code that shows an experience asks decline() first. Hide Save button hint rides the same two hooks,
 # so its flag is expected only where the experience enum names ANDROID_SABR_SAVE_FOR_LATER_TOOLTIP.
 mutation|tips,saveButtonHint|tips|Lapp/hushpinterest/extension/pinterest/ui/EducationTips;->kept(Ljava/lang/Object;)Ljava/lang/Object;|Lapp/hushpinterest/extension/pinterest/ui/EducationTips;->decline(Ljava/lang/Object;)Z
+# Back from a pin to the list that opened it hands Pinterest's keeper of the open screens to the
+# extension right before its Back button and its close by place take the last one off. Like and
+# comment history and Download pins share it, so it's there once with either.
+mutation|historyReturn,downloadReturn|historyReturn|Lapp/hushpinterest/extension/pinterest/settings/HistoryReturn;->closing(Ljava/lang/Object;)V|PinterestScreenManager.add re-entrancy guard (BUG-301877)|Lcom/pinterest/framework/screens/ScreenDescription;|Lcom/pinterest/navigation/Navigation;

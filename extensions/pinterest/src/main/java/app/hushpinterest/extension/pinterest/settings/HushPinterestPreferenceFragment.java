@@ -170,7 +170,11 @@ public final class HushPinterestPreferenceFragment extends AbstractPreferenceFra
         // The complete model remains usable as a standalone preference page. The dialog adds
         // its navigation shell only after the framework has bound that model to the list.
         if (getParentFragment() instanceof SettingsDialog && !sections().isEmpty()) {
-            navigation = new SettingsNavigation(this, (SettingsDialog) getParentFragment(), savedInstanceState);
+            SettingsDialog host = (SettingsDialog) getParentFragment();
+            Bundle spot = savedInstanceState != null ? null : host.spot();
+            navigation = new SettingsNavigation(this, host, spot != null ? spot : savedInstanceState);
+            // A page Android puts back opens its own list again. This one is put back by Back on a pin.
+            if (spot != null) HistoryReturn.openList(this, spot);
         }
     }
 

@@ -168,6 +168,19 @@ public final class SettingsDialog extends DialogFragment {
         return dialog;
     }
 
+    /** The screen as [spot] says it was, from {@link #spotOver}. */
+    static SettingsDialog at(Bundle spot) {
+        SettingsDialog dialog = new SettingsDialog();
+        dialog.setArguments(spot);
+        return dialog;
+    }
+
+    /** Where the screen was asked to open, in the shape a page saves itself across a rotation, or null. */
+    @Nullable
+    Bundle spot() {
+        return getArguments();
+    }
+
     /** The page this screen was asked to open on, or "" for the first page. */
     String startPage() {
         Bundle arguments = getArguments();
@@ -803,12 +816,33 @@ public final class SettingsDialog extends DialogFragment {
      * The same from a list a row opened, such as Your likes and comments (#48): the screen showing
      * over the activity behind [context] closes, so the pin that list just opened isn't left under it.
      */
-    @SuppressWarnings("deprecation") // The screen is a framework fragment, as SettingsEntry shows it.
     static void closeOver(@Nullable Context context) {
+        SettingsDialog shown = over(context);
+        if (shown != null) shown.closeForPinterest();
+    }
+
+    /**
+     * Where the page in the screen over [context] is, as that page saves it across a rotation, or
+     * null when no screen with a page is up. {@link #at} opens the screen there again.
+     */
+    @Nullable
+    static Bundle spotOver(@Nullable Context context) {
+        SettingsDialog shown = over(context);
+        HushPinterestPreferenceFragment page = shown == null ? null : shown.page();
+        if (page == null || page.navigation == null) return null;
+        Bundle spot = new Bundle();
+        page.navigation.save(spot);
+        return spot;
+    }
+
+    /** The screen showing over the activity behind [context], or null. */
+    @Nullable
+    @SuppressWarnings("deprecation") // The screen is a framework fragment, as SettingsEntry shows it.
+    private static SettingsDialog over(@Nullable Context context) {
         Activity activity = SettingsEntry.activityOf(context);
-        if (activity == null) return;
+        if (activity == null) return null;
         Fragment shown = activity.getFragmentManager().findFragmentByTag(SettingsEntry.DIALOG_TAG);
-        if (shown instanceof SettingsDialog) ((SettingsDialog) shown).closeForPinterest();
+        return shown instanceof SettingsDialog ? (SettingsDialog) shown : null;
     }
 
     /** What a tapped Check now found, and null as the next one starts. */

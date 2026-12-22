@@ -19,6 +19,7 @@ import app.morphe.patches.pinterest.ads.serializedFields
 import app.morphe.patches.pinterest.misc.extension.EXTENSION_PACKAGE
 import app.morphe.patches.pinterest.misc.extension.SETTINGS_STATUS
 import app.morphe.patches.pinterest.misc.extension.isAppClass
+import app.morphe.patches.pinterest.privacy.openScreens
 import app.morphe.patches.pinterest.ui.PIN_CLOSEUP_BASE_MODULE
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.ClassDef
@@ -490,6 +491,19 @@ class PinActionsFixtureTest {
                 } == true
             }
         })
+    }
+
+    @Test
+    fun `Back to the download list comes with downloads where Pinterest's open screens read the same way`() {
+        val build = Fixtures.declaredBuilds().last()
+        val classes = read(build)
+        for ((app, there) in listOf((classes + openScreens(build)).distinctBy { it.type } to 1, classes to 0)) {
+            val context = PatchContexts.of(ExtensionDex.classes() + app)
+            downloadPinsPatch.execute(context)
+            assertFlag(context, "pinDownloads", 1)
+            assertFlag(context, "downloadReturn", there)
+            assertFlag(context, "historyReturn", 0)
+        }
     }
 
     // A carousel pin's closeup says which slide it shows through its slide change, so a download saves that slide.

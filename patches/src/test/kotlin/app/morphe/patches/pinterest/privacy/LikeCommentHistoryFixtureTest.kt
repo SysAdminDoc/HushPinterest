@@ -219,6 +219,19 @@ class LikeCommentHistoryFixtureTest {
         }
     }
 
+    @Test
+    fun `Back to the list comes with the patch where Pinterest's open screens read the same way`() {
+        val build = Fixtures.declaredBuilds().last()
+        val classes = read(build)
+        for ((app, there) in listOf((classes + openScreens(build)).distinctBy { it.type } to 1, classes to 0)) {
+            val context = PatchContexts.of(ExtensionDex.classes() + app)
+            likeCommentHistoryPatch.execute(context)
+            for (flag in HISTORY_FLAGS) assertEquals(flag, 1, PinPageKit.flag(context, flag))
+            assertEquals("historyReturn", there, PinPageKit.flag(context, "historyReturn"))
+            assertEquals("downloadReturn is another patch's", 0, PinPageKit.flag(context, "downloadReturn"))
+        }
+    }
+
     private fun assertUntouched(reason: String, context: TestPatchContext, classes: List<ClassDef>, input: List<ClassDef>) {
         val present = input.map { it.type }.toSet()
         for (method in classes.filter { it.type in present }.flatMap { it.methods }.filter { it.implementation != null }) {
