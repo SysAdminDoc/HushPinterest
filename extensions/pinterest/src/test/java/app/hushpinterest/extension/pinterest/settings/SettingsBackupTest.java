@@ -1469,7 +1469,7 @@ public class SettingsBackupTest {
         color.resetToDefault();
         SettingsBackup.Snapshot snapshot = SettingsBackup.parse(written);
         assertEquals(0, snapshot.switchChanges());
-        assertEquals("Your Save button color will change.\n\nSave button color (Pinterest's red to #3366FF)",
+        assertEquals("Your Save button color will change.\n\nSave button color (Pinterest's red to " + L10n.isolate("#3366FF") + ")",
                 SettingsBackupPreference.previewMessage(snapshot));
         assertEquals(0, SettingsBackup.apply(snapshot));
         assertEquals("#3366FF", color.savedValue());
@@ -1509,7 +1509,7 @@ public class SettingsBackupTest {
         SettingsBackup.Snapshot snapshot = SettingsBackup.parse(fileWith(Settings.MUTED_WORDS, new JSONArray(),
                 SaveButtonColorSetting.SAVE_BUTTON_COLOR, ""));
         assertEquals("Your muted words and Save button color will change.\n\nMuted words (1 word to none)\n\n"
-                        + "Save button color (#112233 to Pinterest's red)\n"
+                        + "Save button color (" + L10n.isolate("#112233") + " to Pinterest's red)\n"
                         + "Your choice is saved, but this build doesn't include the patch for it.",
                 SettingsBackupPreference.previewMessage(snapshot));
     }
@@ -1525,7 +1525,7 @@ public class SettingsBackupTest {
         assertEquals("", new JSONObject(written).getJSONObject("settings").get(SaveButtonColorSetting.SAVE_BUTTON_COLOR.key));
         dot.resetToDefault();
         SettingsBackup.Snapshot snapshot = SettingsBackup.parse(written);
-        assertEquals("Your Notifications dot color will change.\n\nNotifications dot color (Pinterest's red to #3366FF)",
+        assertEquals("Your Notifications dot color will change.\n\nNotifications dot color (Pinterest's red to " + L10n.isolate("#3366FF") + ")",
                 SettingsBackupPreference.previewMessage(snapshot));
         assertEquals(0, SettingsBackup.apply(snapshot));
         assertEquals("#3366FF", dot.savedValue());
@@ -1661,7 +1661,7 @@ public class SettingsBackupTest {
         assertEquals(Arrays.asList(Settings.MUTED_WORDS, SaveButtonColorSetting.SAVE_BUTTON_COLOR,
                 SaveButtonColorSetting.NAV_BADGE_COLOR), new ArrayList<>(snapshot.texts.keySet()));
         assertEquals("1 switch will change.\n\nHide ads (On to Off)\n\nMuted words (none to 1 word)\n\n"
-                        + "Save button color (Pinterest's red to #3366FF)",
+                        + "Save button color (Pinterest's red to " + L10n.isolate("#3366FF") + ")",
                 SettingsBackupPreference.previewMessage(snapshot));
         assertEquals(1, SettingsBackup.apply(snapshot));
         assertFalse(Settings.HIDE_ADS.savedValue());

@@ -79,7 +79,7 @@ public final class SaveButtonColorPreference extends Preference {
                     + "for now.");
         }
         return L10n.f("Painting the Save button %1$s. Tap to change it. The change shows on the next pin you open.",
-                saved);
+                L10n.isolate(saved));
     }
 
     private void edit() {
@@ -141,7 +141,7 @@ public final class SaveButtonColorPreference extends Preference {
         refreshRows();
         Utils.showToastLong(cleaned.isEmpty()
                 ? L10n.t("The Save button goes back to Pinterest's red on your next pin.")
-                : L10n.f("The Save button turns %1$s on the next pin you open.", cleaned));
+                : L10n.f("The Save button turns %1$s on the next pin you open.", L10n.isolate(cleaned)));
     }
 
     private static void refreshRows() {

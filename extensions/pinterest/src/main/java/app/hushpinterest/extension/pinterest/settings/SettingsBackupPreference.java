@@ -488,7 +488,7 @@ public class SettingsBackupPreference extends Preference implements ImmediateAct
 
     /** A saved Save button color in the preview: its code, or Pinterest's red when there's none. */
     private static String colorName(String saved) {
-        return saved.isEmpty() ? L10n.t("Pinterest's red") : saved;
+        return saved.isEmpty() ? L10n.t("Pinterest's red") : L10n.isolate(saved);
     }
 
     /** A list choice in the preview, by the title of the row that sets it. */

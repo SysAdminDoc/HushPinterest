@@ -79,7 +79,7 @@ public final class NavBadgeColorPreference extends Preference {
         if (saved.isEmpty()) {
             return L10n.t("Paints the dot on Notifications in a color you pick. It's Pinterest's red for now.");
         }
-        return L10n.f("Painting the Notifications dot %1$s. Tap to change it.", saved);
+        return L10n.f("Painting the Notifications dot %1$s. Tap to change it.", L10n.isolate(saved));
     }
 
     private void edit() {
@@ -144,7 +144,7 @@ public final class NavBadgeColorPreference extends Preference {
         refreshRows();
         Utils.showToastLong(cleaned.isEmpty()
                 ? L10n.t("The Notifications dot goes back to Pinterest's red.")
-                : L10n.f("The Notifications dot turns %1$s.", cleaned));
+                : L10n.f("The Notifications dot turns %1$s.", L10n.isolate(cleaned)));
     }
 
     private static void refreshRows() {

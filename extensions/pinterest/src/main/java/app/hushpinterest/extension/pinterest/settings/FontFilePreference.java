@@ -103,7 +103,7 @@ public final class FontFilePreference extends Preference {
         String name = CustomFont.keptName(context);
         if (name == null) return L10n.t("No font picked yet. Use the system font or pick a .ttf or .otf file.");
         if (name.isEmpty()) return L10n.t("A font file is picked. Tap to pick another.");
-        return L10n.f("%1$s is picked. Tap to pick another.", name);
+        return L10n.f("%1$s is picked. Tap to pick another.", L10n.isolate(name));
     }
 
     /** The system font or a file of the person's own (#55), the one in use checked. */
