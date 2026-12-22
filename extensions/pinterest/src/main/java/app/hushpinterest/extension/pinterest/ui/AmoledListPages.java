@@ -93,12 +93,12 @@ final class AmoledListPages {
     /**
      * Every page on a screen watches its frames again. Home is built once and stays for as long as
      * Pinterest does, so a switch turned on later has to find it. One with nothing to do stops on
-     * its next frame.
+     * its next frame: a switch that just changed may still read as it was here.
      */
     static void wake() {
         for (Map.Entry<View, Page> page : pages.entrySet()) {
             View view = page.getKey();
-            if (view != null && view.isAttachedToWindow()) page.getValue().onViewAttachedToWindow(view);
+            if (view != null && view.isAttachedToWindow()) page.getValue().watch(view);
         }
     }
 
@@ -161,9 +161,13 @@ final class AmoledListPages {
         }
 
         @Override public void onViewAttachedToWindow(View view) {
-            stop();
             // Off, a page that never had its list moved has nothing to give back either.
-            if (!on() && reaches.isEmpty()) return;
+            if (on() || !reaches.isEmpty()) watch(view);
+            else stop();
+        }
+
+        void watch(View view) {
+            stop();
             observer = view.getViewTreeObserver();
             observer.addOnPreDrawListener(this);
         }

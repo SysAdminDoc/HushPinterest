@@ -39,6 +39,7 @@ import app.hushpinterest.extension.shared.SettingsContextRule;
 import app.hushpinterest.extension.shared.diagnostics.HookStatus;
 import app.hushpinterest.extension.shared.settings.HushPinterestPause;
 import app.hushpinterest.extension.shared.settings.PauseForTests;
+import app.hushpinterest.extension.shared.settings.Setting;
 
 /**
  * #56: Home, the Search page and search results under Transparent status bar. The pages here are
@@ -322,9 +323,12 @@ public class AmoledListPagesTest {
         AmoledBlack.listPage(page);
         root().addView(page, new FrameLayout.LayoutParams(MATCH, MATCH));
         assertFalse(AmoledListPages.watching(page));
+        // The settings page stores the switch first, and the hooks can hear of it before its new value is read.
+        Setting.preferences.preferences.edit().putBoolean(Settings.TRANSPARENT_STATUS_BAR.key, true).commit();
+        assertFalse(Settings.TRANSPARENT_STATUS_BAR.get());
+        assertTrue("watched again", AmoledListPages.watching(page));
         Settings.TRANSPARENT_STATUS_BAR.save(true);
-        frame();
-        assertTrue(AmoledListPages.watching(page));
+        AmoledBlack.windowStarting(main);
         frame();
         assertEquals(0, top(page.findViewById(HOME_LIST), page));
     }
