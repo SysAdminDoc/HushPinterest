@@ -231,6 +231,8 @@ Hide navigation buttons	Gezinme düğmelerini gizle
 Hide Create button	Oluştur düğmesini gizle
 Hide Notifications button	Bildirimler düğmesini gizle
 Hide Search button	Ara düğmesini gizle
+# context: an Interface switch from the Hide navigation buttons patch. It adds a tab named Messages at the end of Pinterest's bottom bar
+Messages tab	Mesajlar sekmesi
 Hide header buttons	Başlık düğmelerini gizle
 # context: an Interface switch right under Hide header buttons. It takes the Creator Hub button and the board suggestions card off your own profile. Use the Creator Hub name Pinterest shows in your language.
 Hide Creator Hub and board suggestions	İçerik Üretici Merkezi'ni ve pano önerilerini gizle
@@ -400,6 +402,8 @@ Hides your recent searches. It doesn't delete your account's search history. The
 Hides Create in the bottom bar and at the top of Home. The change shows the next time they update.	Alt çubuktaki ve Ana sayfanın üstündeki Oluştur'u gizler. Değişiklik bunlar bir sonraki güncellenişinde görünür.
 Hides Notifications in the bottom bar, and Notifications or Inbox at the top of Home. The change shows the next time they update.	Alt çubuktaki Bildirimler'i ve Ana sayfanın üstündeki Bildirimler'i ya da Gelen kutusu'nu gizler. Değişiklik bunlar bir sonraki güncellenişinde görünür.
 Hides Search in the bottom bar. The change shows the next time the bar updates.	Alt çubuktaki Ara'yı gizler. Değişiklik çubuk bir sonraki güncellenişinde görünür.
+# context: the summary of the Messages tab switch. Messages is the tab's name, use the word Pinterest uses for it in your language
+Adds Messages to the end of the bottom bar. It opens Pinterest's own list of conversations, with a red dot on it when you have unread messages. The change shows the next time the bar updates.	Alt çubuğun sonuna Mesajlar'ı ekler. Pinterest'in kendi sohbet listesini açar ve okunmamış mesajın varsa kırmızı bir nokta gösterir. Değişiklik çubuk bir sonraki güncellenişinde görünür.
 Hides the small icon buttons at the end of the top bar. Back, text buttons and account controls stay. The change shows the next time the bar updates.	Üst çubuğun sonundaki küçük simge düğmelerini gizler. Geri, metin düğmeleri ve hesap denetimleri kalır. Değişiklik çubuk bir sonraki güncellenişinde görünür.
 # context: the summary under Hide Creator Hub and board suggestions. The quoted title is the card's own title, so use the one Pinterest shows in your language.
 Takes the Creator Hub button and the "Keep track of what inspires you" board suggestions off your profile. Creator Hub is still in Pinterest's settings. The change shows the next time your profile loads.	İçerik Üretici Merkezi düğmesini ve "Size ilham veren şeyleri takip edin" pano önerilerini profilinden kaldırır. İçerik Üretici Merkezi, Pinterest'in ayarlarında kalır. Değişiklik profilin bir sonraki yüklenişinde görünür.

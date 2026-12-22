@@ -309,7 +309,8 @@ public class DexDiff {
             Map.entry("boardTabHeader", 1),
             Map.entry("boardTabCovers", 1),
             Map.entry("closeupGate", 1), Map.entry("highlightRing", 1), Map.entry("visualSearchThumbnails", 1), Map.entry("relatedPinsFold", 3), Map.entry("screenSleep", 3), Map.entry("ownAuthorities", 1), Map.entry("reportedPackage", 1),
-            Map.entry("fontResource", 1), Map.entry("holidayLaunch", 1), Map.entry("alwaysAsk", 4), Map.entry("savesFirst", 1), Map.entry("windowWatch", 4), Map.entry("listPages", 4));
+            Map.entry("fontResource", 1), Map.entry("holidayLaunch", 1), Map.entry("alwaysAsk", 4), Map.entry("savesFirst", 1), Map.entry("windowWatch", 4), Map.entry("listPages", 4),
+            Map.entry("messagesTab", 2));
 
     /**
      * A start-call, next-call, sole-call or once-call line: its method reference, the next-call's
@@ -10953,6 +10954,59 @@ public class DexDiff {
         }
 
         /**
+         * Messages tab: the bar hands itself over first thing in the one method that passes its counts
+         * on to the words for unread messages. Its touch dispatch asks first with the touch, and a yes
+         * goes straight to the plain dispatch the method falls back on, with both arguments as they came.
+         */
+        void messagesTab(Contract c) {
+            String counted = c.strings.get(0), touched = c.strings.get(1);
+            ClassDef bar = uniqueClass(clean.classesHolding("BottomNavBar tab insertion out of range"), "navigation view");
+            ClassDef screens = clean.classes.get("Lcom/pinterest/feature/conversation/screen/ConversationFeatureLocation;");
+            boolean listed = false;
+            if (screens != null) for (Field f : screens.getStaticFields()) listed |= f.getName().equals("INBOX_MESSAGES_AND_CONTACTS");
+            if (bar == null || !listed) { capability(c.callee, false); return; }
+            Set<String> words = new TreeSet<>();
+            for (Method m : bar.getMethods()) if (descriptor(m).equals("(II)V")) for (Instruction i : instructions(m))
+                if (reference(i) instanceof FieldReference f && f.getName().equals("messages_tooltip_count")) words.add(m.getName());
+            List<Method> changes = new ArrayList<>();
+            for (Method m : bar.getMethods()) if (descriptor(m).equals("()V")) for (Instruction i : instructions(m))
+                if (reference(i) instanceof MethodReference r && r.getDefiningClass().equals(bar.getType())
+                        && words.contains(r.getName()) && descriptor(r).equals("(II)V")) { changes.add(m); break; }
+            Method dispatch = clean.methods.get(bar.getType() + "->dispatchTouchEvent(Landroid/view/MotionEvent;)Z");
+            if (words.size() != 1 || changes.size() != 1 || dispatch == null) { capability(c.callee, false); return; }
+
+            Method change = actual(changes.get(0));
+            List<Integer> sites = calls(change, counted, 1);
+            boolean placed = false;
+            if (change != null && sites.size() == 1) {
+                Instruction first = instructions(change).get(0);
+                placed = sites.get(0) == 0 && first.getOpcode() == Opcode.INVOKE_STATIC_RANGE
+                        && arguments(first).equals(List.of(parameter(change, -1)));
+                if (!placed) fail(counted + " doesn't take the bar first thing in " + change);
+                else remove(change, 0, 1);
+            }
+            Method touch = actual(dispatch);
+            sites = calls(touch, touched, 1);
+            boolean kept = false;
+            if (touch != null && sites.size() == 1) {
+                List<Instruction> body = instructions(touch);
+                List<Integer> plain = new ArrayList<>();
+                for (int k = 0; k < body.size(); k++)
+                    if (body.get(k).getOpcode() == Opcode.INVOKE_SUPER || body.get(k).getOpcode() == Opcode.INVOKE_SUPER_RANGE) plain.add(k);
+                List<Integer> came = List.of(parameter(touch, -1), parameter(touch, 0));
+                Layout layout = new Layout(touch.getImplementation());
+                kept = sites.get(0) == 0 && plain.size() == 1 && body.get(0).getOpcode() == Opcode.INVOKE_STATIC_RANGE
+                        && arguments(body.get(0)).equals(came) && arguments(body.get(plain.get(0))).equals(came)
+                        && body.get(1).getOpcode() == Opcode.MOVE_RESULT && body.get(2).getOpcode() == Opcode.IF_NEZ
+                        && firstRegister(body.get(1)) == firstRegister(body.get(2)) && firstRegister(body.get(1)) < came.get(0)
+                        && ((OffsetInstruction) body.get(2)).getCodeOffset() + layout.addresses.get(2) == layout.addresses.get(plain.get(0));
+                if (!kept) fail(touched + " doesn't send a kept touch straight to the plain dispatch in " + touch);
+                else remove(touch, 0, 3);
+            }
+            capability(c.callee, placed && kept);
+        }
+
+        /**
          * Transparent status bar on Home, the Search page and both kinds of search results (#56): each
          * hands its view over first thing in its own onViewCreated. Home is the one page whose
          * onViewCreated looks up its row of tabs, the Search page the one class reading the landing
@@ -12521,6 +12575,7 @@ public class DexDiff {
                     case "holidayLaunch": holidayLaunch(c); break;
                     case "windowWatch": windowWatch(c); break;
                     case "listPages": listPages(c); break;
+                    case "messagesTab": messagesTab(c); break;
                     case "imageOrder": imageOrder(c); break;
                     case "closeupImage": closeupImage(c); break;
                     case "pageImage": pageImage(c); break;

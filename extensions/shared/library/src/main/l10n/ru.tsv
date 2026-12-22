@@ -241,6 +241,8 @@ Hide navigation buttons	Скрыть кнопки навигации
 Hide Create button	Скрыть кнопку «Создать»
 Hide Notifications button	Скрыть кнопку «Уведомления»
 Hide Search button	Скрыть кнопку «Поиск»
+# context: an Interface switch from the Hide navigation buttons patch. It adds a tab named Messages at the end of Pinterest's bottom bar
+Messages tab	Вкладка «Сообщения»
 Hide header buttons	Скрыть кнопки в заголовке
 # context: an Interface switch right under Hide header buttons. It takes the Creator Hub button and the board suggestions card off your own profile. Use the Creator Hub name Pinterest shows in your language.
 Hide Creator Hub and board suggestions	Скрыть Центр для авторов и рекомендации досок
@@ -410,6 +412,8 @@ Hides your recent searches. It doesn't delete your account's search history. The
 Hides Create in the bottom bar and at the top of Home. The change shows the next time they update.	Скрывает «Создать» на нижней панели и вверху главной страницы. Изменение появится при их следующем обновлении.
 Hides Notifications in the bottom bar, and Notifications or Inbox at the top of Home. The change shows the next time they update.	Скрывает «Уведомления» на нижней панели, а также «Уведомления» или «Входящие» вверху главной страницы. Изменение появится при их следующем обновлении.
 Hides Search in the bottom bar. The change shows the next time the bar updates.	Скрывает «Поиск» на нижней панели. Изменение появится при следующем обновлении панели.
+# context: the summary of the Messages tab switch. Messages is the tab's name, use the word Pinterest uses for it in your language
+Adds Messages to the end of the bottom bar. It opens Pinterest's own list of conversations, with a red dot on it when you have unread messages. The change shows the next time the bar updates.	Добавляет «Сообщения» в конец нижней панели. Вкладка открывает список чатов самого Pinterest, а красная точка на ней показывает, что есть непрочитанные сообщения. Изменение появится при следующем обновлении панели.
 Hides the small icon buttons at the end of the top bar. Back, text buttons and account controls stay. The change shows the next time the bar updates.	Скрывает маленькие кнопки-значки в конце верхней панели. Кнопка «Назад», текстовые кнопки и управление аккаунтом остаются. Изменение появится при следующем обновлении панели.
 # context: the summary under Hide Creator Hub and board suggestions. The quoted title is the card's own title, so use the one Pinterest shows in your language.
 Takes the Creator Hub button and the "Keep track of what inspires you" board suggestions off your profile. Creator Hub is still in Pinterest's settings. The change shows the next time your profile loads.	Убирает из профиля кнопку Центра для авторов и рекомендации досок «Следите за тем, что вас вдохновляет». Центр для авторов остаётся в настройках Pinterest. Изменение появится при следующей загрузке профиля.

@@ -275,6 +275,12 @@ public class Settings extends BaseSettings {
      */
     public static final BooleanSetting HIDE_NAV_BADGE =
             new BooleanSetting("hushpinterest_hide_nav_badge", FALSE);
+    /**
+     * A Messages tab after the last one in the bottom bar, opening Pinterest's own conversation list.
+     * Hide navigation buttons' patch, its own switch. Off to start.
+     */
+    public static final BooleanSetting MESSAGES_TAB =
+            new BooleanSetting("hushpinterest_messages_tab", FALSE);
     public static final BooleanSetting HIDE_ASSISTANT =
             new BooleanSetting("hushpinterest_hide_assistant", FALSE);
     public static final BooleanSetting BLACK_BOTTOM_BAR =

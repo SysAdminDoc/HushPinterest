@@ -809,6 +809,10 @@ public class HushPinterestPreferenceFragmentTest {
             assertEquals("Hide Notifications dot", String.valueOf(dot.getTitle()));
             assertFalse("Hide Notifications dot starts off", dot.isChecked());
             assertEquals(keyboard + 1, indexOfKey(rows, Settings.HIDE_NAV_BADGE.key));
+            SwitchPreference messages = (SwitchPreference) page.findPreference(Settings.MESSAGES_TAB.key);
+            assertEquals("Messages tab", String.valueOf(messages.getTitle()));
+            assertFalse("Messages tab starts off", messages.isChecked());
+            assertEquals(indexOfKey(rows, Settings.HIDE_NAV_SEARCH.key) + 1, indexOfKey(rows, Settings.MESSAGES_TAB.key));
             assertEquals(keyboard + 2, indexOfKey(rows, "action_nav_badge_color"));
             assertEquals("Notifications dot color", String.valueOf(page.findPreference("action_nav_badge_color").getTitle()));
             SwitchPreference tips = (SwitchPreference) page.findPreference(Settings.HIDE_TIPS.key);
@@ -831,12 +835,14 @@ public class HushPinterestPreferenceFragmentTest {
         }
         Set<PatchFamily.Capability> without = EnumSet.allOf(PatchFamily.Capability.class);
         without.remove(PatchFamily.Capability.NAV_BADGE);
+        without.remove(PatchFamily.Capability.MESSAGES_TAB);
         without.remove(PatchFamily.Capability.TIPS);
         without.remove(PatchFamily.Capability.SAVE_BUTTON_HINT);
         PatchFamily.capabilitiesForTests = without;
         try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
             HushPinterestPreferenceFragment page = pageOf(controller);
             assertNull(page.findPreference(Settings.HIDE_NAV_BADGE.key));
+            assertNull(page.findPreference(Settings.MESSAGES_TAB.key));
             assertNull(page.findPreference("action_nav_badge_color"));
             assertNull(page.findPreference(Settings.HIDE_TIPS.key));
             assertNull(page.findPreference(Settings.HIDE_SAVE_BUTTON_HINT.key));

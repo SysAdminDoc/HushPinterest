@@ -108,6 +108,7 @@ import app.hushpinterest.extension.pinterest.ui.CloseupButtons;
 import app.hushpinterest.extension.pinterest.ui.CustomFontForTests;
 import app.hushpinterest.extension.pinterest.ui.InterfaceControls;
 import app.hushpinterest.extension.pinterest.ui.Experiments;
+import app.hushpinterest.extension.pinterest.ui.MessagesBar;
 import app.hushpinterest.extension.pinterest.ui.PostedDate;
 import app.hushpinterest.extension.pinterest.ui.SaveToBoard;
 import app.hushpinterest.extension.pinterest.ui.SaveToBoardTest;
@@ -648,6 +649,7 @@ public class PausedHooksTest {
                 () -> InterfaceControls.searchBarBelow(1) == 0));
         // The dot on the bell at the top of Home is hidden as Pinterest's indicator shows it (#48).
         probes.put(Settings.HIDE_NAV_BADGE, Collections.singletonList(PausedHooksTest::hidesNotificationsDot));
+        probes.put(Settings.MESSAGES_TAB, Collections.singletonList(MessagesBar::addsMessages));
         probes.put(Settings.SEARCH_TAB_KEYBOARD, Collections.singletonList(() -> {
             UiHooksForTests.SearchWindow window = new UiHooksForTests.SearchWindow();
             return window.press(window.searchTab, UiHooksForTests.Screen.SEARCH_LANDING) != 0;

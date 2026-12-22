@@ -86,6 +86,7 @@ class UiFixtureTest {
         "hideNavigationButtons" to "searchKeyboard", "hidePinMenuItems" to "pinMenuRows",
         "hideSearchHistory" to "searchSuggestions", "hideHeaderButtons" to "creatorHub",
         "hideNavigationButtons" to "navBadge", "hideNavigationButtons" to "landingTab",
+        "hideNavigationButtons" to "messagesTab",
     )
 
     @Test fun `every interface family matches each supported vendor build without a warning`() {
@@ -863,9 +864,12 @@ class UiFixtureTest {
         val context = PatchContexts.of(ExtensionDex.classes() + read(build))
         context.mutableClassDefBy(BOTTOM_BAR).methods.removeAll { it.name == "onClick" }
         val warnings = PatchLogCapture.warnings { hideNavigationButtonsPatch.execute(context) }
-        assertEquals(warnings.toString(), 1, warnings.size)
-        assertTrue(warnings.single(), warnings.single().contains("Second Search tap left out"))
+        // The Messages tab opens its screen with the call that handler makes, so it stays out too.
+        assertEquals(warnings.toString(), 2, warnings.size)
+        assertTrue(warnings[0], warnings[0].contains("Second Search tap left out"))
+        assertTrue(warnings[1], warnings[1].contains("Messages tab left out"))
         assertFlag(context, "searchKeyboard", false)
+        assertFlag(context, "messagesTab", false)
         assertFlag(context, "navigationButtons", true)
     }
 
@@ -1317,6 +1321,8 @@ class UiFixtureTest {
             .filter { it.name == GREETING_NEWSHUB }.map { it.definingClass }.toSet() - found.keys)
         // The bottom bar's interface, which Opening tab asks where a tab sits.
         found += FixtureDex.classes(build, found[BOTTOM_BAR]?.interfaces.orEmpty().toSet() - found.keys)
+        // What the Messages tab reads off the bottom bar, its Inbox tab and the screens it can open.
+        for (owner in bottomBarClasses(build)) found.putIfAbsent(owner.type, owner)
         // The interfaces the typing-screen row shares with the recent-search pill name its recent search bind.
         found += FixtureDex.classes(build, listOfNotNull(found[TYPEAHEAD_ROW], found[RECENT_SEARCH_PILL])
             .flatMap { it.interfaces }.toSet() - found.keys)
