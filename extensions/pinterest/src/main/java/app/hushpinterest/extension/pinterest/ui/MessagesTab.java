@@ -130,7 +130,7 @@ public final class MessagesTab {
     /** Called as Pinterest puts new unread counts on the bar, whether or not it has an Inbox tab. */
     public static void countChanged(View bar) {
         try {
-            View tab = in(bar);
+            View tab = live(bar);
             if (tab != null) showUnread(bar, tab);
         } catch (Throwable failure) {
             HookStatus.threw(FamilyNames.HIDE_NAVIGATION_BUTTONS, "messages count", failure);
@@ -140,13 +140,14 @@ public final class MessagesTab {
     /**
      * Called first with every touch on the bar. Pinterest's floating bar looks each one up among its
      * own tabs and hands what it doesn't know to the page underneath, so a touch that starts on our
-     * tab has to go to the bar's views the plain Android way, up to its end.
+     * tab has to go to the bar's views the plain Android way, up to its end. Off, every new touch is
+     * Pinterest's.
      */
     public static boolean takesTouch(View bar, MotionEvent event) {
         try {
             int action = event.getActionMasked();
             if (action == MotionEvent.ACTION_DOWN) {
-                View tab = in(bar);
+                View tab = live(bar);
                 pressedBar = new WeakReference<>(tab != null && holds(bar, tab, event.getX(), event.getY()) ? bar : null);
             }
             boolean taken = bar != null && pressedBar.get() == bar;
@@ -250,6 +251,18 @@ public final class MessagesTab {
         } catch (Throwable failure) {
             HookStatus.threw(FamilyNames.HIDE_NAVIGATION_BUTTONS, "messages screen", failure);
         }
+    }
+
+    /**
+     * Our tab on [bar] while the switch is on, or null. One still there from before the switch went
+     * off gets the measure that takes it off.
+     */
+    @Nullable
+    private static View live(View bar) {
+        View tab = in(bar);
+        if (tab == null || UiHooks.enabled(FamilyNames.HIDE_NAVIGATION_BUTTONS, Settings.MESSAGES_TAB)) return tab;
+        bar.requestLayout();
+        return null;
     }
 
     /** Our tab on [bar], or null. */

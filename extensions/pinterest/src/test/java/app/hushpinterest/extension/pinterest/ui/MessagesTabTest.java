@@ -176,6 +176,40 @@ public class MessagesTabTest {
         assertEquals(4, bar.passedOn);
     }
 
+    /** Pinterest may not lay its bar out again after the switch went off, so the next touch or count has it do so. */
+    @Test public void offOrPausedATabStillOnTheBarTakesNothingAndGoes() {
+        MessagesBar bar = MessagesBar.of(true, Tab.HOME, Tab.PROFILE);
+        screen = Robolectric.buildActivity(Activity.class).setup();
+        screen.get().setContentView(bar);
+        for (String reason : new String[] {"off", "paused"}) {
+            Settings.MESSAGES_TAB.save(true);
+            bar.unread = 0;
+            bar.passedOn = 0;
+            bar.frame();
+            // A touch that began while it was on is still the tab's when it ends.
+            assertTrue(bar.touch(MotionEvent.ACTION_DOWN, bar.messages()));
+            if (reason.equals("off")) Settings.MESSAGES_TAB.save(false);
+            else PauseForTests.pause(HushPinterestPause.Reason.SWITCH);
+            assertTrue(bar.touch(MotionEvent.ACTION_CANCEL, bar.messages()));
+            assertEquals(reason, 0, bar.passedOn);
+
+            assertFalse(bar.isLayoutRequested());
+            bar.touch(MotionEvent.ACTION_DOWN, bar.messages());
+            assertEquals(reason + ": a new touch is Pinterest's", 1, bar.passedOn);
+            assertTrue(reason + ": and has the bar measured", bar.isLayoutRequested());
+
+            bar.layout(0, 0, bar.getMeasuredWidth(), bar.getMeasuredHeight());
+            assertFalse(bar.isLayoutRequested());
+            bar.unread = 2;
+            MessagesTab.countChanged(bar);
+            assertEquals(reason + ": no dot", View.GONE, dot(bar).getVisibility());
+            assertTrue(reason + ": a new count too", bar.isLayoutRequested());
+            bar.frame();
+            assertEquals(reason, "HOME PROFILE", names(bar));
+            PauseForTests.resume();
+        }
+    }
+
     @Test public void theDotAndTheSpokenCountFollowPinterestsUnreadCount() {
         MessagesBar bar = MessagesBar.of(true, Tab.HOME, Tab.PROFILE);
         bar.frame();
