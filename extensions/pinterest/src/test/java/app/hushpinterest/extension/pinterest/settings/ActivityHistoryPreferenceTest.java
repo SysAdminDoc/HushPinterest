@@ -132,7 +132,7 @@ public class ActivityHistoryPreferenceTest {
         pin.put("reaction_by_me", 1);
         ActivityHistory.pinOpened(pin);
         AlertDialog list = open();
-        assertEquals("Red chair\n" + text("Liked earlier"), rowText(list, 0).trim());
+        assertEquals(L10n.isolate("Red chair") + "\n" + text("Liked earlier"), rowText(list, 0).trim());
         filter(list, "Likes");
         assertEquals(1, entries(list).getAdapter().getCount());
     }
