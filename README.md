@@ -220,11 +220,9 @@ Releases from v0.0.14 on also carry a Morphe signature, and that one Morphe Mana
 
 ## Building from source
 
-You need JDK 21 and the Android SDK. The Morphe patcher comes from GitHub Packages, so you also need a GitHub token with `read:packages`.
+You need JDK 21 and the Android SDK. No GitHub token.
 
 ```bash
-export GITHUB_ACTOR=<your GitHub user>
-export GITHUB_TOKEN=<a token with read:packages>
 ./gradlew :patches:generatePatchesList
 ./gradlew :patches:buildAndroid
 ```
