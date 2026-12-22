@@ -1372,6 +1372,8 @@ public class SettingsNavigationTest {
                 "don't change the volume there", "work as always");
         summaryContains(Settings.LOAD_PINS_AHEAD.key, "keeps more pins ready", "quick swipes don't wait",
                 "Pinterest keeps one", "next pin you open");
+        summaryContains(Settings.SWIPE_BETWEEN_PINS.key, "sideways", "new accounts", "after a long break",
+                "they turn it on too", "next pin you open");
         summaryContains(Settings.FULL_SIZE_PROFILE_PHOTOS.key, "profile photo", "full size", "next profile you open");
         summaryContains(Settings.BEST_VIDEO_QUALITY.key, "largest size", "more data", "next video you open");
         summaryContains(Settings.BOARD_ORDER_WHEN_SAVING.key, "Save to sheet", "custom order", "A to Z");

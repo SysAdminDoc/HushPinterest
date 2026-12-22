@@ -302,7 +302,7 @@ public class DexDiff {
             Map.entry("downloadToasts", 1),
             Map.entry("blackToasts", 1), Map.entry("blackButtons", 1), Map.entry("blackSearchGuides", 1), Map.entry("blackSettingsCard", 1), Map.entry("blackSearchBubbles", 1),
             Map.entry("homeTabs", 1),
-            Map.entry("searchLanding", 2), Map.entry("searchSuggestions", 1), Map.entry("experimentGroup", 1), Map.entry("pinPageArrows", 2), Map.entry("volumeKeys", 3), Map.entry("loadAhead", 3),
+            Map.entry("searchLanding", 2), Map.entry("searchSuggestions", 1), Map.entry("experimentGroup", 1), Map.entry("pinPageArrows", 2), Map.entry("volumeKeys", 3), Map.entry("loadAhead", 3), Map.entry("swipeBetweenPins", 3),
             Map.entry("searchKeyboard", 1),
             Map.entry("navBadge", 1), Map.entry("tips", 2), Map.entry("landingTab", 1),
             Map.entry("pinMenuRows", 2),
@@ -3926,6 +3926,66 @@ public class DexDiff {
                 else fail(hook + " doesn't ask first and keep its answer as the limit in " + m);
             }
             capability(c.callee, true);
+        }
+
+        /**
+         * Swipe between pins (#67): Pinterest's check for opening a pin alone, the one instance check
+         * on a pin that names the swipe test and its no-swipe groups, asks its hook twice right before
+         * the branch that says yes for a new account: with that branch's register, then with the one it
+         * answers for a pin that's no ad. Each keeps its answer. A build whose check reads another way
+         * leaves the switch out.
+         */
+        void swipeBetweenPins(Contract c) {
+            String hook = c.strings.get(0);
+            List<Method> swipeTest = clean.holding(c.strings.get(1)), checks = new ArrayList<>();
+            for (Method m : clean.holding(c.strings.get(2)))
+                if (m.getReturnType().equals("Z") && m.getParameterTypes().size() == 1 && m.getImplementation() != null
+                        && !AccessFlags.STATIC.isSet(m.getAccessFlags()) && swipeTest.contains(m)) checks.add(m);
+            int[] reasons = checks.size() == 1 ? aloneReasons(checks.get(0)) : null;
+            if (reasons == null) { capability(c.callee, false); return; }
+            Method m = actual(checks.get(0));
+            List<Integer> sites = calls(m, hook, 2);
+            if (m != null && sites.size() == 2) {
+                List<Instruction> body = instructions(m);
+                int first = sites.get(0);
+                boolean placed = first == reasons[0] && sites.get(1) == first + 2 && body.size() > first + 4;
+                for (int k = 0; placed && k < 2; k++) {
+                    Instruction kept = body.get(first + 2 * k + 1);
+                    placed = arguments(body.get(first + 2 * k)).equals(List.of(reasons[k + 1]))
+                            && kept.getOpcode() == Opcode.MOVE_RESULT && firstRegister(kept) == reasons[k + 1];
+                }
+                if (placed) remove(m, first, first + 4);
+                else fail(hook + " doesn't ask about both reasons right before the account's branch in " + m);
+            }
+            capability(c.callee, true);
+        }
+
+        /** Where a clean check for opening a pin alone branches on the account, with that register and its group's, or null. */
+        int[] aloneReasons(Method check) {
+            List<Instruction> body = instructions(check);
+            Layout layout = new Layout(check.getImplementation());
+            String pin = check.getParameterTypes().get(0).toString();
+            int ad = -1;
+            for (int k = 0; k < body.size(); k++)
+                if (reference(body.get(k)) instanceof MethodReference r && r.getReturnType().equals("Z")
+                        && r.getParameterTypes().size() == 1 && r.getParameterTypes().get(0).toString().equals(pin)) ad = k;
+            if (ad < 0 || ad + 2 >= body.size() || body.get(ad + 1).getOpcode() != Opcode.MOVE_RESULT
+                    || body.get(ad + 2).getOpcode() != Opcode.IF_EQZ
+                    || firstRegister(body.get(ad + 1)) != firstRegister(body.get(ad + 2))) return null;
+            int group = answerAt(layout, ad + 2);
+            for (int k = ad - 1; k >= 0; k--) {
+                if (body.get(k).getOpcode() != Opcode.IF_NEZ || answerAt(layout, k) < 0) continue;
+                int account = firstRegister(body.get(k));
+                return group < 0 || group == account || group == answerAt(layout, k) ? null : new int[] {k, account, group};
+            }
+            return null;
+        }
+
+        /** The register returned where the branch at [at] lands, or -1 when that isn't a return. */
+        int answerAt(Layout layout, int at) {
+            Instruction landed = layout.byAddress.get(layout.addresses.get(at)
+                    + ((OffsetInstruction) layout.instructions.get(at)).getCodeOffset());
+            return landed != null && landed.getOpcode() == Opcode.RETURN ? firstRegister(landed) : -1;
         }
 
         void searchLanding(Contract c) {
@@ -12186,6 +12246,7 @@ public class DexDiff {
                     case "pinPageArrows": pinPageArrows(c); break;
                     case "volumeKeys": volumeKeys(c); break;
                     case "loadAhead": loadAhead(c); break;
+                    case "swipeBetweenPins": swipeBetweenPins(c); break;
                     case "searchKeyboard": searchKeyboard(c); break;
                     case "navBadge": navBadge(c); break;
                     case "landingTab": landingTab(c); break;

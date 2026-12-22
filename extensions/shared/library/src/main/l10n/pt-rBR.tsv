@@ -978,6 +978,9 @@ Pins loaded ahead	Pins carregados antes
 %1$s. More means quicker swipes and more memory and data while a pin is open.	%1$s. Mais significa deslizar mais rápido, mas usar mais memória e dados enquanto um pin está aberto.
 %1$d pin on each side	%1$d pin de cada lado
 %1$d pins on each side	%1$d pins de cada lado
+# context: Swipe between pins sits under Pins loaded ahead on the Interface page. For some accounts Pinterest opens a pin on a page of its own with nothing to swipe to; the switch brings the pins before and after it back. The arrows are Arrows on pin pages, the volume buttons Volume buttons change pins.
+Swipe between pins	Deslizar entre pins
+Swipe sideways on a pin you opened to go to the next pin or the one before. Pinterest takes that away from new accounts, ones back after a long break and some others. The arrows and the volume buttons need it, so they turn it on too. The change shows on the next pin you open.	Deslize para o lado em um pin que você abriu para ir ao próximo ou ao anterior. O Pinterest tira isso de contas novas, das que voltam depois de uma pausa longa e de algumas outras. As setas e os botões de volume precisam disso, então também ativam. A mudança aparece no próximo pin que você abrir.
 Full-size profile photos	Fotos de perfil em tamanho real
 Tap someone's profile photo on their profile to see it full size. Pinterest already does this for some accounts. The change shows on the next profile you open.	Toque na foto de perfil de alguém no perfil dela para ver em tamanho real. O Pinterest já faz isso para algumas contas. A mudança aparece no próximo perfil que você abrir.
 Best video quality	Melhor qualidade de vídeo

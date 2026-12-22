@@ -306,6 +306,11 @@ public final class UiHooksForTests {
         return LoadAhead.on();
     }
 
+    /** True when a pin Pinterest would open alone opens with its neighbors (#67). Nothing opens. */
+    public static boolean swipesBetweenPins() {
+        return !SwipePins.keep(1);
+    }
+
     /** True when the volume buttons would change pins instead of the volume (#48). Nothing pages. */
     public static boolean volumeKeys() {
         return VolumeKeys.on();

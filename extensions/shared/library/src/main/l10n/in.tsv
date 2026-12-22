@@ -981,6 +981,9 @@ Pins loaded ahead	Pin yang dimuat lebih dulu
 %1$s. More means quicker swipes and more memory and data while a pin is open.	%1$s. Lebih banyak berarti geser lebih cepat, tapi lebih banyak memori dan data selama pin terbuka.
 %1$d pin on each side	%1$d pin di tiap sisi
 %1$d pins on each side	%1$d pin di tiap sisi
+# context: Swipe between pins sits under Pins loaded ahead on the Interface page. For some accounts Pinterest opens a pin on a page of its own with nothing to swipe to; the switch brings the pins before and after it back. The arrows are Arrows on pin pages, the volume buttons Volume buttons change pins.
+Swipe between pins	Geser antar pin
+Swipe sideways on a pin you opened to go to the next pin or the one before. Pinterest takes that away from new accounts, ones back after a long break and some others. The arrows and the volume buttons need it, so they turn it on too. The change shows on the next pin you open.	Geser ke samping di pin yang kamu buka untuk pindah ke pin berikutnya atau sebelumnya. Pinterest menghilangkannya dari akun baru, akun yang kembali setelah lama tidak aktif, dan beberapa akun lain. Panah dan tombol volume membutuhkannya, jadi keduanya ikut mengaktifkannya. Perubahan terlihat di pin berikutnya yang kamu buka.
 Full-size profile photos	Foto profil ukuran penuh
 Tap someone's profile photo on their profile to see it full size. Pinterest already does this for some accounts. The change shows on the next profile you open.	Ketuk foto profil seseorang di profilnya untuk melihatnya dalam ukuran penuh. Pinterest sudah melakukan ini untuk sebagian akun. Perubahannya terlihat di profil berikutnya yang kamu buka.
 Best video quality	Kualitas video terbaik

@@ -875,6 +875,14 @@ public final class HushPinterestPreferenceFragment extends AbstractPreferenceFra
                             + "shows on the next pin you open.")), SettingsIcons.TOOLS));
                 ui.addPreference(mark(new PinsAheadPreference(context), SettingsIcons.SETTINGS));
             }
+            // Its own hook in Pinterest's check for opening a pin alone: a build where that wasn't found has no row.
+            if (build.contains(PatchFamily.SWIPE_TO_CLOSE_PINS) && PatchFamily.Capability.SWIPE_BETWEEN_PINS.installed()) {
+                ui.addPreference(mark(toggle(context, Settings.SWIPE_BETWEEN_PINS, L10n.t("Swipe between pins"),
+                        L10n.t("Swipe sideways on a pin you opened to go to the next pin or the one before. Pinterest takes "
+                            + "that away from new accounts, ones back after a long break and some others. The arrows "
+                            + "and the volume buttons need it, so they turn it on too. The change shows on the next "
+                            + "pin you open.")), SettingsIcons.TOOLS));
+            }
             patchToggle(ui, context, build, PatchFamily.FULL_SIZE_PROFILE_PHOTOS, Settings.FULL_SIZE_PROFILE_PHOTOS,
                     L10n.t("Full-size profile photos"),
                     L10n.t("Tap someone's profile photo on their profile to see it full size. Pinterest already does this "

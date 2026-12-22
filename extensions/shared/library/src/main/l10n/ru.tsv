@@ -1034,6 +1034,9 @@ Pins loaded ahead	Пины, загружаемые заранее
 %1$d pins on each side|one	%1$d пин с каждой стороны
 %1$d pins on each side|few	%1$d пина с каждой стороны
 %1$d pins on each side|many	%1$d пинов с каждой стороны
+# context: Swipe between pins sits under Pins loaded ahead on the Interface page. For some accounts Pinterest opens a pin on a page of its own with nothing to swipe to; the switch brings the pins before and after it back. The arrows are Arrows on pin pages, the volume buttons Volume buttons change pins.
+Swipe between pins	Листать пины вбок
+Swipe sideways on a pin you opened to go to the next pin or the one before. Pinterest takes that away from new accounts, ones back after a long break and some others. The arrows and the volume buttons need it, so they turn it on too. The change shows on the next pin you open.	Проведите вбок по открытому пину, чтобы перейти к следующему или предыдущему. Pinterest убирает это у новых аккаунтов, у вернувшихся после долгого перерыва и у некоторых других. Стрелкам и кнопкам громкости это нужно, поэтому они тоже это включают. Изменение будет видно на следующем открытом пине.
 Full-size profile photos	Фото профиля в полном размере
 Tap someone's profile photo on their profile to see it full size. Pinterest already does this for some accounts. The change shows on the next profile you open.	Нажмите на фото профиля в чужом профиле, чтобы увидеть его в полном размере. У некоторых аккаунтов Pinterest уже так делает. Изменение появится в следующем открытом профиле.
 Best video quality	Лучшее качество видео

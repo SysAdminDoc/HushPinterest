@@ -69,7 +69,7 @@ family|hideCreatorName|Hide creator name on pins|creatorName
 family|hidePinAuthor|Hide pin author|pinAuthor
 family|hidePinDescription|Hide pin title and description|pinDescription,gridTitles,gridMenuButton
 family|showImageSize|Show image size|imageSize
-family|swipeToClosePins|Swipe down to close pins|pullToDismiss,pinPageArrows,volumeKeys,loadAhead
+family|swipeToClosePins|Swipe down to close pins|pullToDismiss,pinPageArrows,volumeKeys,loadAhead,swipeBetweenPins
 family|fullSizeProfilePhotos|Full-size profile photos|profilePhotoSheet
 family|bestVideoQuality|Best video quality|videoSizeCap
 family|hideHighlightRing|Hide blue highlight ring|highlightRing
@@ -206,6 +206,7 @@ mutation|pullToDismiss,profilePhotoSheet,videoSizeCap,transparentGestureBar,long
 mutation|pinPageArrows|pinPageArrows|Lapp/hushpinterest/extension/pinterest/ui/PinPageArrows;->pager(Landroid/view/View;)V|Lcom/pinterest/closeup/screens/PinFeatureLocation$PIN_PAGER;
 mutation|volumeKeys|volumeKeys|Lapp/hushpinterest/extension/pinterest/ui/VolumeKeys;->down(Landroid/app/Activity;ILandroid/view/KeyEvent;)I|Lapp/hushpinterest/extension/pinterest/ui/VolumeKeys;->up(Landroid/app/Activity;ILandroid/view/KeyEvent;)I|Lcom/pinterest/activityLibrary/activity/task/activity/MainActivity;
 mutation|loadAhead|loadAhead|Lapp/hushpinterest/extension/pinterest/ui/LoadAhead;->limit(Landroid/view/View;I)I|Landroidx/viewpager/widget/ViewPager;|Lcom/pinterest/closeup/screens/PinFeatureLocation$PIN_PAGER;
+mutation|swipeBetweenPins|swipeBetweenPins|Lapp/hushpinterest/extension/pinterest/ui/SwipePins;->keep(I)Z|android_sba_pin_swipe_fragment|_no_swipe
 mutation|searchSuggestions|searchSuggestions|Lapp/hushpinterest/extension/pinterest/ui/SearchSuggestions;->drop(Ljava/lang/Object;)Z
 mutation|searchKeyboard|searchKeyboard|Lapp/hushpinterest/extension/pinterest/ui/InterfaceControls;->searchTabPress(Landroid/view/View;Landroid/view/View;)I
 mutation|pinMenuRows|pinMenuRows|Lapp/hushpinterest/extension/pinterest/ui/InterfaceControls;->pinMenuRows(Landroid/view/View;)V|Lapp/hushpinterest/extension/pinterest/ui/InterfaceControls;->pinMenuSheet(Landroid/view/View;)V

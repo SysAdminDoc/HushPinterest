@@ -1286,6 +1286,34 @@ public class HushPinterestPreferenceFragmentTest {
         }
     }
 
+    /**
+     * Swipe between pins (#67) follows the pins loaded ahead, starts off, and shows only where its
+     * own hook went in.
+     */
+    @Test
+    public void swipeBetweenPinsShowsOnlyWhereItsHookWentIn() {
+        PatchFamily.inBuildForTests = EnumSet.allOf(PatchFamily.class);
+        Set<PatchFamily.Capability> withoutIt = EnumSet.allOf(PatchFamily.Capability.class);
+        withoutIt.remove(PatchFamily.Capability.SWIPE_BETWEEN_PINS);
+        PatchFamily.capabilitiesForTests = withoutIt;
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            HushPinterestPreferenceFragment page = pageOf(controller);
+            assertNull(page.findPreference(Settings.SWIPE_BETWEEN_PINS.key));
+            assertNotNull("the pins loaded ahead keep their row", page.findPreference(Settings.LOAD_PINS_AHEAD.key));
+        }
+        PatchFamily.capabilitiesForTests = EnumSet.allOf(PatchFamily.Capability.class);
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            HushPinterestPreferenceFragment page = pageOf(controller);
+            List<Preference> rows = new ArrayList<>();
+            collect(page.getPreferenceScreen(), rows);
+            SwitchPreference row = (SwitchPreference) page.findPreference(Settings.SWIPE_BETWEEN_PINS.key);
+            assertNotNull(row);
+            assertEquals("Swipe between pins", String.valueOf(row.getTitle()));
+            assertFalse("it starts off", row.isChecked());
+            assertEquals(indexOfKey(rows, "action_pins_ahead") + 1, indexOfKey(rows, Settings.SWIPE_BETWEEN_PINS.key));
+        }
+    }
+
     /** Put the arrows back (#48) clears where either arrow was dragged to, and says so. */
     @Test
     public void putTheArrowsBackForgetsWhereTheyWereDragged() {

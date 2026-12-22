@@ -742,6 +742,8 @@ public class PausedHooksTest {
         probes.put(Settings.VOLUME_KEYS_CHANGE_PINS, Collections.singletonList(UiHooksForTests::volumeKeys));
         // #67: a pin page keeps more pins ready only while running.
         probes.put(Settings.LOAD_PINS_AHEAD, Collections.singletonList(UiHooksForTests::loadsPinsAhead));
+        // #67: a pin Pinterest would open alone gets its neighbors only while running.
+        probes.put(Settings.SWIPE_BETWEEN_PINS, Collections.singletonList(UiHooksForTests::swipesBetweenPins));
         probes.put(Settings.FULL_SIZE_PROFILE_PHOTOS, Collections.singletonList(
                 () -> Experiments.group("ce_android_enlarge_other_user_profile_pic") != null));
         probes.put(Settings.BEST_VIDEO_QUALITY, Collections.singletonList(

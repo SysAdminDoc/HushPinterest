@@ -405,6 +405,9 @@ public class Settings extends BaseSettings {
     /** #67: a pin page keeps more pins ready on each side, so quick swipes don't wait. Starts off. */
     public static final BooleanSetting LOAD_PINS_AHEAD =
             new BooleanSetting("hushpinterest_load_pins_ahead", FALSE);
+    /** #67: pins open with their neighbors for accounts Pinterest opens them alone for. Starts off. */
+    public static final BooleanSetting SWIPE_BETWEEN_PINS =
+            new BooleanSetting("hushpinterest_swipe_between_pins", FALSE);
     /** #48: someone else's profile photo opens full size when tapped, kept behind an experiment. */
     public static final BooleanSetting FULL_SIZE_PROFILE_PHOTOS =
             new BooleanSetting("hushpinterest_full_size_profile_photos", FALSE);

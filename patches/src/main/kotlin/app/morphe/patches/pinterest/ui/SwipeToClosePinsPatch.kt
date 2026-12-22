@@ -26,8 +26,11 @@ import app.morphe.patches.shared.compat.AppCompatibilities
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.builder.BuilderInstruction
+import com.android.tools.smali.dexlib2.builder.BuilderOffsetInstruction
 import com.android.tools.smali.dexlib2.iface.Method
+import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
+import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import com.android.tools.smali.dexlib2.iface.reference.StringReference
 import com.android.tools.smali.dexlib2.iface.reference.TypeReference
 
@@ -54,22 +57,30 @@ internal const val VIEW_PAGER = "Landroidx/viewpager/widget/ViewPager;"
 /** What the pager's offscreen page limit setter logs for a limit below one, which finds the setter. */
 internal const val OFFSCREEN_LIMIT_LOG = "Requested offscreen page limit "
 
+/** The extension class that lets a pin open with its neighbors where Pinterest would open it alone. */
+internal const val SWIPE_PINS = "$EXTENSION_PACKAGE/ui/SwipePins;"
+
+/** Pinterest's pin swipe test, and how the names of its groups without swiping end. */
+private const val PIN_SWIPE_EXPERIMENT = "android_sba_pin_swipe_fragment"
+private const val NO_SWIPE_GROUP = "_no_swipe"
+
 // Pin pages open in MAIN_ACTIVITY, named once for the package in HidePopupBannersPatch.kt.
 private val KEY_PARAMETERS = listOf("I", "Landroid/view/KeyEvent;")
 
 /**
  * Pinterest's own pull-down on a pin, which its servers give only some accounts, arrows on a pin
- * page for the pins before and after it, volume buttons that change pins there (#48), and more
- * pins kept ready on each side of the open one (#67).
+ * page for the pins before and after it, volume buttons that change pins there (#48), more pins
+ * kept ready on each side of the open one, and swiping between pins for accounts Pinterest opens
+ * them one at a time for (#67).
  */
 @Suppress("unused")
 val swipeToClosePinsPatch = bytecodePatch(
     name = SWIPE_PATCH,
     description = "Lets you close a pin you opened by pulling it down, a gesture Pinterest has built but only gives " +
         "some accounts. It can also add arrows to a pin page for the pins before and after it, which you can drag " +
-        "anywhere, let the volume buttons move to the next or previous pin there, and keep more pins ready on each " +
-        "side so quick swipes don't wait. Back and the back arrow work as before. All four start off. Turn them on " +
-        "in HushPinterest settings > Interface.",
+        "anywhere, let the volume buttons move to the next or previous pin there, keep more pins ready on each " +
+        "side so quick swipes don't wait, and bring back swiping between pins for accounts Pinterest takes it from. " +
+        "Back and the back arrow work as before. All five start off. Turn them on in HushPinterest settings > Interface.",
 ) {
     category("Pin page")
     dependsOn(settingsPatch, pinterestExtensionPatch, experimentHookPatch)
@@ -80,10 +91,12 @@ val swipeToClosePinsPatch = bytecodePatch(
         requireStatusMethod("pinPageArrows")
         requireStatusMethod("volumeKeys")
         requireStatusMethod("loadAhead")
+        requireStatusMethod("swipeBetweenPins")
         requireStub(PIN_PAGE_ARROWS, "pager")
         requireStub(VOLUME_KEYS, "down")
         requireStub(VOLUME_KEYS, "up")
         requireStub(LOAD_AHEAD, "limit")
+        requireStub(SWIPE_PINS, "keep")
         requireExperiment(SWIPE_PATCH, PULL_TO_DISMISS_EXPERIMENT)
         enableCapability("pullToDismiss")
         var pinPages = false
@@ -97,6 +110,7 @@ val swipeToClosePinsPatch = bytecodePatch(
             if (!pinPages) throw PatchException("the pin pages' own hook is left out")
             installLoadAhead()
         }
+        optionalTarget(SWIPE_PATCH, "Swipe between pins") { installSwipeBetweenPins() }
         enableStatus("swipeToClosePins")
     }
 }
@@ -178,6 +192,60 @@ private fun BytecodePatchContext.installLoadAhead() {
         """,
     )
     enableCapability("loadAhead")
+}
+
+/**
+ * Pinterest's check for opening a pin on a page of its own instead of in the pager with its
+ * neighbors, the one that names the no-swipe groups. It says yes for an account made or back within
+ * 28 days, for an ad, and for those groups. Right before the branch on the account the extension
+ * gets that reason and then the group's, and each keeps its answer. The ad's reason stays Pinterest's.
+ */
+private fun BytecodePatchContext.installSwipeBetweenPins() {
+    val check = methodsWithString(NO_SWIPE_GROUP).filter { method ->
+        method.returnType == "Z" && !AccessFlags.STATIC.isSet(method.accessFlags) && method.parameters().size == 1 &&
+            PIN_SWIPE_EXPERIMENT in method.strings()
+    }.one("the check for opening a pin alone")
+    val method = mutable(check)
+    val pin = method.parameters()
+    val body = method.implementation!!.instructions.toList()
+
+    fun register(at: Int) = (body[at] as OneRegisterInstruction).registerA
+
+    /** The register of the answer the branch at [at] leads to, or null when it leads elsewhere. */
+    fun answer(at: Int) = (body[at] as BuilderOffsetInstruction).target.location.index
+        .takeIf { body.getOrNull(it)?.opcode == Opcode.RETURN }?.let(::register)
+
+    val ad = body.indexOfLast {
+        val called = (it as? ReferenceInstruction)?.reference as? MethodReference
+        called?.returnType == "Z" && called.parameters() == pin
+    }
+    if (ad < 0 || body.getOrNull(ad + 1)?.opcode != Opcode.MOVE_RESULT || body.getOrNull(ad + 2)?.opcode != Opcode.IF_EQZ ||
+        register(ad + 2) != register(ad + 1)
+    ) throw PatchException("${method.definingClass}->${method.name}: no branch on whether the pin is an ad")
+    val group = answer(ad + 2)
+        ?: throw PatchException("${method.definingClass}->${method.name}: a pin that's no ad gets no answer of its own")
+    val gate = (0 until ad).lastOrNull { body[it].opcode == Opcode.IF_NEZ && answer(it) != null }
+        ?: throw PatchException("${method.definingClass}->${method.name}: no branch on the account's age")
+    val account = register(gate)
+    if (account == group || answer(gate) == group) {
+        throw PatchException("${method.definingClass}->${method.name}: the account and its group share a register")
+    }
+    if ((body[gate] as BuilderInstruction).location.labels.isNotEmpty()) {
+        throw PatchException("${method.definingClass}->${method.name}: the account's branch is also a branch target")
+    }
+    if ((gate..ad + 2).any { body[it].opcode.setsRegister() && (body[it] as? OneRegisterInstruction)?.registerA == group }) {
+        throw PatchException("${method.definingClass}->${method.name}: v$group changes before it's the answer")
+    }
+    method.addInstructions(
+        gate,
+        """
+            invoke-static/range { v$account .. v$account }, $SWIPE_PINS->keep(I)Z
+            move-result v$account
+            invoke-static/range { v$group .. v$group }, $SWIPE_PINS->keep(I)Z
+            move-result v$group
+        """,
+    )
+    enableCapability("swipeBetweenPins")
 }
 
 /**
