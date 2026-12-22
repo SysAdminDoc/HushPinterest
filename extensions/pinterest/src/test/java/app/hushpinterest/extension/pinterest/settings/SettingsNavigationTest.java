@@ -1257,7 +1257,7 @@ public class SettingsNavigationTest {
         for (int i = 0; i < list().getChildCount(); i++) {
             Preference row = (Preference) list().getItemAtPosition(list().getFirstVisiblePosition() + i);
             String title = String.valueOf(row.getTitle());
-            if (!title.equals("HushPinterest is paused") && !title.equals("HushPinterest is on")) continue;
+            if (!title.equals(L10n.t("HushPinterest is paused")) && !title.equals(L10n.t("HushPinterest is on"))) continue;
             android.widget.Button action = firstButton(list().getChildAt(i));
             assertNotNull("no action in the page's status row", action);
             return action;
@@ -1367,7 +1367,7 @@ public class SettingsNavigationTest {
         search.setText("ai-labeled");
         ShadowLooper.idleMainLooper();
         assertTrue("a Feed switch found from Interface", contains(Settings.HIDE_AI_PINS.key));
-        assertEquals("HushPinterest", screenTitle());
+        assertEquals("Search settings", screenTitle());
         search.setText("");
         ShadowLooper.idleMainLooper();
         assertEquals("Interface", screenTitle());
@@ -2276,8 +2276,11 @@ public class SettingsNavigationTest {
         return String.valueOf(((TextView) bar.getChildAt(1)).getText());
     }
 
+    /** The title of a row in view, or of one on another page. Some rows only the navigation holds. */
     private String titleOf(String key) {
-        return String.valueOf(page.findPreference(key).getTitle());
+        int at = position(key);
+        Preference row = at < 0 ? page.findPreference(key) : (Preference) list().getItemAtPosition(at);
+        return String.valueOf(row.getTitle());
     }
 
     private String summaryOf(String key) {

@@ -716,9 +716,12 @@ public class SettingsL10nTest {
     /**
      * The words of every text view under [root] but the list's rows, which addListed reads from
      * their rows: the bar, the header, the notice, the search box's hint and the view switch.
+     * Android's own preference list carries a Back, Skip and Next bar for its setup screens, in the
+     * activity's language, that nothing here ever shows. An id under 01 is Android's.
      */
     private static void addViewTexts(View root, Set<String> shown) {
         if (root instanceof android.widget.AbsListView) return;
+        if (root.getVisibility() == View.GONE && root.getId() >>> 24 == 1) return;
         if (root instanceof TextView) {
             TextView text = (TextView) root;
             if (text.getText().length() > 0) shown.add(String.valueOf(text.getText()));
