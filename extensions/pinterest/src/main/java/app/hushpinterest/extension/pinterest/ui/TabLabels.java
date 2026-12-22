@@ -12,6 +12,7 @@ import android.util.DisplayMetrics;
 import android.util.TypedValue;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.ViewParent;
 import android.widget.TextView;
 
 import java.util.ArrayList;
@@ -149,11 +150,17 @@ final class TabLabels {
         if (changed) HookStatus.counted(FamilyNames.HIDE_NAVIGATION_BUTTONS, COUNTED);
     }
 
-    /** The most each of [tabs] can take with the row's other views, margins and padding left as they are. */
+    /**
+     * The most each of [tabs] can take with the row's other views, margins and padding left as they
+     * are. Pinterest keeps its tabs in a row of their own inside the bar, so what's beside them is
+     * looked up there. Counted against the bar's children, that row's own width came off the room
+     * from the second layout on, and the names were cut again.
+     */
     private static int share(View bar, List<View> tabs, int screen) {
-        int left = screen - margins(bar) - bar.getPaddingLeft() - bar.getPaddingRight();
-        if (bar instanceof ViewGroup) {
-            ViewGroup row = (ViewGroup) bar;
+        int left = screen;
+        ViewParent holder = tabs.get(0).getParent();
+        if (holder instanceof ViewGroup) {
+            ViewGroup row = (ViewGroup) holder;
             for (int index = 0; index < row.getChildCount(); index++) {
                 View child = row.getChildAt(index);
                 if (child.getVisibility() == View.GONE) continue;
@@ -161,7 +168,12 @@ final class TabLabels {
                 if (!tabs.contains(child)) left -= child.getWidth();
             }
         }
-        return left / Math.max(1, tabs.size());
+        for (; holder instanceof View; holder = holder.getParent()) {
+            View view = (View) holder;
+            left -= margins(view) + view.getPaddingLeft() + view.getPaddingRight();
+            if (view == bar) break;
+        }
+        return left / tabs.size();
     }
 
     private static int margins(View view) {
