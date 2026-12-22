@@ -66,20 +66,24 @@ private const val NO_SWIPE_GROUP = "_no_swipe"
 // Pin pages open in MAIN_ACTIVITY, named once for the package in HidePopupBannersPatch.kt.
 private val KEY_PARAMETERS = listOf("I", "Landroid/view/KeyEvent;")
 
+/** A pin's own page in the pager. The full screen button asks it for its pin by name. */
+internal const val PIN_PAGE = "Lcom/pinterest/feature/pin/closeup/view/OrganicPinCloseupFragment;"
+
 /**
  * Pinterest's own pull-down on a pin, which its servers give only some accounts, arrows on a pin
- * page for the pins before and after it, volume buttons that change pins there (#48), more pins
- * kept ready on each side of the open one, and swiping between pins for accounts Pinterest opens
- * them one at a time for (#67).
+ * page for the pins before and after it, volume buttons that change pins there and a button that
+ * shows the pin's picture full screen (#48), more pins kept ready on each side of the open one, and
+ * swiping between pins for accounts Pinterest opens them one at a time for (#67).
  */
 @Suppress("unused")
 val swipeToClosePinsPatch = patch(
     name = SWIPE_PATCH,
     description = "Lets you close a pin you opened by pulling it down, a gesture Pinterest has built but only gives " +
         "some accounts. It can also add arrows to a pin page for the pins before and after it, which you can drag " +
-        "anywhere, let the volume buttons move to the next or previous pin there, keep more pins ready on each " +
-        "side so quick swipes don't wait, and bring back swiping between pins for accounts Pinterest takes it from. " +
-        "Back and the back arrow work as before. All five start off. Turn them on in HushPinterest settings > Interface.",
+        "anywhere, and a button that shows the pin's picture full screen. The volume buttons can move to the next or " +
+        "previous pin there, more pins can stay ready on each side so quick swipes don't wait, and swiping between pins " +
+        "can come back for accounts Pinterest takes it from. Back and the back arrow work as before. All six start off. " +
+        "Turn them on in HushPinterest settings > Interface.",
 ) {
     category("Pin page")
     dependsOn(settingsPatch, pinterestExtensionPatch, experimentHookPatch)
@@ -91,6 +95,7 @@ val swipeToClosePinsPatch = patch(
         requireStatusMethod("volumeKeys")
         requireStatusMethod("loadAhead")
         requireStatusMethod("swipeBetweenPins")
+        requireStatusMethod("pinPageFullScreen")
         requireStub(PIN_PAGE_ARROWS, "pager")
         requireStub(VOLUME_KEYS, "down")
         requireStub(VOLUME_KEYS, "up")
@@ -98,18 +103,22 @@ val swipeToClosePinsPatch = patch(
         requireStub(SWIPE_PINS, "keep")
         requireExperiment(SWIPE_PATCH, PULL_TO_DISMISS_EXPERIMENT)
         enableCapability("pullToDismiss")
-        var pinPages = false
-        optionalTarget(SWIPE_PATCH, "Arrows on pin pages") {
-            installPinPageArrows()
-            pinPages = true
-        }
+        var pinPages = emptyList<String>()
+        optionalTarget(SWIPE_PATCH, "Arrows on pin pages") { pinPages = installPinPageArrows() }
         optionalTarget(SWIPE_PATCH, "Volume buttons change pins") { installVolumeKeys() }
         // A pin page's pager is known by the arrows' hook, so without it nothing would load ahead.
         optionalTarget(SWIPE_PATCH, "Load pins ahead") {
-            if (!pinPages) throw PatchException("the pin pages' own hook is left out")
+            if (pinPages.isEmpty()) throw PatchException("the pin pages' own hook is left out")
             installLoadAhead()
         }
         optionalTarget(SWIPE_PATCH, "Swipe between pins") { installSwipeBetweenPins() }
+        // The button goes in with the arrows and reads the page in front by name, so it adds no hook.
+        optionalTarget(SWIPE_PATCH, "Full screen button on pin pages") {
+            if (pinPages.isEmpty()) throw PatchException("the pin pages' own hook is left out")
+            pinPages.forEach { requireNamedGetter(it, "getActiveFragment") }
+            requireNamedGetter(PIN_PAGE, "getPin")
+            enableCapability("pinPageFullScreen")
+        }
         enableStatus("swipeToClosePins")
     }
 }
@@ -247,11 +256,26 @@ private fun installSwipeBetweenPins() {
     enableCapability("swipeBetweenPins")
 }
 
+/** Refuses unless [start], or a class above it in the app, has a public [name]() that answers an object. */
+private fun requireNamedGetter(start: String, name: String) {
+    var type: String? = start
+    while (type != null) {
+        val owner = classDefByOrNull(type) ?: break
+        val found = owner.methods.any {
+            it.name == name && it.parameterTypes.isEmpty() && it.returnType.startsWith("L") &&
+                AccessFlags.PUBLIC.isSet(it.accessFlags) && !AccessFlags.STATIC.isSet(it.accessFlags)
+        }
+        if (found) return
+        type = owner.superclass
+    }
+    throw PatchException("$start has no public $name of its own or above it in the app")
+}
+
 /**
  * The view each pin pager screen builds, handed first thing to the arrows. Everything is found
- * before anything changes, so a build missing one screen gets no arrows at all.
+ * before anything changes, so a build missing one screen gets no arrows at all. Answers the screens.
  */
-private fun installPinPageArrows() {
+private fun installPinPageArrows(): List<String> {
     val location = classDefByOrNull(PIN_PAGER_LOCATION)
         ?: throw PatchException("no $PIN_PAGER_LOCATION")
     val screens = location.methods.filter { it.name == "<init>" }
@@ -279,4 +303,5 @@ private fun installPinPageArrows() {
         method.addInstructions(0, "invoke-static/range { p1 .. p1 }, $PIN_PAGE_ARROWS->pager(Landroid/view/View;)V")
     }
     enableCapability("pinPageArrows")
+    return screens
 }

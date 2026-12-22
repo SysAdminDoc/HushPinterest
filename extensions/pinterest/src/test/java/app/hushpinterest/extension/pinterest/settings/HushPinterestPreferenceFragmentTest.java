@@ -1340,6 +1340,35 @@ public class HushPinterestPreferenceFragmentTest {
         }
     }
 
+    /**
+     * Full screen button on pin pages (#48) follows Swipe between pins, starts off, and shows only
+     * where Pinterest's pin page can be read.
+     */
+    @Test
+    public void fullScreenButtonShowsOnlyWhereThePinPageCanBeRead() {
+        PatchFamily.inBuildForTests = EnumSet.allOf(PatchFamily.class);
+        Set<PatchFamily.Capability> withoutIt = EnumSet.allOf(PatchFamily.Capability.class);
+        withoutIt.remove(PatchFamily.Capability.PIN_PAGE_FULL_SCREEN);
+        PatchFamily.capabilitiesForTests = withoutIt;
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            HushPinterestPreferenceFragment page = pageOf(controller);
+            assertNull(page.findPreference(Settings.PIN_PAGE_FULL_SCREEN.key));
+            assertNotNull("the arrows keep their row", page.findPreference(Settings.PIN_PAGE_ARROWS.key));
+        }
+        PatchFamily.capabilitiesForTests = EnumSet.allOf(PatchFamily.Capability.class);
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            HushPinterestPreferenceFragment page = pageOf(controller);
+            List<Preference> rows = new ArrayList<>();
+            collect(page.getPreferenceScreen(), rows);
+            SwitchPreference row = (SwitchPreference) page.findPreference(Settings.PIN_PAGE_FULL_SCREEN.key);
+            assertNotNull(row);
+            assertEquals("Full screen button on pin pages", String.valueOf(row.getTitle()));
+            assertFalse("it starts off", row.isChecked());
+            assertEquals(indexOfKey(rows, Settings.SWIPE_BETWEEN_PINS.key) + 1,
+                    indexOfKey(rows, Settings.PIN_PAGE_FULL_SCREEN.key));
+        }
+    }
+
     /** Put the arrows back (#48) clears where either arrow was dragged to, and says so. */
     @Test
     public void putTheArrowsBackForgetsWhereTheyWereDragged() {

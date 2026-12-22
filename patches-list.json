@@ -2088,7 +2088,7 @@
     },
     {
       "name": "Swipe down to close pins",
-      "description": "Lets you close a pin you opened by pulling it down, a gesture Pinterest has built but only gives some accounts. It can also add arrows to a pin page for the pins before and after it, which you can drag anywhere, let the volume buttons move to the next or previous pin there, keep more pins ready on each side so quick swipes don't wait, and bring back swiping between pins for accounts Pinterest takes it from. Back and the back arrow work as before. All five start off. Turn them on in HushPinterest settings > Interface.",
+      "description": "Lets you close a pin you opened by pulling it down, a gesture Pinterest has built but only gives some accounts. It can also add arrows to a pin page for the pins before and after it, which you can drag anywhere, and a button that shows the pin's picture full screen. The volume buttons can move to the next or previous pin there, more pins can stay ready on each side so quick swipes don't wait, and swiping between pins can come back for accounts Pinterest takes it from. Back and the back arrow work as before. All six start off. Turn them on in HushPinterest settings > Interface.",
       "category": "Pin page",
       "use": true,
       "dependencies": [

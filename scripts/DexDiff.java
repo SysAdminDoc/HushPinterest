@@ -302,7 +302,7 @@ public class DexDiff {
             Map.entry("downloadToasts", 1),
             Map.entry("blackToasts", 1), Map.entry("blackButtons", 1), Map.entry("blackSearchGuides", 1), Map.entry("blackSettingsCard", 1), Map.entry("blackSearchBubbles", 1),
             Map.entry("homeTabs", 1),
-            Map.entry("searchLanding", 2), Map.entry("searchSuggestions", 1), Map.entry("experimentGroup", 1), Map.entry("pinPageArrows", 2), Map.entry("volumeKeys", 3), Map.entry("loadAhead", 3), Map.entry("swipeBetweenPins", 3), Map.entry("silentSaveTaps", 3),
+            Map.entry("searchLanding", 2), Map.entry("searchSuggestions", 1), Map.entry("experimentGroup", 1), Map.entry("pinPageArrows", 2), Map.entry("volumeKeys", 3), Map.entry("loadAhead", 3), Map.entry("swipeBetweenPins", 3), Map.entry("pinPageFullScreen", 2), Map.entry("silentSaveTaps", 3),
             Map.entry("searchKeyboard", 1),
             Map.entry("navBadge", 1), Map.entry("tips", 2), Map.entry("landingTab", 1),
             Map.entry("pinMenuRows", 2),
@@ -3926,6 +3926,28 @@ public class DexDiff {
                 else fail(hook + " doesn't ask first and keep its answer as the limit in " + m);
             }
             capability(c.callee, true);
+        }
+
+        /**
+         * Full screen button on pin pages (#48): it goes in with the arrows and adds no hook of its
+         * own, so only the names the extension asks for are checked. Every pin pager screen answers
+         * getActiveFragment and the pin's page getPin, both public. A build without them leaves the
+         * switch out.
+         */
+        void pinPageFullScreen(Contract c) {
+            List<Method> created = pinScreens(c.strings.get(0));
+            boolean named = created != null && namedGetter(c.strings.get(1), "getPin");
+            if (named) for (Method m : created) named &= namedGetter(m.getDefiningClass(), "getActiveFragment");
+            capability(c.callee, named);
+        }
+
+        /** True when a clean [type], or a class above it in the app, has a public [name]() that answers an object. */
+        boolean namedGetter(String type, String name) {
+            for (ClassDef cd = clean.classes.get(type); cd != null; cd = clean.classes.get(cd.getSuperclass()))
+                for (Method m : cd.getMethods())
+                    if (m.getName().equals(name) && m.getParameterTypes().isEmpty() && m.getReturnType().startsWith("L")
+                            && AccessFlags.PUBLIC.isSet(m.getAccessFlags()) && !AccessFlags.STATIC.isSet(m.getAccessFlags())) return true;
+            return false;
         }
 
         /**
@@ -12398,6 +12420,7 @@ public class DexDiff {
                     case "volumeKeys": volumeKeys(c); break;
                     case "loadAhead": loadAhead(c); break;
                     case "swipeBetweenPins": swipeBetweenPins(c); break;
+                    case "pinPageFullScreen": pinPageFullScreen(c); break;
                     case "silentSaveTaps": silentSaveTaps(c); break;
                     case "searchKeyboard": searchKeyboard(c); break;
                     case "navBadge": navBadge(c); break;

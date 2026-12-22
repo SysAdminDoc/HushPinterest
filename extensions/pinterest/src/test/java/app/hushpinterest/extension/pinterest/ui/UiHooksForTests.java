@@ -296,6 +296,11 @@ public final class UiHooksForTests {
         return PinPageArrows.on();
     }
 
+    /** True when a pin page gets its full screen button (#48). */
+    public static boolean fullScreenButton() {
+        return PinPageArrows.fullScreen();
+    }
+
     /** True when the pin page arrows are drawn without their circle (#48). */
     public static boolean plainArrows() {
         return PinPageArrows.plain();

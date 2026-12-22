@@ -738,6 +738,7 @@ public class PausedHooksTest {
                 () -> Experiments.group("android_closeup_pull_to_dismiss") != null));
         // #48: a pin page's pager gets its arrows only while running.
         probes.put(Settings.PIN_PAGE_ARROWS, Collections.singletonList(UiHooksForTests::pinPageArrows));
+        probes.put(Settings.PIN_PAGE_FULL_SCREEN, Collections.singletonList(UiHooksForTests::fullScreenButton));
         probes.put(Settings.PLAIN_ARROWS, Collections.singletonList(UiHooksForTests::plainArrows));
         probes.put(Settings.VOLUME_KEYS_CHANGE_PINS, Collections.singletonList(UiHooksForTests::volumeKeys));
         // #67: a pin page keeps more pins ready only while running.

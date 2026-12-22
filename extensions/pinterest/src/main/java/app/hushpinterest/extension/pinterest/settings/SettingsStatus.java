@@ -180,6 +180,7 @@ public final class SettingsStatus {
     public static boolean volumeKeys() { return false; }
     public static boolean loadAhead() { return false; }
     public static boolean swipeBetweenPins() { return false; }
+    public static boolean pinPageFullScreen() { return false; }
     public static boolean fullSizeProfilePhotos() { return false; }
     public static boolean profilePhotoSheet() { return false; }
     public static boolean bestVideoQuality() { return false; }

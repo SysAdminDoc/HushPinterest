@@ -887,9 +887,17 @@ public final class HushPinterestPreferenceFragment extends AbstractPreferenceFra
             if (build.contains(PatchFamily.SWIPE_TO_CLOSE_PINS) && PatchFamily.Capability.SWIPE_BETWEEN_PINS.installed()) {
                 ui.addPreference(mark(toggle(context, Settings.SWIPE_BETWEEN_PINS, L10n.t("Swipe between pins"),
                         L10n.t("Swipe sideways on a pin you opened to go to the next pin or the one before. Pinterest takes "
-                            + "that away from new accounts, ones back after a long break and some others. The arrows "
-                            + "and the volume buttons need it, so they turn it on too. The change shows on the next "
-                            + "pin you open.")), SettingsIcons.TOOLS));
+                            + "that away from new accounts, ones back after a long break and some others. The arrows, "
+                            + "the full screen button and the volume buttons need it, so they turn it on too. The "
+                            + "change shows on the next pin you open.")), SettingsIcons.TOOLS));
+            }
+            // Rides on the arrows' hook, and on names Pinterest's pin pages keep: a build without them has no row.
+            if (build.contains(PatchFamily.SWIPE_TO_CLOSE_PINS) && PatchFamily.Capability.PIN_PAGE_FULL_SCREEN.installed()) {
+                ui.addPreference(mark(toggle(context, Settings.PIN_PAGE_FULL_SCREEN, L10n.t("Full screen button on pin pages"),
+                        L10n.t("Adds a button to the side of a pin you opened that shows its picture full screen. It sits "
+                            + "just under the next arrow and moves with it. In full screen, swipe sideways for the pins "
+                            + "before and after it, and swipe up or down or press Back to leave on the last pin you saw. "
+                            + "Videos are skipped. The change shows on the next pin you open.")), SettingsIcons.TOOLS));
             }
             patchToggle(ui, context, build, PatchFamily.FULL_SIZE_PROFILE_PHOTOS, Settings.FULL_SIZE_PROFILE_PHOTOS,
                     L10n.t("Full-size profile photos"),

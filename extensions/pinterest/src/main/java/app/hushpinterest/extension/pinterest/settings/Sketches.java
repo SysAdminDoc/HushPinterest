@@ -167,6 +167,7 @@ final class Sketches {
         put(sketches, Settings.PIN_PAGE_ARROWS, (p, on) -> pinPage(p, ARROWS, on));
         put(sketches, Settings.PLAIN_ARROWS, Sketches::plainArrows);
         put(sketches, Settings.SWIPE_BETWEEN_PINS, Sketches::swipeBetweenPins);
+        put(sketches, Settings.PIN_PAGE_FULL_SCREEN, Sketches::pinPageFullScreen);
         put(sketches, Settings.FULL_SIZE_PROFILE_PHOTOS, Sketches::fullSizePhoto);
         put(sketches, Settings.BEST_VIDEO_QUALITY, Sketches::sharper);
         put(sketches, Settings.NO_PIN_VIDEO_AUTOPLAY, Sketches::autoplay);
@@ -431,6 +432,22 @@ final class Sketches {
         p.line(0.075f, 0.26f, 0.105f, 0.28f, arrow);
         p.line(0.895f, 0.24f, 0.925f, 0.26f, arrow);
         p.line(0.925f, 0.26f, 0.895f, 0.28f, arrow);
+    }
+
+    /** A pin page with its arrows, and under the next one the full screen button, in the accent, while on. */
+    private static void pinPageFullScreen(PicturePair.Pen p, boolean on) {
+        pinPage(p, ARROWS, false);
+        p.dot(0.09f, 0.22f, 0.05f, p.palette.quiet);
+        p.dot(0.91f, 0.22f, 0.05f, p.palette.quiet);
+        if (!on) return;
+        p.dot(0.91f, 0.34f, 0.055f, p.palette.changed);
+        for (int across = -1; across <= 1; across += 2) {
+            for (int down = -1; down <= 1; down += 2) {
+                float x = 0.91f + across * 0.024f, y = 0.34f + down * 0.014f;
+                p.line(x, y, x, y - down * 0.009f, Color.WHITE);
+                p.line(x, y, x - across * 0.015f, y, Color.WHITE);
+            }
+        }
     }
 
     /** A pin page that stays put while off, and halfway to the next pin, in the accent, while on. */

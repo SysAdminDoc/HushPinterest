@@ -16,8 +16,8 @@ import app.hushpinterest.extension.shared.diagnostics.HookStatus;
  * Swipe between pins (#67). Pinterest opens a tapped pin in a pager with its neighbors, except for
  * accounts made or back within the last 28 days and for two groups of its pin swipe test, whose
  * pins open on a page of their own with nothing to swipe to. With the switch on those two reasons
- * don't count, so the pin gets its pager. The arrows and the volume buttons move that pager, so
- * either of them turns this on too. An ad still opens the way Pinterest opens it.
+ * don't count, so the pin gets its pager. The arrows, the full screen button and the volume buttons
+ * use that pager, so any of them turns this on too. An ad still opens the way Pinterest opens it.
  */
 public final class SwipePins {
     private SwipePins() {}
@@ -28,7 +28,8 @@ public final class SwipePins {
     public static boolean on() {
         try {
             return Utils.settingsReady() && PatchFamily.Capability.SWIPE_BETWEEN_PINS.installed()
-                    && (Settings.SWIPE_BETWEEN_PINS.get() || PinPageArrows.on() || VolumeKeys.on());
+                    && (Settings.SWIPE_BETWEEN_PINS.get() || PinPageArrows.on() || PinPageArrows.fullScreen()
+                            || VolumeKeys.on());
         } catch (Throwable failure) {
             HookStatus.threw(FAMILY, "swipe between pins switch read", failure);
             return false;

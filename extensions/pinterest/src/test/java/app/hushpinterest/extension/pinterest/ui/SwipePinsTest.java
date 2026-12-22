@@ -37,13 +37,15 @@ public class SwipePinsTest {
     @Before public void setUp() {
         PauseForTests.resume();
         PatchFamilyForTests.capabilities(EnumSet.of(PatchFamily.Capability.SWIPE_BETWEEN_PINS,
-                PatchFamily.Capability.PIN_PAGE_ARROWS, PatchFamily.Capability.VOLUME_KEYS));
+                PatchFamily.Capability.PIN_PAGE_ARROWS, PatchFamily.Capability.VOLUME_KEYS,
+                PatchFamily.Capability.PIN_PAGE_FULL_SCREEN));
     }
 
     @After public void tearDown() {
         Settings.SWIPE_BETWEEN_PINS.resetToDefault();
         Settings.PIN_PAGE_ARROWS.resetToDefault();
         Settings.VOLUME_KEYS_CHANGE_PINS.resetToDefault();
+        Settings.PIN_PAGE_FULL_SCREEN.resetToDefault();
         PatchFamilyForTests.capabilities(null);
         PauseForTests.resume();
     }
@@ -69,10 +71,17 @@ public class SwipePinsTest {
         assertFalse(SwipePins.keep(1));
     }
 
+    /** Its swipes move through the pin page's neighbors, so they have to be there. */
+    @Test public void theFullScreenButtonBringsThemToo() {
+        Settings.PIN_PAGE_FULL_SCREEN.save(true);
+        assertFalse(SwipePins.keep(1));
+    }
+
     @Test public void arrowsWhoseHookIsMissingChangeNothing() {
         PatchFamilyForTests.capabilities(EnumSet.of(PatchFamily.Capability.SWIPE_BETWEEN_PINS));
         Settings.PIN_PAGE_ARROWS.save(true);
         Settings.VOLUME_KEYS_CHANGE_PINS.save(true);
+        Settings.PIN_PAGE_FULL_SCREEN.save(true);
         assertTrue(SwipePins.keep(1));
     }
 
