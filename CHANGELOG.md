@@ -59,6 +59,7 @@ Every HushPinterest release, newest first.
 * TalkBack says whether a switch is on once. It used to say it before the switch's name and again after.
 * TalkBack also says how many changes are waiting for a restart, what `Check now` found and that you can undo a reset. The page redrawing used to cut all three off.
 * When Undo or the restart button comes up at the bottom, TalkBack stays on the row you pressed. It used to move to the row above it. Undo also waits 20 seconds with TalkBack on, and stays as long as you're on it.
+* With TalkBack on, `Pause HushPinterest` keeps you on its switch and says whether it's on. A card comes in above it when you pause, and that used to push you onto the next row.
 * **Tooling:** Building from source needs no GitHub token anymore. Morphe's patcher and Gradle plugin come from Maven Central and the Gradle Plugin Portal, so GitHub Packages is out of the build.
 * **Tooling:** The translation tables turn into code on every build instead of a script somebody has to remember, and the translated text takes about 110 KB less room inside Pinterest.
 * **Tooling:** The code that stamps and signs the bundle and lists its libraries moved out of the patches build script into `buildSrc/`. The release check that refuses a bundle older than its sources, and the push gate, both count that folder now.

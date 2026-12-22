@@ -348,6 +348,17 @@ final class HeaderColumn extends LinearLayout {
         return rows == null || read < 0 ? null : rows.getChildAt(read - rows.getFirstVisiblePosition());
     }
 
+    /** The list position a screen reader is on, or none while it's somewhere else. */
+    int readPosition() {
+        return readRow() == null ? AdapterView.INVALID_POSITION : read;
+    }
+
+    /** Takes the reader's focus off its row, for a list about to put another row at that position. */
+    void leaveRow() {
+        View row = readRow();
+        if (row != null) row.performAccessibilityAction(AccessibilityNodeInfo.ACTION_CLEAR_ACCESSIBILITY_FOCUS, null);
+    }
+
     /** Whether [list] shows its first row from its first pixel. */
     static boolean atTop(AbsListView list) {
         if (list.getChildCount() == 0) return true;

@@ -2257,6 +2257,49 @@ public class SettingsNavigationTest {
     }
 
     /**
+     * The card that says HushPinterest is paused comes in over the Pause switch, and goes again. A
+     * list gives a reader's focus back by position, so it went to the heading above the switch, then
+     * to the row below it, and the switch's new state was never read.
+     */
+    @Test @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    @Config(qualifiers = "w390dp-h400dp-night-xhdpi")
+    public void theReaderStaysOnPauseWhenItsCardComesAndGoes() {
+        android.view.accessibility.AccessibilityManager a11y = controller.get().getSystemService(android.view.accessibility.AccessibilityManager.class);
+        org.robolectric.Shadows.shadowOf(a11y).setEnabled(true);
+        org.robolectric.Shadows.shadowOf(a11y).setTouchExplorationEnabled(true);
+        findSearch(dialog.getView()).setText("Pause HushPinterest");
+        layout(dialog.getView(), 800);
+        ShadowLooper.idleMainLooper();
+        layout(dialog.getView(), 800);
+        String pause = String.valueOf(page.findPreference(BaseSettings.PAUSED.key).getTitle());
+        for (int press = 0; press < 2; press++) {
+            int at = position(BaseSettings.PAUSED.key);
+            View row = list().getChildAt(at - list().getFirstVisiblePosition());
+            // The event alone: Robolectric's window takes the focus itself away on its next traversal.
+            row.sendAccessibilityEvent(android.view.accessibility.AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUSED);
+            ShadowLooper.idleMainLooper();
+            assertEquals(pause, focusedTitle(a11y));
+            int read = focusEvents(a11y);
+
+            tap(BaseSettings.PAUSED.key);
+            layout(dialog.getView(), 800);
+            ShadowLooper.idleMainLooper();
+            assertTrue("the card didn't come or go", at != position(BaseSettings.PAUSED.key));
+            assertTrue("the reader isn't put back on the switch", focusEvents(a11y) > read);
+            assertEquals(pause, focusedTitle(a11y));
+        }
+    }
+
+    /** How often a row took accessibility focus. */
+    private static int focusEvents(android.view.accessibility.AccessibilityManager a11y) {
+        int count = 0;
+        for (android.view.accessibility.AccessibilityEvent event : org.robolectric.Shadows.shadowOf(a11y).getSentAccessibilityEvents()) {
+            if (event.getEventType() == android.view.accessibility.AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUSED) count++;
+        }
+        return count;
+    }
+
+    /**
      * Undo comes up under the page and takes its height from the list. Reset to defaults is the last
      * row, so it slid past the end and the list put the reader on the switch above it, which talked
      * over the offer. The row stays in view under the reader, and Undo stays long enough to reach.

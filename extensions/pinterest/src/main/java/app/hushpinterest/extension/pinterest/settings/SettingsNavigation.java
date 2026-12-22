@@ -615,6 +615,8 @@ final class SettingsNavigation extends BaseAdapter {
     private final SettingsSearch.Texts searched = new SettingsSearch.Texts();
 
     private void rebuild() {
+        int at = host.readPosition();
+        Preference read = at < 0 || at >= visible.size() ? null : visible.get(at);
         visible.clear();
         List<String> terms = SettingsSearch.terms(query);
         Section selected = selected();
@@ -712,6 +714,12 @@ final class SettingsNavigation extends BaseAdapter {
         int bottom = normalBottomPadding + (visible.contains(pageStatus) ? 0 : pageStatusHeight);
         if (list.getPaddingBottom() != bottom) {
             list.setPadding(list.getPaddingLeft(), list.getPaddingTop(), list.getPaddingRight(), bottom);
+        }
+        // The list gives a screen reader's focus back by position. Once a card has come or gone
+        // above, that's another row, so the reader is put back on its own.
+        if (read != null && refocus == null && visible.indexOf(read) >= 0 && visible.indexOf(read) != at) {
+            host.leaveRow();
+            refocus = read;
         }
         notifyDataSetChanged();
     }

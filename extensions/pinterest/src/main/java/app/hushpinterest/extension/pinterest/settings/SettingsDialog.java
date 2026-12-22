@@ -643,6 +643,16 @@ public final class SettingsDialog extends DialogFragment {
         if (column != null) column.placing(list);
     }
 
+    /** The list position a screen reader is on, or -1 while it's somewhere else. */
+    int readPosition() {
+        return column == null ? -1 : column.readPosition();
+    }
+
+    /** Takes the reader's focus off its row before the rows under it change places. */
+    void leaveRow() {
+        if (column != null) column.leaveRow();
+    }
+
     /** Brings the header, the notice and the search back into view, as a new page opens. */
     void expandHeader() {
         if (column != null) column.expand();
