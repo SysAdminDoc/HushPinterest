@@ -425,10 +425,35 @@ public final class BoardTabCovers {
         }
     }
 
-    /** Opens the board when its button is there. Its pins then offer Use as tab cover for a while. */
+    /** Pinterest's own link to a board's page, which it opens from its messages and notifications. */
+    private static final String BOARD_LINK = "pinterest://board/";
+
+    /**
+     * Opens the board, whose pins then offer Use as tab cover for a while. The See board button on
+     * the header goes where Pinterest's server says, which can be a story of a few of its pins (#48),
+     * so it's only pressed when the board's own page can't be opened.
+     */
     private static void pickPin(View image, String board) {
         startPinPick(image, board);
         Utils.showToastLong(L10n.t("Open a pin's menu and pick Use as tab cover."));
+        if (!openBoard(image.getContext(), board)) pressBoardButton(image);
+    }
+
+    private static boolean openBoard(Context context, String board) {
+        if (!board.matches("[0-9]+")) return false;
+        try {
+            context.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(BOARD_LINK + board))
+                    .addCategory(Intent.CATEGORY_BROWSABLE).setPackage(context.getPackageName())
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            HookStatus.counted(FamilyNames.BOARD_TABS, "board opened to pick a cover");
+            return true;
+        } catch (RuntimeException failure) {
+            HookStatus.threw(FamilyNames.BOARD_TABS, "open a board to pick a cover", failure);
+            return false;
+        }
+    }
+
+    private static void pressBoardButton(View image) {
         ViewParent parent = image.getParent();
         if (!(parent instanceof ViewGroup)) return;
         ViewGroup header = (ViewGroup) parent;

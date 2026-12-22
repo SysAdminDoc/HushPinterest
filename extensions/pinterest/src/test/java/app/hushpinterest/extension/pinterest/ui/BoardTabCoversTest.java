@@ -16,12 +16,15 @@ import static org.junit.Assert.assertTrue;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Context;
+import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.ColorFilter;
 import android.graphics.PorterDuff;
 import android.graphics.PorterDuffColorFilter;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.GradientDrawable;
+import android.view.View;
+import android.widget.Button;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.ListAdapter;
@@ -31,6 +34,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.concurrent.Executor;
 import java.util.concurrent.TimeUnit;
@@ -44,12 +48,15 @@ import org.junit.runner.RunWith;
 import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
+import org.robolectric.Shadows;
 import org.robolectric.android.controller.ActivityController;
 import org.robolectric.annotation.Config;
 import org.robolectric.shadows.ShadowAlertDialog;
 import org.robolectric.shadows.ShadowLooper;
 import org.robolectric.util.ReflectionHelpers;
 
+import app.hushpinterest.extension.pinterest.settings.PatchFamily;
+import app.hushpinterest.extension.pinterest.settings.PatchFamilyForTests;
 import app.hushpinterest.extension.pinterest.settings.Settings;
 import app.hushpinterest.extension.shared.SettingsContextRule;
 import app.hushpinterest.extension.shared.diagnostics.HookStatus;
@@ -317,6 +324,47 @@ public class BoardTabCoversTest {
             assertSame("the picture's shade is back at once", SHADE, image.getColorFilter());
             assertEquals(STOCK, BoardTabCovers.coverUrl(image, STOCK));
         });
+    }
+
+    /** Long-presses a header with a See board button and picks a pin from the board. Answers the button's presses. */
+    private int pinFromThisBoard(String board) {
+        PatchFamilyForTests.capabilities(EnumSet.of(PatchFamily.Capability.PIN_DOWNLOADS));
+        try {
+            int[] presses = {0};
+            Button seeBoard = new Button(header.getContext());
+            seeBoard.setOnClickListener(pressed -> presses[0]++);
+            header.addView(seeBoard);
+            BoardTabs.remember((View) header.getParent(), board);
+            BoardTabCovers.coverUrl(image, STOCK);
+            pick(longPress(), "Pin from this board");
+            assertTrue("the board's pins offer Use as tab cover", BoardTabCovers.pickingPin());
+            return presses[0];
+        } finally {
+            PatchFamilyForTests.capabilities(null);
+        }
+    }
+
+    @Test public void pickingAPinOpensTheBoardItselfNotTheServersStory() throws Exception {
+        onActivity(() -> {
+            assertEquals("See board can lead to a few of the pins", 0, pinFromThisBoard(BOARD));
+            Intent opened = Shadows.shadowOf(RuntimeEnvironment.getApplication()).getNextStartedActivity();
+            assertEquals(Intent.ACTION_VIEW, opened.getAction());
+            assertEquals("pinterest://board/1234", opened.getDataString());
+            assertEquals("only Pinterest can take it", header.getContext().getPackageName(), opened.getPackage());
+        });
+    }
+
+    @Test public void theBoardButtonIsPressedWhenTheBoardsPageCantOpen() throws Exception {
+        onActivity(() -> {
+            assertEquals("an id that isn't a number names no page", 1, pinFromThisBoard("not-a-board"));
+            assertNull(Shadows.shadowOf(RuntimeEnvironment.getApplication()).getNextStartedActivity());
+        });
+        Shadows.shadowOf(RuntimeEnvironment.getApplication()).checkActivities(true);
+        try {
+            onActivity(() -> assertEquals("nothing here takes the link", 1, pinFromThisBoard(BOARD)));
+        } finally {
+            Shadows.shadowOf(RuntimeEnvironment.getApplication()).checkActivities(false);
+        }
     }
 
     @Test public void aPinPickLastsTenMinutes() {
