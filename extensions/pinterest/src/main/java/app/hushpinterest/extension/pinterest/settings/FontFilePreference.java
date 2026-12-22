@@ -89,9 +89,9 @@ public final class FontFilePreference extends Preference {
 
     @Override protected void onBindView(View view) {
         super.onBindView(view);
-        HushPinterestPreferenceFragment.showAllText(view);
+        SettingsRows.showAllText(view);
         ScreenColors.row(view, this);
-        view.setAccessibilityDelegate(new HushPinterestPreferenceFragment.RowSemantics(this, Button.class));
+        view.setAccessibilityDelegate(new SettingsRows.RowSemantics(this, Button.class));
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             view.setStateDescription(copying.get() ? L10n.t("Copying the font file") : null);
         }

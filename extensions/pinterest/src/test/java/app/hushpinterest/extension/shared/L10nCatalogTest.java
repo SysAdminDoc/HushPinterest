@@ -67,7 +67,7 @@ public class L10nCatalogTest {
             + "|makeText|show|setPositiveButton|setNegativeButton|setNeutralButton|setItems|setMessage|setDescription"
             + "|NotificationChannel|Builder|setClearAndUndoSummaries|say)\\s*\\(");
 
-    /** The settings fragment's row helpers, which put their text on the screen. Elsewhere info() is a log line. */
+    /** The row helpers in SettingsRows, which put their text on the screen. Elsewhere info() is a log line. */
     private static final Pattern ROW_HELPERS = Pattern.compile("\\b(?:toggle|info|category)\\s*\\(");
 
     private static final Pattern L10N_CALL = Pattern.compile("\\bL10n\\s*\\.\\s*(?:t|f|quantity)\\s*\\(");
@@ -254,7 +254,7 @@ public class L10nCatalogTest {
             for (int index = l10n.start(); index <= close && index >= 0; index++) outside[index] = WRAPPED;
         }
         int calls = 0;
-        Matcher shows = (name.equals("HushPinterestPreferenceFragment.java")
+        Matcher shows = (text.contains("SettingsRows.")
                 ? Pattern.compile(SHOWS.pattern() + "|" + ROW_HELPERS.pattern()) : SHOWS).matcher(text);
         while (shows.find()) {
             if (kind[shows.start()] != CODE) continue;

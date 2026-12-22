@@ -161,7 +161,7 @@ public class SettingsScreenStatesTest {
     @Test
     public void aDisabledRowIsDimmedAndAnEnabledOneIsNot() {
         try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
-            HushPinterestPreferenceFragment.Row row = new HushPinterestPreferenceFragment.Row(controller.get());
+            SettingsRows.Row row = new SettingsRows.Row(controller.get());
             row.setTitle("Import settings");
             row.setSummary("Waiting for the export.");
             ListView list = new ListView(controller.get());

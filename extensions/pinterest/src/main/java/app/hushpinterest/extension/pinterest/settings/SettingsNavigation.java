@@ -103,20 +103,20 @@ final class SettingsNavigation extends BaseAdapter {
     private final Object[] groupCards = new Object[CategoryTiles.GROUPS];
     /** Report a problem, first of the main page's bottom rows. */
     private final Preference report;
-    private final HushPinterestPreferenceFragment.Row listToggle;
-    private final HushPinterestPreferenceFragment.Row gridToggle;
+    private final SettingsRows.Row listToggle;
+    private final SettingsRows.Row gridToggle;
     /** The one row that holds every category's tile while the grid shows. */
     private final CategoryGrid grid;
     /** The category whose tile takes a screen reader's focus when Back brings the grid back. */
     @Nullable private String focusTile;
-    private final HushPinterestPreferenceFragment.Row suspended;
+    private final SettingsRows.Row suspended;
     /** What to do when the account is suspended, open in place under its row. */
     private final List<Preference> suspendedSteps = new ArrayList<>();
     private final Preference suspendedHelp;
     private boolean suspendedOpen;
     /** The main page's last row, which opens HushPinterest's Ko-fi page in a browser. */
     private final Preference support;
-    private final HushPinterestPreferenceFragment.Row reset;
+    private final SettingsRows.Row reset;
     /** Keeps the shared fragment's restart toast off this screen, which shows Tap to apply changes instead. */
     private final AbstractPreferenceFragment.RestartFeedbackPresenter restartFeedback;
     private final Preference empty;
@@ -184,13 +184,13 @@ final class SettingsNavigation extends BaseAdapter {
                 SettingsIcons.BUG, CategoryTiles.ORANGE);
         report.setKey(REPORT);
         report.setOnPreferenceClickListener(row -> { ReportProblemForm.open(row.getContext(), screen); return true; });
-        listToggle = (HushPinterestPreferenceFragment.Row) link(context, L10n.t("Show all settings as a list"), null,
+        listToggle = (SettingsRows.Row) link(context, L10n.t("Show all settings as a list"), null,
                 SettingsIcons.MENU, CategoryTiles.GREY);
         listToggle.setKey(LIST_TOGGLE);
         // A tap changes the page at once, so the row goes without a chevron.
         listToggle.actsAtOnce = true;
         listToggle.setOnPreferenceClickListener(ignored -> { showAsList(true); return true; });
-        gridToggle = (HushPinterestPreferenceFragment.Row) link(context, L10n.t("Show categories as a grid"), null,
+        gridToggle = (SettingsRows.Row) link(context, L10n.t("Show categories as a grid"), null,
                 SettingsIcons.LAYOUT, CategoryTiles.GREY);
         gridToggle.setKey(GRID_TOGGLE);
         // It changes the page at once too, and says what the next tap shows.
@@ -198,7 +198,7 @@ final class SettingsNavigation extends BaseAdapter {
         gridToggle.setOnPreferenceClickListener(ignored -> { showAsGrid(!gridMode); return true; });
         labelGridToggle();
         grid = new CategoryGrid(context, this::navigate);
-        suspended = (HushPinterestPreferenceFragment.Row) link(context, L10n.t("If your account gets suspended"),
+        suspended = (SettingsRows.Row) link(context, L10n.t("If your account gets suspended"),
                 L10n.t("What to do and how to appeal"), SettingsIcons.ABOUT, CategoryTiles.RED);
         suspended.setKey(SUSPENDED);
         // It opens in place, which its state says, rather than going anywhere.
@@ -214,7 +214,7 @@ final class SettingsNavigation extends BaseAdapter {
                         + "rather not risk it again.")},
         };
         for (String[] step : steps) {
-            HushPinterestPreferenceFragment.Row row = new HushPinterestPreferenceFragment.Row(context);
+            SettingsRows.Row row = new SettingsRows.Row(context);
             row.setSummary(step[1]);
             row.setSelectable(false);
             row.setPersistent(false);
@@ -231,7 +231,7 @@ final class SettingsNavigation extends BaseAdapter {
         support = link(context, L10n.t("Support HushPinterest"), null, SettingsIcons.HEART, CategoryTiles.PINK);
         support.setKey(HushPinterestPreferenceFragment.SUPPORT);
         support.setOnPreferenceClickListener(row -> { HushPinterestPreferenceFragment.openSupport(row.getContext()); return true; });
-        reset = new HushPinterestPreferenceFragment.Row(context);
+        reset = new SettingsRows.Row(context);
         reset.setKey(RESET);
         reset.setPersistent(false);
         // A tap resets at once, with Undo under the page, so the row goes without a chevron.
@@ -243,12 +243,12 @@ final class SettingsNavigation extends BaseAdapter {
         // count to a screen reader. This only keeps the shared fragment's toast off the screen.
         restartFeedback = (shown, message) -> { };
         AbstractPreferenceFragment.setRestartFeedbackPresenter(restartFeedback);
-        empty = new HushPinterestPreferenceFragment.Row(context);
+        empty = new SettingsRows.Row(context);
         empty.setTitle(L10n.t("No matching settings"));
         empty.setSummary(L10n.t("Try a different word or clear the search."));
         empty.setSelectable(false);
         empty.setPersistent(false);
-        pageStatus = new HushPinterestPreferenceFragment.Row(context);
+        pageStatus = new SettingsRows.Row(context);
         pageStatus.setSelectable(false);
         pageStatus.setPersistent(false);
         Bundle state = saved == null ? null : saved.getBundle(STATE);
@@ -344,7 +344,7 @@ final class SettingsNavigation extends BaseAdapter {
      * [tile] 0 a line icon in the heading blue.
      */
     private static Preference link(Context context, String title, @Nullable String summary, String icon, int tile) {
-        Preference row = new HushPinterestPreferenceFragment.Row(context);
+        Preference row = new SettingsRows.Row(context);
         row.setTitle(title);
         row.setSummary(summary);
         row.setIcon(SettingsIcons.icon(context, icon, tile != 0 ? android.graphics.Color.WHITE : palette().heading));
@@ -881,7 +881,7 @@ final class SettingsNavigation extends BaseAdapter {
     private void bindSuspended(View row) {
         boolean open = suspendedOpen;
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) row.setStateDescription(L10n.t(open ? "Expanded" : "Collapsed"));
-        row.setAccessibilityDelegate(new HushPinterestPreferenceFragment.RowSemantics(suspended, Button.class) {
+        row.setAccessibilityDelegate(new SettingsRows.RowSemantics(suspended, Button.class) {
             @Override public void onInitializeAccessibilityNodeInfo(View host, AccessibilityNodeInfo info) {
                 super.onInitializeAccessibilityNodeInfo(host, info);
                 boolean shown = suspendedOpen;
@@ -1052,7 +1052,7 @@ final class SettingsNavigation extends BaseAdapter {
         protected void onBindView(View view) {
             super.onBindView(view);
             view.setAccessibilityHeading(true);
-            HushPinterestPreferenceFragment.showAllText(view);
+            SettingsRows.showAllText(view);
             View icon = view.findViewById(android.R.id.icon);
             if (icon != null && icon.getParent() instanceof View) ((View) icon.getParent()).setVisibility(View.GONE);
             ScreenColors.DEFAULT.paintGroupLabel(view);

@@ -252,7 +252,7 @@ public class SettingPicturesTest {
     public void aSketchedSwitchHasItsQuestionMarkEvenWithNoDescription() {
         Activity activity = activity();
         FrameLayout parent = new FrameLayout(activity);
-        SwitchPreference described = HushPinterestPreferenceFragment.toggle(activity, Settings.HIDE_NAV_CREATE,
+        SwitchPreference described = SettingsRows.toggle(activity, Settings.HIDE_NAV_CREATE,
                 "Hide Create button", DESCRIPTION);
         described.setPersistent(false);
         assertTrue(DescriptionInfo.behindInfo(described));
@@ -266,7 +266,7 @@ public class SettingPicturesTest {
         assertEquals("On", pair.secondLabel().toString());
         sheet.dismiss();
 
-        SwitchPreference bare = HushPinterestPreferenceFragment.toggle(activity, Settings.HIDE_NAV_CREATE,
+        SwitchPreference bare = SettingsRows.toggle(activity, Settings.HIDE_NAV_CREATE,
                 "Hide Create button", "");
         bare.setPersistent(false);
         assertTrue("a picture alone earns the ?", DescriptionInfo.behindInfo(bare));
@@ -316,7 +316,7 @@ public class SettingPicturesTest {
         assertFalse(SettingPictures.has(Settings.STRIP_LINK_TRACKING.key));
         assertFalse(SettingPictures.has(null));
         assertNull(SettingPictures.view(activity, Settings.STRIP_LINK_TRACKING.key, "Strip link tracking"));
-        SwitchPreference bare = HushPinterestPreferenceFragment.toggle(activity, Settings.STRIP_LINK_TRACKING, "Strip link tracking", "");
+        SwitchPreference bare = SettingsRows.toggle(activity, Settings.STRIP_LINK_TRACKING, "Strip link tracking", "");
         assertFalse("no description and no picture, no ?", DescriptionInfo.behindInfo(bare));
 
         AlertDialog sheet = HelpSheet.show(activity, "Strip link tracking", DESCRIPTION, Settings.STRIP_LINK_TRACKING.key);

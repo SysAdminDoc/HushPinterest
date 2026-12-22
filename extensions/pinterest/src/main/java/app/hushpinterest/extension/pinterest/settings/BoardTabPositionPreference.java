@@ -38,9 +38,9 @@ public final class BoardTabPositionPreference extends Preference implements Hush
 
     @Override protected void onBindView(View view) {
         super.onBindView(view);
-        HushPinterestPreferenceFragment.showAllText(view);
+        SettingsRows.showAllText(view);
         ScreenColors.row(view, this);
-        HushPinterestPreferenceFragment.bindChoice(view, this);
+        SettingsRows.bindChoice(view, this);
     }
 
     static String label(String position) {

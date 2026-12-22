@@ -594,8 +594,8 @@ public class HushPinterestPreferenceFragmentTest {
             assertNotNull(page.findPreference(Settings.HIDE_SUGGESTED_REPLIES.key));
         }
         PatchFamily.capabilitiesForTests = EnumSet.allOf(PatchFamily.Capability.class);
-        String alone = HushPinterestPreferenceFragment.commentPreviewsSummary(false);
-        String covered = HushPinterestPreferenceFragment.commentPreviewsSummary(true);
+        String alone = InterfacePage.commentPreviewsSummary(false);
+        String covered = InterfacePage.commentPreviewsSummary(true);
         assertNotEquals(alone, covered);
         try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
             HushPinterestPreferenceFragment page = pageOf(controller);
@@ -1385,7 +1385,7 @@ public class HushPinterestPreferenceFragmentTest {
             assertEquals("The arrows are already at the sides.", ShadowToast.getTextOfLatestToast());
 
             PinPageArrows.NEXT_SPOT.save("0.5000,0.9000");
-            back.setSummary(HushPinterestPreferenceFragment.putArrowsBackSummary());
+            back.setSummary(InterfacePage.putArrowsBackSummary());
             assertEquals("You moved an arrow. Tap to put both back at the sides of the pin.", String.valueOf(back.getSummary()));
             back.getOnPreferenceClickListener().onPreferenceClick(back);
             assertEquals("", PinPageArrows.NEXT_SPOT.get());

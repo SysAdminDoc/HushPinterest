@@ -714,7 +714,7 @@ final class ScreenColors {
 
     static void recoveryMessage(View row) {
         ScreenColors palette = DEFAULT;
-        HushPinterestPreferenceFragment.showAllText(row);
+        SettingsRows.showAllText(row);
         TextView title = row.findViewById(android.R.id.title);
         TextView summary = row.findViewById(android.R.id.summary);
         // Centred across the row: text wrapped to its own width has nothing to centre in.
