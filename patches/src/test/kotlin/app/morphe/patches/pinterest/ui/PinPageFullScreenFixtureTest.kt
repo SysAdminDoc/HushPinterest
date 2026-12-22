@@ -37,10 +37,13 @@ class PinPageFullScreenFixtureTest {
         ((it as? ReferenceInstruction)?.reference as? StringReference)?.string == text
     }
 
-    /** The experiment lookup and the pull-down's reader, which the rest of the patch needs. */
+    /**
+     * The experiment lookup and the pull-down's readers, which the rest of the patch needs. The pin
+     * page is one of those readers, so it's left out here for each case to add as it wants it.
+     */
     private fun experiments(build: File): List<ClassDef> = FixtureDex.classesWhere(build, { true }) { method ->
         method.names(EXPERIMENT_ACTIVATED) || method.names(PULL_TO_DISMISS_EXPERIMENT)
-    }
+    }.filterNot { it.type == PIN_PAGE }
 
     /** [types] and every class above them the app carries. */
     private fun withParents(build: File, types: Set<String>): List<ClassDef> {
