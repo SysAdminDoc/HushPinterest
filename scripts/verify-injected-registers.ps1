@@ -279,11 +279,18 @@ Write-Host "[registers] clean   $CleanApk (Pinterest $($clean.versionName), sign
 Write-Host "[registers] merged  $CleanMerged (the dex comparison's clean side)"
 Write-Host "[registers] patched $PatchedApk"
 
+# An older report at the same path would pass for this run's.
+if (Test-Path -LiteralPath $ReportPath -PathType Leaf) { Remove-Item -LiteralPath $ReportPath -Force }
 $diff = Invoke-DexDiff
 $diff.Output | ForEach-Object { Write-Host "[registers] $_" }
 
 if ($diff.ExitCode -ne 0) {
-    Write-Host "[registers] FAIL: the dex comparison exited $($diff.ExitCode); see $ReportPath"
+    if (Test-Path -LiteralPath $ReportPath -PathType Leaf) {
+        Write-Host "[registers] FAIL: the dex comparison exited $($diff.ExitCode); see $ReportPath"
+    } else {
+        # The report comes last, so a comparison without one was cut short.
+        Write-Host "[registers] FAIL: the dex comparison exited $($diff.ExitCode) and wrote no report, so it didn't finish. Run it again."
+    }
     $failed = $true
 } else {
     $references = Invoke-HostReferences
