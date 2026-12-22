@@ -64,6 +64,8 @@ public final class FeedFilter {
      * every page goes in, or two lists loading at once would forget each other's.
      */
     private static Object judgedUnder;
+    /** How many lists were begun, and which of them {@link #JUDGED} was last emptied for. Guarded by {@link #JUDGED}. */
+    private static long begun, judgedSince;
 
     /**
      * Injected at the start of each list holder's constructor, on its list parameter. Returns the
@@ -120,28 +122,41 @@ public final class FeedFilter {
 
     /**
      * Whether [model] is one of the models kept last, the very same object, under the same [switches].
-     * One kept on a person's own page counts only on another page of theirs ([ownPage]), since it was
-     * never asked who it's from.
+     * One kept on a person's own page counts only on a page that can be theirs too ([theirs]), since it
+     * was never asked who it's from.
      */
-    private static boolean judged(Object model, Object switches, boolean ownPage) {
+    private static boolean judged(Object model, Object switches, boolean theirs) {
         synchronized (JUDGED) {
             if (!switches.equals(judgedUnder)) return false;
+            // The newer of two equal ones, so the page's next item compares by identity and not person by person.
+            judgedUnder = switches;
             for (Kept seen : JUDGED) {
                 if (seen == null) return false;
-                if (seen.get() == model && (ownPage || !seen.ownPage)) return true;
+                if (seen.get() == model && (theirs || !seen.ownPage)) return true;
             }
         }
         return false;
     }
 
-    /** Remembers what one page [kept] under [switches], in place of the models kept longest ago. */
-    private static void remember(List<?> kept, Object switches, boolean ownPage) {
+    /** The number of a list that begins now, before it reads any switch. */
+    private static long begin() {
+        synchronized (JUDGED) {
+            return ++begun;
+        }
+    }
+
+    /**
+     * Remembers what one page [kept] under [switches], in place of the models kept longest ago. A list
+     * that [began] before the last change, and only ends now, adds nothing.
+     */
+    private static void remember(List<?> kept, Object switches, boolean ownPage, long began) {
         synchronized (JUDGED) {
             if (!switches.equals(judgedUnder)) {
+                if (began < judgedSince) return;
                 Arrays.fill(JUDGED, null);
                 nextJudged = 0;
+                judgedSince = began;
             }
-            // The newest of two equal ones, so the next page's compares by identity and not person by person.
             judgedUnder = switches;
             for (Object model : kept) {
                 JUDGED[nextJudged] = new Kept(model, ownPage);
@@ -157,6 +172,14 @@ public final class FeedFilter {
             nextJudged = 0;
             judgedUnder = null;
         }
+    }
+
+    /** Whether any of [models] is a pin, which says who saved it. A row of pins doesn't. */
+    private static boolean hasPin(List<?> models) {
+        for (Object model : models) {
+            if (model != null && PinWords.isPin(ModelFields.of(model.getClass()))) return true;
+        }
+        return false;
     }
 
     /**
@@ -177,6 +200,7 @@ public final class FeedFilter {
         if (shopping) HookStatus.invoked(FamilyNames.HIDE_SHOPPING);
         if (videos || muting || suggestions || blocking) HookStatus.invoked(FamilyNames.FILTER_FEED);
         if (items == null || items.isEmpty()) return items;
+        long began = begin();
         ads = ads && Ads.active();
         // Hide pins that say they're AI rides the same hook as Hide AI-labeled pins, on its own switch.
         boolean aiWords = ai && AiPins.wordsActive();
@@ -243,12 +267,14 @@ public final class FeedFilter {
                 BlurredPins.blurs(BlockedPeople.BLOCKED), viewer);
         List<?> shown;
         try {
+            // A newer page of nothing but rows can't say whose it is, and a row kept on a person's page is theirs still.
+            boolean theirs = ownPage || !cells && !hasPin(items);
             List<Object> kept = null;
             int size = items.size();
             for (int i = 0; i < size; i++) {
                 Object item = items.get(i);
                 int counted = removed.size();
-                boolean known = !cells && judged(item, switches, ownPage);
+                boolean known = !cells && judged(item, switches, theirs);
                 String family = known ? null : judge(item, verdict, owner, debug, removed, stay);
                 // A Blur switch (AI, muted or blocked pins) keeps a pin its filter takes out, marked for
                 // its grid cell to blur, and counts it as blurred. Another filter that takes the same pin
@@ -278,7 +304,7 @@ public final class FeedFilter {
             return items;
         }
         for (String[] entry : removed) HookStatus.counted(entry[0], entry[1]);
-        remember(stay, switches, ownPage);
+        remember(stay, switches, ownPage, began);
         // What a Home page kept, so a report says what a suggestion row that got through is (#30).
         if (debug && suggestions) HomeSuggestions.logKept(shown);
         // Outside the filter's own failure handling: what's kept for a board never decides what's shown.

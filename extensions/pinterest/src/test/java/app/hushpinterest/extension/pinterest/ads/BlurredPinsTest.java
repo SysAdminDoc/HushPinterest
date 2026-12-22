@@ -473,6 +473,48 @@ public class BlurredPinsTest {
         assertSame(left, FeedFilter.filterPage(left));
     }
 
+    /** A row from a person's own page says nothing about whose it is once it's the only thing on a page. It's still theirs. */
+    @Test
+    public void aRowFromAPersonsPageStaysWholeOnAPageOfItsOwn() {
+        Settings.HIDE_AI_PINS.save(true);
+        Settings.HIDE_BLOCKED_PEOPLE.save(true);
+        BlockedPeople.changed(blocked, blocked.id, 1);
+        Pin more = new Pin("more");
+        more.pinner = blocked;
+        Module row = new Module(more);
+        FeedFilter.filter(page(theirs, row));
+        List<Object> alone = page(new ScreenItem(row));
+        assertSame(alone, FeedFilter.filterPage(alone));
+        assertEquals("[more]", row.objects.toString());
+        // Beside someone else's pin it's judged like anything else there.
+        plain.pinner = new User("5", "a_friend");
+        assertEquals("[item plain]", FeedFilter.filterPage(page(new ScreenItem(plain), new ScreenItem(row))).toString());
+    }
+
+    /** A list that was still loading when someone was blocked doesn't make a newer list's blurred pins forgotten. */
+    @Test
+    public void aListThatBeganBeforeABlockForgetsNothingFromALaterOne() {
+        Settings.HIDE_BLOCKED_PEOPLE.save(true);
+        Settings.BLUR_BLOCKED_PINS.save(true);
+        BlockedPeople.changed(new User("78", "someone_else"), "78", 1);
+        plain.pinner = new User("5", "a_friend");
+        boolean[] blockedSince = {false};
+        List<Object> slow = new ArrayList<Object>(page(cake, plain)) {
+            @Override public Object get(int index) {
+                if (!blockedSince[0]) {
+                    blockedSince[0] = true;
+                    BlockedPeople.changed(blocked, blocked.id, 1);
+                    FeedFilter.filter(page(theirs, plain));
+                }
+                return super.get(index);
+            }
+        };
+        assertSame(slow, FeedFilter.filter(slow));
+        assertTrue(blockedSince[0]);
+        List<Object> items = page(new ScreenItem(theirs), new ScreenItem(plain));
+        assertSame(items, FeedFilter.filterPage(items));
+    }
+
     /** Pinterest's Blocked accounts list moves people around in the store. The same people are still the same. */
     @Test
     public void aBlurredPinStaysWhenTheSamePeopleAreOnlyReordered() {
