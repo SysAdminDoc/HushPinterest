@@ -23,6 +23,7 @@ import android.view.accessibility.AccessibilityManager;
 import android.view.accessibility.AccessibilityNodeInfo;
 import android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction;
 import android.widget.AbsListView;
+import android.widget.AdapterView;
 import android.widget.LinearLayout;
 import android.widget.ListAdapter;
 import android.widget.ListView;
@@ -52,6 +53,8 @@ final class HeaderColumn extends LinearLayout {
      * scrolled away (a category page's chips), or null for none.
      */
     private View sticky;
+    /** The row the screen itself made the list's selection, or none once a key moved it on. */
+    private int placed = AdapterView.INVALID_POSITION;
 
     HeaderColumn(Context context) {
         super(context);
@@ -161,6 +164,22 @@ final class HeaderColumn extends LinearLayout {
     }
 
     /**
+     * The page is putting [list] somewhere itself. Whichever row its next layout selects is no move
+     * a screen reader should follow: the page says which row the reader goes to.
+     */
+    void placing(ListView list) {
+        list.addOnLayoutChangeListener(new OnLayoutChangeListener() {
+            @Override
+            public void onLayoutChange(View view, int left, int top, int right, int bottom,
+                                       int oldLeft, int oldTop, int oldRight, int oldBottom) {
+                view.removeOnLayoutChangeListener(this);
+                // The list posts its word about the selection while it lays out, so this is in time.
+                placed = ((ListView) view).getSelectedItemPosition();
+            }
+        });
+    }
+
+    /**
      * Moves the top by up to a screen, up under the bar or back down. False when there's nothing of
      * it left to move that way.
      */
@@ -237,6 +256,20 @@ final class HeaderColumn extends LinearLayout {
             }
             return super.onRequestSendAccessibilityEvent(host, child, event);
         }
+
+        /**
+         * A reader moves its focus to the row a list says is selected. That's right after a key, and
+         * wrong when the selection only followed the reader or the page: after Back, two rows took
+         * the focus from each other for as long as the page was open.
+         */
+        @Override
+        public void sendAccessibilityEvent(View host, int eventType) {
+            if (eventType == AccessibilityEvent.TYPE_VIEW_SELECTED) {
+                if (((ListView) host).getSelectedItemPosition() == placed) return;
+                placed = AdapterView.INVALID_POSITION;
+            }
+            super.sendAccessibilityEvent(host, eventType);
+        }
     }
 
     private static void tellScrolled(View list) {
@@ -254,7 +287,7 @@ final class HeaderColumn extends LinearLayout {
      * again: the page jumped, the reader's focus landed on another switch, and the next press
      * flipped that one.
      */
-    private static void select(ListView list, View row) {
+    private void select(ListView list, View row) {
         ListAdapter rows = list.getAdapter();
         if (list.isInTouchMode() || rows == null || row.getParent() != list) return;
         int first = list.getFirstVisiblePosition();
@@ -264,6 +297,7 @@ final class HeaderColumn extends LinearLayout {
         for (int away = 0; away < count; away++) {
             for (int index : new int[]{read + away, read - away}) {
                 if (index < 0 || index >= count || !rows.isEnabled(first + index)) continue;
+                placed = first + index;
                 if (first + index != list.getSelectedItemPosition()) {
                     list.setSelectionFromTop(first + index, list.getChildAt(index).getTop() - list.getListPaddingTop());
                 }

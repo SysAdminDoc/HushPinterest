@@ -2106,6 +2106,72 @@ public class SettingsNavigationTest {
         assertEquals(read, list().getSelectedItemPosition());
     }
 
+    /**
+     * TalkBack moves its focus to the row a list says is selected. After Back the list said so for
+     * the row it was put at and again for each row TalkBack went to, so with a keyboard two rows of
+     * the main page took the focus from each other without end. Only a key moves the reader now.
+     */
+    @Test @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    @Config(qualifiers = "w390dp-h400dp-night-xhdpi")
+    public void onlyAKeyTellsTheReaderThatTheSelectionMoved() {
+        android.view.accessibility.AccessibilityManager a11y = controller.get().getSystemService(android.view.accessibility.AccessibilityManager.class);
+        org.robolectric.Shadows.shadowOf(a11y).setEnabled(true);
+        org.robolectric.util.ReflectionHelpers.callInstanceMethod(org.robolectric.util.ReflectionHelpers.callInstanceMethod(
+                dialog.getDialog().getWindow().getDecorView(), "getViewRootImpl"), "ensureTouchMode",
+                org.robolectric.util.ReflectionHelpers.ClassParameter.from(boolean.class, false));
+        assertFalse(list().isInTouchMode());
+        list().requestFocus();
+        layout(dialog.getView(), 800);
+        ShadowLooper.idleMainLooper();
+
+        int sent = selectedEvents(a11y);
+        page.navigation.navigate("Privacy");
+        layout(dialog.getView(), 800);
+        ShadowLooper.idleMainLooper();
+        page.navigation.back();
+        layout(dialog.getView(), 800);
+        ShadowLooper.idleMainLooper();
+        assertTrue("the list has no selection to speak of", list().getSelectedItemPosition() >= 0);
+        assertEquals("the reader was sent to the row the page was put at", sent, selectedEvents(a11y));
+
+        // The reader goes to another row, as it does on its own or under a finger.
+        int before = list().getSelectedItemPosition();
+        View row = null;
+        for (int i = list().getChildCount() - 1; i >= 0 && row == null; i--) {
+            int position = list().getFirstVisiblePosition() + i;
+            if (position != before && list().getAdapter().isEnabled(position)) row = list().getChildAt(i);
+        }
+        assertNotNull(row);
+        int read = list().getPositionForView(row);
+        row.sendAccessibilityEvent(android.view.accessibility.AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUSED);
+        ShadowLooper.idleMainLooper();
+        layout(dialog.getView(), 800);
+        ShadowLooper.idleMainLooper();
+        assertEquals("the list didn't follow the reader", read, list().getSelectedItemPosition());
+        assertEquals("the reader was sent to the row it was on", sent, selectedEvents(a11y));
+
+        // An arrow key moves it, there and back.
+        for (int key : new int[]{android.view.KeyEvent.KEYCODE_DPAD_UP, android.view.KeyEvent.KEYCODE_DPAD_DOWN}) {
+            int from = list().getSelectedItemPosition();
+            sent = selectedEvents(a11y);
+            list().dispatchKeyEvent(new android.view.KeyEvent(android.view.KeyEvent.ACTION_DOWN, key));
+            list().dispatchKeyEvent(new android.view.KeyEvent(android.view.KeyEvent.ACTION_UP, key));
+            ShadowLooper.idleMainLooper();
+            assertTrue("the key didn't move the selection", from != list().getSelectedItemPosition());
+            assertEquals("the reader isn't told that a key moved the selection", sent + 1, selectedEvents(a11y));
+        }
+    }
+
+    /** How often the settings list said that its selection moved. */
+    private static int selectedEvents(android.view.accessibility.AccessibilityManager a11y) {
+        int count = 0;
+        for (android.view.accessibility.AccessibilityEvent event : org.robolectric.Shadows.shadowOf(a11y).getSentAccessibilityEvents()) {
+            if (event.getEventType() == android.view.accessibility.AccessibilityEvent.TYPE_VIEW_SELECTED
+                    && android.widget.ListView.class.getName().contentEquals(event.getClassName())) count++;
+        }
+        return count;
+    }
+
     private static boolean canScroll(View view, android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction way) {
         android.view.accessibility.AccessibilityNodeInfo info = view.createAccessibilityNodeInfo();
         return info.isScrollable() && info.getActionList().contains(way);

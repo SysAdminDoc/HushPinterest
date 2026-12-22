@@ -628,6 +628,11 @@ public final class SettingsDialog extends DialogFragment {
         if (column != null) column.follow(list);
     }
 
+    /** The page is about to put [list] at a row itself, which a screen reader isn't told about. */
+    void placeList(ListView list) {
+        if (column != null) column.placing(list);
+    }
+
     /** Brings the header, the notice and the search back into view, as a new page opens. */
     void expandHeader() {
         if (column != null) column.expand();

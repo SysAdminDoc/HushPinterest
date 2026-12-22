@@ -558,6 +558,7 @@ final class SettingsNavigation extends BaseAdapter {
     }
 
     private void showAt(int position, int offset) {
+        host.placeList(list);
         // A header resize otherwise syncs the old page's visible children back over this
         // selection in touch mode. Rebind when changing pages; normal preference updates
         // still keep their current views and scroll position through notifyDataSetChanged.
