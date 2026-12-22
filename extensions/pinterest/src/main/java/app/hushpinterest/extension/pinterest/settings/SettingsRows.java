@@ -306,6 +306,8 @@ final class SettingsRows {
             if (position != AdapterView.INVALID_POSITION) {
                 list.onInitializeAccessibilityNodeInfoForItem(host, position, info);
             }
+            // With a keyboard the list selects whichever row the reader is on.
+            info.setSelected(false);
             info.setClassName(role.getName());
             if (preference instanceof TwoStatePreference) {
                 info.setCheckable(true);

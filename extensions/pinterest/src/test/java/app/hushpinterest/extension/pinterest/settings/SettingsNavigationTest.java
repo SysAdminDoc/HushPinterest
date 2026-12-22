@@ -2194,6 +2194,10 @@ public class SettingsNavigationTest {
         assertEquals("the list jumped", first, list().getFirstVisiblePosition());
         assertEquals(top, list().getChildAt(0).getTop());
         assertEquals(read, list().getSelectedItemPosition());
+        // That's for the list alone. Said in front of every row, "selected" tells nobody anything.
+        View selected = list().getChildAt(read - first);
+        assertTrue("the list doesn't mark its row", selected.isSelected());
+        assertFalse("the reader says selected before the row", selected.createAccessibilityNodeInfo().isSelected());
     }
 
     /**
