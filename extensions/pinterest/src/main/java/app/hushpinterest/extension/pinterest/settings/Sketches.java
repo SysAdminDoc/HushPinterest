@@ -101,6 +101,7 @@ final class Sketches {
         put(sketches, Settings.DOWNLOAD_BOARD, Sketches::boardMenu);
         put(sketches, Settings.LONG_PRESS_DOWNLOAD, Sketches::longPressAdded);
         put(sketches, Settings.LONG_PRESS_VIEW, Sketches::longPressAdded);
+        put(sketches, Settings.LONG_PRESS_COPY, Sketches::longPressAdded);
         put(sketches, Settings.SYSTEM_SHARE, Sketches::shareSheet);
         put(sketches, Settings.COPY_IMAGE, (p, on) -> pinMenu(p, on ? 6 : 5, on ? 2 : -1, 1));
         put(sketches, Settings.SHARE_IMAGE, (p, on) -> pinMenu(p, on ? 6 : 5, on ? 3 : -1, 1));
@@ -109,6 +110,8 @@ final class Sketches {
         put(sketches, Settings.LONG_PRESS_HIDE_SEND, (p, on) -> longPressMenu(p, on, 1));
         put(sketches, Settings.LONG_PRESS_HIDE_SEND_APP, (p, on) -> longPressMenu(p, on, 2));
         put(sketches, Settings.LONG_PRESS_HIDE_SEARCH, (p, on) -> longPressMenu(p, on, 3));
+        put(sketches, Settings.LONG_PRESS_HIDE_SEE_MORE, Sketches::longPressSeeMore);
+        put(sketches, Settings.LONG_PRESS_LIST, Sketches::longPressList);
         put(sketches, Settings.HIDE_SCREENSHOT_SHARE, Sketches::screenshotShare);
         // Interface: search and the bars
         put(sketches, Settings.HIDE_ASSISTANT, Sketches::assistant);
@@ -163,6 +166,7 @@ final class Sketches {
                 () -> L10n.t("Width, height and file size"), Sketches::imageSizeShows);
         put(sketches, Settings.PIN_PAGE_ARROWS, (p, on) -> pinPage(p, ARROWS, on));
         put(sketches, Settings.PLAIN_ARROWS, Sketches::plainArrows);
+        put(sketches, Settings.SWIPE_BETWEEN_PINS, Sketches::swipeBetweenPins);
         put(sketches, Settings.FULL_SIZE_PROFILE_PHOTOS, Sketches::fullSizePhoto);
         put(sketches, Settings.BEST_VIDEO_QUALITY, Sketches::sharper);
         put(sketches, Settings.NO_PIN_VIDEO_AUTOPLAY, Sketches::autoplay);
@@ -427,6 +431,23 @@ final class Sketches {
         p.line(0.075f, 0.26f, 0.105f, 0.28f, arrow);
         p.line(0.895f, 0.24f, 0.925f, 0.26f, arrow);
         p.line(0.925f, 0.26f, 0.895f, 0.28f, arrow);
+    }
+
+    /** A pin page that stays put while off, and halfway to the next pin, in the accent, while on. */
+    private static void swipeBetweenPins(PicturePair.Pen p, boolean on) {
+        pinCard(p, on ? -0.5f : 0.03f, p.palette.quieter);
+        if (on) pinCard(p, 0.5f, p.palette.changed);
+    }
+
+    /** A pin's picture, its Save button and its first lines, as one page starting at [x]. */
+    private static void pinCard(PicturePair.Pen p, float x, int picture) {
+        p.box(x, 0.025f, 0.94f, 0.46f, 0.05f, picture);
+        p.ring(x + 0.05f, 0.535f, 0.033f, p.palette.quiet);
+        p.box(x + 0.69f, 0.511f, 0.24f, 0.048f, 0.1f, p.palette.mid);
+        p.text(x + 0.02f, 0.6f, 0.6f, p.palette.quiet);
+        p.text(x + 0.02f, 0.64f, 0.8f, p.palette.quiet);
+        p.box(x + 0.005f, 0.7f, 0.445f, 0.3f, 0.06f, p.palette.quieter);
+        p.box(x + 0.49f, 0.7f, 0.445f, 0.3f, 0.06f, p.palette.quieter);
     }
 
     /** View's full-screen picture, with arrows to the pins before and after it while on. */
@@ -1155,6 +1176,29 @@ final class Sketches {
         for (int i = 0; i < spots.length; i++) {
             p.dot(spots[i][0], spots[i][1], 0.055f, on && i == 4 ? p.palette.changed : p.palette.screen);
         }
+    }
+
+    /** A grid pin held down: the heart and the crossed-out eye over its round buttons while off. */
+    private static void longPressSeeMore(PicturePair.Pen p, boolean on) {
+        heldPin(p);
+        for (float[] spot : FOUR_BUTTONS) p.dot(spot[0], spot[1], 0.055f, p.palette.screen);
+        if (on) return;
+        p.dot(0.4f, 0.36f, 0.055f, p.palette.changed);
+        p.dot(0.6f, 0.36f, 0.055f, p.palette.changed);
+        p.line(0.575f, 0.345f, 0.625f, 0.375f, p.palette.screen);
+    }
+
+    /** A grid pin held down: its round buttons while off, and a sheet of named ones while on. */
+    private static void longPressList(PicturePair.Pen p, boolean on) {
+        if (!on) {
+            heldPin(p);
+            for (float[] spot : FOUR_BUTTONS) p.dot(spot[0], spot[1], 0.055f, p.palette.changed);
+            return;
+        }
+        homeTabsRow(p, p.palette.quiet);
+        grid(p, 0.09f);
+        sheet(p, 0.6f, p.palette.screen);
+        sheetRows(p, 0.65f, 5, p.palette.changed);
     }
 
     /** Home dimmed behind a grid pin held down, before its round buttons go on. */
