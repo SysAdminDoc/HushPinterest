@@ -364,7 +364,8 @@ public class SettingsDialogTest {
         ImageButton clear = (ImageButton) container.getChildAt(container.getChildCount() - 1);
         assertFalse("opening settings raised the search keyboard", search.hasFocus());
         assertEquals(View.IMPORTANT_FOR_AUTOFILL_NO, search.getImportantForAutofill());
-        assertEquals(ScreenColors.DEFAULT.controlOutline, searchEdge(container));
+        assertEquals("the search card has an edge before anything has focus",
+                ScreenColors.DEFAULT.card, searchEdge(container));
         assertEquals(L10n.t("Back"), SettingsL10nTest.backOf(dialog).getTooltipText());
         assertEquals(L10n.t("Clear search"), clear.getTooltipText());
         assertEquals(View.INVISIBLE, clear.getVisibility());

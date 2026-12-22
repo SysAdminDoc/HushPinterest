@@ -145,7 +145,6 @@ Your choices are saved. Tap Resume, then restart Pinterest.	Pilihan Anda tersimp
 No HushPinterest release is out yet.	Belum ada rilis HushPinterest.
 Accounts	Akun
 Every switch here applies to all the accounts in this Pinterest app, not only the one you have open.	Setiap sakelar di sini berlaku untuk semua akun di aplikasi Pinterest ini, bukan hanya akun yang sedang Anda buka.
-AI-labeled pins	Pin berlabel AI
 AI-labeled pins in lists	pin berlabel AI di daftar
 Android sends pinterest.com and pin.it links to a patched Pinterest only after you select those addresses for it. Selecting them sends their links here. Your other link settings stay as they are.	Android mengirim tautan pinterest.com dan pin.it ke Pinterest yang ditambal hanya setelah Anda memilih alamat itu untuknya. Memilihnya mengarahkan tautannya ke sini. Pengaturan tautan Anda yang lain tidak berubah.
 Feed	Feed
@@ -173,8 +172,6 @@ Muted	Dibisukan
 Blocked account	Akun diblokir
 # context: a short name for the two Blur ... instead switches under Muted words and Hide pins from people you've blocked, listed in the settings report among what this build covers.
 blurred muted and blocked pins	pin yang dibisukan dan diblokir yang diburamkan
-Promoted and AI-labeled pins	Pin promosi dan pin berlabel AI
-Promoted pins	Pin promosi
 Removes promoted pins from your home feed, search, related pins and boards, and hides panels that only hold ads.	Menghapus pin promosi dari beranda, pencarian, pin terkait, dan papan Anda, serta menyembunyikan panel yang hanya berisi iklan.
 ad-only views	tampilan khusus iklan
 Google ad SDK start	memulai SDK iklan Google

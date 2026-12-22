@@ -155,7 +155,6 @@ Your choices are saved. Tap Resume, then restart Pinterest.	Ваши настр�
 No HushPinterest release is out yet.	Выпусков HushPinterest пока нет.
 Accounts	Аккаунты
 Every switch here applies to all the accounts in this Pinterest app, not only the one you have open.	Каждый переключатель здесь распространяется на все аккаунты в этом приложении Pinterest, а не только на открытый сейчас.
-AI-labeled pins	Пины с пометкой ИИ
 AI-labeled pins in lists	Пины с пометкой ИИ в списках
 Android sends pinterest.com and pin.it links to a patched Pinterest only after you select those addresses for it. Selecting them sends their links here. Your other link settings stay as they are.	Android отправляет ссылки pinterest.com и pin.it в пропатченный Pinterest, только если выбрать для него эти адреса. После выбора их ссылки будут открываться здесь. Остальные настройки ссылок не меняются.
 Feed	Лента
@@ -183,8 +182,6 @@ Muted	Скрыто
 Blocked account	Заблокированный аккаунт
 # context: a short name for the two Blur ... instead switches under Muted words and Hide pins from people you've blocked, listed in the settings report among what this build covers.
 blurred muted and blocked pins	размытые скрытые и заблокированные пины
-Promoted and AI-labeled pins	Промо-пины и пины с пометкой ИИ
-Promoted pins	Промо-пины
 Removes promoted pins from your home feed, search, related pins and boards, and hides panels that only hold ads.	Убирает промо-пины из главной ленты, поиска, похожих пинов и досок, а также скрывает панели, где есть только реклама.
 ad-only views	блоки только с рекламой
 Google ad SDK start	запуск рекламного SDK Google

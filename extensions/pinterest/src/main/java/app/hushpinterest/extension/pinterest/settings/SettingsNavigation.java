@@ -24,7 +24,6 @@ import android.preference.Preference;
 import android.preference.PreferenceCategory;
 import android.preference.PreferenceGroup;
 import android.preference.PreferenceScreen;
-import android.preference.TwoStatePreference;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.accessibility.AccessibilityNodeInfo;
@@ -163,16 +162,16 @@ final class SettingsNavigation extends BaseAdapter {
         searchAliases = localizedSearchAliases();
         // Stable English route IDs survive a locale change; the displayed names are localized.
         Set<PatchFamily> build = PatchFamily.inThisBuild();
-        section("Feed", L10n.t("Feed"), feedSummary(build));
-        section("Privacy", L10n.t("Privacy"), null);
-        section("Pin actions", L10n.t("Pin actions"), null);
-        section("Interface", L10n.t("Interface"), null);
-        section("Links", L10n.t("Links"), null);
-        section("Notifications", L10n.t("Notifications"), null);
-        section("Pinterest's own settings", L10n.t("Pinterest's own settings"), null);
-        section("Updates", L10n.t("Updates"), null);
-        section("Pause, backup and diagnostics", L10n.t("Pause, backup and diagnostics"), null);
-        section("About", L10n.t("About"), null);
+        section("Feed", L10n.t("Feed"));
+        section("Privacy", L10n.t("Privacy"));
+        section("Pin actions", L10n.t("Pin actions"));
+        section("Interface", L10n.t("Interface"));
+        section("Links", L10n.t("Links"));
+        section("Notifications", L10n.t("Notifications"));
+        section("Pinterest's own settings", L10n.t("Pinterest's own settings"));
+        section("Updates", L10n.t("Updates"));
+        section("Pause, backup and diagnostics", L10n.t("Pause, backup and diagnostics"));
+        section("About", L10n.t("About"));
         for (int group = 0; group < CategoryTiles.GROUPS; group++) {
             GroupLabel label = new GroupLabel(context);
             label.setTitle(CategoryTiles.groupTitle(group));
@@ -201,8 +200,9 @@ final class SettingsNavigation extends BaseAdapter {
         suspended = (SettingsRows.Row) link(context, L10n.t("If your account gets suspended"),
                 L10n.t("What to do and how to appeal"), SettingsIcons.ABOUT, CategoryTiles.RED);
         suspended.setKey(SUSPENDED);
-        // It opens in place, which its state says, rather than going anywhere.
+        // It opens in place, which its state and its chevron say, rather than going anywhere.
         suspended.actsAtOnce = true;
+        suspended.unfolds = true;
         suspended.setOnPreferenceClickListener(ignored -> { setSuspendedOpen(!suspendedOpen); return true; });
         String[][] steps = {
                 {SettingsIcons.BELL, L10n.t("Try to log in. Pinterest shows a notice that says why it turned your account off.")},
@@ -237,7 +237,6 @@ final class SettingsNavigation extends BaseAdapter {
         // A tap resets at once, with Undo under the page, so the row goes without a chevron.
         reset.actsAtOnce = true;
         reset.setTitle(L10n.t("Reset to defaults"));
-        reset.setIcon(SettingsIcons.icon(context, SettingsIcons.UPDATES, palette().heading));
         reset.setOnPreferenceClickListener(ignored -> { resetPage(); return true; });
         // Tap to apply changes comes as the switch flips, and the screen's live status reads its
         // count to a screen reader. This only keeps the shared fragment's toast off the screen.
@@ -288,10 +287,10 @@ final class SettingsNavigation extends BaseAdapter {
         if (state != null) showAt(state.getInt("position"), state.getInt("offset"));
     }
 
-    private void section(String id, String title, @Nullable String detail) {
+    private void section(String id, String title) {
         for (Preference candidate : page.sections()) {
             if (!title.contentEquals(candidate.getTitle())) continue;
-            Preference link = link(screen.getContext(), title, detail, CategoryTiles.glyphOf(id), CategoryTiles.colorOf(id));
+            Preference link = link(screen.getContext(), title, null, CategoryTiles.glyphOf(id), CategoryTiles.colorOf(id));
             link.setKey("section_" + id);
             link.setOnPreferenceClickListener(ignored -> { navigate(id); return true; });
             Hero hero = new Hero(screen.getContext(), id);
@@ -299,22 +298,6 @@ final class SettingsNavigation extends BaseAdapter {
             sections.add(new Section(id, (PreferenceCategory) candidate, link, hero));
             return;
         }
-    }
-
-    /**
-     * The Feed row's line, naming what this build takes out of the lists Pinterest shows. Null when
-     * neither family covers a list, since the page then holds only switches the line would leave
-     * unnamed.
-     */
-    @Nullable
-    static String feedSummary(Set<PatchFamily> build) {
-        boolean ads = build.contains(PatchFamily.HIDE_ADS)
-                && PatchFamily.HIDE_ADS.installedCapabilities().contains(PatchFamily.Capability.FEED_ADS);
-        boolean ai = build.contains(PatchFamily.HIDE_AI_PINS)
-                && PatchFamily.HIDE_AI_PINS.installedCapabilities().contains(PatchFamily.Capability.FEED_AI_PINS);
-        if (ads && ai) return L10n.t("Promoted and AI-labeled pins");
-        if (ads) return L10n.t("Promoted pins");
-        return ai ? L10n.t("AI-labeled pins") : null;
     }
 
     /** Reviewed alternate words for actual setting keys, in this screen's current language. */
@@ -688,7 +671,7 @@ final class SettingsNavigation extends BaseAdapter {
                 for (int group = 0; group < CategoryTiles.GROUPS; group++) {
                     for (Section section : sections) {
                         if (CategoryTiles.groupOf(section.id) != group) continue;
-                        tiles.add(new CategoryGrid.Tile(section.id, section.link.getTitle(), section.link.getSummary()));
+                        tiles.add(new CategoryGrid.Tile(section.id, section.link.getTitle()));
                     }
                 }
                 grid.show(tiles);
@@ -739,7 +722,7 @@ final class SettingsNavigation extends BaseAdapter {
         List<CategoryStrip.Chip> chips = new ArrayList<>();
         for (Section section : sections) {
             chips.add(new CategoryStrip.Chip(section.id, section.category.getTitle(),
-                    CategoryTiles.glyphOf(section.id), CategoryTiles.colorOf(section.id)));
+                    CategoryTiles.glyphOf(section.id)));
         }
         return chips;
     }
@@ -833,6 +816,7 @@ final class SettingsNavigation extends BaseAdapter {
 
     @Override public View getView(int position, View recycled, ViewGroup parent) {
         Preference item = getItem(position);
+        suspended.unfolded = suspendedOpen;
         View row = item.getView(null, parent);
         row.setTag(item);
         if (item == refocus) {
@@ -860,7 +844,7 @@ final class SettingsNavigation extends BaseAdapter {
             Object group = group(item);
             boolean first = position == 0 || group(getItem(position - 1)) != group;
             boolean last = position + 1 == getCount() || group(getItem(position + 1)) != group;
-            palette().paintSurface(row, item, first, last, overview(item));
+            palette().paintSurface(row, item, first, last, ScreenColors.onMainPage(item));
         }
         if (item == suspended) bindSuspended(row);
         if (item == screen.getPreference(0)) {
@@ -995,15 +979,6 @@ final class SettingsNavigation extends BaseAdapter {
                 || item == reset || item == grid || item instanceof GroupLabel) return item;
         if (item.getParent() != null) return item.getParent();
         return sections;
-    }
-
-    /**
-     * Whether [item] is one of the main page's own rows (a category, a bottom row, the status card)
-     * rather than a setting on a category's card. Export and Import count as the main page's while
-     * they sit at its bottom.
-     */
-    private boolean overview(Preference item) {
-        return !(item.getParent() instanceof PreferenceCategory) || CategoryTiles.color(item) != 0;
     }
 
     private static ScreenColors palette() { return ScreenColors.DEFAULT; }

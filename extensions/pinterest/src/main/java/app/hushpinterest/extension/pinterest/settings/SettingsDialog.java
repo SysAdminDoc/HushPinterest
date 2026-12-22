@@ -296,11 +296,8 @@ public final class SettingsDialog extends DialogFragment {
         title.setAccessibilityHeading(true);
         bar.addView(title, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
         root.addView(bar);
-        View divider = new View(getContext());
-        divider.setBackgroundColor(palette.divider);
-        root.addView(divider, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(1)));
-        // The bar and its line stay put while the header, the search and the list scroll under them.
-        root.pin(2);
+        // The bar stays put while the header, the search and the list scroll under it.
+        root.pin(1);
 
         header = SettingsHeader.addTo(root, palette);
         riskNotice = buildRiskNotice(root, palette);
@@ -363,7 +360,8 @@ public final class SettingsDialog extends DialogFragment {
         LinearLayout card = new LinearLayout(context);
         card.setTag(RISK_NOTICE);
         card.setOrientation(LinearLayout.HORIZONTAL);
-        card.setPaddingRelative(dp(16), dp(14), dp(16), dp(6));
+        card.setGravity(Gravity.CENTER_VERTICAL);
+        card.setPaddingRelative(dp(14), dp(10), dp(14), dp(6));
         GradientDrawable surface = new GradientDrawable();
         surface.setColor(palette.card);
         surface.setCornerRadius(dp(ScreenColors.CARD_RADIUS_DP));
@@ -373,7 +371,6 @@ public final class SettingsDialog extends DialogFragment {
         bang.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         LinearLayout.LayoutParams bangSpace = new LinearLayout.LayoutParams(dp(24), dp(24));
         bangSpace.setMarginEnd(dp(14));
-        bangSpace.topMargin = dp(2);
         card.addView(bang, bangSpace);
         LinearLayout texts = new LinearLayout(context);
         texts.setOrientation(LinearLayout.VERTICAL);
@@ -381,19 +378,16 @@ public final class SettingsDialog extends DialogFragment {
         TextView title = new TextView(context);
         title.setText(L10n.t(context, "About your account"));
         title.setTextColor(palette.title);
-        title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
+        title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
         title.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
         title.setAccessibilityHeading(true);
         texts.addView(title);
         TextView text = new TextView(context);
         text.setText(riskText());
         text.setTextColor(palette.summary);
-        text.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
-        text.setLineSpacing(dp(2), 1);
-        LinearLayout.LayoutParams textSpace = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT);
-        textSpace.topMargin = dp(4);
-        texts.addView(text, textSpace);
+        text.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
+        texts.addView(text, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT));
         TextView gotIt = new TextView(context);
         gotIt.setTag(RISK_GOT_IT);
         gotIt.setText(L10n.t(context, "Got it"));
@@ -428,7 +422,7 @@ public final class SettingsDialog extends DialogFragment {
         texts.addView(gotIt, gotItSpace);
         LinearLayout.LayoutParams place = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT);
-        place.setMargins(dp(ScreenColors.CARD_SIDE_DP), dp(4), dp(ScreenColors.CARD_SIDE_DP), dp(10));
+        place.setMargins(dp(ScreenColors.CARD_SIDE_DP), dp(4), dp(ScreenColors.CARD_SIDE_DP), dp(6));
         root.addView(card, place);
         card.setVisibility(riskNoticeDue() ? View.VISIBLE : View.GONE);
         return card;
@@ -718,7 +712,7 @@ public final class SettingsDialog extends DialogFragment {
         LinearLayout.LayoutParams layout = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT);
         // On the 18 dp line the cards stand on.
-        layout.setMargins(dp(ScreenColors.CARD_SIDE_DP), dp(4), dp(ScreenColors.CARD_SIDE_DP), dp(12));
+        layout.setMargins(dp(ScreenColors.CARD_SIDE_DP), dp(4), dp(ScreenColors.CARD_SIDE_DP), dp(4));
         root.addView(searchBox, layout);
         buildViewToggle(root, palette);
         // Typed letters alone tell a screen reader nothing about the list below, so the count is
@@ -750,13 +744,10 @@ public final class SettingsDialog extends DialogFragment {
         viewToggle.setOrientation(LinearLayout.HORIZONTAL);
         viewToggle.setGravity(Gravity.CENTER_VERTICAL);
         viewToggle.setMinimumHeight(dp(48));
-        viewToggle.setPaddingRelative(dp(20), dp(4), dp(20), dp(4));
-        GradientDrawable surface = new GradientDrawable();
-        surface.setColor(palette.card);
-        surface.setStroke(dp(1), palette.interactionOutline(palette.outline));
-        // Edge to edge like the rows under it: only the line along its bottom shows.
-        android.graphics.drawable.Drawable inset = new InsetDrawable(surface, -dp(1), -dp(1), -dp(1), 0);
-        viewToggle.setBackground(new RippleDrawable(ScreenColors.interactionRipple(palette.heading), inset, null));
+        viewToggle.setPaddingRelative(dp(12), dp(4), dp(12), dp(4));
+        // A card of its own, like the ones under it.
+        viewToggle.setBackground(new RippleDrawable(ScreenColors.interactionRipple(palette.heading),
+                palette.loneCard(viewToggle), null));
         viewToggle.setFocusable(true);
         viewToggle.setClickable(true);
         viewToggleIcon = new ImageView(getContext());
@@ -782,8 +773,10 @@ public final class SettingsDialog extends DialogFragment {
             if (page != null && page.navigation != null) page.navigation.showAsList(!page.navigation.listMode());
         });
         viewToggle.setVisibility(View.GONE);
-        root.addView(viewToggle, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT));
+        LinearLayout.LayoutParams place = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT);
+        place.setMargins(dp(ScreenColors.CARD_SIDE_DP), dp(6), dp(ScreenColors.CARD_SIDE_DP), dp(6));
+        root.addView(viewToggle, place);
     }
 
     /** Shows Show settings by category under the search while the main page is the long list ([list]). */

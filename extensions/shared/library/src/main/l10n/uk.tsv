@@ -158,7 +158,6 @@ Your choices are saved. Tap Resume, then restart Pinterest.	Ваш вибір з
 No HushPinterest release is out yet.	Жодної версії HushPinterest ще не випущено.
 Accounts	Облікові записи
 Every switch here applies to all the accounts in this Pinterest app, not only the one you have open.	Кожен перемикач тут діє для всіх облікових записів у цьому додатку Pinterest, а не лише для відкритого зараз.
-AI-labeled pins	Піни з міткою ШІ
 AI-labeled pins in lists	піни з міткою ШІ у списках
 Android sends pinterest.com and pin.it links to a patched Pinterest only after you select those addresses for it. Selecting them sends their links here. Your other link settings stay as they are.	Android надсилає посилання pinterest.com і pin.it до пропатченого Pinterest лише тоді, коли ви виберете для нього ці адреси. Після вибору їхні посилання відкриватимуться тут. Інші налаштування посилань не зміняться.
 Feed	Стрічка
@@ -186,8 +185,6 @@ Muted	Приховано вами
 Blocked account	Заблокований обліковий запис
 # context: a short name for the two Blur ... instead switches under Muted words and Hide pins from people you've blocked, listed in the settings report among what this build covers.
 blurred muted and blocked pins	розмиті приховані та заблоковані піни
-Promoted and AI-labeled pins	Рекламні піни та піни з міткою ШІ
-Promoted pins	Рекламні піни
 Removes promoted pins from your home feed, search, related pins and boards, and hides panels that only hold ads.	Прибирає рекламні піни з головної стрічки, пошуку, схожих пінів і дощок та приховує панелі, у яких є лише реклама.
 ad-only views	блоки лише з рекламою
 Google ad SDK start	запуск рекламного SDK Google

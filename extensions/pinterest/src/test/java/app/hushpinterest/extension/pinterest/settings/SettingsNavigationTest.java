@@ -838,19 +838,20 @@ public class SettingsNavigationTest {
         assertTrue(contains(Settings.HIDE_AI_PINS.key));
     }
 
-    /** The Feed row names only what its page holds in this build, down to the hooks inserted. */
-    @Test public void homeLinesNameOnlyWhatThisBuildPutOnTheirPages() {
-        assertEquals("Promoted and AI-labeled pins", homeLine("Feed"));
+    /**
+     * A category's row is its name alone, in the full build and in one with a single patch, and a
+     * category whose patches aren't in the build has no row.
+     */
+    @Test public void aCategoryRowIsItsNameAloneAndOnlyWhenThisBuildHasItsPage() {
+        assertNoCategoryHasALine(10);
         PatchFamily.inBuildForTests = EnumSet.of(PatchFamily.HIDE_ADS);
         recreate();
-        assertEquals("Promoted pins", homeLine("Feed"));
-        PatchFamily.inBuildForTests = EnumSet.of(PatchFamily.HIDE_AI_PINS);
-        recreate();
-        assertEquals("AI-labeled pins", homeLine("Feed"));
-        // Without either family there is no Feed page at all.
+        assertTrue(contains("section_Feed"));
+        assertNoCategoryHasALine(6);
+        // With no patch in the build there is no Feed page at all.
         PatchFamily.inBuildForTests = EnumSet.noneOf(PatchFamily.class);
         recreate();
-        assertFalse(hasHomeRow("Feed"));
+        assertFalse(contains("section_Feed"));
         // The five pages every build has under their two groups (Content over Links; App over
         // Pinterest's own settings, Updates, Pause, backup and diagnostics and About), then the
         // seven bottom rows. A group with no page in this build has no name on the page.
@@ -861,23 +862,124 @@ public class SettingsNavigationTest {
         for (String empty : new String[] {"Privacy", "Media and storage", "Look"}) {
             assertFalse("an empty " + empty + " group", titles().contains(empty));
         }
-        PatchFamily.inBuildForTests = EnumSet.allOf(PatchFamily.class);
-        PatchFamily.capabilitiesForTests = EnumSet.of(PatchFamily.Capability.FEED_ADS, PatchFamily.Capability.AD_VIEWS);
-        recreate();
-        assertEquals("Promoted pins", homeLine("Feed"));
-        // Ad-only views are not a list: a build with only them names nothing on the home row.
-        PatchFamily.capabilitiesForTests = EnumSet.of(PatchFamily.Capability.AD_VIEWS);
-        recreate();
-        assertNull(homeLine("Feed"));
-        PatchFamily.capabilitiesForTests = EnumSet.of(PatchFamily.Capability.FEED_AI_PINS);
-        recreate();
-        assertEquals("AI-labeled pins", homeLine("Feed"));
-        PatchFamily.capabilitiesForTests = EnumSet.of(PatchFamily.Capability.FEED_ADS, PatchFamily.Capability.FEED_AI_PINS);
-        recreate();
-        assertEquals("Promoted and AI-labeled pins", homeLine("Feed"));
-        PatchFamily.capabilitiesForTests = EnumSet.noneOf(PatchFamily.Capability.class);
-        recreate();
-        assertNull(homeLine("Feed"));
+    }
+
+    /**
+     * Rows line up down their card: an icon sits halfway down its row, one line of text or five,
+     * and the name is in the medium weight.
+     */
+    @Test @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    public void everyIconSitsHalfwayDownItsRowBesideAMediumName() {
+        int tall = 0;
+        for (String route : new String[] {"", "Interface", "Pause, backup and diagnostics"}) {
+            page.navigation.navigate(route);
+            int icons = 0;
+            for (int i = 0; i < list().getCount(); i++) {
+                Preference item = (Preference) list().getItemAtPosition(i);
+                View row = drawn(i);
+                View icon = row.findViewById(android.R.id.icon);
+                android.widget.TextView name = row.findViewById(android.R.id.title);
+                if (item.getIcon() == null || icon == null || name == null) continue;
+                icons++;
+                String which = route + ": " + item.getTitle();
+                assertEquals(which + "'s icon isn't halfway down",
+                        (row.getHeight() + row.getPaddingTop() - row.getPaddingBottom()) / 2f,
+                        topIn(icon, row) + icon.getHeight() / 2f, 3f);
+                assertEquals(which + "'s name isn't medium", 500, name.getTypeface().getWeight());
+                if (row.getHeight() > 2 * 80) tall++;
+            }
+            assertTrue(route + " has " + icons + " icons", icons >= 5);
+        }
+        assertTrue("no row takes more than two lines, so this proves nothing", tall > 0);
+    }
+
+    /** A group's name takes a line and a little room, not a whole row's height. */
+    @Test @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    public void aGroupsNameStaysCloseToItsCard() {
+        int names = 0;
+        for (int i = 0; i < list().getCount(); i++) {
+            if (!(list().getItemAtPosition(i) instanceof SettingsNavigation.GroupLabel)) continue;
+            names++;
+            View row = drawn(i);
+            assertTrue(list().getItemAtPosition(i) + " is " + row.getHeight() / 2 + " dp tall", row.getHeight() <= 2 * 48);
+        }
+        assertEquals(5, names);
+    }
+
+    /** Reset to defaults is a button: its name in the middle of the row, in the heading blue, with no icon. */
+    @Test @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    public void resetToDefaultsReadsAsAButton() {
+        page.navigation.navigate("Interface");
+        View row = drawn(position(SettingsNavigation.RESET));
+        android.widget.TextView name = row.findViewById(android.R.id.title);
+        assertEquals(ScreenColors.DEFAULT.heading, name.getCurrentTextColor());
+        android.text.Layout text = name.getLayout();
+        float middle = name.getTotalPaddingLeft() + (text.getLineLeft(0) + text.getLineRight(0)) / 2;
+        for (View at = name; at != row; at = (View) at.getParent()) middle += at.getLeft();
+        assertEquals("the name isn't in the middle", row.getWidth() / 2f, middle, 4f);
+        assertNull(((Preference) list().getItemAtPosition(position(SettingsNavigation.RESET))).getIcon());
+    }
+
+    /** The page shows through a closed chip's outline, and the open one is filled in the accent. */
+    @Test @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    public void onlyTheOpenChipIsFilled() {
+        page.navigation.navigate("Privacy");
+        layout(dialog.getView());
+        ScreenColors colors = ScreenColors.DEFAULT;
+        assertEquals("the open chip's edge", colors.accent, chipPixel("Privacy", true));
+        assertEquals("the open chip's fill", CategoryStrip.blend(colors.accent, colors.background, 0.15f),
+                chipPixel("Privacy", false));
+        assertEquals("a closed chip's edge", colors.outline, chipPixel("Links", true));
+        assertEquals("a closed chip is filled", colors.background, chipPixel("Links", false));
+    }
+
+    /** The color of [id]'s chip at the middle of its top edge, or between that edge and its name. */
+    private int chipPixel(String id, boolean edge) {
+        View chip = dialog.getView().findViewWithTag(CategoryStrip.CHIP + id);
+        android.graphics.Bitmap pixels = android.graphics.Bitmap.createBitmap(chip.getWidth(), chip.getHeight(),
+                android.graphics.Bitmap.Config.ARGB_8888);
+        chip.draw(new android.graphics.Canvas(pixels));
+        int color = pixels.getPixel(chip.getWidth() / 2, edge ? 0 : 10);
+        pixels.recycle();
+        return color;
+    }
+
+    /** Every category's name fits on one line of its page's header at the usual text size. */
+    @Test @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    public void aPagesNameTakesOneLineInItsHeader() {
+        for (String id : PAGES) {
+            page.navigation.navigate(id);
+            View header = drawn(0);
+            android.widget.TextView name = header.findViewWithTag(PageHero.NAME);
+            assertEquals(id, name.getText().toString());
+            assertEquals(id + " wraps in its header", 1, name.getLineCount());
+        }
+    }
+
+    /** Row [position] of the list, laid out at the screen's width. */
+    private View drawn(int position) {
+        View row = list().getAdapter().getView(position, null, list());
+        row.measure(View.MeasureSpec.makeMeasureSpec(780, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+        row.layout(0, 0, 780, row.getMeasuredHeight());
+        return row;
+    }
+
+    private static int topIn(View view, View row) {
+        int y = 0;
+        for (View at = view; at != row; at = (View) at.getParent()) y += at.getTop();
+        return y;
+    }
+
+    private void assertNoCategoryHasALine(int categories) {
+        int found = 0;
+        for (int i = 0; i < list().getCount(); i++) {
+            Preference row = (Preference) list().getItemAtPosition(i);
+            if (row.getKey() == null || !row.getKey().startsWith("section_")) continue;
+            found++;
+            assertNull(row.getTitle() + " has a line under its name", row.getSummary());
+        }
+        assertEquals(categories, found);
     }
 
     /**
@@ -2551,26 +2653,6 @@ public class SettingsNavigationTest {
     }
 
     private ListView list() { return dialog.getView().findViewById(android.R.id.list); }
-
-    /** The line under a home row, or null when it has none. */
-    private String homeLine(String id) {
-        for (int i = 0; i < list().getCount(); i++) {
-            Object item = list().getItemAtPosition(i);
-            if (item instanceof Preference && ("section_" + id).equals(((Preference) item).getKey())) {
-                CharSequence summary = ((Preference) item).getSummary();
-                return summary == null ? null : summary.toString();
-            }
-        }
-        throw new AssertionError("no home row for " + id);
-    }
-
-    private boolean hasHomeRow(String id) {
-        for (int i = 0; i < list().getCount(); i++) {
-            Object item = list().getItemAtPosition(i);
-            if (item instanceof Preference && ("section_" + id).equals(((Preference) item).getKey())) return true;
-        }
-        return false;
-    }
 
     private boolean contains(String key) {
         return position(key) >= 0;

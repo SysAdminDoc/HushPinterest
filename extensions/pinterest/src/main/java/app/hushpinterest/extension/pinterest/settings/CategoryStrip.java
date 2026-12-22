@@ -10,7 +10,6 @@
 package app.hushpinterest.extension.pinterest.settings;
 
 import android.content.Context;
-import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
@@ -46,13 +45,11 @@ final class CategoryStrip extends HorizontalScrollView {
         final String id;
         final CharSequence title;
         final String glyph;
-        final int color;
 
-        Chip(String id, CharSequence title, String glyph, int color) {
+        Chip(String id, CharSequence title, String glyph) {
             this.id = id;
             this.title = title;
             this.glyph = glyph;
-            this.color = color;
         }
     }
 
@@ -129,14 +126,14 @@ final class CategoryStrip extends HorizontalScrollView {
         view.setPaddingRelative(dp(12), 0, dp(14), 0);
         GradientDrawable surface = new GradientDrawable();
         surface.setCornerRadius(dp(20));
-        surface.setColor(open ? blend(colors.accent, colors.card, 0.15f) : colors.card);
-        surface.setStroke(dp(open ? 2 : 1), open ? ColorStateList.valueOf(colors.heading) : colors.rowOutline());
+        // The page shows through a closed chip's outline, and the open one is filled as well.
+        surface.setColor(open ? blend(colors.accent, colors.background, 0.15f) : colors.background);
+        surface.setStroke(dp(open ? 2 : 1), open ? colors.accent : colors.outline);
         view.setBackground(new RippleDrawable(ScreenColors.interactionRipple(colors.heading), surface, null));
         view.setFocusable(true);
         view.setClickable(true);
         ImageView icon = new ImageView(context);
-        icon.setImageDrawable(SettingsIcons.icon(context, chip.glyph, chip.color));
-        icon.setImageTintList(ColorStateList.valueOf(chip.color));
+        icon.setImageDrawable(SettingsIcons.icon(context, chip.glyph, open ? colors.accent : colors.heading));
         icon.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
         LinearLayout.LayoutParams iconSpace = new LinearLayout.LayoutParams(dp(18), dp(18));
         iconSpace.setMarginEnd(dp(8));
@@ -159,8 +156,6 @@ final class CategoryStrip extends HorizontalScrollView {
         });
         LinearLayout.LayoutParams place = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(40));
         place.setMarginEnd(dp(8));
-        place.topMargin = dp(4);
-        place.bottomMargin = dp(4);
         view.setLayoutParams(place);
         return view;
     }

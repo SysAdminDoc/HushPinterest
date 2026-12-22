@@ -145,7 +145,6 @@ Your choices are saved. Tap Resume, then restart Pinterest.	Tercihlerin kayıtl�
 No HushPinterest release is out yet.	Henüz bir HushPinterest sürümü yayınlanmadı.
 Accounts	Hesaplar
 Every switch here applies to all the accounts in this Pinterest app, not only the one you have open.	Buradaki her anahtar yalnızca açık olan hesap için değil, bu Pinterest uygulamasındaki tüm hesaplar için geçerlidir.
-AI-labeled pins	Yapay zeka etiketli pinler
 AI-labeled pins in lists	listelerdeki yapay zeka etiketli pinler
 Android sends pinterest.com and pin.it links to a patched Pinterest only after you select those addresses for it. Selecting them sends their links here. Your other link settings stay as they are.	Android, pinterest.com ve pin.it bağlantılarını yamalı Pinterest'e ancak bu adresleri onun için seçtikten sonra gönderir. Adresleri seçersen bağlantıları buraya gelir. Diğer bağlantı ayarların aynı kalır.
 Feed	Akış
@@ -173,8 +172,6 @@ Muted	Sessize alındı
 Blocked account	Engellenen hesap
 # context: a short name for the two Blur ... instead switches under Muted words and Hide pins from people you've blocked, listed in the settings report among what this build covers.
 blurred muted and blocked pins	bulanıklaştırılmış sessize alınan ve engellenen pinler
-Promoted and AI-labeled pins	Reklamlı ve yapay zeka etiketli pinler
-Promoted pins	Reklamlı pinler
 Removes promoted pins from your home feed, search, related pins and boards, and hides panels that only hold ads.	Reklamlı pinleri ana akışından, aramadan, ilgili pinlerden ve panolardan kaldırır; yalnızca reklam içeren panelleri gizler.
 ad-only views	yalnızca reklam görünümleri
 Google ad SDK start	Google reklam SDK'sının başlatılması

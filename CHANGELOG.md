@@ -38,7 +38,7 @@ Every HushPinterest release, newest first.
 * `Download history` stays where you scrolled to when you tap a download. It used to jump back to the top behind the menu. (#48)
 * `Like and comment history` now picks up pins you liked before you turned it on. Open one and it joins the list as `Liked earlier`. Pinterest has no list of its own to copy them from, so they come in one at a time. (#48)
 * The settings have a new look, the same one HushGram has. The main page puts its categories on cards under five headings, with the search box above them. `Show categories as a grid` turns the cards into tiles. On a category page, the chips at the top jump straight to the other pages.
-* A switch's description sits behind the `?` after its name now, so the pages are a lot shorter. When a switch changes how Pinterest looks, two small pictures in there show it off and on.
+* A switch's description sits behind the `?` beside it now, so the pages are a lot shorter. A greyed-out switch has its `?` too. When a switch changes how Pinterest looks, two small pictures in there show it off and on.
 * Flip a switch that needs a restart and a green `Tap to apply changes` button shows up under the page. Tap it and Pinterest reopens right where you were.
 * `Reset to defaults` at the bottom of a category page puts that page back the way it started, and `Undo` is right there if you tapped it by accident. It takes the place of Quick setups, which is gone.
 * Switches that change what Pinterest can see about you have a red `!` and say so. A short note about your account sits at the top of the main page until you tap `Got it`.

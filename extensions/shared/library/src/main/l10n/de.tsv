@@ -145,7 +145,6 @@ Your choices are saved. Tap Resume, then restart Pinterest.	Deine Auswahl bleibt
 No HushPinterest release is out yet.	Es gibt noch keine Version von HushPinterest.
 Accounts	Konten
 Every switch here applies to all the accounts in this Pinterest app, not only the one you have open.	Jeder Schalter hier gilt für alle Konten in dieser Pinterest-App, nicht nur für das gerade geöffnete.
-AI-labeled pins	KI-markierte Pins
 AI-labeled pins in lists	KI-markierte Pins in Listen
 Android sends pinterest.com and pin.it links to a patched Pinterest only after you select those addresses for it. Selecting them sends their links here. Your other link settings stay as they are.	Android schickt pinterest.com- und pin.it-Links nur dann an ein gepatchtes Pinterest, wenn du diese Adressen dafür auswählst. Wenn du sie auswählst, kommen ihre Links hierher. Deine anderen Link-Einstellungen bleiben, wie sie sind.
 Feed	Feed
@@ -173,8 +172,6 @@ Muted	Stummgeschaltet
 Blocked account	Gesperrtes Konto
 # context: a short name for the two Blur ... instead switches under Muted words and Hide pins from people you've blocked, listed in the settings report among what this build covers.
 blurred muted and blocked pins	weichgezeichnete stummgeschaltete und gesperrte Pins
-Promoted and AI-labeled pins	Beworbene und KI-markierte Pins
-Promoted pins	Beworbene Pins
 Removes promoted pins from your home feed, search, related pins and boards, and hides panels that only hold ads.	Entfernt beworbene Pins aus deinem Startfeed, der Suche, den ähnlichen Pins und den Pinnwänden und blendet Bereiche aus, die nur Werbung enthalten.
 ad-only views	reine Werbeansichten
 Google ad SDK start	Start des Google-Werbe-SDK

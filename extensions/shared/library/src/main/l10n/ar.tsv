@@ -162,7 +162,6 @@ Your choices are saved. Tap Resume, then restart Pinterest.	اختياراتك �
 No HushPinterest release is out yet.	لم يصدر أي إصدار من HushPinterest بعد.
 Accounts	الحسابات
 Every switch here applies to all the accounts in this Pinterest app, not only the one you have open.	ينطبق كل مفتاح هنا على جميع الحسابات في تطبيق Pinterest هذا، وليس على الحساب المفتوح لديك فقط.
-AI-labeled pins	المنشورات الموسومة بالذكاء الاصطناعي
 AI-labeled pins in lists	المنشورات الموسومة بالذكاء الاصطناعي في القوائم
 Android sends pinterest.com and pin.it links to a patched Pinterest only after you select those addresses for it. Selecting them sends their links here. Your other link settings stay as they are.	لا يرسل Android روابط pinterest.com وpin.it إلى نسخة Pinterest المعدَّلة إلا بعد أن تختار لها هذين العنوانين. يؤدي اختيارهما إلى فتح روابطهما هنا. تظل إعدادات الروابط الأخرى كما هي.
 Feed	الخلاصة
@@ -190,8 +189,6 @@ Muted	مكتوم
 Blocked account	حساب محظور
 # context: a short name for the two Blur ... instead switches under Muted words and Hide pins from people you've blocked, listed in the settings report among what this build covers.
 blurred muted and blocked pins	تمويه المنشورات المكتومة والمحظورة
-Promoted and AI-labeled pins	المنشورات المروَّج لها والموسومة بالذكاء الاصطناعي
-Promoted pins	المنشورات المروَّج لها
 Removes promoted pins from your home feed, search, related pins and boards, and hides panels that only hold ads.	يزيل المنشورات المروَّج لها من خلاصة الصفحة الرئيسية والبحث والمنشورات ذات الصلة واللوحات، ويخفي الأقسام التي لا تحتوي إلا على إعلانات.
 ad-only views	العناصر المخصصة للإعلانات فقط
 Google ad SDK start	بدء تشغيل حزمة إعلانات Google SDK

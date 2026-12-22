@@ -125,6 +125,9 @@ final class SettingsRows {
     static final class Row extends Preference implements ImmediateAction {
         /** Set on a row whose tap does what it says at once, which then goes without a chevron. */
         boolean actsAtOnce;
+        /** Set on a row that opens in place under itself, whose chevron points down, or up while it's {@link #unfolded}. */
+        boolean unfolds;
+        boolean unfolded;
 
         Row(Context context) {
             super(context);
