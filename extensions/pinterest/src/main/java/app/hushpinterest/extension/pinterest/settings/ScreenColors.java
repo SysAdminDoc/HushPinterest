@@ -34,6 +34,7 @@ import android.graphics.drawable.LayerDrawable;
 import android.graphics.drawable.RippleDrawable;
 import android.preference.Preference;
 import android.preference.TwoStatePreference;
+import android.text.Layout;
 import android.util.SparseBooleanArray;
 import android.util.TypedValue;
 import android.view.View;
@@ -153,6 +154,19 @@ final class ScreenColors {
         return heading;
     }
 
+    /** From this text size on, one long word can be wider than its row. */
+    private static final float LARGE_TEXT = 1.5f;
+
+    /**
+     * Has a word that's wider than its row split between syllables with a hyphen, in the language
+     * the words are in. Android's own rows cut it after any letter ("Notificat", "ions").
+     */
+    private static void splitLongWords(TextView text) {
+        if (text.getResources().getConfiguration().fontScale < LARGE_TEXT) return;
+        text.setTextLocale(L10n.textLocale(text.getContext()));
+        text.setHyphenationFrequency(Layout.HYPHENATION_FREQUENCY_NORMAL);
+    }
+
     /** A row's title and summary, its switch if it has one, and its chevron if a tap opens something. */
     void paintRow(View row, Preference preference) {
         TextView title = row.findViewById(android.R.id.title);
@@ -162,6 +176,7 @@ final class ScreenColors {
             title.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL));
             title.setSingleLine(false);
             title.setMaxLines(Integer.MAX_VALUE);
+            splitLongWords(title);
             if (title.getParent() instanceof View) {
                 View text = (View) title.getParent();
                 text.setPadding(0, 0, 0, 0);
@@ -175,6 +190,7 @@ final class ScreenColors {
             summary.setLineSpacing(dp(row, 2), 1);
             summary.setSingleLine(false);
             summary.setMaxLines(Integer.MAX_VALUE);
+            splitLongWords(summary);
         }
         View widget = row.findViewById(android.R.id.switch_widget);
         if (widget instanceof Switch) {

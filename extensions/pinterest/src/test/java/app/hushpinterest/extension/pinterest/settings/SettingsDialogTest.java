@@ -32,6 +32,7 @@ import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.preference.Preference;
 import android.preference.SwitchPreference;
+import android.text.Layout;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.accessibility.AccessibilityNodeInfo;
@@ -51,6 +52,7 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
+import org.robolectric.RuntimeEnvironment;
 import org.robolectric.android.controller.ActivityController;
 import org.robolectric.annotation.Config;
 import org.robolectric.annotation.GraphicsMode;
@@ -90,6 +92,69 @@ public class SettingsDialogTest {
         SettingsDialog.failNextMount = null;
         Settings.CHECK_FOR_RELEASES.resetToDefault();
         controller.close();
+        RuntimeEnvironment.setFontScale(1f);
+    }
+
+    /** 262 dp wide at twice the text size: the name lost its last two letters and the hint its last word. */
+    @Test @Config(qualifiers = "w262dp-h567dp-440dpi") @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    public void theLargestTextOnANarrowScreenKeepsTheNameAndTheHintWhole() {
+        RuntimeEnvironment.setFontScale(2f);
+        try (ActivityController<Activity> narrow = Robolectric.buildActivity(Activity.class).setup()) {
+            View screen = show(narrow.get()).getView();
+            layOut(screen);
+            ShadowLooper.idleMainLooper();
+            layOut(screen);
+
+            TextView name = screen.findViewWithTag(SettingsHeader.NAME);
+            assertEquals("the name wraps or is cut", name.getText().length(), name.getLayout().getLineEnd(0));
+            assertTrue("the name is wider than its room", name.getLayout().getLineWidth(0) <= room(name));
+
+            EditText search = searchOf(screen);
+            assertEquals("the hint is the field's label", L10n.t("Search settings"), search.getHint().toString());
+            float hint = Layout.getDesiredWidth(search.getHint(), search.getPaint());
+            assertTrue("a hint " + hint + " wide in a field with room for " + room(search), hint <= room(search));
+        }
+    }
+
+    /** At the usual text size the hint is the plain words at the field's own size. */
+    @Test @Config(qualifiers = "w390dp-h844dp-440dpi") @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    public void aHintThatFitsIsLeftAtItsOwnSize() {
+        View screen = show(controller.get()).getView();
+        layOut(screen);
+        ShadowLooper.idleMainLooper();
+        assertEquals(L10n.t("Search settings"), searchOf(screen).getHint());
+    }
+
+    /** From 1.5 times the text size a row's long word gets a hyphen; below it Android's rows stay as they are. */
+    @Test
+    public void largeTextSplitsARowsLongWordsWithAHyphen() {
+        for (float scale : new float[]{1.3f, 1.5f, 2f}) {
+            RuntimeEnvironment.setFontScale(scale);
+            try (ActivityController<Activity> host = Robolectric.buildActivity(Activity.class).setup()) {
+                Preference row = new Preference(host.get());
+                row.setTitle("Notifications");
+                row.setSummary("Pause, backup and diagnostics");
+                View view = row.getView(null, new FrameLayout(host.get()));
+                TextView title = view.findViewById(android.R.id.title);
+                TextView summary = view.findViewById(android.R.id.summary);
+                int before = title.getHyphenationFrequency();
+                ScreenColors.DEFAULT.paintRow(view, row);
+                int wanted = scale < 1.5f ? before : Layout.HYPHENATION_FREQUENCY_NORMAL;
+                assertEquals("title at " + scale, wanted, title.getHyphenationFrequency());
+                assertEquals("summary at " + scale, wanted, summary.getHyphenationFrequency());
+            }
+        }
+    }
+
+    private static void layOut(View view) {
+        int wide = View.MeasureSpec.makeMeasureSpec(view.getResources().getDisplayMetrics().widthPixels, View.MeasureSpec.EXACTLY);
+        int high = View.MeasureSpec.makeMeasureSpec(view.getResources().getDisplayMetrics().heightPixels, View.MeasureSpec.EXACTLY);
+        view.measure(wide, high);
+        view.layout(0, 0, view.getMeasuredWidth(), view.getMeasuredHeight());
+    }
+
+    private static int room(TextView text) {
+        return text.getWidth() - text.getCompoundPaddingLeft() - text.getCompoundPaddingRight();
     }
 
     @Test

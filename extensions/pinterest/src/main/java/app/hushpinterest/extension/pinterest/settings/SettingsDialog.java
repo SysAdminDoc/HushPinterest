@@ -31,9 +31,12 @@ import android.graphics.drawable.RippleDrawable;
 import android.os.Build;
 import android.os.Bundle;
 import android.text.Editable;
+import android.text.InputType;
+import android.text.Layout;
+import android.text.SpannableString;
 import android.text.TextUtils;
 import android.text.TextWatcher;
-import android.text.InputType;
+import android.text.style.RelativeSizeSpan;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.LayoutInflater;
@@ -285,7 +288,7 @@ public final class SettingsDialog extends DialogFragment {
         title.setIncludeFontPadding(false);
         title.setPaddingRelative(dp(8), dp(8), dp(8), dp(8));
         title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 22);
-        title.setAutoSizeTextTypeUniformWithConfiguration(12, 22, 1, TypedValue.COMPLEX_UNIT_SP);
+        title.setAutoSizeTextTypeUniformWithConfiguration(SettingsHeader.NAME_LEAST_SP, 22, 1, TypedValue.COMPLEX_UNIT_SP);
         title.setMaxLines(1);
         title.setAccessibilityHeading(true);
         bar.addView(title, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
@@ -673,6 +676,10 @@ public final class SettingsDialog extends DialogFragment {
         ScreenColors.searchField(search);
         search.setPaddingRelative(dp(12), dp(10), 0, dp(10));
         search.setMinimumHeight(dp(48));
+        search.addOnLayoutChangeListener((field, left, top, right, bottom, wasLeft, wasTop, wasRight, wasBottom) -> {
+            // After the layout: a new hint asks for another one.
+            if (right - left != wasRight - wasLeft) field.post(this::labelSearch);
+        });
         searchBox.addView(search, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
         android.widget.ImageButton clear = new android.widget.ImageButton(getContext());
         clearButton = clear;
@@ -856,14 +863,35 @@ public final class SettingsDialog extends DialogFragment {
         if (!text.contentEquals(line.getText())) line.setText(text);
     }
 
+    /** The least of its own size the search hint goes down to. */
+    private static final float HINT_LEAST = 0.5f;
+
+    /**
+     * The search field's hint, smaller when it's wider than the field: a field draws its hint on one
+     * line and cuts what doesn't fit, which large text or a long language reaches on a narrow screen.
+     * The words stay whole, since the hint is the field's label. A content description on top of it
+     * replaces what's typed in a screen reader's reading of the field.
+     */
+    private void labelSearch() {
+        if (search == null) return;
+        String words = L10n.t("Search settings");
+        int room = search.getWidth() - search.getCompoundPaddingLeft() - search.getCompoundPaddingRight();
+        float wide = Layout.getDesiredWidth(words, search.getPaint());
+        if (room <= 0 || wide <= room) {
+            search.setHint(words);
+            return;
+        }
+        SpannableString hint = new SpannableString(words);
+        hint.setSpan(new RelativeSizeSpan(Math.max(HINT_LEAST, (room - 1) / wide)), 0, words.length(), 0);
+        search.setHint(hint);
+    }
+
     /** The bar's own words and the way its arrow points, in HushPinterest's language as it is now. */
     private void labelBar() {
         backButton.getDrawable().setLayoutDirection(rightToLeft() ? View.LAYOUT_DIRECTION_RTL : View.LAYOUT_DIRECTION_LTR);
         backButton.setContentDescription(L10n.t(getContext(), "Back"));
         backButton.setTooltipText(backButton.getContentDescription());
-        // The hint is the field's label. A content description on top of it replaces what's typed
-        // in a screen reader's reading of the field.
-        search.setHint(L10n.t("Search settings"));
+        labelSearch();
         clearButton.setContentDescription(L10n.t("Clear search"));
         clearButton.setTooltipText(clearButton.getContentDescription());
         if (undoBar != null) ((TextView) undoBar.findViewWithTag(UNDO_ACTION)).setText(L10n.t("Undo"));
