@@ -362,7 +362,8 @@ public class BlurredPinsTest {
 
     /**
      * Visual search draws its pins itself, in no grid cell, so a pin Blur would keep goes there. One a
-     * grid list already kept to blur stays in the page made from that list, and is counted once.
+     * grid list already kept to blur stays in the page made from that list, whose screen draws it in
+     * a grid cell, and is counted once.
      */
     @Test
     public void aPinOnANewerScreenGoesUnlessAGridListAlreadyKeptIt() {
@@ -402,14 +403,49 @@ public class BlurredPinsTest {
     /** Whose page it is gets read off every pin on it, the ones another list already kept included. */
     @Test
     public void aBlockedPersonsPinGoesWhenTheRestOfThePageWasKeptBefore() {
+        // On too, so a page of one person's pins still goes through the filter.
+        Settings.HIDE_AI_PINS.save(true);
         Settings.HIDE_BLOCKED_PEOPLE.save(true);
         BlockedPeople.changed(blocked, blocked.id, 1);
         plain.pinner = new User("5", "someone_else");
         FeedFilter.filter(page(plain));
         assertEquals("[item plain]", FeedFilter.filterPage(page(new ScreenItem(plain), new ScreenItem(theirs))).toString());
-        // A page of nothing but theirs is their own, opened on purpose.
+        // A page of nothing but theirs is their own, opened on purpose. The same pin on a mixed page goes.
         List<Object> own = page(new ScreenItem(theirs));
         assertSame(own, FeedFilter.filterPage(own));
+        assertEquals("[item plain]", FeedFilter.filterPage(page(new ScreenItem(plain), new ScreenItem(theirs))).toString());
+    }
+
+    /** Someone blocked after their pin was kept is gone from the next newer page, and so is a word muted since. */
+    @Test
+    public void aKeptPinIsJudgedAgainOnceItsPersonIsBlockedOrItsWordIsMuted() {
+        Settings.HIDE_BLOCKED_PEOPLE.save(true);
+        BlockedPeople.changed(new User("78", "someone_else"), "78", 1);
+        plain.pinner = new User("5", "a_friend");
+        FeedFilter.filter(page(theirs, cake, plain));
+        List<Object> before = page(new ScreenItem(theirs), new ScreenItem(cake), new ScreenItem(plain));
+        assertSame(before, FeedFilter.filterPage(before));
+        BlockedPeople.changed(blocked, blocked.id, 1);
+        assertEquals("[item cake, item plain]", FeedFilter.filterPage(before).toString());
+        Settings.MUTED_WORDS.save("cake");
+        assertEquals("[item plain]", FeedFilter.filterPage(before).toString());
+    }
+
+    /** A newer page never takes the blur off a pin a grid still shows. */
+    @Test
+    public void aNewerPageLeavesAGridsBlurAlone() {
+        // On too, so a page of one person's pins still goes through the filter.
+        Settings.HIDE_AI_PINS.save(true);
+        Settings.HIDE_BLOCKED_PEOPLE.save(true);
+        Settings.BLUR_BLOCKED_PINS.save(true);
+        BlockedPeople.changed(blocked, blocked.id, 1);
+        plain.pinner = new User("5", "a_friend");
+        FeedFilter.filter(page(theirs, plain));
+        View cell = cell(theirs);
+        assertEquals(BlurredPins.SOLID, draw(cell));
+        List<Object> own = page(new ScreenItem(theirs));
+        assertSame(own, FeedFilter.filterPage(own));
+        assertEquals(BlurredPins.SOLID, draw(cell));
     }
 
     /**

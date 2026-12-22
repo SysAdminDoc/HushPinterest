@@ -19,7 +19,6 @@ import app.hushpinterest.extension.shared.settings.BaseSettings;
 import app.hushpinterest.extension.pinterest.actions.BoardDownloads;
 import app.hushpinterest.extension.pinterest.settings.FamilyNames;
 import app.hushpinterest.extension.pinterest.settings.PatchFamily;
-import app.hushpinterest.extension.pinterest.settings.Settings;
 
 /**
  * The one place both list families take items out.
@@ -46,7 +45,10 @@ public final class FeedFilter {
     /** The models kept last, by identity, oldest replaced first. Guarded by itself. */
     private static final WeakReference<?>[] JUDGED = new WeakReference<?>[JUDGED_LIMIT];
     private static int nextJudged;
-    /** What the switches said when {@link #JUDGED} was filled. Under other switches nothing in it counts. */
+    /**
+     * What {@link #JUDGED} was filled under: the switches, the muted words, who pins leave for being
+     * from, and who's signed in. Under anything else nothing in it counts.
+     */
     private static Object judgedUnder;
 
     /**
@@ -62,11 +64,14 @@ public final class FeedFilter {
      * its list parameter. Visual search (the lens) is one of them, and reads Pinterest's answer on
      * its own, so its pins reach no other holder. Each item is the screen's own object around the pin
      * or module it draws, and that model is what's judged. About half of these pages are made from a
-     * list {@link #filter} already went through, so a model kept there stays as it was decided.
+     * list {@link #filter} already went through, so a model kept there stays as it was decided. That
+     * includes one kept to be blurred: in 14.47.0 a board's saves and the cutout picker's related pins
+     * are such pages, and both draw their pins in the grid cell {@link BlurredPins} blurs.
      *
-     * <p>A pin a Blur switch would keep in place goes instead: these screens draw it themselves, in
-     * no grid cell {@link BlurredPins} could blur. A page left empty makes Pinterest ask for the next
-     * one on its own, three times over. Returns the same list when nothing goes. Never throws.
+     * <p>Any other pin a Blur switch would keep in place goes instead: the lens draws its pins itself,
+     * in no grid cell, and a page doesn't say which way its screen draws. A page left empty makes
+     * Pinterest ask for the next one on its own, three times over. Returns the same list when nothing
+     * goes. Never throws.
      */
     public static List<?> filterPage(List<?> items) {
         try {
@@ -179,7 +184,8 @@ public final class FeedFilter {
         // failure keeps its own counts, since it did lose those entries. Pins of yours left in are
         // counted here too.
         List<String[]> removed = new ArrayList<>();
-        // Every model that stays, the ones inside a module too, for a newer page made from this one.
+        // Every pin that stays, the ones inside a module too, for a newer page made from this one. A
+        // module joins them below, once it was opened: one inside another module never is.
         List<Object> stay = new ArrayList<>();
         // A pin you saved keeps its place on your boards and anywhere else it shows (#49), and your
         // boards keep theirs on your profile (#60). Ads still go.
@@ -187,7 +193,7 @@ public final class FeedFilter {
         ModuleItems.Verdict verdict = model -> {
             String family = family(model, hideAds, hideAi, hideAiWords, hideShopping, paidLinks, hideVideos, muted,
                     people, hideSuggestions, hideRefine);
-            if (family == null) stay.add(model);
+            if (family == null && !ModuleItems.isModule(model)) stay.add(model);
             if (family == null || FamilyNames.HIDE_ADS.equals(family)) return family;
             String yours = YourPins.why(model, viewer);
             if (yours == null) {
@@ -210,8 +216,8 @@ public final class FeedFilter {
         ModuleItems.Verdict forGood = model -> family(model, hideAds, hideAi && !keepAi, hideAiWords && !keepAiWords,
                 hideShopping, paidLinks, hideVideos, mutedForGood, peopleForGood, hideSuggestions, hideRefine);
         Object switches = Arrays.asList(hideAds, hideAi, hideAiWords, hideShopping, paidLinks, hideVideos, hideSuggestions,
-                hideRefine, muting ? Settings.MUTED_WORDS.get() : "", blocking && BlockedPeople.active(), keepAi, keepAiWords,
-                BlurredPins.blurs(MutedWords.MUTED), BlurredPins.blurs(BlockedPeople.BLOCKED));
+                hideRefine, muted, people, keepAi, keepAiWords, BlurredPins.blurs(MutedWords.MUTED),
+                BlurredPins.blurs(BlockedPeople.BLOCKED), viewer);
         List<?> shown;
         try {
             List<Object> kept = null;
@@ -234,9 +240,10 @@ public final class FeedFilter {
                         stay.add(item);
                         family = null;
                     }
-                } else if (family == null && !known) {
+                } else if (cells && family == null) {
                     BlurredPins.unmark(item);
                 }
+                if (family == null && !known && ModuleItems.isModule(item)) stay.add(item);
                 if (family != null) {
                     if (kept == null) kept = new ArrayList<>(items.subList(0, i));
                 } else if (kept != null) {

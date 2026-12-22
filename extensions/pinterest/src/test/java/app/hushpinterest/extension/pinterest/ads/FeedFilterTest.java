@@ -994,6 +994,32 @@ public class FeedFilterTest {
         assertTrue(report(), report().contains("pin of yours left in 1"));
     }
 
+    /** A module inside another is never opened, so a newer page that shows it on its own still opens it. */
+    @Test
+    public void aNewerPageOpensAModuleAnotherModuleHeld() {
+        Module inner = new Module("inner", promoted, plain);
+        FeedFilter.filter(new ArrayList<Object>(Arrays.asList(new Module("outer", plain, inner))));
+        assertEquals("[promoted, plain]", inner.objects.toString());
+        List<Object> items = screen(inner);
+        assertSame(items, FeedFilter.filterPage(items));
+        assertEquals("[plain]", inner.objects.toString());
+        assertTrue(report(), report().contains("promoted pin removed from a module 1"));
+        // Opened now, so a second page of it counts nothing more.
+        FeedFilter.filterPage(screen(inner));
+        assertTrue(report(), report().contains("promoted pin removed from a module 1"));
+    }
+
+    /** A pin left in for being yours isn't yours on the next account. */
+    @Test
+    public void aPinOfYoursIsJudgedAgainOnAnotherAccount() {
+        signedIn("me");
+        Pin mine = labeledOn("mine", new OwnedBoard(new User("me"), false));
+        FeedFilter.filter(new ArrayList<Object>(Arrays.asList(mine, plain)));
+        assertEquals("[item mine, item plain]", FeedFilter.filterPage(screen(mine, plain)).toString());
+        signedIn("someone else");
+        assertEquals("[item plain]", FeedFilter.filterPage(screen(mine, plain)).toString());
+    }
+
     /** What another list kept holds only for the switches it was kept under, and only for the last pages. */
     @Test
     public void aKeptPinIsJudgedAgainAfterASwitchChangesOrManyPagesLater() {
