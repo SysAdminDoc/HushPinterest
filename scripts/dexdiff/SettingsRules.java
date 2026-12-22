@@ -365,7 +365,15 @@ abstract class SettingsRules extends AccountRules {
         if (m == null || at.size() != 1) return;
         int k = at.get(0);
         List<Instruction> body = instructions(m), was = instructions(site.method());
-        if (k != site.at() || !arguments(body.get(k)).equals(List.of(site.register())) || k + 1 >= body.size()
+        // Another feature's hook at the top of the same method moves this one down (Home under the
+        // status bar), so Pinterest's find in front of it is matched by what it is.
+        boolean found = k >= site.at() && k + 1 < body.size();
+        for (int back = 1; back <= 3 && found; back++) {
+            Instruction now = body.get(k - back), then = was.get(site.at() - back);
+            found = now.getOpcode() == then.getOpcode() && String.valueOf(reference(now)).equals(String.valueOf(reference(then)))
+                    && (back == 2 ? arguments(now).equals(arguments(then)) : firstRegister(now) == firstRegister(then));
+        }
+        if (!found || !arguments(body.get(k)).equals(List.of(site.register()))
                 || body.get(k + 1).getOpcode() != was.get(site.at()).getOpcode() || !onlyFrom(m, k + 1, k) || !onlyFrom(m, k, k - 1)) {
             fail(hook + " doesn't hand over the home feed header in front of instruction " + site.at() + " of " + m);
             return;
