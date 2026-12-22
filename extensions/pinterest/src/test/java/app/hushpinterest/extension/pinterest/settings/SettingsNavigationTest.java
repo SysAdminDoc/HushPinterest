@@ -88,6 +88,7 @@ public class SettingsNavigationTest {
         Settings.HIDE_ADS.resetToDefault();
         Settings.HIDE_AI_PINS.resetToDefault();
         BaseSettings.PAUSED.resetToDefault();
+        BaseSettings.DEBUG.resetToDefault();
         BaseSettings.HUSH_LANGUAGE.resetToDefault();
         BaseSettings.RISK_NOTICE_DISMISSED.resetToDefault();
         org.robolectric.RuntimeEnvironment.getApplication()
