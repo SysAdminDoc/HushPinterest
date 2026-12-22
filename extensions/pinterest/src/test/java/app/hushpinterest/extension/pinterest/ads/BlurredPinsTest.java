@@ -431,6 +431,62 @@ public class BlurredPinsTest {
         assertEquals("[item plain]", FeedFilter.filterPage(before).toString());
     }
 
+    /**
+     * One person's own page leaves out who its pins are from, and a list from anywhere else can load
+     * between it and the newer page made from it. What it kept to blur stays either way, but only on
+     * their own page.
+     */
+    @Test
+    public void aPinBlurredOnItsPersonsPageStaysThereWhateverElseLoads() {
+        Settings.HIDE_AI_PINS.save(true);
+        Settings.BLUR_AI_PINS.save(true);
+        Settings.HIDE_BLOCKED_PEOPLE.save(true);
+        BlockedPeople.changed(blocked, blocked.id, 1);
+        labeled.pinner = blocked;
+        plain.pinner = new User("5", "a_friend");
+        FeedFilter.filter(page(labeled, theirs));
+        FeedFilter.filter(page(plain, new Pin("other")));
+        List<Object> own = page(new ScreenItem(labeled), new ScreenItem(theirs));
+        assertSame(own, FeedFilter.filterPage(own));
+        String ai = line(FamilyNames.HIDE_AI_PINS);
+        assertTrue(ai, ai.contains("AI-labeled pin blurred 1"));
+        assertFalse(ai, ai.contains("AI-labeled pin removed"));
+        assertEquals("[item plain]", FeedFilter.filterPage(page(new ScreenItem(plain), new ScreenItem(labeled),
+                new ScreenItem(theirs))).toString());
+    }
+
+    /** What's left of a mixed list can be one person's pins. The ones it kept to blur stay in the page made from it. */
+    @Test
+    public void aMixedListLeftWithOnePersonsPinsKeepsTheirBlurredOnes() {
+        Settings.HIDE_AI_PINS.save(true);
+        Settings.BLUR_AI_PINS.save(true);
+        Settings.HIDE_VIDEO_PINS.save(true);
+        Settings.HIDE_BLOCKED_PEOPLE.save(true);
+        Settings.BLUR_BLOCKED_PINS.save(true);
+        BlockedPeople.changed(blocked, blocked.id, 1);
+        labeled.pinner = blocked;
+        Pin video = new Pin("video");
+        video.isVideo = true;
+        video.pinner = new User("5", "a_friend");
+        assertEquals("[labeled, theirs]", FeedFilter.filter(page(video, labeled, theirs)).toString());
+        List<Object> left = page(new ScreenItem(labeled), new ScreenItem(theirs));
+        assertSame(left, FeedFilter.filterPage(left));
+    }
+
+    /** Pinterest's Blocked accounts list moves people around in the store. The same people are still the same. */
+    @Test
+    public void aBlurredPinStaysWhenTheSamePeopleAreOnlyReordered() {
+        Settings.HIDE_BLOCKED_PEOPLE.save(true);
+        Settings.BLUR_BLOCKED_PINS.save(true);
+        BlockedPeople.changed(blocked, blocked.id, 1);
+        BlockedPeople.changed(new User("78", "someone_else"), "78", 1);
+        plain.pinner = new User("5", "a_friend");
+        FeedFilter.filter(page(theirs, plain));
+        BlockedPeople.add(Collections.singletonList(BlockedPeople.person(blocked.id, blocked.username)));
+        List<Object> items = page(new ScreenItem(theirs), new ScreenItem(plain));
+        assertSame(items, FeedFilter.filterPage(items));
+    }
+
     /** A newer page never takes the blur off a pin a grid still shows. */
     @Test
     public void aNewerPageLeavesAGridsBlurAlone() {

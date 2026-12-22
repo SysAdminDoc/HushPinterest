@@ -6,6 +6,8 @@
  */
 package app.hushpinterest.extension.pinterest.ads;
 
+import androidx.annotation.Nullable;
+
 import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -42,12 +44,24 @@ public final class FeedFilter {
 
     /** How many of the models kept last are remembered, a few pages' worth. */
     static final int JUDGED_LIMIT = 1_024;
+
+    /** A model a page kept, and whether that was a page of one person's own, where nobody's pins leave for being theirs. */
+    private static final class Kept extends WeakReference<Object> {
+        final boolean ownPage;
+
+        Kept(Object model, boolean ownPage) {
+            super(model);
+            this.ownPage = ownPage;
+        }
+    }
+
     /** The models kept last, by identity, oldest replaced first. Guarded by itself. */
-    private static final WeakReference<?>[] JUDGED = new WeakReference<?>[JUDGED_LIMIT];
+    private static final Kept[] JUDGED = new Kept[JUDGED_LIMIT];
     private static int nextJudged;
     /**
      * What {@link #JUDGED} was filled under: the switches, the muted words, who pins leave for being
-     * from, and who's signed in. Under anything else nothing in it counts.
+     * from, and who's signed in. Under anything else nothing in it counts. Only what's the same for
+     * every page goes in, or two lists loading at once would forget each other's.
      */
     private static Object judgedUnder;
 
@@ -104,28 +118,33 @@ public final class FeedFilter {
         }
     }
 
-    /** Whether [model] is one of the models kept last, the very same object, under the same [switches]. */
-    private static boolean judged(Object model, Object switches) {
+    /**
+     * Whether [model] is one of the models kept last, the very same object, under the same [switches].
+     * One kept on a person's own page counts only on another page of theirs ([ownPage]), since it was
+     * never asked who it's from.
+     */
+    private static boolean judged(Object model, Object switches, boolean ownPage) {
         synchronized (JUDGED) {
             if (!switches.equals(judgedUnder)) return false;
-            for (WeakReference<?> seen : JUDGED) {
+            for (Kept seen : JUDGED) {
                 if (seen == null) return false;
-                if (seen.get() == model) return true;
+                if (seen.get() == model && (ownPage || !seen.ownPage)) return true;
             }
         }
         return false;
     }
 
     /** Remembers what one page [kept] under [switches], in place of the models kept longest ago. */
-    private static void remember(List<?> kept, Object switches) {
+    private static void remember(List<?> kept, Object switches, boolean ownPage) {
         synchronized (JUDGED) {
             if (!switches.equals(judgedUnder)) {
                 Arrays.fill(JUDGED, null);
                 nextJudged = 0;
-                judgedUnder = switches;
             }
+            // The newest of two equal ones, so the next page's compares by identity and not person by person.
+            judgedUnder = switches;
             for (Object model : kept) {
-                JUDGED[nextJudged] = new WeakReference<>(model);
+                JUDGED[nextJudged] = new Kept(model, ownPage);
                 nextJudged = (nextJudged + 1) % JUDGED_LIMIT;
             }
         }
@@ -170,7 +189,11 @@ public final class FeedFilter {
         boolean refine = suggestions && RefineSearch.active();
         suggestions = suggestions && HomeSuggestions.active();
         List<String> muted = muting ? MutedWords.phrases() : Collections.emptyList();
-        List<BlockedPeople.Match> people = people(muting, blocking, items);
+        List<BlockedPeople.Match> everyone = people(muting, blocking);
+        // A page whose every pin one of them saved is their own profile or board, opened on purpose, so
+        // nobody's pins leave it for being theirs.
+        boolean ownPage = !everyone.isEmpty() && BlockedPeople.ownPage(items, everyone);
+        List<BlockedPeople.Match> people = ownPage ? Collections.<BlockedPeople.Match>emptyList() : everyone;
         if (!ads && !ai && !aiWords && !shopping && !paidLinks && !videos && !suggestions && !refine && muted.isEmpty()
                 && people.isEmpty()) {
             BoardDownloads.record(items);
@@ -185,7 +208,7 @@ public final class FeedFilter {
         // counted here too.
         List<String[]> removed = new ArrayList<>();
         // Every pin that stays, the ones inside a module too, for a newer page made from this one. A
-        // module joins them below, once it was opened: one inside another module never is.
+        // module joins them once it was opened: one inside another module never is.
         List<Object> stay = new ArrayList<>();
         // A pin you saved keeps its place on your boards and anywhere else it shows (#49), and your
         // boards keep theirs on your profile (#60). Ads still go.
@@ -216,7 +239,7 @@ public final class FeedFilter {
         ModuleItems.Verdict forGood = model -> family(model, hideAds, hideAi && !keepAi, hideAiWords && !keepAiWords,
                 hideShopping, paidLinks, hideVideos, mutedForGood, peopleForGood, hideSuggestions, hideRefine);
         Object switches = Arrays.asList(hideAds, hideAi, hideAiWords, hideShopping, paidLinks, hideVideos, hideSuggestions,
-                hideRefine, muted, people, keepAi, keepAiWords, BlurredPins.blurs(MutedWords.MUTED),
+                hideRefine, muted, everyone, keepAi, keepAiWords, BlurredPins.blurs(MutedWords.MUTED),
                 BlurredPins.blurs(BlockedPeople.BLOCKED), viewer);
         List<?> shown;
         try {
@@ -225,8 +248,8 @@ public final class FeedFilter {
             for (int i = 0; i < size; i++) {
                 Object item = items.get(i);
                 int counted = removed.size();
-                boolean known = !cells && judged(item, switches);
-                String family = known ? null : judge(item, verdict, owner, debug, removed);
+                boolean known = !cells && judged(item, switches, ownPage);
+                String family = known ? null : judge(item, verdict, owner, debug, removed, stay);
                 // A Blur switch (AI, muted or blocked pins) keeps a pin its filter takes out, marked for
                 // its grid cell to blur, and counts it as blurred. Another filter that takes the same pin
                 // out for good wins, so an AI-labeled video still goes with Hide video pins on. A pin kept
@@ -243,7 +266,6 @@ public final class FeedFilter {
                 } else if (cells && family == null) {
                     BlurredPins.unmark(item);
                 }
-                if (family == null && !known && ModuleItems.isModule(item)) stay.add(item);
                 if (family != null) {
                     if (kept == null) kept = new ArrayList<>(items.subList(0, i));
                 } else if (kept != null) {
@@ -256,7 +278,7 @@ public final class FeedFilter {
             return items;
         }
         for (String[] entry : removed) HookStatus.counted(entry[0], entry[1]);
-        remember(stay, switches);
+        remember(stay, switches, ownPage);
         // What a Home page kept, so a report says what a suggestion row that got through is (#30).
         if (debug && suggestions) HomeSuggestions.logKept(shown);
         // Outside the filter's own failure handling: what's kept for a board never decides what's shown.
@@ -270,12 +292,18 @@ public final class FeedFilter {
      * every ad on it through.
      */
     static String judge(Object item, ModuleItems.Verdict verdict, String owner, boolean debug, List<String[]> removed) {
+        return judge(item, verdict, owner, debug, removed, null);
+    }
+
+    /** The same, adding [item] to [opened] when it's a module that stays and all of it could be read. */
+    private static String judge(Object item, ModuleItems.Verdict verdict, String owner, boolean debug,
+                                List<String[]> removed, @Nullable List<Object> opened) {
         try {
             String family = verdict.family(item);
             String count = null;
             // A module that stays loses what's inside it that goes, and goes too when that's everything.
             if (family == null && ModuleItems.isModule(item)) {
-                family = ModuleItems.prune(item, verdict, owner);
+                family = ModuleItems.prune(item, verdict, owner, opened);
                 if (family != null) count = "module left empty removed";
             } else if (family != null) {
                 count = removal(family);
@@ -305,18 +333,15 @@ public final class FeedFilter {
 
     /**
      * Who a pin leaves for being from (#65): the people you've blocked while Hide pins from people
-     * you've blocked is on, and the accounts muted words' {@code @username} entries name. None on a
-     * page whose every pin one of them saved, which is their own profile or board, opened on
-     * purpose. Never throws.
+     * you've blocked is on, and the accounts muted words' {@code @username} entries name. Never throws.
      */
-    static List<BlockedPeople.Match> people(boolean muting, boolean blocking, List<?> items) {
+    private static List<BlockedPeople.Match> people(boolean muting, boolean blocking) {
         try {
             List<BlockedPeople.Match> people = new ArrayList<>(2);
             BlockedPeople.Match blocked = blocking ? BlockedPeople.match() : null;
             if (blocked != null) people.add(blocked);
             BlockedPeople.Match accounts = muting ? MutedWords.accounts() : null;
             if (accounts != null) people.add(accounts);
-            if (people.isEmpty() || BlockedPeople.ownPage(items, people)) return Collections.emptyList();
             return people;
         } catch (Throwable t) {
             HookStatus.threw(FamilyNames.FILTER_FEED, "people read", t);
