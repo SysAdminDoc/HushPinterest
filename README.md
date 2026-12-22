@@ -232,7 +232,8 @@ The bundle lands in `patches/build/release/patches-<version>.mpp`, beside its SH
 Where things live:
 
 - `patches/src/main/kotlin/app/morphe/patches/pinterest/` holds the patches, grouped as ads, actions, privacy, ui, notifications and misc. `patches/src/main/kotlin/app/morphe/patches/shared/compat/AppCompatibilities.kt` names the supported build.
-- `extensions/pinterest/` is the Java code that runs inside Pinterest: the settings screen, downloads and the helpers behind each switch. `extensions/shared/library/` has the shared settings code, and its `src/main/l10n/` folder holds one `.tsv` file per translation. The build turns those into code (`buildSrc/`) and stops with the file and line if a row is broken.
+- `extensions/pinterest/` is the Java code that runs inside Pinterest: the settings screen, downloads and the helpers behind each switch. `extensions/shared/library/` has the shared settings code, and its `src/main/l10n/` folder holds one `.tsv` file per translation. The build turns those into code and stops with the file and line if a row is broken.
+- `buildSrc/` is the build's own code: the translation tables above, and the date stamp, signature and list of libraries that go with each bundle.
 - `patches-list.json` is the generated patch catalog, and this README's patch table has to match it. `patches-bundle.json` is the index Morphe Manager reads, and it only changes at release time.
 - `docs/` has the maintainer notes on Pinterest 14.39.0, starting from the [app map](docs/pinterest-14.39.0-factory-map.md) and the [factory app audit](docs/pinterest-14.39.0-audit.md).
 - `scripts/` has the push checks, the device helpers and the release scripts in `scripts/release/`.
