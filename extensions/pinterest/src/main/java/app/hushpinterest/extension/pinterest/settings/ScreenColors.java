@@ -612,6 +612,7 @@ final class ScreenColors {
     }
 
     static void searchField(EditText field) {
+        textFace(field);
         field.setHighlightColor(half(DEFAULT.accent));
         DEFAULT.paintCursorAndHandles(field);
     }
@@ -967,7 +968,16 @@ final class ScreenColors {
         field.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
         field.setTextColor(dimmedWhenDisabled(title));
         field.setHighlightColor(half(accent));
+        textFace(field);
         paintCursorAndHandles(field);
+    }
+
+    /**
+     * The face the rows' text has. A text field's own style can name another one, as Samsung's does,
+     * and that one isn't among the fonts a picked `Custom font` replaces.
+     */
+    private static void textFace(EditText field) {
+        field.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL));
     }
 
     /**

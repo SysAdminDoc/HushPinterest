@@ -29,6 +29,7 @@ import android.content.res.TypedArray;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.preference.Preference;
@@ -115,6 +116,25 @@ public class SettingsDialogTest {
             float hint = Layout.getDesiredWidth(search.getHint(), search.getPaint());
             assertTrue("a hint " + hint + " wide in a field with room for " + room(search), hint <= room(search));
         }
+    }
+
+    /**
+     * A text field's own style can name a face a picked font doesn't replace. On a Samsung the search
+     * box kept Roboto with every row around it in the picked font.
+     */
+    @Test @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    public void textFieldsHaveTheFaceTheRowsHave() {
+        Typeface rows = Typeface.create("sans-serif", Typeface.NORMAL);
+        assertEquals("the search box", rows, searchOf(show(controller.get()).getView()).getTypeface());
+
+        EditText styled = new EditText(controller.get());
+        styled.setTypeface(Typeface.MONOSPACE);
+        ScreenColors.searchField(styled);
+        assertEquals("a search field with a face of its own", rows, styled.getTypeface());
+
+        styled.setTypeface(Typeface.MONOSPACE);
+        ScreenColors.DEFAULT.paintField(styled);
+        assertEquals("a dialog's field with a face of its own", rows, styled.getTypeface());
     }
 
     /** At the usual text size the hint is the plain words at the field's own size. */
