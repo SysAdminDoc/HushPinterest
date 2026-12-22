@@ -581,7 +581,7 @@ public final class SettingsDialog extends DialogFragment {
         int shown = UNDO_SHOWN_MS;
         android.view.accessibility.AccessibilityManager accessibility = getContext() == null ? null
                 : getContext().getSystemService(android.view.accessibility.AccessibilityManager.class);
-        if (accessibility != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+        if (accessibility != null) {
             shown = accessibility.getRecommendedTimeoutMillis(UNDO_SHOWN_MS,
                     android.view.accessibility.AccessibilityManager.FLAG_CONTENT_TEXT
                             | android.view.accessibility.AccessibilityManager.FLAG_CONTENT_CONTROLS);
