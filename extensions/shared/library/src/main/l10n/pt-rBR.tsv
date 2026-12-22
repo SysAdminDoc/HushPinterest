@@ -509,6 +509,10 @@ Next pin	Próximo pin
 Long-press copy	Copiar com toque longo
 Adds Copy to a grid pin's long-press menu. It puts the full-size picture on the clipboard, ready to paste into other apps. Videos don't get it.	Adiciona Copiar ao menu de toque longo de um pin da grade. Coloca a imagem em tamanho original na área de transferência, pronta para colar em outros apps. Vídeos não ganham o botão.
 Copy in the long-press menu	Copiar no menu de toque longo
+# context: Long-press delete, the last button in the menu a held grid pin opens, only on the signed-in person's own pins, and its switch on the Pin actions page. The button uses Pinterest's own words, so keep them in the second line: Delete (Excluir) on a pin they made and Unsave Pin (Remover Pin salvo) on one they saved. Pinterest's own question comes before anything is removed. The third line names this part of the patch in a coverage summary.
+Long-press delete	Excluir com toque longo
+Adds Delete to the long-press menu on pins you made, and Unsave Pin on pins you saved. Pinterest asks before it removes one. Other people's pins don't get it.	Adiciona Excluir ao menu de toque longo dos pins que você criou, e Remover Pin salvo nos que você salvou. O Pinterest pergunta antes de remover um. Pins de outras pessoas não ganham o botão.
+Delete in the long-press menu	Excluir no menu de toque longo
 # context: Keep the long-press menu open, a switch on the Pin actions page. With it on, lifting the finger off the round menu a held grid pin opens, without landing on a button, leaves the menu open so a button can be tapped. Back is the phone's Back button or gesture.
 Keep the long-press menu open	Manter aberto o menu de toque longo
 Lifting your finger off a grid pin's long-press menu without choosing leaves it open, so you can tap a button. Tap outside it or press Back to close it.	Se você tirar o dedo do menu de toque longo de um pin da grade sem escolher nada, ele fica aberto para você tocar em um botão. Toque fora dele ou pressione Voltar para fechá-lo.

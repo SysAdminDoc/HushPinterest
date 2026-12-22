@@ -512,6 +512,10 @@ Next pin	Nächster Pin
 Long-press copy	Kopieren per langem Drücken
 Adds Copy to a grid pin's long-press menu. It puts the full-size picture on the clipboard, ready to paste into other apps. Videos don't get it.	Fügt Kopieren zum Menü beim Gedrückthalten eines Pins im Raster hinzu. Legt das Bild in voller Größe in die Zwischenablage, bereit zum Einfügen in andere Apps. Videos bekommen es nicht.
 Copy in the long-press menu	Kopieren im Menü beim Gedrückthalten
+# context: Long-press delete, the last button in the menu a held grid pin opens, only on the signed-in person's own pins, and its switch on the Pin actions page. The button uses Pinterest's own words, so keep them in the second line: Delete (Löschen) on a pin they made and Unsave Pin (Pin nicht mehr merken) on one they saved. Pinterest's own question comes before anything is removed. The third line names this part of the patch in a coverage summary.
+Long-press delete	Löschen per langem Drücken
+Adds Delete to the long-press menu on pins you made, and Unsave Pin on pins you saved. Pinterest asks before it removes one. Other people's pins don't get it.	Fügt zum Menü beim Gedrückthalten „Löschen“ bei Pins hinzu, die du erstellt hast, und „Pin nicht mehr merken“ bei Pins, die du gemerkt hast. Pinterest fragt nach, bevor ein Pin entfernt wird. Pins anderer bekommen es nicht.
+Delete in the long-press menu	Löschen im Menü beim Gedrückthalten
 # context: Keep the long-press menu open, a switch on the Pin actions page. With it on, lifting the finger off the round menu a held grid pin opens, without landing on a button, leaves the menu open so a button can be tapped. Back is the phone's Back button or gesture.
 Keep the long-press menu open	Menü beim Gedrückthalten offen lassen
 Lifting your finger off a grid pin's long-press menu without choosing leaves it open, so you can tap a button. Tap outside it or press Back to close it.	Hebst du den Finger im Menü beim Gedrückthalten eines Pins im Raster ab, ohne etwas zu wählen, bleibt es offen, damit du auf eine Schaltfläche tippen kannst. Tippe daneben oder drück Zurück, um es zu schließen.

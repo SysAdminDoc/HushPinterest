@@ -512,6 +512,10 @@ Next pin	Sonraki pin
 Long-press copy	Uzun basarak kopyalama
 Adds Copy to a grid pin's long-press menu. It puts the full-size picture on the clipboard, ready to paste into other apps. Videos don't get it.	Izgaradaki bir pine uzun basınca açılan menüye Kopyala ekler. Görseli tam boyutuyla panoya koyar, diğer uygulamalara yapıştırmaya hazır. Videolarda bu düğme olmaz.
 Copy in the long-press menu	Uzun basma menüsünde Kopyala
+# context: Long-press delete, the last button in the menu a held grid pin opens, only on the signed-in person's own pins, and its switch on the Pin actions page. The button uses Pinterest's own words, so keep them in the second line: Delete (Sil) on a pin they made and Unsave Pin (Pinin kaydını kaldır) on one they saved. Pinterest's own question comes before anything is removed. The third line names this part of the patch in a coverage summary.
+Long-press delete	Uzun basarak silme
+Adds Delete to the long-press menu on pins you made, and Unsave Pin on pins you saved. Pinterest asks before it removes one. Other people's pins don't get it.	Oluşturduğunuz pinlere uzun basınca açılan menüye Sil, kaydettiğiniz pinlerin menüsüne Pinin kaydını kaldır ekler. Pinterest bir pini kaldırmadan önce sorar. Başkalarının pinlerinde bu düğme olmaz.
+Delete in the long-press menu	Uzun basma menüsünde Sil
 # context: Keep the long-press menu open, a switch on the Pin actions page. With it on, lifting the finger off the round menu a held grid pin opens, without landing on a button, leaves the menu open so a button can be tapped. Back is the phone's Back button or gesture.
 Keep the long-press menu open	Uzun basma menüsünü açık tut
 Lifting your finger off a grid pin's long-press menu without choosing leaves it open, so you can tap a button. Tap outside it or press Back to close it.	Izgaradaki bir pinin uzun basma menüsünden bir şey seçmeden parmağını kaldırırsan menü açık kalır, böylece bir düğmeye dokunabilirsin. Kapatmak için dışına dokun ya da Geri'ye bas.

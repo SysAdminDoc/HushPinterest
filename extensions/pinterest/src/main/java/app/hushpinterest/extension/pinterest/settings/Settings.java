@@ -222,6 +222,9 @@ public class Settings extends BaseSettings {
     /** Copy in the long-press menu (#72): the pin's full-size picture on the clipboard. Starts off. */
     public static final BooleanSetting LONG_PRESS_COPY =
             new BooleanSetting("hushpinterest_long_press_copy", FALSE);
+    /** Delete in the long-press menu of a pin of yours, behind Pinterest's own alert. Starts off. */
+    public static final BooleanSetting LONG_PRESS_DELETE =
+            new BooleanSetting("hushpinterest_long_press_delete", FALSE);
     /** The round long-press menu stays open after a lift on no button, so a button can be tapped (#48). Starts off. */
     public static final BooleanSetting LONG_PRESS_STAYS =
             new BooleanSetting("hushpinterest_long_press_menu_stays", FALSE);

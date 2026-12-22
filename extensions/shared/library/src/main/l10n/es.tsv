@@ -512,6 +512,10 @@ Next pin	Pin siguiente
 Long-press copy	Copiar con pulsación larga
 Adds Copy to a grid pin's long-press menu. It puts the full-size picture on the clipboard, ready to paste into other apps. Videos don't get it.	Añade Copiar al menú que se abre al mantener pulsado un pin de la cuadrícula. Pone la imagen a tamaño completo en el portapapeles, lista para pegar en otras apps. Los vídeos no lo tienen.
 Copy in the long-press menu	Copiar en el menú al mantener pulsado
+# context: Long-press delete, the last button in the menu a held grid pin opens, only on the signed-in person's own pins, and its switch on the Pin actions page. The button uses Pinterest's own words, so keep them in the second line: Delete (Eliminar) on a pin they made and Unsave Pin (Eliminar Pin) on one they saved. Pinterest's own question comes before anything is removed. The third line names this part of the patch in a coverage summary.
+Long-press delete	Eliminar con pulsación larga
+Adds Delete to the long-press menu on pins you made, and Unsave Pin on pins you saved. Pinterest asks before it removes one. Other people's pins don't get it.	Añade Eliminar al menú que se abre al mantener pulsado un pin que creaste, y Eliminar Pin en los que guardaste. Pinterest pregunta antes de quitar uno. Los pines de otras personas no lo tienen.
+Delete in the long-press menu	Eliminar en el menú al mantener pulsado
 # context: Keep the long-press menu open, a switch on the Pin actions page. With it on, lifting the finger off the round menu a held grid pin opens, without landing on a button, leaves the menu open so a button can be tapped. Back is the phone's Back button or gesture.
 Keep the long-press menu open	Mantener abierto el menú al mantener pulsado
 Lifting your finger off a grid pin's long-press menu without choosing leaves it open, so you can tap a button. Tap outside it or press Back to close it.	Si levantas el dedo del menú al mantener pulsado un pin de la cuadrícula sin elegir nada, se queda abierto para que puedas tocar un botón. Toca fuera o pulsa Atrás para cerrarlo.

@@ -298,7 +298,7 @@ public class DexDiff {
             Map.entry("aiLabel", 1), Map.entry("aiLabelFirst", 1), Map.entry("blurredPins", 5), Map.entry("gridTitles", 1), Map.entry("gridMenuButton", 1), Map.entry("boardSaveSound", 4), Map.entry("boardSavePause", 1),
             Map.entry("pinVideoAutoplay", 1), Map.entry("pinVideoSound", 1), Map.entry("pinchZoom", 1),
             Map.entry("blackSheets", 3), Map.entry("blackBoards", 7),
-            Map.entry("longPressChoices", 1), Map.entry("longPressView", 2), Map.entry("longPressCopy", 2), Map.entry("longPressStays", 2), Map.entry("savedElsewhere", 3), Map.entry("homeBack", 1), Map.entry("offlineBanner", 1), Map.entry("refreshPill", 1),
+            Map.entry("longPressChoices", 1), Map.entry("longPressView", 2), Map.entry("longPressCopy", 2), Map.entry("longPressDelete", 4), Map.entry("longPressStays", 2), Map.entry("savedElsewhere", 3), Map.entry("homeBack", 1), Map.entry("offlineBanner", 1), Map.entry("refreshPill", 1),
             Map.entry("downloadToasts", 1),
             Map.entry("blackToasts", 1), Map.entry("blackButtons", 1), Map.entry("blackSearchGuides", 1), Map.entry("blackSettingsCard", 1), Map.entry("blackSearchBubbles", 1),
             Map.entry("homeTabs", 1),
@@ -4875,16 +4875,26 @@ public class DexDiff {
          * null, and the button stays out of both menus.
          */
         void longPressAdded(Contract c, String iconName, String named) {
-            String item = c.strings.get(0), compose = c.strings.get(1), pair = "Lkotlin/Pair;";
+            capability(c.callee, longPressButtons(c, iconName, named, longPressIcon(iconName)));
+        }
+
+        /** Whether the clean menu's icon set has a public [name]. */
+        boolean longPressIcon(String name) {
             String[] button = longPressButton;
             ClassDef icons = button == null ? null : clean.classes.get(button[0]);
             boolean present = false;
-            if (icons != null) for (Field f : icons.getStaticFields()) present |= f.getName().equals(iconName) && f.getType().equals(button[0])
+            if (icons != null) for (Field f : icons.getStaticFields()) present |= f.getName().equals(name) && f.getType().equals(button[0])
                     && AccessFlags.PUBLIC.isSet(f.getAccessFlags());
-            if (!present) {
+            return present;
+        }
+
+        /** Both of one added button's stubs: built when [wanted], and answering null when it isn't. */
+        boolean longPressButtons(Contract c, String iconName, String named, boolean wanted) {
+            String item = c.strings.get(0), compose = c.strings.get(1), pair = "Lkotlin/Pair;";
+            String[] button = longPressButton;
+            if (!wanted) {
                 for (String key : List.of(item, compose)) stub(key, List.of(Opcode.CONST_4, Opcode.RETURN_OBJECT), Arrays.asList(null, null));
-                capability(c.callee, false);
-                return;
+                return false;
             }
             String icon = button[0], model = button[1];
             Method view = stub(item, List.of(Opcode.NEW_INSTANCE, Opcode.SGET_OBJECT, Opcode.CONST_4, Opcode.INVOKE_DIRECT, Opcode.INVOKE_STATIC,
@@ -4913,7 +4923,195 @@ public class DexDiff {
                     fail("newer long-press menu " + named + " stub pairs the wrong registers"); paired = false;
                 }
             }
-            capability(c.callee, built && paired);
+            return built && paired;
+        }
+
+        /**
+         * Long-press Delete: the two buttons built the way View's are, Pinterest's own check of whose pin it
+         * is, and the alert its edit screen's Delete shows. That alert is read from the clean APK by walking
+         * the one click that names its title and builds it, once for a pin and once for an idea pin (the other
+         * edit screen hands the same words to its own presenter), and the stub has to build the same delete,
+         * words, callbacks and post from the same parts of Pinterest's component.
+         * A build without that click or the trash can keeps all four stubs as the extension wrote them.
+         */
+        void longPressDelete(Contract c) {
+            String ownKey = c.strings.get(2), confirmKey = c.strings.get(3), what = "long-press Delete";
+            List<Method> clicks = new ArrayList<>();
+            for (ClassDef owner : clean.classes.values()) if (!owner.getType().startsWith(OWN)) for (Method method : owner.getMethods())
+                if (method.getName().equals("onClick") && readsField(method, "delete_pin_confirm_title") && instructions(method).stream().anyMatch(i ->
+                        i.getOpcode() == Opcode.IPUT_OBJECT && ((FieldReference) reference(i)).getType().equals("Lkotlin/jvm/functions/Function1;"))) clicks.add(method);
+            boolean wanted = clicks.size() == 1 && longPressIcon("TRASH_CAN");
+            boolean drawn = longPressButtons(c, "TRASH_CAN", "Delete", wanted);
+            if (!wanted) {
+                stub(ownKey, List.of(Opcode.CONST_4, Opcode.RETURN), Arrays.asList(null, null));
+                Method kept = actual(confirmKey);
+                if (kept != null && !instructions(kept).stream().map(Instruction::getOpcode).toList().equals(List.of(Opcode.RETURN_VOID)))
+                    fail(confirmKey + " asks on a build with no Delete to copy");
+                capability(c.callee, false);
+                return;
+            }
+            Method click = clicks.get(0), edits = null;
+            String idea = null;
+            for (Instruction i : instructions(click)) {
+                if (i.getOpcode() != Opcode.INVOKE_STATIC || !(reference(i) instanceof MethodReference call) || !call.getReturnType().equals("Z")
+                        || call.getParameterTypes().size() != 1) continue;
+                Method asks = clean.methods.get(call.toString());
+                if (asks != null && readsField(asks, "EDIT_PINS")) edits = asks;
+                else if (edits != null && idea == null && descriptor(call).equals(descriptor(edits))) idea = call.toString();
+            }
+            // Being able to edit a pin starts with whose it is, and that check starts with the signed-in account.
+            String owns = null;
+            if (edits != null) for (Instruction i : instructions(edits))
+                if (owns == null && reference(i) instanceof MethodReference call && descriptor(call).equals(descriptor(edits))) owns = call.toString();
+            Method owner = owns == null ? null : clean.methods.get(owns);
+            if (idea == null || owner == null || owner.getImplementation() == null) {
+                fail(what + " finds no owner check or idea pin check in " + click);
+                capability(c.callee, false);
+                return;
+            }
+            String pin = edits.getParameterTypes().get(0).toString();
+            boolean gated = stub(ownKey, List.of(Opcode.CHECK_CAST, Opcode.INVOKE_STATIC, Opcode.MOVE_RESULT, Opcode.RETURN),
+                    Arrays.asList(pin, owns, null, null)) != null;
+            Method confirm = actual(confirmKey);
+            boolean asks = confirm != null;
+            if (confirm != null) {
+                Set<String> reached = new TreeSet<>();
+                for (Instruction i : instructions(confirm)) if (i.getOpcode() == Opcode.CONST_CLASS || i.getOpcode() == Opcode.INVOKE_STATIC
+                        && reference(i) instanceof MethodReference call && List.of("()Landroid/content/Context;",
+                        "(Landroid/content/Context;Ljava/lang/Class;)Ljava/lang/Object;").contains(descriptor(call))) reached.add(String.valueOf(reference(i)));
+                boolean known = false;
+                for (Instruction i : instructions(owner)) if (reference(i) instanceof MethodReference call && call.getParameterTypes().isEmpty()
+                        && clean.methods.get(call.toString()) instanceof Method account && account.getImplementation() != null)
+                    known |= instructions(account).stream().map(n -> String.valueOf(reference(n))).toList().containsAll(reached);
+                if (reached.size() != 3 || !known) { fail(what + " reaches Pinterest's component another way than its owner check does: " + reached); asks = false; }
+                for (boolean ideaPin : new boolean[] {false, true}) {
+                    Asked stock = asked(click, idea, ideaPin), ours = asked(confirm, idea, ideaPin);
+                    String title = ideaPin ? "->delete_idea_pin_confirm_title:I" : "->delete_pin_confirm_title:I";
+                    if (stock == null || stock.made().size() != 8 || !stock.made().get(1).contains(title)) {
+                        fail(what + " can't follow " + click + " to its alert"); asks = false; continue;
+                    }
+                    // The pin is the one value the component doesn't hand over. Everything else has to come from it.
+                    List<String> parts = stock.from().stream().map(field -> componentPart(field)).toList();
+                    if (parts.stream().filter(part -> part == null).count() != 1) { fail(what + " can't tell where the edit screen gets " + stock.from()); asks = false; }
+                    if (ours == null || !ours.made().equals(stock.made())) {
+                        fail(what + " asks with " + (ours == null ? "nothing" : ours.made()) + " where Pinterest asks with " + stock.made()); asks = false;
+                    } else if (!ours.from().equals(parts)) {
+                        fail(what + " hands its delete " + ours.from() + " where the edit screen has " + parts); asks = false;
+                    }
+                }
+            }
+            capability(c.callee, drawn && gated && asks);
+        }
+
+        private static boolean readsField(Method m, String name) {
+            return m.getImplementation() != null && instructions(m).stream().anyMatch(i -> reference(i) instanceof FieldReference field && field.getName().equals(name));
+        }
+
+        /**
+         * What one run of a delete builds on its way to the alert it posts: each constructor, each callback
+         * kept on the alert and the post, with what every argument is, and [from], the members the delete's
+         * own arguments and the event bus were read from.
+         */
+        private record Asked(List<String> made, List<String> from) {}
+
+        /** Runs [m] for a pin or an idea pin, by what [check] would answer, or null when it posts nothing that way. */
+        private Asked asked(Method m, String check, boolean ideaPin) {
+            List<Instruction> body = instructions(m);
+            FeatureFlow graph = flow(m);
+            boolean ours = m.getDefiningClass().startsWith(OWN), checked = false;
+            Map<Integer, String> held = new HashMap<>(), from = new HashMap<>();
+            for (int n = 0; n < m.getParameterTypes().size(); n++) held.put(parameter(m, n), m.getParameterTypes().get(n).toString());
+            // The click serves the screen's other rows too, and one of those asks the same thing. Ours leads to the title.
+            int checkAt = -1;
+            for (int at = 0; at < body.size() && checkAt < 0; at++) if (String.valueOf(reference(body.get(at))).equals(check)
+                    && graph.reachable(at, false).stream().anyMatch(n -> reference(body.get(n)) instanceof FieldReference title
+                    && title.getName().equals("delete_pin_confirm_title"))) checkAt = at;
+            if (checkAt < 0) return null;
+            List<String> made = new ArrayList<>(), read = new ArrayList<>();
+            int at = 0;
+            for (int steps = 0; steps <= body.size(); steps++) {
+                Instruction i = body.get(at);
+                Reference ref = reference(i);
+                Opcode op = i.getOpcode();
+                int into = op.setsRegister() && i instanceof OneRegisterInstruction ? firstRegister(i) : -1;
+                String value = null, origin = null;
+                if (i instanceof NarrowLiteralInstruction && into >= 0) value = String.valueOf(((NarrowLiteralInstruction) i).getNarrowLiteral());
+                else if (op == Opcode.SGET || op == Opcode.NEW_INSTANCE) value = String.valueOf(ref);
+                else if (op == Opcode.CHECK_CAST) { value = String.valueOf(ref); origin = from.get(into); }
+                else if (op == Opcode.NEW_ARRAY) value = ref + " of " + held.get(((TwoRegisterInstruction) i).getRegisterB());
+                else if (op == Opcode.IGET_OBJECT) { value = ((FieldReference) ref).getType(); origin = ref.toString(); }
+                else if (op.name.startsWith("move") && i instanceof TwoRegisterInstruction) {
+                    value = held.get(((TwoRegisterInstruction) i).getRegisterB()); origin = from.get(((TwoRegisterInstruction) i).getRegisterB());
+                } else if (isMoveResult(op)) {
+                    MethodReference call = (MethodReference) reference(body.get(at - 1));
+                    boolean words = descriptor(call).startsWith("([Ljava/lang/String;I)");
+                    value = words ? call + " " + arguments(body.get(at - 1)).stream().map(held::get).toList() : op == Opcode.MOVE_RESULT ? call.toString() : call.getReturnType();
+                    origin = ours ? handedOver(body.get(at - 1), from) : onlyField(call);
+                } else if (op == Opcode.IPUT_OBJECT) made.add(ref + " = " + held.get(firstRegister(i)));
+                else if (op == Opcode.INVOKE_DIRECT || op == Opcode.INVOKE_DIRECT_RANGE) {
+                    if (made.isEmpty()) for (int passed : arguments(i).subList(1, arguments(i).size())) read.add(from.get(passed));
+                    made.add(ref + " " + arguments(i).stream().map(held::get).toList());
+                } else if (op == Opcode.INVOKE_STATIC && ((MethodReference) ref).getReturnType().equals("V")) {
+                    made.add(ref + " " + arguments(i).stream().map(held::get).toList());
+                    // The bus is one of the delete's own parts, so it's compared by where it was read from too.
+                    read.add(from.get(arguments(i).get(arguments(i).size() - 1)));
+                    return checked ? new Asked(made, read) : null;
+                }
+                if (into >= 0) { held.put(into, value); from.put(into, origin); }
+                List<Integer> next = graph.normal.get(at);
+                if (next.isEmpty()) return null;
+                if (next.size() == 1) { at = next.get(0); continue; }
+                if ((op == Opcode.IF_EQZ || op == Opcode.IF_NEZ) && check.equals(held.get(firstRegister(i)))) {
+                    checked = true;
+                    int elsewhere = branchTarget(graph.layout, at);
+                    at = (op == Opcode.IF_EQZ) == ideaPin ? at + 1 : elsewhere;
+                } else if (ours) return null; // The stub asks nothing else.
+                else if (checked) at++; // Pinterest's own null checks throw where they branch.
+                else {
+                    int goal = checkAt;
+                    Integer way = next.stream().filter(n -> graph.reachable(n, false).get(goal)).findFirst().orElse(null);
+                    if (way == null) return null;
+                    at = way;
+                }
+            }
+            return null;
+        }
+
+        /** The one field a getter of the edit screen's answers from, or null when it isn't one. */
+        private String onlyField(MethodReference getter) {
+            Method m = clean.methods.get(getter.toString());
+            if (m == null || m.getImplementation() == null || !getter.getParameterTypes().isEmpty()) return null;
+            List<String> read = instructions(m).stream().filter(i -> i.getOpcode() == Opcode.IGET_OBJECT).map(i -> reference(i).toString()).toList();
+            return read.size() == 1 ? read.get(0) : null;
+        }
+
+        /** Where a value of Pinterest's component came from: the provider that held it and how it was asked, or the component's own getter. */
+        private static String handedOver(Instruction call, Map<Integer, String> from) {
+            MethodReference getter = (MethodReference) reference(call);
+            if (!getter.getParameterTypes().isEmpty() || arguments(call).isEmpty()) return null;
+            return getter.getReturnType().equals("Ljava/lang/Object;") ? from.get(arguments(call).get(0)) + " " + getter : getter.toString();
+        }
+
+        /** The part of the component a field of the edit screen is filled with when the screen is made, or null for one filled later. */
+        private String componentPart(String field) {
+            Set<String> parts = new TreeSet<>();
+            String screen = field == null ? null : field.substring(0, field.indexOf("->"));
+            for (ClassDef owner = clean.classes.get(screen); owner != null; owner = owner.getSuperclass() == null ? null : clean.classes.get(owner.getSuperclass()))
+                for (Method method : owner.getMethods()) {
+                    if (!method.getName().equals("<init>") || method.getImplementation() == null) continue;
+                    List<Instruction> body = instructions(method);
+                    Map<Integer, String> from = new HashMap<>();
+                    for (int at = 0; at < body.size(); at++) {
+                        Instruction i = body.get(at);
+                        if (i.getOpcode() == Opcode.IPUT_OBJECT && reference(i).toString().equals(field) && from.get(firstRegister(i)) != null)
+                            parts.add(from.get(firstRegister(i)));
+                        if (!i.getOpcode().setsRegister() || !(i instanceof OneRegisterInstruction) || i.getOpcode() == Opcode.CHECK_CAST) continue;
+                        from.put(firstRegister(i), i.getOpcode() == Opcode.IGET_OBJECT ? reference(i).toString()
+                                : i.getOpcode() == Opcode.MOVE_RESULT_OBJECT && reference(body.get(at - 1)) instanceof MethodReference
+                                ? handedOver(body.get(at - 1), from) : null);
+                    }
+                }
+            return parts.size() == 1 ? parts.iterator().next() : null;
         }
 
         /**
@@ -12554,6 +12752,7 @@ public class DexDiff {
                     case "longPressChoices": longPressChoices(c); break;
                     case "longPressView": longPressAdded(c, "MAXIMIZE", "View"); break;
                     case "longPressCopy": longPressAdded(c, "COPY_TO_CLIPBOARD", "Copy"); break;
+                    case "longPressDelete": longPressDelete(c); break;
                     case "longPressStays": longPressStays(c); break;
                     case "savedElsewhere": savedElsewhere(c); break;
                     case "homeBack": homeBack(c); break;

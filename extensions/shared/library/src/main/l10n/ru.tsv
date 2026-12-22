@@ -528,6 +528,10 @@ Next pin	Следующий пин
 Long-press copy	Копирование долгим нажатием
 Adds Copy to a grid pin's long-press menu. It puts the full-size picture on the clipboard, ready to paste into other apps. Videos don't get it.	Добавляет «Копировать» в меню долгого нажатия на пин в сетке. Картинка в полном размере попадает в буфер обмена, и её можно вставить в другие приложения. У видео этой кнопки нет.
 Copy in the long-press menu	«Копировать» в меню долгого нажатия
+# context: Long-press delete, the last button in the menu a held grid pin opens, only on the signed-in person's own pins, and its switch on the Pin actions page. The button uses Pinterest's own words, so keep them in the second line: Delete (Удалить) on a pin they made and Unsave Pin (Отменить сохранение пина) on one they saved. Pinterest's own question comes before anything is removed. The third line names this part of the patch in a coverage summary.
+Long-press delete	Удаление долгим нажатием
+Adds Delete to the long-press menu on pins you made, and Unsave Pin on pins you saved. Pinterest asks before it removes one. Other people's pins don't get it.	Добавляет «Удалить» в меню долгого нажатия на пины, которые вы создали, и «Отменить сохранение пина» на сохранённые. Pinterest спросит, прежде чем убрать пин. У чужих пинов этой кнопки нет.
+Delete in the long-press menu	«Удалить» в меню долгого нажатия
 # context: Keep the long-press menu open, a switch on the Pin actions page. With it on, lifting the finger off the round menu a held grid pin opens, without landing on a button, leaves the menu open so a button can be tapped. Back is the phone's Back button or gesture.
 Keep the long-press menu open	Не закрывать меню долгого нажатия
 Lifting your finger off a grid pin's long-press menu without choosing leaves it open, so you can tap a button. Tap outside it or press Back to close it.	Если отпустить палец с меню долгого нажатия на пин в сетке, ничего не выбрав, меню останется открытым и можно будет нажать кнопку. Чтобы закрыть его, нажмите за его пределами или «Назад».

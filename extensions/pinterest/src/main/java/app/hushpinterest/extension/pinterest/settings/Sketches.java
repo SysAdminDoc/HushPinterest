@@ -102,6 +102,7 @@ final class Sketches {
         put(sketches, Settings.LONG_PRESS_DOWNLOAD, Sketches::longPressAdded);
         put(sketches, Settings.LONG_PRESS_VIEW, Sketches::longPressAdded);
         put(sketches, Settings.LONG_PRESS_COPY, Sketches::longPressAdded);
+        put(sketches, Settings.LONG_PRESS_DELETE, Sketches::longPressAdded);
         put(sketches, Settings.SYSTEM_SHARE, Sketches::shareSheet);
         put(sketches, Settings.COPY_IMAGE, (p, on) -> pinMenu(p, on ? 6 : 5, on ? 2 : -1, 1));
         put(sketches, Settings.SHARE_IMAGE, (p, on) -> pinMenu(p, on ? 6 : 5, on ? 3 : -1, 1));
