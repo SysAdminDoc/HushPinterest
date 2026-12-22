@@ -6,6 +6,7 @@
  */
 package app.hushpinterest.extension.pinterest.ui;
 
+import android.app.Activity;
 import android.content.Context;
 import android.content.res.ColorStateList;
 import android.content.res.Configuration;
@@ -37,6 +38,20 @@ import app.hushpinterest.extension.pinterest.settings.Settings;
  */
 public final class UiHooksForTests {
     private UiHooksForTests() {}
+
+    /**
+     * Has the app look like one patched with a picked launch logo, which keeps Pinterest's launch
+     * theme beside its own. False puts Android's lookup back.
+     */
+    public static void logoPickedWhenPatching(boolean picked) {
+        SplashLogo.splash = !picked ? new SplashLogo.AndroidSplash() : new SplashLogo.Splash() {
+            @Override public int theme(Activity activity) { return 1; }
+
+            @Override public int stock(Context context) { return 2; }
+
+            @Override public void use(Activity activity, int theme) { }
+        };
+    }
 
     private static Resources naming(Context context, String name) {
         Resources original = context.getResources();

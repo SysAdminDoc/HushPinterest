@@ -303,6 +303,7 @@ No tap sound when saving	Без звуку дотику під час збере
 Turns off the soft tap you hear when you tap Save on a pin or pick a board to save it to. A sound you picked above still plays. The change shows on the next pins and boards that load.	Вимикає тихий клац, який чути, коли ви торкаєтеся «Зберегти» на піні або вибираєте для нього дошку. Звук, вибраний вище, усе одно лунає. Зміну буде видно на пінах і дошках, які завантажаться далі.
 Custom splash logo	Власний логотип на екрані запуску
 Shows the logo picked when patching on the screen you see while Pinterest starts, instead of Pinterest's. Android 13 and newer. It shows from the next start.	Показує логотип, вибраний під час патчингу, на екрані запуску Pinterest замість логотипа Pinterest. Для Android 13 і новіших версій. З’явиться з наступного запуску.
+Shows the logo you picked when patching on the screen you see while Pinterest starts. It's part of this build, so it can show with this off too. To get Pinterest's logo back, patch again without picking one.	Показує логотип, який ви вибрали під час патчингу, на екрані запуску Pinterest. Він вбудований у цю збірку, тому може з’являтися й тоді, коли це вимкнено. Щоб повернути логотип Pinterest, пропатчіть ще раз, не вибираючи логотип.
 Disable update nag	Вимкнути нагадування про оновлення
 Download pin	Завантажити пін
 Share pin	Поділитися піном

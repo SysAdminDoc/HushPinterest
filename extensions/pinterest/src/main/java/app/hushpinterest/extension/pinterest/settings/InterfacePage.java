@@ -30,6 +30,7 @@ import java.util.Set;
 
 import app.hushpinterest.extension.pinterest.settings.SettingsRows.Row;
 import app.hushpinterest.extension.pinterest.ui.PinPageArrows;
+import app.hushpinterest.extension.pinterest.ui.SplashLogo;
 import app.hushpinterest.extension.shared.L10n;
 import app.hushpinterest.extension.shared.Utils;
 
@@ -404,7 +405,11 @@ final class InterfacePage {
             }
             patchToggle(ui, context, build, PatchFamily.CUSTOM_SPLASH_LOGO, Settings.CUSTOM_SPLASH_LOGO,
                     L10n.t("Custom splash logo"),
-                    L10n.t("Shows the logo picked when patching on the screen you see while Pinterest starts, "
+                    SplashLogo.pickedWhenPatching(context)
+                        ? L10n.t("Shows the logo you picked when patching on the screen you see while Pinterest starts. "
+                            + "It's part of this build, so it can show with this off too. To get Pinterest's logo "
+                            + "back, patch again without picking one.")
+                        : L10n.t("Shows the logo picked when patching on the screen you see while Pinterest starts, "
                         + "instead of Pinterest's. Android 13 and newer. It shows from the next start."),
                     SettingsIcons.OPENING);
             patchToggle(ui, context, build, PatchFamily.CUSTOM_FONT, Settings.CUSTOM_FONT,

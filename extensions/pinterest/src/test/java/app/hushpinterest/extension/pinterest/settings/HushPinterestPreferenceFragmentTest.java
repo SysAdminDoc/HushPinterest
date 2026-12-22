@@ -36,6 +36,7 @@ import android.text.style.StyleSpan;
 import app.hushpinterest.extension.pinterest.ads.BlockedPeople;
 import app.hushpinterest.extension.pinterest.ads.BlockedPeopleForTests;
 import app.hushpinterest.extension.pinterest.ui.PinPageArrows;
+import app.hushpinterest.extension.pinterest.ui.UiHooksForTests;
 import app.hushpinterest.extension.shared.L10n;
 import app.hushpinterest.extension.shared.SettingsContextRule;
 import app.hushpinterest.extension.shared.settings.BaseSettings;
@@ -294,6 +295,28 @@ public class HushPinterestPreferenceFragmentTest {
                         text.contains("Facebook") || text.contains("Meta") || text.contains("Instagram") || text.contains("Threads")
                                 || text.contains("Telegram"));
             }
+        }
+    }
+
+    /**
+     * #66: a logo picked when patching is part of the launch screen, so it can show with the switch
+     * off. The row says so in such a build, and how to get Pinterest's logo back.
+     */
+    @Test
+    public void theSplashLogoRowSaysWhenThePickedLogoIsPartOfTheBuild() {
+        PatchFamily.inBuildForTests = EnumSet.of(PatchFamily.CUSTOM_SPLASH_LOGO);
+        try {
+            for (boolean picked : new boolean[]{false, true}) {
+                UiHooksForTests.logoPickedWhenPatching(picked);
+                try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+                    String says = String.valueOf(pageOf(controller).findPreference(Settings.CUSTOM_SPLASH_LOGO.key).getSummary());
+                    assertEquals(says, picked, says.contains("it can show with this off too"));
+                    assertEquals(says, picked, says.contains("patch again without picking one"));
+                    assertEquals(says, !picked, says.contains("instead of Pinterest's"));
+                }
+            }
+        } finally {
+            UiHooksForTests.logoPickedWhenPatching(false);
         }
     }
 
