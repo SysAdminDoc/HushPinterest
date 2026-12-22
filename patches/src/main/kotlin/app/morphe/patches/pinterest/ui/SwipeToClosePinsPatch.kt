@@ -7,11 +7,10 @@
 package app.morphe.patches.pinterest.ui
 
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
-import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
-import app.morphe.patcher.patch.BytecodePatchContext
 import app.morphe.patcher.patch.PatchException
-import app.morphe.patcher.patch.bytecodePatch
+import app.morphe.patcher.patch.classDefByOrNull
+import app.morphe.patcher.patch.patch
 import app.morphe.patcher.util.smali.ExternalLabel
 import app.morphe.patches.pinterest.misc.extension.EXTENSION_PACKAGE
 import app.morphe.patches.pinterest.misc.extension.enableCapability
@@ -74,7 +73,7 @@ private val KEY_PARAMETERS = listOf("I", "Landroid/view/KeyEvent;")
  * them one at a time for (#67).
  */
 @Suppress("unused")
-val swipeToClosePinsPatch = bytecodePatch(
+val swipeToClosePinsPatch = patch(
     name = SWIPE_PATCH,
     description = "Lets you close a pin you opened by pulling it down, a gesture Pinterest has built but only gives " +
         "some accounts. It can also add arrows to a pin page for the pins before and after it, which you can drag " +
@@ -121,7 +120,7 @@ val swipeToClosePinsPatch = bytecodePatch(
  * key code to go on with, or -1 when a pin page took the key, and then the method returns true so
  * nothing else sees it, the volume included.
  */
-private fun BytecodePatchContext.installVolumeKeys() {
+private fun installVolumeKeys() {
     val hooks = listOf("onKeyDown" to "down", "onKeyUp" to "up").map { (name, hook) ->
         val method = mutable(firstDeclared(MAIN_ACTIVITY, name))
         if ((method.implementation!!.instructions[0] as BuilderInstruction).location.labels.isNotEmpty()) {
@@ -133,7 +132,7 @@ private fun BytecodePatchContext.installVolumeKeys() {
         method to hook
     }
     hooks.forEach { (method, hook) ->
-        method.addInstructionsWithLabels(
+        method.addInstructions(
             0,
             """
                 invoke-static/range { p0 .. p2 }, $VOLUME_KEYS->$hook(Landroid/app/Activity;ILandroid/view/KeyEvent;)I
@@ -149,7 +148,7 @@ private fun BytecodePatchContext.installVolumeKeys() {
 }
 
 /** The instance [name](int, KeyEvent) boolean that [start] runs: its own, or the nearest above it in the app. */
-private fun BytecodePatchContext.firstDeclared(start: String, name: String): Method {
+private fun firstDeclared(start: String, name: String): Method {
     var type: String? = start
     while (type != null) {
         val owner = classDefByOrNull(type) ?: break
@@ -171,7 +170,7 @@ private fun BytecodePatchContext.firstDeclared(start: String, name: String): Met
  * below one, asks the extension first with the pager and the limit, and sets what it answers. The
  * extension raises it only for a pager the arrows' hook got from a pin page.
  */
-private fun BytecodePatchContext.installLoadAhead() {
+private fun installLoadAhead() {
     val pager = classDefByOrNull(VIEW_PAGER) ?: throw PatchException("no $VIEW_PAGER")
     val setter = pager.methods.filter { method ->
         method.name != "<init>" && method.returnType == "V" && !AccessFlags.STATIC.isSet(method.accessFlags) &&
@@ -200,7 +199,7 @@ private fun BytecodePatchContext.installLoadAhead() {
  * 28 days, for an ad, and for those groups. Right before the branch on the account the extension
  * gets that reason and then the group's, and each keeps its answer. The ad's reason stays Pinterest's.
  */
-private fun BytecodePatchContext.installSwipeBetweenPins() {
+private fun installSwipeBetweenPins() {
     val check = methodsWithString(NO_SWIPE_GROUP).filter { method ->
         method.returnType == "Z" && !AccessFlags.STATIC.isSet(method.accessFlags) && method.parameters().size == 1 &&
             PIN_SWIPE_EXPERIMENT in method.strings()
@@ -252,7 +251,7 @@ private fun BytecodePatchContext.installSwipeBetweenPins() {
  * The view each pin pager screen builds, handed first thing to the arrows. Everything is found
  * before anything changes, so a build missing one screen gets no arrows at all.
  */
-private fun BytecodePatchContext.installPinPageArrows() {
+private fun installPinPageArrows() {
     val location = classDefByOrNull(PIN_PAGER_LOCATION)
         ?: throw PatchException("no $PIN_PAGER_LOCATION")
     val screens = location.methods.filter { it.name == "<init>" }

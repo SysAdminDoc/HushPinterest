@@ -11,7 +11,8 @@ import app.morphe.FixtureDex
 import app.morphe.FixtureTests
 import app.morphe.Fixtures
 import app.morphe.PatchContexts
-import app.morphe.patcher.patch.BytecodePatchContext
+import app.morphe.TestPatchContext
+import app.morphe.execute
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patches.pinterest.ads.pinModel
 import app.morphe.patches.pinterest.ads.serializedFields
@@ -683,7 +684,7 @@ class PinActionsFixtureTest {
         return listOf(location, fragment) + FixtureDex.classes(build, held).values
     }
 
-    private fun assertFlag(context: BytecodePatchContext, name: String, expected: Int) {
+    private fun assertFlag(context: TestPatchContext, name: String, expected: Int) {
         val instructions = context.mutableClassDefBy(SETTINGS_STATUS).methods.single { it.name == name }.implementation!!.instructions.toList()
         assertEquals(Opcode.CONST_4, instructions[0].opcode)
         assertEquals(name, expected, (instructions[0] as NarrowLiteralInstruction).narrowLiteral)

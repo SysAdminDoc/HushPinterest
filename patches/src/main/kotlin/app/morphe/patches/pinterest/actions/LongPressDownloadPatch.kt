@@ -7,9 +7,11 @@
 package app.morphe.patches.pinterest.actions
 
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
-import app.morphe.patcher.patch.BytecodePatchContext
 import app.morphe.patcher.patch.PatchException
-import app.morphe.patcher.patch.bytecodePatch
+import app.morphe.patcher.patch.classDefByOrNull
+import app.morphe.patcher.patch.classDefForEach
+import app.morphe.patcher.patch.mutableClassDefBy
+import app.morphe.patcher.patch.patch
 import app.morphe.patches.pinterest.misc.extension.EXTENSION_PACKAGE
 import app.morphe.patches.pinterest.misc.extension.enableCapability
 import app.morphe.patches.pinterest.misc.extension.enableStatus
@@ -146,7 +148,7 @@ internal class LongPressMenu(
  * driver while the job is null and the boolean is false. So a button put back never springs in.
  * Both are found on the button's own class chain by that shape.
  */
-private fun BytecodePatchContext.springReset(): Pair<FieldReference, FieldReference> {
+private fun springReset(): Pair<FieldReference, FieldReference> {
     val chain = generateSequence(classDefByOrNull(CONTEXT_MENU_ITEM)) { owner -> owner.superclass?.let { classDefByOrNull(it) } }.toList()
     val types = chain.map { it.type }.toSet()
     val methods = chain.flatMap { it.methods }.filter { it.implementation != null && !AccessFlags.STATIC.isSet(it.accessFlags) }
@@ -205,7 +207,7 @@ private fun Method.cancels(driver: FieldReference): Boolean {
     }
 }
 
-internal fun BytecodePatchContext.longPressMenu(): LongPressMenu {
+internal fun longPressMenu(): LongPressMenu {
     val menu = classDefByOrNull(CONTEXT_MENU) ?: throw PatchException("$PATCH: this build has no long-press menu")
     if (!isPublic(menu)) throw PatchException("$PATCH: the long-press menu isn't public")
     fun instance(method: Method) = !AccessFlags.STATIC.isSet(method.accessFlags) && method.implementation != null
@@ -342,7 +344,7 @@ private fun Method.fieldReads(opcode: Opcode) = instructionList().filter { it.op
  * build has no such test or any of it isn't public, and then the hide switches stay out while the
  * Download button still goes in.
  */
-internal fun BytecodePatchContext.menuButtonIds(): MenuButtonIds? {
+internal fun menuButtonIds(): MenuButtonIds? {
     val menu = classDefByOrNull(CONTEXT_MENU) ?: return null
     fun FieldReference.searchId() = name == SEARCH_ID && type == "I"
     val tests = menu.methods.filter { method -> method.fieldReads(Opcode.SGET).any { it.searchId() } }
@@ -369,7 +371,7 @@ private fun Instruction.namedRegistersOf(): List<Int> = when (this) {
 }
 
 /** Whether the menu's icon set has a public [icon] the extension's stubs can name. */
-private fun BytecodePatchContext.hasIcon(found: LongPressMenu, icon: String) = classDefByOrNull(found.icon)?.fields?.any {
+private fun hasIcon(found: LongPressMenu, icon: String) = classDefByOrNull(found.icon)?.fields?.any {
     it.name == icon && it.type == found.icon && AccessFlags.STATIC.isSet(it.accessFlags) && AccessFlags.PUBLIC.isSet(it.accessFlags)
 } == true
 
@@ -378,7 +380,7 @@ private fun BytecodePatchContext.hasIcon(found: LongPressMenu, icon: String) = c
  * with another of Pinterest's icons and the label the extension looked up by name, since Pinterest's own
  * "View" and "Copy" strings aren't in the strings class Download's is.
  */
-private fun BytecodePatchContext.addLabeledButton(found: LongPressMenu, stubs: List<String>, icon: String) {
+private fun addLabeledButton(found: LongPressMenu, stubs: List<String>, icon: String) {
     val (item, compose) = stubs
     writeStub(LONG_PRESS, item, 6, """
         new-instance v0, ${found.buttonModel.type}
@@ -394,7 +396,7 @@ private fun BytecodePatchContext.addLabeledButton(found: LongPressMenu, stubs: L
 }
 
 @Suppress("unused")
-val longPressDownloadPatch = bytecodePatch(
+val longPressDownloadPatch = patch(
     name = PATCH,
     description = "Adds a Download button to the menu you get when you long-press a pin in a grid, the round one " +
         "and the newer list, so you can save a pin without opening it. Needs Download pins on too. Five more " +

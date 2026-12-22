@@ -8,8 +8,9 @@ package app.morphe.patches.pinterest.ads
 
 import app.morphe.ExtensionDex
 import app.morphe.PatchContexts
-import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
-import app.morphe.patcher.patch.BytecodePatchContext
+import app.morphe.TestPatchContext
+import app.morphe.execute
+import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.patches.pinterest.misc.extension.EXTENSION_PACKAGE
@@ -173,7 +174,7 @@ class FeedPatchesTest {
     }
 
     /** The text the [HOOK_TARGETS] stub [name] answers once patched. */
-    private fun recorded(context: BytecodePatchContext, name: String): String {
+    private fun recorded(context: TestPatchContext, name: String): String {
         val body = context.mutableClassDefBy(HOOK_TARGETS).methods.single { it.name == name }.instructions()
         assertEquals("$name answers a constant", Opcode.CONST_STRING, body[0].opcode)
         assertEquals(Opcode.RETURN_OBJECT, body[1].opcode)
@@ -327,7 +328,7 @@ class FeedPatchesTest {
                     body.indexOf(skip.target.location.instruction))
             }
             if (!whole) continue
-            context.installBlurCells(context.blurCells())
+            context.asCurrent { installBlurCells(blurCells()) }
             for (name in hooks.keys) {
                 assertEquals("$name is hooked once", 1, cell.methods.single { it.name == name }.instructions()
                     .count { (it as? ReferenceInstruction)?.reference?.toString()?.startsWith(BLURRED_PINS) == true })
@@ -403,7 +404,7 @@ class FeedPatchesTest {
         return ImmutableClassDef(CELL, flags, "Landroid/view/View;", null, null, null, null, methods)
     }
 
-    private fun assertFlag(context: BytecodePatchContext, name: String, expected: Boolean) {
+    private fun assertFlag(context: TestPatchContext, name: String, expected: Boolean) {
         val instructions = context.mutableClassDefBy(SETTINGS_STATUS).methods.single { it.name == name }.instructions()
         assertEquals("$name is a constant build fact", Opcode.CONST_4, instructions[0].opcode)
         assertEquals("$name coverage", if (expected) 1 else 0, (instructions[0] as NarrowLiteralInstruction).narrowLiteral)
@@ -504,7 +505,7 @@ class FeedPatchesTest {
     ): Method = MutableMethod(ImmutableMethod(
         type, name, parameters.map { ImmutableMethodParameter(it, null, null) }, returns, flags, null, null,
         ImmutableMethodImplementation(registers, emptyList(), null, null),
-    )).apply { addInstructionsWithLabels(0, body.trimIndent()) }
+    )).apply { addInstructions(0, body.trimIndent()) }
 
     private fun Method.instructions() = implementation?.instructions?.toList().orEmpty()
 

@@ -10,8 +10,8 @@
       "category": "Theme",
       "use": true,
       "dependencies": [
-        "BytecodePatch",
-        "HushPinterest settings"
+        "HushPinterest settings",
+        "Patch"
       ],
       "compatiblePackages": {
         "com.pinterest": [
@@ -46,8 +46,8 @@
       "category": "Pin page",
       "use": true,
       "dependencies": [
-        "BytecodePatch",
-        "HushPinterest settings"
+        "HushPinterest settings",
+        "Patch"
       ],
       "compatiblePackages": {
         "com.pinterest": [
@@ -82,8 +82,8 @@
       "category": "Pin page",
       "use": true,
       "dependencies": [
-        "BytecodePatch",
-        "HushPinterest settings"
+        "HushPinterest settings",
+        "Patch"
       ],
       "compatiblePackages": {
         "com.pinterest": [
@@ -118,9 +118,8 @@
       "category": "Settings",
       "use": false,
       "dependencies": [
-        "BytecodePatch",
         "HushPinterest settings",
-        "ResourcePatch"
+        "Patch"
       ],
       "compatiblePackages": {
         "com.pinterest": [
@@ -174,8 +173,8 @@
       "category": "Theme",
       "use": true,
       "dependencies": [
-        "BytecodePatch",
-        "HushPinterest settings"
+        "HushPinterest settings",
+        "Patch"
       ],
       "compatiblePackages": {
         "com.pinterest": [
@@ -210,8 +209,8 @@
       "category": "Theme",
       "use": true,
       "dependencies": [
-        "BytecodePatch",
-        "HushPinterest settings"
+        "HushPinterest settings",
+        "Patch"
       ],
       "compatiblePackages": {
         "com.pinterest": [
@@ -246,9 +245,8 @@
       "category": "Theme",
       "use": true,
       "dependencies": [
-        "BytecodePatch",
         "HushPinterest settings",
-        "ResourcePatch"
+        "Patch"
       ],
       "compatiblePackages": {
         "com.pinterest": [
@@ -293,8 +291,8 @@
       "category": "Navigation",
       "use": true,
       "dependencies": [
-        "BytecodePatch",
-        "HushPinterest settings"
+        "HushPinterest settings",
+        "Patch"
       ],
       "compatiblePackages": {
         "com.pinterest": [
@@ -329,9 +327,8 @@
       "category": "Privacy",
       "use": true,
       "dependencies": [
-        "BytecodePatch",
         "HushPinterest settings",
-        "ResourcePatch"
+        "Patch"
       ],
       "compatiblePackages": {
         "com.pinterest": [
@@ -366,8 +363,8 @@
       "category": "Updates",
       "use": true,
       "dependencies": [
-        "BytecodePatch",
-        "HushPinterest settings"
+        "HushPinterest settings",
+        "Patch"
       ],
       "compatiblePackages": {
         "com.pinterest": [
@@ -402,8 +399,8 @@
       "category": "Downloads",
       "use": true,
       "dependencies": [
-        "BytecodePatch",
-        "HushPinterest settings"
+        "HushPinterest settings",
+        "Patch"
       ],
       "compatiblePackages": {
         "com.pinterest": [
@@ -438,9 +435,8 @@
       "category": "Downloads",
       "use": true,
       "dependencies": [
-        "BytecodePatch",
         "HushPinterest settings",
-        "ResourcePatch"
+        "Patch"
       ],
       "compatiblePackages": {
         "com.pinterest": [
@@ -475,8 +471,8 @@
       "category": "Interface",
       "use": true,
       "dependencies": [
-        "BytecodePatch",
-        "HushPinterest settings"
+        "HushPinterest settings",
+        "Patch"
       ],
       "compatiblePackages": {
         "com.pinterest": [
@@ -511,8 +507,8 @@
       "category": "Feed",
       "use": true,
       "dependencies": [
-        "BytecodePatch",
-        "HushPinterest settings"
+        "HushPinterest settings",
+        "Patch"
       ],
       "compatiblePackages": {
         "com.pinterest": [
@@ -547,8 +543,8 @@
       "category": "Interface",
       "use": true,
       "dependencies": [
-        "BytecodePatch",
-        "HushPinterest settings"
+        "HushPinterest settings",
+        "Patch"
       ],
       "compatiblePackages": {
         "com.pinterest": [
@@ -583,8 +579,8 @@
       "category": "Notifications",
       "use": true,
       "dependencies": [
-        "BytecodePatch",
-        "HushPinterest settings"
+        "HushPinterest settings",
+        "Patch"
       ],
       "compatiblePackages": {
         "com.pinterest": [
@@ -619,9 +615,9 @@
       "category": "Pin page",
       "use": true,
       "dependencies": [
-        "BytecodePatch",
         "Hide related pins",
-        "HushPinterest settings"
+        "HushPinterest settings",
+        "Patch"
       ],
       "compatiblePackages": {
         "com.pinterest": [
@@ -656,8 +652,8 @@
       "category": "Interface",
       "use": true,
       "dependencies": [
-        "BytecodePatch",
-        "HushPinterest settings"
+        "HushPinterest settings",
+        "Patch"
       ],
       "compatiblePackages": {
         "com.pinterest": [
@@ -692,9 +688,8 @@
       "category": "Privacy",
       "use": false,
       "dependencies": [
-        "BytecodePatch",
         "HushPinterest settings",
-        "ResourcePatch"
+        "Patch"
       ],
       "compatiblePackages": {
         "com.pinterest": [
@@ -729,8 +724,8 @@
       "category": "Feed",
       "use": true,
       "dependencies": [
-        "BytecodePatch",
-        "HushPinterest settings"
+        "HushPinterest settings",
+        "Patch"
       ],
       "compatiblePackages": {
         "com.pinterest": [
@@ -765,8 +760,8 @@
       "category": "Interface",
       "use": true,
       "dependencies": [
-        "BytecodePatch",
-        "HushPinterest settings"
+        "HushPinterest settings",
+        "Patch"
       ],
       "compatiblePackages": {
         "com.pinterest": [
@@ -801,8 +796,8 @@
       "category": "Notifications",
       "use": true,
       "dependencies": [
-        "BytecodePatch",
-        "HushPinterest settings"
+        "HushPinterest settings",
+        "Patch"
       ],
       "compatiblePackages": {
         "com.pinterest": [
@@ -837,8 +832,8 @@
       "category": "Ads",
       "use": true,
       "dependencies": [
-        "BytecodePatch",
-        "HushPinterest settings"
+        "HushPinterest settings",
+        "Patch"
       ],
       "compatiblePackages": {
         "com.pinterest": [
@@ -873,8 +868,8 @@
       "category": "Privacy",
       "use": true,
       "dependencies": [
-        "BytecodePatch",
-        "HushPinterest settings"
+        "HushPinterest settings",
+        "Patch"
       ],
       "compatiblePackages": {
         "com.pinterest": [
@@ -909,8 +904,8 @@
       "category": "Pin page",
       "use": true,
       "dependencies": [
-        "BytecodePatch",
-        "HushPinterest settings"
+        "HushPinterest settings",
+        "Patch"
       ],
       "compatiblePackages": {
         "com.pinterest": [
@@ -945,8 +940,8 @@
       "category": "Interface",
       "use": true,
       "dependencies": [
-        "BytecodePatch",
-        "HushPinterest settings"
+        "HushPinterest settings",
+        "Patch"
       ],
       "compatiblePackages": {
         "com.pinterest": [
@@ -981,8 +976,8 @@
       "category": "Interface",
       "use": true,
       "dependencies": [
-        "BytecodePatch",
-        "HushPinterest settings"
+        "HushPinterest settings",
+        "Patch"
       ],
       "compatiblePackages": {
         "com.pinterest": [
@@ -1017,8 +1012,8 @@
       "category": "Pin page",
       "use": true,
       "dependencies": [
-        "BytecodePatch",
-        "HushPinterest settings"
+        "HushPinterest settings",
+        "Patch"
       ],
       "compatiblePackages": {
         "com.pinterest": [
@@ -1053,8 +1048,8 @@
       "category": "Navigation",
       "use": true,
       "dependencies": [
-        "BytecodePatch",
-        "HushPinterest settings"
+        "HushPinterest settings",
+        "Patch"
       ],
       "compatiblePackages": {
         "com.pinterest": [
@@ -1089,8 +1084,8 @@
       "category": "Navigation",
       "use": true,
       "dependencies": [
-        "BytecodePatch",
-        "HushPinterest settings"
+        "HushPinterest settings",
+        "Patch"
       ],
       "compatiblePackages": {
         "com.pinterest": [
@@ -1125,8 +1120,8 @@
       "category": "Pin page",
       "use": true,
       "dependencies": [
-        "BytecodePatch",
-        "HushPinterest settings"
+        "HushPinterest settings",
+        "Patch"
       ],
       "compatiblePackages": {
         "com.pinterest": [
@@ -1161,8 +1156,8 @@
       "category": "Pin page",
       "use": true,
       "dependencies": [
-        "BytecodePatch",
-        "HushPinterest settings"
+        "HushPinterest settings",
+        "Patch"
       ],
       "compatiblePackages": {
         "com.pinterest": [
@@ -1197,8 +1192,8 @@
       "category": "Feed",
       "use": true,
       "dependencies": [
-        "BytecodePatch",
-        "HushPinterest settings"
+        "HushPinterest settings",
+        "Patch"
       ],
       "compatiblePackages": {
         "com.pinterest": [
@@ -1233,8 +1228,8 @@
       "category": "Pin page",
       "use": true,
       "dependencies": [
-        "BytecodePatch",
-        "HushPinterest settings"
+        "HushPinterest settings",
+        "Patch"
       ],
       "compatiblePackages": {
         "com.pinterest": [
@@ -1269,8 +1264,8 @@
       "category": "Interface",
       "use": true,
       "dependencies": [
-        "BytecodePatch",
-        "HushPinterest settings"
+        "HushPinterest settings",
+        "Patch"
       ],
       "compatiblePackages": {
         "com.pinterest": [
@@ -1305,8 +1300,8 @@
       "category": "Interface",
       "use": true,
       "dependencies": [
-        "BytecodePatch",
-        "HushPinterest settings"
+        "HushPinterest settings",
+        "Patch"
       ],
       "compatiblePackages": {
         "com.pinterest": [
@@ -1341,8 +1336,8 @@
       "category": "Feed",
       "use": true,
       "dependencies": [
-        "BytecodePatch",
-        "HushPinterest settings"
+        "HushPinterest settings",
+        "Patch"
       ],
       "compatiblePackages": {
         "com.pinterest": [
@@ -1377,8 +1372,8 @@
       "category": "Interface",
       "use": true,
       "dependencies": [
-        "BytecodePatch",
-        "HushPinterest settings"
+        "HushPinterest settings",
+        "Patch"
       ],
       "compatiblePackages": {
         "com.pinterest": [
@@ -1413,8 +1408,8 @@
       "category": "Interface",
       "use": true,
       "dependencies": [
-        "BytecodePatch",
-        "HushPinterest settings"
+        "HushPinterest settings",
+        "Patch"
       ],
       "compatiblePackages": {
         "com.pinterest": [
@@ -1449,8 +1444,8 @@
       "category": "Pin page",
       "use": true,
       "dependencies": [
-        "BytecodePatch",
-        "HushPinterest settings"
+        "HushPinterest settings",
+        "Patch"
       ],
       "compatiblePackages": {
         "com.pinterest": [
@@ -1485,8 +1480,8 @@
       "category": "Pin page",
       "use": true,
       "dependencies": [
-        "BytecodePatch",
-        "HushPinterest settings"
+        "HushPinterest settings",
+        "Patch"
       ],
       "compatiblePackages": {
         "com.pinterest": [
@@ -1521,8 +1516,7 @@
       "category": "Settings",
       "use": true,
       "dependencies": [
-        "BytecodePatch",
-        "ResourcePatch"
+        "Patch"
       ],
       "compatiblePackages": {
         "com.pinterest": [
@@ -1557,8 +1551,8 @@
       "category": "Feed",
       "use": true,
       "dependencies": [
-        "BytecodePatch",
-        "HushPinterest settings"
+        "HushPinterest settings",
+        "Patch"
       ],
       "compatiblePackages": {
         "com.pinterest": [
@@ -1593,8 +1587,8 @@
       "category": "Pin page",
       "use": true,
       "dependencies": [
-        "BytecodePatch",
-        "HushPinterest settings"
+        "HushPinterest settings",
+        "Patch"
       ],
       "compatiblePackages": {
         "com.pinterest": [
@@ -1629,8 +1623,8 @@
       "category": "Privacy",
       "use": true,
       "dependencies": [
-        "BytecodePatch",
-        "HushPinterest settings"
+        "HushPinterest settings",
+        "Patch"
       ],
       "compatiblePackages": {
         "com.pinterest": [
@@ -1665,9 +1659,9 @@
       "category": "Downloads",
       "use": true,
       "dependencies": [
-        "BytecodePatch",
         "Download pins",
-        "HushPinterest settings"
+        "HushPinterest settings",
+        "Patch"
       ],
       "compatiblePackages": {
         "com.pinterest": [
@@ -1702,8 +1696,8 @@
       "category": "Interface",
       "use": true,
       "dependencies": [
-        "BytecodePatch",
-        "HushPinterest settings"
+        "HushPinterest settings",
+        "Patch"
       ],
       "compatiblePackages": {
         "com.pinterest": [
@@ -1738,9 +1732,8 @@
       "category": "Links",
       "use": true,
       "dependencies": [
-        "BytecodePatch",
         "HushPinterest settings",
-        "ResourcePatch"
+        "Patch"
       ],
       "compatiblePackages": {
         "com.pinterest": [
@@ -1775,8 +1768,8 @@
       "category": "Interface",
       "use": true,
       "dependencies": [
-        "BytecodePatch",
-        "HushPinterest settings"
+        "HushPinterest settings",
+        "Patch"
       ],
       "compatiblePackages": {
         "com.pinterest": [
@@ -1811,8 +1804,8 @@
       "category": "Pin page",
       "use": true,
       "dependencies": [
-        "BytecodePatch",
-        "HushPinterest settings"
+        "HushPinterest settings",
+        "Patch"
       ],
       "compatiblePackages": {
         "com.pinterest": [
@@ -1847,8 +1840,8 @@
       "category": "Navigation",
       "use": true,
       "dependencies": [
-        "BytecodePatch",
-        "HushPinterest settings"
+        "HushPinterest settings",
+        "Patch"
       ],
       "compatiblePackages": {
         "com.pinterest": [
@@ -1883,8 +1876,8 @@
       "category": "Interface",
       "use": true,
       "dependencies": [
-        "BytecodePatch",
-        "HushPinterest settings"
+        "HushPinterest settings",
+        "Patch"
       ],
       "compatiblePackages": {
         "com.pinterest": [
@@ -1919,9 +1912,8 @@
       "category": "Privacy",
       "use": true,
       "dependencies": [
-        "BytecodePatch",
         "HushPinterest settings",
-        "ResourcePatch"
+        "Patch"
       ],
       "compatiblePackages": {
         "com.pinterest": [
@@ -1956,8 +1948,8 @@
       "category": "Pin page",
       "use": true,
       "dependencies": [
-        "BytecodePatch",
-        "HushPinterest settings"
+        "HushPinterest settings",
+        "Patch"
       ],
       "compatiblePackages": {
         "com.pinterest": [
@@ -1992,8 +1984,8 @@
       "category": "Interface",
       "use": true,
       "dependencies": [
-        "BytecodePatch",
-        "HushPinterest settings"
+        "HushPinterest settings",
+        "Patch"
       ],
       "compatiblePackages": {
         "com.pinterest": [
@@ -2028,9 +2020,8 @@
       "category": "Privacy",
       "use": false,
       "dependencies": [
-        "BytecodePatch",
         "HushPinterest settings",
-        "ResourcePatch"
+        "Patch"
       ],
       "compatiblePackages": {
         "com.pinterest": [
@@ -2065,8 +2056,8 @@
       "category": "Privacy",
       "use": true,
       "dependencies": [
-        "BytecodePatch",
-        "HushPinterest settings"
+        "HushPinterest settings",
+        "Patch"
       ],
       "compatiblePackages": {
         "com.pinterest": [
@@ -2101,8 +2092,8 @@
       "category": "Pin page",
       "use": true,
       "dependencies": [
-        "BytecodePatch",
-        "HushPinterest settings"
+        "HushPinterest settings",
+        "Patch"
       ],
       "compatiblePackages": {
         "com.pinterest": [
@@ -2137,8 +2128,8 @@
       "category": "Interface",
       "use": true,
       "dependencies": [
-        "BytecodePatch",
-        "HushPinterest settings"
+        "HushPinterest settings",
+        "Patch"
       ],
       "compatiblePackages": {
         "com.pinterest": [

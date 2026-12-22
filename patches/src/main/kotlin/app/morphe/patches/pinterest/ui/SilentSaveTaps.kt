@@ -7,8 +7,9 @@
 package app.morphe.patches.pinterest.ui
 
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
-import app.morphe.patcher.patch.BytecodePatchContext
 import app.morphe.patcher.patch.PatchException
+import app.morphe.patcher.patch.classDefByOrNull
+import app.morphe.patcher.patch.classDefForEach
 import app.morphe.patches.pinterest.misc.extension.EXTENSION_PACKAGE
 import app.morphe.patches.pinterest.misc.settings.EXTENSION_ROOT
 import app.morphe.util.addInstructionsAtControlFlowLabel
@@ -55,7 +56,7 @@ internal data class BoardTabSave(val method: Method, val index: Int, val saved: 
  * picked on (#67). Android clicks for a tapped view before its listener runs, so a button is handed
  * over as it gets its listener, and a sheet once it's built.
  */
-internal fun BytecodePatchContext.silentSaveTargets(what: String) = SilentSaveTargets(
+internal fun silentSaveTargets(what: String) = SilentSaveTargets(
     boardTabSaveButtons(what),
     boardTabSave(what),
     listOf(legacyBoardSheetView(what), sectionPickerView(what)).map { view ->
@@ -64,7 +65,7 @@ internal fun BytecodePatchContext.silentSaveTargets(what: String) = SilentSaveTa
 )
 
 /** Hooks every one of [targets], with [setting] as Pinterest's own sound setting. */
-internal fun BytecodePatchContext.installSilentSaves(targets: SilentSaveTargets, setting: MethodReference) {
+internal fun installSilentSaves(targets: SilentSaveTargets, setting: MethodReference) {
     targets.buttons.groupBy { it.method }.forEach { (method, taps) ->
         val target = mutable(method)
         // Later calls first, so the earlier indexes still point where they were found.
@@ -84,7 +85,7 @@ internal fun BytecodePatchContext.installSilentSaves(targets: SilentSaveTargets,
 }
 
 /** Hands the view [created], a sheet's onViewCreated, gets to the extension, before Pinterest does anything with it. */
-internal fun BytecodePatchContext.silenceSheet(created: Method) {
+internal fun silenceSheet(created: Method) {
     mutable(created).addInstructions(0, "invoke-static/range { p1 .. p1 }, $SILENT_SHEET_HOOK")
 }
 
@@ -93,7 +94,7 @@ internal fun BytecodePatchContext.silenceSheet(created: Method) {
  * [SAVE_BUTTON_LISTENER] methods, the calls on a view that take a click listener alone and answer
  * nothing. Some pin views leave theirs empty.
  */
-internal fun BytecodePatchContext.boardTabSaveButtons(what: String): List<SaveButtonTap> {
+internal fun boardTabSaveButtons(what: String): List<SaveButtonTap> {
     val found = mutableListOf<SaveButtonTap>()
     classDefForEach { classDef ->
         if (classDef.type.startsWith(EXTENSION_ROOT)) return@classDefForEach
@@ -112,7 +113,7 @@ internal fun BytecodePatchContext.boardTabSaveButtons(what: String): List<SaveBu
 }
 
 /** The one method that logs [BOARD_TAB_TOGGLE], which saves a pin into a board tab's board or takes it back out. */
-internal fun BytecodePatchContext.boardTabSave(what: String): BoardTabSave =
+internal fun boardTabSave(what: String): BoardTabSave =
     methodsWithString(BOARD_TAB_TOGGLE).filterNot { it.definingClass.startsWith(EXTENSION_ROOT) }
         .one("$what: the save on a board tab").boardTabSave(what)
 

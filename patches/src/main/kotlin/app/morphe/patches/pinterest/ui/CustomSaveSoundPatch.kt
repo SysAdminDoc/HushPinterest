@@ -7,9 +7,11 @@
 package app.morphe.patches.pinterest.ui
 
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
-import app.morphe.patcher.patch.BytecodePatchContext
 import app.morphe.patcher.patch.PatchException
-import app.morphe.patcher.patch.bytecodePatch
+import app.morphe.patcher.patch.classDefByOrNull
+import app.morphe.patcher.patch.classDefForEach
+import app.morphe.patcher.patch.mutableClassDefBy
+import app.morphe.patcher.patch.patch
 import app.morphe.patches.pinterest.misc.extension.enableCapability
 import app.morphe.patches.pinterest.misc.extension.enableStatus
 import app.morphe.patches.pinterest.misc.extension.pinterestExtensionPatch
@@ -94,7 +96,7 @@ internal data class SaveChime(val method: Method, val index: Int, val sound: Str
 internal data class BoardSaveClick(val helper: Method, val index: Int, val allowed: Int, val context: Int)
 
 @Suppress("unused")
-val customSaveSoundPatch = bytecodePatch(
+val customSaveSoundPatch = patch(
     name = PATCH,
     description = "Plays a sound file you pick on your phone when you save a pin, in place of Pinterest's chime, " +
         "and for a one-tap save on a board tab, where Pinterest plays no chime. A second sound for saves into a board " +
@@ -216,7 +218,7 @@ val customSaveSoundPatch = bytecodePatch(
 private val WIDE = setOf("J", "D")
 
 /** Throws unless [owner] has a public static [name] that takes [parameters] and answers [returns]. */
-private fun BytecodePatchContext.requireHook(name: String, parameters: List<String>, returns: String, owner: String = UI_HOOKS) {
+private fun requireHook(name: String, parameters: List<String>, returns: String, owner: String = UI_HOOKS) {
     mutableClassDefBy(owner).methods.singleOrNull { method ->
         method.name == name && method.parameterTypes.map(CharSequence::toString) == parameters &&
             method.returnType == returns &&
@@ -231,7 +233,7 @@ private fun BytecodePatchContext.requireHook(name: String, parameters: List<Stri
  * or a suggested name on the list Save to sheet, a board on the grid one, a section, and a board or
  * section made while saving.
  */
-internal fun BytecodePatchContext.boardSaveClick(chimes: List<SaveChime>): BoardSaveClick {
+internal fun boardSaveClick(chimes: List<SaveChime>): BoardSaveClick {
     val runnable = chimes.map { it.method }.filter { it.name == "run" && it.parameterTypes.isEmpty() && it.returnType == "V" }
         .map { it.definingClass }.distinct().one("$PATCH: the runnable that plays the save chime")
     val helpers = mutableListOf<Method>()
@@ -273,7 +275,7 @@ internal fun boardSaveClickIn(helper: Method, runnable: String): BoardSaveClick 
  * Pinterest's own sound setting: the first call in the check [click] asks before its sound, a public
  * static one that takes nothing and answers a boolean, ahead of the ringer and the volume.
  */
-internal fun BytecodePatchContext.soundSetting(click: BoardSaveClick): MethodReference {
+internal fun soundSetting(click: BoardSaveClick): MethodReference {
     val check = (click.helper.instructions()[click.index - 1] as ReferenceInstruction).reference as MethodReference
     val body = classDefByOrNull(check.definingClass)?.methods?.singleOrNull {
         it.name == check.name && it.parameters() == check.parameters() && it.returnType == check.returnType
@@ -305,7 +307,7 @@ internal fun BytecodePatchContext.soundSetting(click: BoardSaveClick): MethodRef
  * nothing. In 14.45.0 the grid's Save button, the save event a pin's cell posts and the newer grid's
  * Save all call it.
  */
-internal fun BytecodePatchContext.oneTapSave(): Method {
+internal fun oneTapSave(): Method {
     val found = mutableListOf<Method>()
     classDefForEach { classDef ->
         if (classDef.type.startsWith(EXTENSION_ROOT)) return@classDefForEach
@@ -326,7 +328,7 @@ internal fun Method.isOneTapSave(): Boolean {
  * into a boolean field of its own. In 14.46.0 that's the board list, a new section and a new board
  * made while saving.
  */
-internal fun BytecodePatchContext.savePickers(): List<Method> {
+internal fun savePickers(): List<Method> {
     val found = mutableListOf<Method>()
     classDefForEach { classDef ->
         if (classDef.type.startsWith(EXTENSION_ROOT)) return@classDefForEach
@@ -368,7 +370,7 @@ private fun Instruction.isContextCheck(): Boolean {
  * instruction right before it. The R fields keep their resource names in every build, while the
  * classes around them are renamed.
  */
-internal fun BytecodePatchContext.saveChimes(): List<SaveChime> {
+internal fun saveChimes(): List<SaveChime> {
     val found = mutableListOf<SaveChime>()
     classDefForEach { classDef ->
         if (classDef.type.startsWith(EXTENSION_ROOT)) return@classDefForEach

@@ -12263,7 +12263,9 @@ public class DexDiff {
             if (status == null || !AccessFlags.PUBLIC.isSet(status.getAccessFlags())) fail("compiled SettingsStatus class is absent or inaccessible");
             Set<String> names = new HashSet<>();
             names.add("HushPinterest settings");
-            // The patcher reports unnamed dependencies using their two concrete patch kinds.
+            // The patcher reports an unnamed dependency by its class's simple name: Patch for
+            // patcher 2.9's patch(), BytecodePatch and ResourcePatch for the builders before it.
+            names.add("Patch");
             names.add("BytecodePatch");
             names.add("ResourcePatch");
             for (Contract c : rules) if (c.kind.equals("family")) {

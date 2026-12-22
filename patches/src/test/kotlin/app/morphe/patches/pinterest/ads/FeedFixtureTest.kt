@@ -11,7 +11,8 @@ import app.morphe.FixtureDex
 import app.morphe.FixtureTests
 import app.morphe.Fixtures
 import app.morphe.PatchContexts
-import app.morphe.patcher.patch.BytecodePatchContext
+import app.morphe.TestPatchContext
+import app.morphe.execute
 import app.morphe.patches.pinterest.misc.extension.EXTENSION_PACKAGE
 import app.morphe.patches.pinterest.misc.extension.HOOK_TARGETS
 import app.morphe.patches.pinterest.misc.extension.PatchLogCapture
@@ -21,7 +22,6 @@ import app.morphe.patches.pinterest.ui.PIN_CLOSEUP_BASE_MODULE
 import app.morphe.patches.pinterest.ui.PIN_CLOSEUP_VIDEO_MODULE
 import app.morphe.patches.pinterest.ui.UI_HOOKS
 import app.morphe.patches.pinterest.ui.calls
-import app.morphe.patches.pinterest.ui.mutable
 import app.morphe.patches.pinterest.ui.parameters
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
@@ -103,8 +103,8 @@ class FeedFixtureTest {
             }
             // The pin's "See more like this?" getter hands every answer through the hook on its way out,
             // once per return. 14.46.0's getter answers FALSE early when the field is unset, so it has two.
-            val flyout = context.feedbackFlyoutOrNull()!!
-            context.installFeedbackFlyout(flyout)
+            val flyout = context.asCurrent { feedbackFlyoutOrNull() }!!
+            context.asCurrent { installFeedbackFlyout(flyout) }
             val stockAsks = flyout.getter.implementation!!.instructions.toList()
             val stockReturns = stockAsks.filter { it.opcode == Opcode.RETURN_OBJECT }.map { (it as OneRegisterInstruction).registerA }
             assertEquals("${build.name}: flyout getter returns", 2, stockReturns.size)
@@ -124,7 +124,7 @@ class FeedFixtureTest {
                 assertTrue("${build.name}: a branch in the flyout getter skips a hook",
                     asks.indexOf(branch.target.location.instruction) !in pastHooks)
             }
-            context.installFeedbackFlyout(flyout)
+            context.asCurrent { installFeedbackFlyout(flyout) }
             assertEquals("${build.name}: the flyout hooks go in once", flyoutHooks.size,
                 context.mutable(flyout.getter).calls().count { "$it" == FEEDBACK_FLYOUT_HOOK })
             // #48: the pin's AI label getter hands Pinterest's text through the hook on its way out, once.
@@ -148,18 +148,18 @@ class FeedFixtureTest {
             assertEquals(build.name, returned, (label.last() as OneRegisterInstruction).registerA)
             assertEquals(build.name, returned, (label[labelHooks.single() + 1] as OneRegisterInstruction).registerA)
             // Home's request and page each carry one hook, and Download pins asking for the first adds no second.
-            val homeFields = context.homeFieldsOrNull()!!
-            context.installHomeFields(homeFields)
+            val homeFields = context.asCurrent { homeFieldsOrNull() }!!
+            context.asCurrent { installHomeFields(homeFields) }
             assertEquals(build.name, 1, context.mutable(homeFields.request).calls().count { it.name == "homeFields" })
-            val homePage = context.homePageOrNull()!!
+            val homePage = context.asCurrent { homePageOrNull() }!!
             assertEquals(build.name, 1, context.mutable(homePage.callback).calls().count { it.name == "homePage" })
             // The callback is handed the page (h5m.invoke on 14.46.0), not a merged lambda reading one from a field.
             assertEquals("${build.name}: the page is the callback's own argument",
                 homePage.callback.implementation!!.registerCount - 1, homePage.register)
             // #52: each pin cell's impression start hands the cell over first thing, once even when asked
             // again, and the stub reads the pin through that cell's own getter.
-            val cells = context.seenCellsOrNull("Filter feed")!!
-            context.installSeenCells(cells)
+            val cells = context.asCurrent { seenCellsOrNull("Filter feed") }!!
+            context.asCurrent { installSeenCells(cells) }
             assertTrue(build.name, cells.starts.isNotEmpty())
             assertEquals(build.name, cells.starts.map { it.definingClass }, cells.pins.map { it.definingClass })
             for (start in cells.starts) {
@@ -173,14 +173,14 @@ class FeedFixtureTest {
             assertEquals(build.name, cells.pins.flatMap { listOf(it.definingClass, it.definingClass, it.toString()) }, reads)
             // Blur AI pins: the one whole pin cell (d2y on 14.46.0) hands its draw, touch and click to the
             // hooks first thing, and the stubs read its pin and draw it through its own methods.
-            val blur = context.blurCells()
+            val blur = context.asCurrent { blurCells() }
             assertEquals("${build.name}: blurred pin cells", 1, blur.size)
             for ((method, hook) in blur.flatMap { listOf(it.draw to BLURRED_DRAW_HOOK, it.touch to BLURRED_TOUCH_HOOK, it.click to BLURRED_CLICK_HOOK) }) {
                 val body = context.mutable(method).implementation!!.instructions.toList()
                 assertEquals("${build.name}: ${method.definingClass}->${method.name}", hook, (body[0] as ReferenceInstruction).reference.toString())
                 assertEquals(build.name, 1, context.mutable(method).calls().count { "$it" == hook })
             }
-            context.installBlurCells(blur)
+            context.asCurrent { installBlurCells(blur) }
             for (method in blur.flatMap { listOf(it.draw, it.touch, it.click) }) {
                 assertEquals("${build.name}: the blur hooks go in once", 1, context.mutable(method).calls().count { it.definingClass == BLURRED_PINS })
             }
@@ -193,8 +193,8 @@ class FeedFixtureTest {
             // #34: every read of search's and More to explore's field lists hands the list through the
             // hook right where it's kept, each search page goes through it first, and so does each item
             // More to explore's filter judges. Asking again adds no second hook.
-            context.installSavedElsewhere(context.savedElsewhere(), "Filter feed")
-            val elsewhere = context.savedElsewhere()
+            context.asCurrent { installSavedElsewhere(savedElsewhere(), "Filter feed") }
+            val elsewhere = context.asCurrent { savedElsewhere() }
             assertTrue(build.name, elsewhere.search && elsewhere.related)
             for (read in elsewhere.searchFields + elsewhere.relatedFields) {
                 val body = context.mutable(read.method).implementation!!.instructions.toList()
@@ -316,7 +316,7 @@ class FeedFixtureTest {
     fun `a build without the board's tab select leaves Open boards on All saves out and the rest in`() {
         for (build in Fixtures.declaredBuilds()) {
             val (classes, _) = read(build)
-            val select = PatchContexts.of(classes).savesFirstOrNull()!!.select
+            val select = PatchContexts.of(classes).asCurrent { savesFirstOrNull() }!!.select
             val context = PatchContexts.of(ExtensionDex.classes() + classes.filter { it.type != select.definingClass })
             val warnings = PatchLogCapture.warnings {
                 feedListHookPatch.execute(context)
@@ -344,9 +344,9 @@ class FeedFixtureTest {
         for (build in Fixtures.declaredBuilds()) {
             val (classes, _) = read(build)
             val context = PatchContexts.of(ExtensionDex.classes() + classes)
-            val getter = context.aiLabelGetter()
-            val fields = context.aiLabelFields()
-            val module = context.aiLabelModule(getter)
+            val getter = context.asCurrent { aiLabelGetter() }
+            val fields = context.asCurrent { aiLabelFields() }
+            val module = context.asCurrent { aiLabelModule(getter) }
             val ancestors = generateSequence(context.classDefBy(module.method.definingClass).superclass) {
                 context.classDefByOrNull(it)?.superclass
             }.take(16).toList()
@@ -362,7 +362,7 @@ class FeedFixtureTest {
             assertTrue("${build.name}: the video module reads the label after handing the pin on",
                 stockVideo.indexOfFirst { it.endsWith("$getter") } > stockVideo.indexOfFirst { it.startsWith("${Opcode.INVOKE_SUPER} ") })
 
-            context.installAiLabelFirst(getter)
+            context.asCurrent { installAiLabelFirst(getter) }
 
             // The list: the hook in front of its one return, the label's field added to the list it was
             // handed on yes, and every way that went to the return going through the hook.
@@ -688,8 +688,8 @@ class FeedFixtureTest {
      * #67 on a patched [context]: the stub reads a Search story's `referring_source`, the field the
      * story's own JSON reader fills under that name, or the link of the action it opens.
      */
-    private fun assertStorySource(build: File, context: BytecodePatchContext) {
-        val story = context.storySource()!!
+    private fun assertStorySource(build: File, context: TestPatchContext) {
+        val story = context.asCurrent { storySource() }!!
         val filled = FixtureDex.classesWhere(build, { true }) { method ->
             val code = method.implementation?.instructions?.toList() ?: emptyList()
             code.any { ((it as? ReferenceInstruction)?.reference as? StringReference)?.string == "referring_source" } &&
@@ -706,12 +706,12 @@ class FeedFixtureTest {
             stub.mapNotNull { (it as? ReferenceInstruction)?.reference?.toString() })
     }
 
-    private fun recorded(context: BytecodePatchContext, name: String): String {
+    private fun recorded(context: TestPatchContext, name: String): String {
         val first = context.mutableClassDefBy(HOOK_TARGETS).methods.single { it.name == name }.implementation!!.instructions.first()
         return ((first as ReferenceInstruction).reference as StringReference).string
     }
 
-    private fun assertFlag(context: BytecodePatchContext, name: String, value: Int = 1) {
+    private fun assertFlag(context: TestPatchContext, name: String, value: Int = 1) {
         val instructions = context.mutableClassDefBy(SETTINGS_STATUS).methods.single { it.name == name }
             .implementation!!.instructions.toList()
         assertEquals(Opcode.CONST_4, instructions[0].opcode)
@@ -730,9 +730,9 @@ class FeedFixtureTest {
      * to the network response. No branch lands past a hook, the stub reads the request's creator id,
      * and asking again adds nothing.
      */
-    private fun assertBlockedPeopleHooked(build: File, context: BytecodePatchContext) {
-        val blocked = context.blockedPeopleOrNull("Filter feed")!!
-        context.installBlockedPeople(blocked)
+    private fun assertBlockedPeopleHooked(build: File, context: TestPatchContext) {
+        val blocked = context.asCurrent { blockedPeopleOrNull("Filter feed") }!!
+        context.asCurrent { installBlockedPeople(blocked) }
         val built = context.mutable(blocked.result).implementation!!
         val first = built.instructions.first()
         assertEquals("${build.name}: ${blocked.result}", BLOCK_CHANGED_HOOK, (first as ReferenceInstruction).reference.toString())

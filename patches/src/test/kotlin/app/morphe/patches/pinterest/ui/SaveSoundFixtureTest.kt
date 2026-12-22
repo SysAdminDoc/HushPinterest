@@ -11,7 +11,8 @@ import app.morphe.FixtureDex
 import app.morphe.FixtureTests
 import app.morphe.Fixtures
 import app.morphe.PatchContexts
-import app.morphe.patcher.patch.BytecodePatchContext
+import app.morphe.TestPatchContext
+import app.morphe.execute
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patches.pinterest.misc.extension.SETTINGS_STATUS
 import app.morphe.util.namedRegisters
@@ -109,9 +110,9 @@ class SaveSoundFixtureTest {
      * starts first asks Pinterest's sound [setting] and hands the answer over, and each sheet a
      * board or its section is picked on hands its view over first. The rest is unchanged.
      */
-    private fun assertTapsSilenced(name: String, classes: List<ClassDef>, context: BytecodePatchContext, setting: String) {
+    private fun assertTapsSilenced(name: String, classes: List<ClassDef>, context: TestPatchContext, setting: String) {
         val stock = PatchContexts.of(ExtensionDex.classes() + classes)
-        val buttons = stock.boardTabSaveButtons("test")
+        val buttons = stock.asCurrent { boardTabSaveButtons("test") }
         // 14.47.0: two on the pin cell, one on the carousel and one on the video cell.
         assertEquals("$name: Save buttons on a board tab", 4, buttons.size)
         for ((method, taps) in buttons.groupBy { it.method }) {
@@ -127,7 +128,7 @@ class SaveSoundFixtureTest {
             assertEquals("$name: the rest of $method is unchanged", before.plain(), after.filterIndexed { at, _ -> at !in hooks }.plain())
         }
 
-        val save = stock.boardTabSave("test")
+        val save = stock.asCurrent { boardTabSave("test") }
         val before = save.method.instructions()
         val after = patched(context, save.method)
         assertEquals("$name: the save asks Pinterest's sound setting", setting, target(after[save.index]))
@@ -148,8 +149,8 @@ class SaveSoundFixtureTest {
                 if (to > save.index) to + 4 else to, branch.target.location.index)
         }
 
-        val sheets = listOf(stock.legacyBoardSheetView("test"), stock.sectionPickerView("test"))
-            .map { stock.classDefBy(it.definingClass).viewCreated()!! } + stock.boardPickerViewCreated("test")
+        val sheets = listOf(stock.asCurrent { legacyBoardSheetView("test") }, stock.asCurrent { sectionPickerView("test") })
+            .map { stock.classDefBy(it.definingClass).viewCreated()!! } + stock.asCurrent { boardPickerViewCreated("test") }
         assertEquals("$name: three sheets of their own", 3, sheets.map { it.definingClass }.toSet().size)
         for (sheet in sheets) {
             val created = patched(context, sheet)
@@ -177,9 +178,9 @@ class SaveSoundFixtureTest {
         val context = PatchContexts.of(ExtensionDex.classes() + without)
         customSaveSoundPatch.execute(context)
         assertEquals("the picked sounds still go in", listOf(1, 1, 1, 0), SAVE_SOUND_FLAGS.map { flag(context, it) })
-        val untouched = stock.boardTabSaveButtons("test").map { it.method } +
-            listOf(stock.legacyBoardSheetView("test"), stock.sectionPickerView("test")).map { stock.classDefBy(it.definingClass).viewCreated()!! } +
-            stock.boardPickerViewCreated("test")
+        val untouched = stock.asCurrent { boardTabSaveButtons("test") }.map { it.method } +
+            listOf(stock.asCurrent { legacyBoardSheetView("test") }, stock.asCurrent { sectionPickerView("test") }).map { stock.classDefBy(it.definingClass).viewCreated()!! } +
+            stock.asCurrent { boardPickerViewCreated("test") }
         for (method in untouched) assertEquals("$method", method.instructions().map { it.render() }, patched(context, method).map { it.render() })
     }
 
@@ -193,7 +194,7 @@ class SaveSoundFixtureTest {
         customSaveSoundPatch.execute(context)
         assertEquals(listOf(1, 1, 1, 1), SAVE_SOUND_FLAGS.map { flag(context, it) })
         val stock = PatchContexts.of(ExtensionDex.classes() + without)
-        for (sheet in listOf(stock.legacyBoardSheetView("test"), stock.sectionPickerView("test"))) {
+        for (sheet in listOf(stock.asCurrent { legacyBoardSheetView("test") }, stock.asCurrent { sectionPickerView("test") })) {
             val created = patched(context, stock.classDefBy(sheet.definingClass).viewCreated()!!)
             assertEquals(sheet.definingClass, SILENT_SHEET_HOOK, target(created[0]))
         }
@@ -202,7 +203,7 @@ class SaveSoundFixtureTest {
     private fun Method.loads(text: String) = instructions().any { ((it as? ReferenceInstruction)?.reference as? StringReference)?.string == text }
 
     /** #63: every Save to sheet's onCreate starts by telling the extension it's opening, and the rest is unchanged. */
-    private fun assertPickersHooked(name: String, classes: List<ClassDef>, context: BytecodePatchContext) {
+    private fun assertPickersHooked(name: String, classes: List<ClassDef>, context: TestPatchContext) {
         val starts = pickerStarts(classes)
         // The board list, a new section and a new board made while saving.
         assertEquals("$name: Save to sheets", 3, starts.size)
@@ -224,7 +225,7 @@ class SaveSoundFixtureTest {
      * after its move-result, with the registers the stock check used, and every branch lands where
      * it did.
      */
-    private fun assertBoardClickHooked(name: String, classes: List<ClassDef>, context: BytecodePatchContext): MethodReference {
+    private fun assertBoardClickHooked(name: String, classes: List<ClassDef>, context: TestPatchContext): MethodReference {
         val runnable = players(classes).filter { (method, sounds) -> method.name == "run" && sounds.any { it.second == "success_2" } }
             .keys.map { it.definingClass }.distinct().single()
         fun Instruction.makesRunnable() = opcode == Opcode.NEW_INSTANCE && (this as ReferenceInstruction).reference.toString() == runnable
@@ -279,7 +280,7 @@ class SaveSoundFixtureTest {
      * setting, the call its sound [check] starts with, and hands the answer to quickSaveSound, in a
      * register of the method's own that nothing has written yet. The rest of the save is unchanged.
      */
-    private fun assertOneTapHooked(name: String, classes: List<ClassDef>, context: BytecodePatchContext, check: MethodReference) {
+    private fun assertOneTapHooked(name: String, classes: List<ClassDef>, context: TestPatchContext, check: MethodReference) {
         val checkBody = classes.flatMap { it.methods }.single { it.toString() == check.toString() }.implementation!!.instructions.toList()
         val setting = checkBody.first { it.opcode == Opcode.INVOKE_STATIC }.let { (it as ReferenceInstruction).reference as MethodReference }
         assertEquals("$name: the check starts with a setting that takes nothing", listOf<String>() to "Z",
@@ -424,10 +425,10 @@ class SaveSoundFixtureTest {
     private fun Instruction.isCreate(): Boolean =
         opcode == Opcode.INVOKE_STATIC && ((this as ReferenceInstruction).reference as? MethodReference)?.toString() == CREATE
 
-    private fun flag(context: BytecodePatchContext, name: String) =
+    private fun flag(context: TestPatchContext, name: String) =
         (context.mutableClassDefBy(SETTINGS_STATUS).methods.single { it.name == name }.implementation!!.instructions.first() as NarrowLiteralInstruction).narrowLiteral
 
-    private fun patched(context: BytecodePatchContext, method: Method) =
+    private fun patched(context: TestPatchContext, method: Method) =
         context.mutableClassDefBy(method.definingClass).methods.single {
             it.name == method.name && it.parameterTypes == method.parameterTypes && it.returnType == method.returnType
         }.implementation!!.instructions.toList()

@@ -6,9 +6,11 @@
  */
 package app.morphe.patches.pinterest.privacy
 
-import app.morphe.patcher.patch.BytecodePatchContext
 import app.morphe.patcher.patch.PatchException
-import app.morphe.patcher.patch.bytecodePatch
+import app.morphe.patcher.patch.classDefByOrNull
+import app.morphe.patcher.patch.classDefForEach
+import app.morphe.patcher.patch.mutableClassDefBy
+import app.morphe.patcher.patch.patch
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.patches.pinterest.misc.extension.EXTENSION_PACKAGE
 import app.morphe.patches.pinterest.misc.extension.enableCapability
@@ -106,7 +108,7 @@ private fun Annotation.historyValue(): String? =
  * library keeps on them: the path on the method and each request value's name on its parameter.
  * Both survive obfuscation, since the server reads them.
  */
-internal fun BytecodePatchContext.historyEndpoints(): HistoryEndpoints {
+internal fun historyEndpoints(): HistoryEndpoints {
     val react = mutableListOf<HistoryEndpoint>()
     val unreact = mutableListOf<HistoryEndpoint>()
     val comments = mutableListOf<HistoryEndpoint>()
@@ -134,7 +136,7 @@ internal fun BytecodePatchContext.historyEndpoints(): HistoryEndpoints {
 }
 
 /** Every call outside the extension to one of [endpoints]. */
-internal fun BytecodePatchContext.historySites(endpoints: List<HistoryEndpoint>): List<HistorySite> {
+internal fun historySites(endpoints: List<HistoryEndpoint>): List<HistorySite> {
     val byIdentity = endpoints.associateBy { it.method.identity() }
     val sites = mutableListOf<HistorySite>()
     classDefForEach { owner ->
@@ -233,7 +235,7 @@ internal fun commentInserts(sites: List<HistorySite>): List<HistoryInsert> {
 }
 
 /** Throws unless the extension has each hook as a public static method Pinterest's code can call. */
-private fun BytecodePatchContext.requireHistoryHooks() {
+private fun requireHistoryHooks() {
     val owner = classDefByOrNull(ACTIVITY_HISTORY) ?: throw PatchException("$PATCH: the extension has no $ACTIVITY_HISTORY")
     for (hook in listOf(LIKE_SENT_HOOK, LIKE_REMOVED_HOOK, COMMENT_POSTED_HOOK, REPLY_POSTED_HOOK)) {
         val method = owner.methods.singleOrNull { it.identity() == hook }
@@ -243,7 +245,7 @@ private fun BytecodePatchContext.requireHistoryHooks() {
     }
 }
 
-private fun BytecodePatchContext.historyMutable(method: Method): MutableMethod =
+private fun historyMutable(method: Method): MutableMethod =
     mutableClassDefBy(method.definingClass).methods.single {
         it.name == method.name && it.returnType == method.returnType &&
             it.parameterTypes.map(CharSequence::toString) == method.parameterTypes.map(CharSequence::toString)
@@ -257,7 +259,7 @@ private fun BytecodePatchContext.historyMutable(method: Method): MutableMethod =
  * moved still gets the other.
  */
 @Suppress("unused")
-val likeCommentHistoryPatch = bytecodePatch(
+val likeCommentHistoryPatch = patch(
     name = PATCH,
     description = "Keeps a list on your phone of the pins you like and the comments and replies you post. Find it " +
         "under Your likes and comments in HushPinterest settings > Privacy, where you can show only likes or only " +

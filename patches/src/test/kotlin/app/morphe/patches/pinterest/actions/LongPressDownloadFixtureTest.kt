@@ -11,7 +11,8 @@ import app.morphe.FixtureDex
 import app.morphe.FixtureTests
 import app.morphe.Fixtures
 import app.morphe.PatchContexts
-import app.morphe.patcher.patch.BytecodePatchContext
+import app.morphe.TestPatchContext
+import app.morphe.execute
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patches.pinterest.misc.extension.SETTINGS_STATUS
 import app.morphe.patches.pinterest.ui.EXPERIMENT_ACTIVATED
@@ -56,16 +57,16 @@ class LongPressDownloadFixtureTest {
         for (build in Fixtures.declaredBuilds()) {
             val classes = read(build)
             val context = PatchContexts.of(ExtensionDex.classes() + classes)
-            val found = context.longPressMenu()
-            val compose = context.longPressCompose(found)
-            val ids = context.menuButtonIds()
+            val found = context.asCurrent { longPressMenu() }
+            val compose = context.asCurrent { longPressCompose(found) }
+            val ids = context.asCurrent { menuButtonIds() }
             assertNotNull("${build.name} button ids", ids)
-            val stays = context.longPressStays()
+            val stays = context.asCurrent { longPressStays() }
             assertNotNull("${build.name} the menu's touch handling for Keep the long-press menu open", stays)
             val stockTouch = stays!!.touch.implementation!!
             val stockLandings = landings(stockTouch.instructions.toList())
             val original = found.show.implementation!!
-            val lookup = context.experimentGroupLookup()
+            val lookup = context.asCurrent { experimentGroupLookup() }
             longPressDownloadPatch.execute(context)
             assertFlag(context, "longPressDownload", 1)
             assertFlag(context, "longPressMenu", 1)
@@ -74,7 +75,7 @@ class LongPressDownloadFixtureTest {
             // #69: both experiments are still Pinterest's own reads, and the group lookup asks the extension first.
             assertFlag(context, "longPressSeeMore", 1)
             assertFlag(context, "longPressList", 1)
-            val asked = context.mutable(lookup).implementation!!.instructions.toList()
+            val asked = context.asCurrent { mutable(lookup) }.implementation!!.instructions.toList()
             assertEquals("${build.name} the lookup asks first", EXPERIMENT_HOOK, (asked[0] as ReferenceInstruction).reference.toString())
             assertEquals("${build.name} one ask", 1, asked.count { (it as? ReferenceInstruction)?.reference?.toString() == EXPERIMENT_HOOK })
 
@@ -98,7 +99,7 @@ class LongPressDownloadFixtureTest {
             // Keep the long-press menu open (#48): right after the listener's one cast to the menu, the
             // menu and the MotionEvent parameter go to the extension through a free local. A 1 returns
             // true, the touch handled, and a 0 jumps to the listener's own next instruction.
-            val touch = context.mutable(stays.touch)
+            val touch = context.asCurrent { mutable(stays.touch) }
             val touched = touch.implementation!!.instructions.toList()
             val at = stays.castAt
             assertEquals(build.name, Opcode.CHECK_CAST, touched[at].opcode)
@@ -272,13 +273,13 @@ class LongPressDownloadFixtureTest {
         for (build in Fixtures.declaredBuilds()) {
             val classes = read(build)
             val context = PatchContexts.of(ExtensionDex.classes() + classes)
-            val menu = context.longPressMenu()
-            val found = context.longPressCompose(menu)
+            val menu = context.asCurrent { longPressMenu() }
+            val found = context.asCurrent { longPressCompose(menu) }
             val listBefore = found.dispatcher.implementation!!.instructions.toList()
             val effectBefore = found.effect.implementation!!.instructions.toList()
             longPressDownloadPatch.execute(context)
 
-            val list = context.mutable(found.dispatcher).implementation!!.instructions.toList()
+            val list = context.asCurrent { mutable(found.dispatcher) }.implementation!!.instructions.toList()
             // A list kept past v15 goes to the hook as a range, after a copy of the event lands next to it.
             val hookAt = found.listAt + if (found.pair == null) 0 else 1
             if (found.pair != null) {
@@ -293,7 +294,7 @@ class LongPressDownloadFixtureTest {
             assertEquals("${build.name} the rest of the dispatcher", render(listBefore),
                 render(list.filterIndexed { at, _ -> at !in found.listAt..hookAt + 1 }))
 
-            val effect = context.mutable(found.effect).implementation!!.instructions.toList()
+            val effect = context.asCurrent { mutable(found.effect) }.implementation!!.instructions.toList()
             assertEquals("${build.name} tap reads the pin", "${found.pinRead}", (effect[found.clickAt] as ReferenceInstruction).reference.toString())
             assertEquals("${build.name} the pin's type", menu.pin, found.pinRead.type)
             assertEquals("${build.name} tap hook", COMPOSE_CLICK_HOOK, (effect[found.clickAt + 1] as ReferenceInstruction).reference.toString())
@@ -362,7 +363,7 @@ class LongPressDownloadFixtureTest {
                 owner.fields.filterNot { it.name == SAVE_ID }, owner.methods)
         }
         val context = PatchContexts.of(ExtensionDex.classes() + classes)
-        assertNull(context.menuButtonIds())
+        assertNull(context.asCurrent { menuButtonIds() })
         fun kinds() = render(context.mutableClassDefBy(LONG_PRESS).methods.single { it.name == "buttonKind" }.implementation!!.instructions.toList())
         val before = kinds()
         longPressDownloadPatch.execute(context)
@@ -380,7 +381,7 @@ class LongPressDownloadFixtureTest {
 
     private fun withoutIcon(name: String, stubs: List<String>, out: String, stays: String) {
         val original = read(Fixtures.declaredBuilds().first())
-        val icon = PatchContexts.of(ExtensionDex.classes() + original).longPressMenu().icon
+        val icon = PatchContexts.of(ExtensionDex.classes() + original).asCurrent { longPressMenu() }.icon
         val classes = original.map { owner ->
             if (owner.type != icon) owner
             else ImmutableClassDef(owner.type, owner.accessFlags, owner.superclass, owner.interfaces, owner.sourceFile, owner.annotations,
@@ -407,7 +408,7 @@ class LongPressDownloadFixtureTest {
     @Test
     fun `a menu without its touch shape leaves Keep open out and still adds Download`() {
         val original = read(Fixtures.declaredBuilds().first())
-        val stock = PatchContexts.of(ExtensionDex.classes() + original).longPressStays()!!
+        val stock = PatchContexts.of(ExtensionDex.classes() + original).asCurrent { longPressStays() }!!
         val shapes = listOf<(ClassDef) -> ClassDef>(
             { owner -> owner.withMethods(owner.methods.filterNot { it.name == "onInterceptTouchEvent" }) },
             { owner -> owner.withMethods(owner.methods + owner.methods.single { it.signature() == stock.close.signature() }.copy("hushSecondClose")) },
@@ -415,9 +416,9 @@ class LongPressDownloadFixtureTest {
         for (shape in shapes) {
             val classes = original.map { owner -> if (owner.type == CONTEXT_MENU) shape(owner) else owner }
             val context = PatchContexts.of(ExtensionDex.classes() + classes)
-            assertNull(context.longPressStays())
+            assertNull(context.asCurrent { longPressStays() })
             fun kept() = (STAYS_STUBS.map { name -> context.mutableClassDefBy(LONG_PRESS).methods.single { it.name == name } } +
-                context.mutable(stock.touch)).map { render(it.implementation!!.instructions.toList()) }
+                context.asCurrent { mutable(stock.touch) }).map { render(it.implementation!!.instructions.toList()) }
             val before = kept()
             longPressDownloadPatch.execute(context)
             assertFlag(context, "longPressMenu", 1)
@@ -563,11 +564,11 @@ class LongPressDownloadFixtureTest {
         assertEquals(before, snapshot(context, watched))
     }
 
-    private fun snapshot(context: BytecodePatchContext, types: List<String>): Map<String, List<String>> = types.associateWith { type ->
+    private fun snapshot(context: TestPatchContext, types: List<String>): Map<String, List<String>> = types.associateWith { type ->
         context.mutableClassDefBy(type).methods.map { "${it.signature()} ${render(it.implementation?.instructions?.toList().orEmpty())}" }.sorted()
     }
 
-    private fun assertFlag(context: BytecodePatchContext, name: String, expected: Int) {
+    private fun assertFlag(context: TestPatchContext, name: String, expected: Int) {
         val instructions = context.mutableClassDefBy(SETTINGS_STATUS).methods.single { it.name == name }.implementation!!.instructions.toList()
         assertEquals(Opcode.CONST_4, instructions[0].opcode)
         assertEquals(name, expected, (instructions[0] as NarrowLiteralInstruction).narrowLiteral)

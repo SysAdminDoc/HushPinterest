@@ -7,7 +7,7 @@
 package app.morphe.patches.pinterest.ui
 
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
-import app.morphe.patcher.patch.bytecodePatch
+import app.morphe.patcher.patch.patch
 import app.morphe.patches.pinterest.misc.extension.EXTENSION_PACKAGE
 import app.morphe.patches.pinterest.misc.extension.enableCapability
 import app.morphe.patches.pinterest.misc.extension.enableStatus
@@ -19,7 +19,7 @@ import app.morphe.patches.shared.compat.AppCompatibilities
 internal const val IMAGE_SIZE_HOOK = "$EXTENSION_PACKAGE/ui/PostedDate;->showSize(Landroid/view/View;Ljava/lang/Object;)V"
 
 @Suppress("unused")
-val showImageSizePatch = bytecodePatch(
+val showImageSizePatch = patch(
     name = "Show image size",
     description = "Shows a picture's width and height, its file size or both under it when you open a pin, beside the " +
         "posted date when that's on. Those are for the largest copy Pinterest sends the app, marked Original when " +

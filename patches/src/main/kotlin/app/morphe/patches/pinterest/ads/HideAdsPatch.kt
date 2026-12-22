@@ -7,10 +7,12 @@
 package app.morphe.patches.pinterest.ads
 
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
-import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
-import app.morphe.patcher.patch.BytecodePatchContext
-import app.morphe.patcher.patch.bytecodePatch
+import app.morphe.patcher.patch.classDefBy
+import app.morphe.patcher.patch.classDefByOrNull
+import app.morphe.patcher.patch.classDefForEach
+import app.morphe.patcher.patch.mutableClassDefByOrNull
+import app.morphe.patcher.patch.patch
 import app.morphe.patcher.util.proxy.mutableTypes.MutableClass
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod.Companion.toMutable
@@ -114,7 +116,7 @@ internal const val STORY_SOURCE = "storySource"
  * The four views keep their names in 14.39.0.
  */
 @Suppress("unused")
-val hideAdsPatch = bytecodePatch(
+val hideAdsPatch = patch(
     name = PATCH,
     description = "Removes promoted pins from your home feed, search, related pins and boards, and hides panels " +
         "that only hold ads. Good for a cleaner feed. On by default. Turn it off in HushPinterest " +
@@ -191,7 +193,7 @@ val hideAdsPatch = bytecodePatch(
         recordTargets(AD_VIEW_TARGETS, views)
 
         if (googleAds != null && answer != null) {
-            googleAds.addInstructionsWithLabels(0, """
+            googleAds.addInstructions(0, """
                 invoke-static { }, $ADS->skipGoogleAds()Z
                 move-result v$answer
                 if-eqz v$answer, :hush_start_google_ads
@@ -202,7 +204,7 @@ val hideAdsPatch = bytecodePatch(
 
         if (metaConsent != null && metaAnswer != null) {
             // p1 is the vendor asked about; the extension answers true only for Meta.
-            metaConsent.addInstructionsWithLabels(0, """
+            metaConsent.addInstructions(0, """
                 invoke-static/range { p1 .. p1 }, $ADS->skipMetaConsent(Ljava/lang/Object;)Z
                 move-result v$metaAnswer
                 if-eqz v$metaAnswer, :hush_ask_meta_consent
@@ -215,14 +217,14 @@ val hideAdsPatch = bytecodePatch(
         if (interstitials != null && killAnswer != null && experimentAnswer != null) {
             val (killswitch, experiment) = interstitials
             // Both or neither, so the one capability means every interstitial question is answered.
-            killswitch.addInstructionsWithLabels(0, """
+            killswitch.addInstructions(0, """
                 invoke-static { }, $ADS->killInterstitials()Z
                 move-result v$killAnswer
                 if-eqz v$killAnswer, :hush_read_killswitch
                 const/4 v$killAnswer, 0x1
                 return v$killAnswer
             """, ExternalLabel("hush_read_killswitch", killswitch.getInstruction(0)))
-            experiment.addInstructionsWithLabels(0, """
+            experiment.addInstructions(0, """
                 invoke-static { }, $ADS->skipInterstitials()Z
                 move-result v$experimentAnswer
                 if-eqz v$experimentAnswer, :hush_ask_interstitial
@@ -245,7 +247,7 @@ internal class StorySource(val source: FieldReference, val action: FieldReferenc
  * field, or the `rs` of the link its action opens (14.47.0: `zs60.I3`, reading `v3f.C`, then `v3f.r`
  * and `v0f.d()`). Null, with a warning, unless all three are found once and the extension can read them.
  */
-internal fun BytecodePatchContext.storySource(): StorySource? {
+internal fun storySource(): StorySource? {
     val reads = methodsWithString(SEASONAL_PROMO).map { it.definingClass }.distinct()
         .filter { !it.startsWith(EXTENSION_ROOT) }.flatMap { classDefBy(it).methods }.filter { method ->
             !AccessFlags.STATIC.isSet(method.accessFlags) && method.parameterTypes.isEmpty() && method.returnType == STRING &&
@@ -268,14 +270,14 @@ internal fun BytecodePatchContext.storySource(): StorySource? {
 
 private const val STRING = "Ljava/lang/String;"
 
-private fun BytecodePatchContext.readable(field: FieldReference): Boolean {
+private fun readable(field: FieldReference): Boolean {
     val owner = classDefByOrNull(field.definingClass) ?: return false
     return AccessFlags.PUBLIC.isSet(owner.accessFlags) && owner.fields.any {
         it.name == field.name && it.type == field.type && AccessFlags.PUBLIC.isSet(it.accessFlags)
     }
 }
 
-private fun BytecodePatchContext.callable(call: MethodReference): Boolean {
+private fun callable(call: MethodReference): Boolean {
     val owner = classDefByOrNull(call.definingClass) ?: return false
     return AccessFlags.PUBLIC.isSet(owner.accessFlags) && owner.methods.any {
         it.name == call.name && it.parameterTypes.isEmpty() && it.returnType == call.returnType && AccessFlags.PUBLIC.isSet(it.accessFlags)
@@ -293,7 +295,7 @@ private val VIEW_METHODS = listOf(
  * nothing, that names the [GOOGLE_MOBILE_ADS] consent vendor. Null, with a warning, unless exactly
  * one method fits.
  */
-private fun BytecodePatchContext.googleAdsStart(): MutableMethod? {
+private fun googleAdsStart(): MutableMethod? {
     val starts = mutableListOf<Method>()
     classDefForEach { owner ->
         if (owner.type.startsWith(EXTENSION_ROOT)) return@classDefForEach
@@ -318,7 +320,7 @@ private fun BytecodePatchContext.googleAdsStart(): MutableMethod? {
  * type. Pinterest's ad models keep enums of that name too, and nothing asks them for consent. Null,
  * with a warning, unless exactly one method fits.
  */
-private fun BytecodePatchContext.metaConsentCheck(): MutableMethod? {
+private fun metaConsentCheck(): MutableMethod? {
     val vendors = mutableSetOf<String>()
     val askers = mutableListOf<Method>()
     classDefForEach { owner ->
@@ -348,7 +350,7 @@ private fun BytecodePatchContext.metaConsentCheck(): MutableMethod? {
  * answers no boolean. Null, with a warning, unless exactly one of each fits and each has a local
  * register for its answer.
  */
-private fun BytecodePatchContext.interstitialChecks(): Pair<MutableMethod, MutableMethod>? {
+private fun interstitialChecks(): Pair<MutableMethod, MutableMethod>? {
     val reads = mutableListOf<Method>()
     val checks = mutableListOf<Method>()
     classDefForEach { owner ->
@@ -385,7 +387,7 @@ private fun BytecodePatchContext.interstitialChecks(): Pair<MutableMethod, Mutab
  * result to the superclass. Returns false, changing nothing, when a class above declares the method
  * final, which an override would break at class load.
  */
-private fun BytecodePatchContext.hold(view: MutableClass, name: String, parameters: List<String>, helper: String): Boolean {
+private fun hold(view: MutableClass, name: String, parameters: List<String>, helper: String): Boolean {
     val signature = parameters.joinToString("")
     val rewrite = parameters.indices.joinToString("\n") { index ->
         val register = "p${index + 1}"
