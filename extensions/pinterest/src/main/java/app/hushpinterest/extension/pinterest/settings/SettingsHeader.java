@@ -86,12 +86,13 @@ final class SettingsHeader {
         name.setTextSize(TypedValue.COMPLEX_UNIT_SP, 22);
         name.setTypeface(Typeface.create("sans-serif", Typeface.BOLD));
         name.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
-        name.setSingleLine(true);
-        name.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        // One word, so it can't wrap: at large text it gets smaller rather than losing its end.
+        name.setMaxLines(1);
+        name.setAutoSizeTextTypeUniformWithConfiguration(12, 22, 1, TypedValue.COMPLEX_UNIT_SP);
         name.setAccessibilityHeading(true);
         name.setTextColor(colors.title);
         text.addView(name, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
         TextView version = new TextView(context);
         version.setTag(VERSION);
