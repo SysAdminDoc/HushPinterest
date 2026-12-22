@@ -55,6 +55,15 @@ public class SettingsSearchTest {
         assertFalse(SettingsSearch.matches("im'ja", "imja"));
     }
 
+    /** The Polish l with a stroke isn't an l with an accent to Unicode, so it's folded on its own. */
+    @Test
+    public void thePolishLWithAStrokeIsFoundByAPlainL() {
+        String withStroke = "Za" + (char) 0x0142 + "ataj";
+        assertTrue(SettingsSearch.matches("zalataj", withStroke));
+        assertTrue(SettingsSearch.matches("ZA" + (char) 0x0141 + "ATAJ", withStroke));
+        assertTrue(SettingsSearch.matches(withStroke, "zalataj"));
+    }
+
     @Test
     public void extraWordsFindARowButTheKeyDoesNot() {
         assertEquals(keys("header"), keys(SettingsSearch.filter(ROWS, "toolbar")));

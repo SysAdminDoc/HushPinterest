@@ -56,7 +56,7 @@ public class L10nTest {
 
     @Test
     public void everyLanguageTheBundleCarriesHasATableWithTheKey() {
-        assertEquals(Arrays.asList("de", "es", "in", "pt-rbr", "ru", "tr", "uk"), Arrays.asList(L10nTranslations.LANGUAGES));
+        assertEquals(Arrays.asList("de", "es", "in", "pl", "pt-rbr", "ru", "tr", "uk"), Arrays.asList(L10nTranslations.LANGUAGES));
         for (String language : L10nTranslations.LANGUAGES) {
             Map<String, String> table = L10nTranslations.of(language);
             assertNotNull(language, table);
@@ -191,6 +191,7 @@ public class L10nTest {
         assertEquals("a, b y c", L10n.join(in(new Locale("es", "ES")), three));
         assertEquals("a, b ve c", L10n.join(in(new Locale("tr", "TR")), three));
         assertEquals("a, b e c", L10n.join(in(new Locale("pt", "BR")), three));
+        assertEquals("a, b i c", L10n.join(in(new Locale("pl", "PL")), three));
         // Ukrainian's word for and is a letter or two of Cyrillic, which one is up to Android's version.
         String ukrainian = L10n.join(in(new Locale("uk", "UA")), three);
         assertTrue(ukrainian, ukrainian.matches("a, b \\p{IsCyrillic}{1,2} c"));
@@ -277,6 +278,22 @@ public class L10nTest {
         }
         assertEquals(String.format(uk.get(other + "|one"), 21), L10n.quantity(ukrainian, 21, one, other));
         assertTrue(uk.get(other + "|one"), uk.get(other + "|one").contains("%d"));
+    }
+
+    /** Polish has a singular for exactly 1, few for 2 to 4 and 22 to 24, and many for the rest, 21 among them. */
+    @Test
+    public void polishCountsTakeFewAndManyAndTwentyOneIsMany() {
+        Context polish = in(new Locale("pl", "PL"));
+        Map<String, String> pl = table("pl");
+        String one = "Forgot one blocked account.";
+        String other = "Forgot %d blocked accounts.";
+        assertEquals(pl.get(one), L10n.quantity(polish, 1, one, other));
+        for (int count : new int[]{2, 4, 22}) {
+            assertEquals(String.format(pl.get(other + "|few"), count), L10n.quantity(polish, count, one, other));
+        }
+        for (int count : new int[]{0, 5, 12, 21, 101}) {
+            assertEquals(String.format(pl.get(other + "|many"), count), L10n.quantity(polish, count, one, other));
+        }
     }
 
     @Test
