@@ -196,7 +196,7 @@ public class SettingsL10nTest {
     @Test
     public void inEveryShippedLanguageNothingOnTheScreenStaysEnglish() throws Exception {
         String[][] languages = {{"de", "de"}, {"es", "es"}, {"in-rID", "in"}, {"pt-rBR", "pt-rbr"}, {"ru", "ru"},
-                {"tr", "tr"}, {"uk", "uk"}, {"pl", "pl"}};
+                {"tr", "tr"}, {"uk", "uk"}, {"pl", "pl"}, {"ar", "ar"}};
         for (String[] language : languages) {
             RuntimeEnvironment.setQualifiers("+" + language[0]);
             Map<String, String> table = TranslationsForTests.of(language[1]);
@@ -217,7 +217,7 @@ public class SettingsL10nTest {
         RuntimeEnvironment.setQualifiers("+en");
         Map<String, String> english = SettingsNavigation.localizedSearchAliases();
         String[][] languages = {{"de", "de"}, {"es", "es"}, {"in-rID", "in"}, {"pt-rBR", "pt-rbr"}, {"ru", "ru"},
-                {"tr", "tr"}, {"uk", "uk"}, {"pl", "pl"}};
+                {"tr", "tr"}, {"uk", "uk"}, {"pl", "pl"}, {"ar", "ar"}};
         for (String[] language : languages) {
             RuntimeEnvironment.setQualifiers("+" + language[0]);
             Map<String, String> table = TranslationsForTests.of(language[1]);
@@ -369,7 +369,7 @@ public class SettingsL10nTest {
         String other = "%1$s. They were set when you patched, so Pause can't turn them off. To rule one out, "
                 + "patch again and leave out the patch in parentheses after it.";
         String[][] languages = {{"en", null}, {"de", "de"}, {"es", "es"}, {"in-rID", "in"}, {"pt-rBR", "pt-rbr"},
-                {"ru", "ru"}, {"tr", "tr"}, {"uk", "uk"}, {"pl", "pl"}};
+                {"ru", "ru"}, {"tr", "tr"}, {"uk", "uk"}, {"pl", "pl"}, {"ar", "ar"}};
         Map<PatchFamily, String> stand = new java.util.LinkedHashMap<>();
         stand.put(PatchFamily.HIDE_ADS, "Hide ads");
         stand.put(PatchFamily.HIDE_AI_PINS, "Hide AI-labeled pins");
@@ -382,8 +382,9 @@ public class SettingsL10nTest {
                 String single = PatchFamily.staysWhilePausedSummary(EnumSet.of(PatchFamily.HIDE_ADS));
                 String item = row(table, "Hide ads");
                 assertNotNull(single);
-                assertTrue(language[0] + " doesn't start with a capital: " + single,
-                        Character.isUpperCase(single.codePointAt(0)));
+                // Arabic has no capitals, so its first letter only has to be no lower case one.
+                assertEquals(language[0] + " doesn't start with a capital: " + single,
+                        Character.toUpperCase(single.codePointAt(0)), single.codePointAt(0));
                 assertTrue(language[0] + " lost its item: " + single,
                         single.toLowerCase(Locale.ROOT).contains(item.toLowerCase(Locale.ROOT).substring(1)));
                 // One item takes the language's own form for one: Indonesian has none and takes the other.
@@ -430,7 +431,7 @@ public class SettingsL10nTest {
         for (PatchFamily family : PatchFamily.values()) {
             if (family.staysWhilePaused == null) continue;
             real++;
-            for (String language : new String[]{"en", "de", "es", "in-rID", "pt-rBR", "ru", "tr", "uk", "pl"}) {
+            for (String language : new String[]{"en", "de", "es", "in-rID", "pt-rBR", "ru", "tr", "uk", "pl", "ar"}) {
                 RuntimeEnvironment.setQualifiers("+" + language);
                 String shown = PatchFamily.staysWhilePausedSummary(EnumSet.of(family));
                 if (repeatsItsName(shown, family.patchName)) repeats.add(language + ": " + shown);
@@ -443,7 +444,7 @@ public class SettingsL10nTest {
         PatchFamily.staysWhilePausedForTests = Collections.singletonMap(PatchFamily.HIDE_ADS,
                 "the sponsored message cache cleared when you patched");
         try {
-            for (String language : new String[]{"en", "de", "es", "in-rID", "pt-rBR", "ru", "tr", "uk", "pl"}) {
+            for (String language : new String[]{"en", "de", "es", "in-rID", "pt-rBR", "ru", "tr", "uk", "pl", "ar"}) {
                 RuntimeEnvironment.setQualifiers("+" + language);
                 String shown = PatchFamily.staysWhilePausedSummary(EnumSet.of(PatchFamily.HIDE_ADS));
                 if (repeatsItsName(shown, PatchFamily.HIDE_ADS.patchName)) repeats.add(language + ": " + shown);
@@ -476,7 +477,8 @@ public class SettingsL10nTest {
 
     /** Titles, summaries, dialog text and toasts, from every state the screen can be drawn in. */
     /** English, then every language with a table, each by its own name. */
-    private static final List<String> LANGUAGE_NAMES = Arrays.asList("English", "Deutsch", "Espa" + (char) 0xF1 + "ol",
+    private static final List<String> LANGUAGE_NAMES = Arrays.asList("English",
+            new String(new char[] {0x0627, 0x0644, 0x0639, 0x0631, 0x0628, 0x064A, 0x0629}), "Deutsch", "Espa" + (char) 0xF1 + "ol",
             "Indonesia", "Polski", "Portugu" + (char) 0xEA + "s (Brasil)",
             new String(new char[] {0x0420, 0x0443, 0x0441, 0x0441, 0x043A, 0x0438, 0x0439}),
             "T" + (char) 0xFC + "rk" + (char) 0xE7 + "e",

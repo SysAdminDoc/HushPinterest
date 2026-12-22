@@ -1752,7 +1752,7 @@ public class SettingsNavigationTest {
 
     @Test public void alternateSearchWordsFindTheActualRowsInEveryShippedLanguage() {
         String[][] languages = {{"en", null}, {"de", "de"}, {"es", "es"}, {"in-rID", "in"}, {"pt-rBR", "pt-rbr"},
-                {"ru", "ru"}, {"tr", "tr"}, {"uk", "uk"}, {"pl", "pl"}};
+                {"ru", "ru"}, {"tr", "tr"}, {"uk", "uk"}, {"pl", "pl"}, {"ar", "ar"}};
         Map<String, String> english = SettingsNavigation.localizedSearchAliases();
         for (String[] language : languages) {
             controller.close();
@@ -1966,7 +1966,7 @@ public class SettingsNavigationTest {
      */
     @Test public void theAccountScopeIsSearchableInEveryShippedLanguage() {
         String[][] languages = {{"en", null}, {"de", "de"}, {"es", "es"}, {"in-rID", "in"}, {"pt-rBR", "pt-rbr"},
-                {"ru", "ru"}, {"tr", "tr"}, {"uk", "uk"}, {"pl", "pl"}};
+                {"ru", "ru"}, {"tr", "tr"}, {"uk", "uk"}, {"pl", "pl"}, {"ar", "ar"}};
         for (String[] language : languages) {
             controller.close();
             org.robolectric.RuntimeEnvironment.setQualifiers("+" + language[0]);
@@ -2270,6 +2270,40 @@ public class SettingsNavigationTest {
         layout(dialog.getView());
         assertEquals(View.LAYOUT_DIRECTION_RTL, SettingsL10nTest.backOf(dialog).getDrawable().getLayoutDirection());
         assertEquals(View.LAYOUT_DIRECTION_RTL, list().getLayoutDirection());
+        app.hushpinterest.extension.shared.Utils.awaitBackgroundTasksForTests();
+    }
+
+    /** The other way round: Arabic picked while Pinterest reads left to right mirrors the screen and its dialogs. */
+    @Test @Config(qualifiers = "en-rUS-ldltr-w390dp-h844dp-night-xhdpi")
+    public void arabicPickedOnALeftToRightPhoneLaysTheScreenOutRightToLeft() throws Exception {
+        page.navigation.navigate("Pause, backup and diagnostics");
+        layout(dialog.getView());
+        assertEquals("the control: Pinterest's direction before the choice", View.LAYOUT_DIRECTION_LTR,
+                SettingsL10nTest.backOf(dialog).getDrawable().getLayoutDirection());
+
+        pickLanguage(1 + app.hushpinterest.extension.shared.L10n.languages().indexOf(AppLanguage.AR));
+        layout(dialog.getView());
+        String title = titleOf(BaseSettings.PAUSED.key);
+        assertEquals(SettingsL10nTest.TranslationsForTests.of("ar").get("Pause HushPinterest"), title);
+        assertEquals("the Arabic title reads left to right", Character.DIRECTIONALITY_RIGHT_TO_LEFT_ARABIC,
+                Character.getDirectionality(title.codePointAt(0)));
+        assertEquals(View.LAYOUT_DIRECTION_RTL, dialog.getView().getLayoutDirection());
+        assertEquals(View.LAYOUT_DIRECTION_RTL, list().getLayoutDirection());
+        assertEquals(View.LAYOUT_DIRECTION_RTL, SettingsL10nTest.backOf(dialog).getDrawable().getLayoutDirection());
+        assertTrue("the way back isn't on the right", SettingsL10nTest.backOf(dialog).getLeft()
+                > ((View) SettingsL10nTest.backOf(dialog).getParent()).getWidth() / 2);
+        tap(HushPinterestPreferenceFragment.LANGUAGE);
+        AlertDialog choices = (AlertDialog) org.robolectric.shadows.ShadowDialog.getLatestDialog();
+        ShadowLooper.idleMainLooper();
+        assertEquals(View.LAYOUT_DIRECTION_RTL, choices.getListView().getLayoutDirection());
+        choices.dismiss();
+        assertEquals("Pinterest's direction changed", View.LAYOUT_DIRECTION_LTR,
+                controller.get().getResources().getConfiguration().getLayoutDirection());
+
+        pickLanguage(0);
+        layout(dialog.getView());
+        assertEquals(View.LAYOUT_DIRECTION_LTR, SettingsL10nTest.backOf(dialog).getDrawable().getLayoutDirection());
+        assertEquals(View.LAYOUT_DIRECTION_LTR, list().getLayoutDirection());
         app.hushpinterest.extension.shared.Utils.awaitBackgroundTasksForTests();
     }
 

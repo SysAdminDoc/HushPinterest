@@ -56,7 +56,7 @@ public class L10nTest {
 
     @Test
     public void everyLanguageTheBundleCarriesHasATableWithTheKey() {
-        assertEquals(Arrays.asList("de", "es", "in", "pl", "pt-rbr", "ru", "tr", "uk"), Arrays.asList(L10nTranslations.LANGUAGES));
+        assertEquals(Arrays.asList("ar", "de", "es", "in", "pl", "pt-rbr", "ru", "tr", "uk"), Arrays.asList(L10nTranslations.LANGUAGES));
         for (String language : L10nTranslations.LANGUAGES) {
             Map<String, String> table = L10nTranslations.of(language);
             assertNotNull(language, table);
@@ -293,6 +293,27 @@ public class L10nTest {
         }
         for (int count : new int[]{0, 5, 12, 21, 101}) {
             assertEquals(String.format(pl.get(other + "|many"), count), L10n.quantity(polish, count, one, other));
+        }
+    }
+
+    /** Arabic has a form for 1, 2, 3 to 10 and 11 to 99; 0 and round hundreds take the plain row. */
+    @Test
+    public void arabicCountsTakeTwoFewAndManyAndHundredsTakeThePlainRow() {
+        Context arabic = in(new Locale("ar", "EG"));
+        Map<String, String> ar = table("ar");
+        String one = "Forgot one blocked account.";
+        String other = "Forgot %d blocked accounts.";
+        Locale numbers = L10n.locale(arabic);
+        assertEquals(ar.get(one), L10n.quantity(arabic, 1, one, other));
+        assertEquals(String.format(numbers, ar.get(other + "|two"), 2), L10n.quantity(arabic, 2, one, other));
+        for (int count : new int[]{3, 10, 103}) {
+            assertEquals(String.format(numbers, ar.get(other + "|few"), count), L10n.quantity(arabic, count, one, other));
+        }
+        for (int count : new int[]{11, 26, 99, 111}) {
+            assertEquals(String.format(numbers, ar.get(other + "|many"), count), L10n.quantity(arabic, count, one, other));
+        }
+        for (int count : new int[]{0, 100, 102}) {
+            assertEquals(String.format(numbers, ar.get(other), count), L10n.quantity(arabic, count, one, other));
         }
     }
 
