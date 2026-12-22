@@ -287,6 +287,7 @@ public enum PatchFamily {
         TRANSPARENT_GESTURE_BAR(AMOLED_BLACK, "transparentGestureBar", "Transparent gesture bar"),
         TRANSPARENT_STATUS_BAR(AMOLED_BLACK, "transparentStatusBar", "Transparent status bar"),
         PIN_UNDER_STATUS_BAR(AMOLED_BLACK, "pinUnderStatusBar", "Pins scroll under the status bar"),
+        PAGES_UNDER_STATUS_BAR(AMOLED_BLACK, "pagesUnderStatusBar", "Home and Search scroll under the status bar"),
         CLOSEUP_BUTTONS(HIDE_CLOSEUP_BUTTONS, "closeupButtons", "Hide closeup buttons"),
         CLOSEUP_SEARCH_LABEL(HIDE_CLOSEUP_BUTTONS, "closeupSearchLabel", "Hide Search image label"),
         CLOSEUP_ACTION_BAR(HIDE_CLOSEUP_BUTTONS, "closeupActionBar", "Hide pin action buttons"),

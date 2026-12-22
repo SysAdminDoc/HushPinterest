@@ -316,6 +316,14 @@ public class HushPinterestPreferenceFragmentTest {
                     assertFalse(kept, kept.contains("This build"));
                     continue;
                 }
+                if (missing == PatchFamily.Capability.PAGES_UNDER_STATUS_BAR) {
+                    // The same row, which still promises the pins.
+                    String kept = String.valueOf(page.findPreference(Settings.TRANSPARENT_STATUS_BAR.key).getSummary());
+                    assertTrue(kept, kept.contains("An open pin scrolls up under it."));
+                    assertFalse(kept, kept.contains("Home and Search"));
+                    assertFalse(kept, kept.contains("This build"));
+                    continue;
+                }
                 if (own.containsKey(missing)) {
                     // A surface with a switch to itself promises nothing for the others, so no row
                     // is rewritten: its own row goes unless another hook still backs it, and each
@@ -1549,9 +1557,9 @@ public class HushPinterestPreferenceFragmentTest {
     }
 
     /**
-     * #56: Transparent status bar's row says an open pin scrolls up under the bar only in a build
-     * whose pin pages took the hook. Without it the switch still clears the bar, and the row says
-     * only that.
+     * #56: Transparent status bar's row says open pins, Home and Search scroll up under the bar only
+     * in a build whose pages took the hook. Without them the switch still clears the bar, and the row
+     * says only that.
      */
     @Test
     public void theStatusBarRowPromisesPinScrollingOnlyWhereThePinPagesWereFound() {
@@ -1560,7 +1568,7 @@ public class HushPinterestPreferenceFragmentTest {
         PatchFamily.capabilitiesForTests = every;
         try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
             String summary = String.valueOf(pageOf(controller).findPreference(Settings.TRANSPARENT_STATUS_BAR.key).getSummary());
-            assertTrue(summary, summary.contains("An open pin scrolls up under it."));
+            assertTrue(summary, summary.contains("Open pins, Home and Search scroll up under it."));
             assertTrue(summary, summary.contains("stay readable"));
         }
         Set<PatchFamily.Capability> barOnly = EnumSet.copyOf(every);
@@ -1570,7 +1578,7 @@ public class HushPinterestPreferenceFragmentTest {
             Preference row = pageOf(controller).findPreference(Settings.TRANSPARENT_STATUS_BAR.key);
             assertNotNull("the bar still clears without the pin pages", row);
             String summary = String.valueOf(row.getSummary());
-            assertFalse(summary, summary.contains("scrolls up under it"));
+            assertFalse(summary, summary.contains("up under it"));
             assertTrue(summary, summary.contains("status bar at the top of the screen"));
             assertTrue(summary, summary.contains("stay readable"));
             assertTrue(summary, summary.contains("next time Pinterest starts"));

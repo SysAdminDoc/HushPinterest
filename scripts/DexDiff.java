@@ -309,7 +309,7 @@ public class DexDiff {
             Map.entry("boardTabHeader", 1),
             Map.entry("boardTabCovers", 1),
             Map.entry("closeupGate", 1), Map.entry("highlightRing", 1), Map.entry("visualSearchThumbnails", 1), Map.entry("relatedPinsFold", 3), Map.entry("screenSleep", 3), Map.entry("ownAuthorities", 1), Map.entry("reportedPackage", 1),
-            Map.entry("fontResource", 1), Map.entry("holidayLaunch", 1), Map.entry("alwaysAsk", 4), Map.entry("savesFirst", 1), Map.entry("windowWatch", 4));
+            Map.entry("fontResource", 1), Map.entry("holidayLaunch", 1), Map.entry("alwaysAsk", 4), Map.entry("savesFirst", 1), Map.entry("windowWatch", 4), Map.entry("listPages", 4));
 
     /**
      * A start-call, next-call, sole-call or once-call line: its method reference, the next-call's
@@ -4114,13 +4114,26 @@ public class DexDiff {
             List<Integer> sites = calls(m, hook, 1);
             boolean placed = false;
             if (m != null && sites.size() == 1) {
-                Instruction first = instructions(m).get(0);
-                placed = sites.get(0) == 0 && first.getOpcode() == Opcode.INVOKE_STATIC_RANGE
-                        && arguments(first).equals(List.of(parameter(m, 0)));
+                placed = handedFirst(m, sites.get(0));
                 if (!placed) fail(hook + " isn't the first call, on the root view, in " + m);
-                else remove(m, 0, 1);
+                else remove(m, sites.get(0), sites.get(0) + 1);
             }
             capability(c.callee, placed && searchBarKept(pages.iterator().next(), c.strings.get(1)));
+        }
+
+        /**
+         * The call at [at] and every one before it in [m] take the page's view, its first parameter,
+         * in calls of the extension's own that answer nothing. Blank Search page and Transparent
+         * status bar both hand the Search page over first thing, whichever patch went in last on top.
+         */
+        boolean handedFirst(Method m, int at) {
+            List<Instruction> body = instructions(m);
+            for (int k = 0; k <= at; k++) {
+                if (body.get(k).getOpcode() != Opcode.INVOKE_STATIC_RANGE || !arguments(body.get(k)).equals(List.of(parameter(m, 0)))
+                        || !(reference(body.get(k)) instanceof MethodReference r) || !r.getDefiningClass().startsWith(OWN)
+                        || !r.getReturnType().equals("V")) return false;
+            }
+            return true;
         }
 
         static final String HEADER_BAR = "Lcom/pinterest/gestalt/headerBar/GestaltHeaderBar;";
@@ -10939,6 +10952,42 @@ public class DexDiff {
             }
         }
 
+        /**
+         * Transparent status bar on Home, the Search page and both kinds of search results (#56): each
+         * hands its view over first thing in its own onViewCreated. Home is the one page whose
+         * onViewCreated looks up its row of tabs, the Search page the one class reading the landing
+         * list's id, and the results are named here. A build without one of them has none handed over.
+         */
+        void listPages(Contract c) {
+            String hook = c.strings.get(0);
+            List<Method> homes = new ArrayList<>();
+            Set<String> pages = new TreeSet<>(c.strings.subList(2, c.strings.size()));
+            for (ClassDef owner : clean.classes.values()) for (Method m : owner.getMethods()) {
+                Set<String> names = fieldNames(m);
+                if (names.contains("search_landing_recycler_container")) pages.add(owner.getType());
+                if (names.contains(c.strings.get(1)) && m.getName().equals("onViewCreated")) homes.add(m);
+            }
+            for (Method home : homes) pages.add(home.getDefiningClass());
+            List<Method> stock = new ArrayList<>();
+            for (String page : pages) {
+                Method created = clean.methods.get(page + "->onViewCreated(Landroid/view/View;Landroid/os/Bundle;)V");
+                if (created != null) stock.add(created);
+            }
+            int named = c.strings.size() - 2;
+            // The results named in the contract, Home and the Search page.
+            boolean every = homes.size() == 1 && pages.size() == named + 2 && stock.size() == pages.size();
+            boolean placed = every;
+            if (every) for (Method created : stock) {
+                Method m = actual(created);
+                List<Integer> sites = calls(m, hook, 1);
+                boolean first = m != null && sites.size() == 1 && handedFirst(m, sites.get(0));
+                if (first) remove(m, sites.get(0), sites.get(0) + 1);
+                else if (m != null) fail(hook + " isn't handed the page's view first thing in " + m);
+                placed &= first;
+            }
+            capability(c.callee, placed);
+        }
+
         /** The authority a literal names: a content:// address's host, or the literal itself; null unless it's under Pinterest's package. */
         static String ownAuthority(String literal) {
             String authority = literal;
@@ -12471,6 +12520,7 @@ public class DexDiff {
                     case "fontResource": fontResource(c); break;
                     case "holidayLaunch": holidayLaunch(c); break;
                     case "windowWatch": windowWatch(c); break;
+                    case "listPages": listPages(c); break;
                     case "imageOrder": imageOrder(c); break;
                     case "closeupImage": closeupImage(c); break;
                     case "pageImage": pageImage(c); break;
