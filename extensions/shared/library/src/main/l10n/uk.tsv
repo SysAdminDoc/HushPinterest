@@ -225,6 +225,8 @@ Pinterest's original signature is added to the app	Оригінальний пі
 GmsCore support	Підтримка GmsCore
 Google sign-in and push notifications go through microG-RE instead of Google Play services, so microG-RE has to stay installed. Set when patching. Patch again without it to go back.	Вхід через Google і push-сповіщення працюють через microG-RE замість сервісів Google Play, тому microG-RE має лишатися встановленим. Задається під час патчингу. Щоб повернути все як було, пропатчіть ще раз без цього патча.
 Google sign-in and push notifications go through microG-RE	Вхід через Google і push-сповіщення працюють через microG-RE
+# context: Both are version names, MicroG 7 and MicroG 8. GmsCore support is a patch name and stays in English
+This build uses %1$s, but this phone only has %2$s, so Google sign-in and push notifications don't work. Install %1$s, or patch again and pick %2$s in GmsCore support's options.	Ця збірка використовує %1$s, але на цьому телефоні є лише %2$s, тому вхід через Google і push-сповіщення не працюють. Установіть %1$s або пропатчіть ще раз і виберіть %2$s у параметрах GmsCore support.
 Change package name	Змінити назву пакета
 This copy runs as %1$s, so it installs beside Pinterest with its own sign-in. Set when patching.	Ця копія працює як %1$s, тому встановлюється поруч із Pinterest і має власний вхід. Задається під час патчингу.
 This copy has its own package name, so it installs beside Pinterest	Ця копія має власну назву пакета, тому встановлюється поруч із Pinterest
@@ -839,7 +841,10 @@ When you save from a pin you opened, Pinterest waits a moment after you tap a bo
 # context: a switch under Save right away. Pinterest has a search field in its Save to sheet, the list of your boards, and shows it only to some accounts; the switch turns it on.
 Board search box	Пошук серед дощок
 Adds Pinterest's own search box to the Save to sheet, so you can find a board by typing its name. Pinterest shows it once you have more than 10 boards. The change shows the next time you save a pin.	Додає на панель «Зберегти на дошці» поле пошуку Pinterest, щоб дошку можна було знайти за назвою. Pinterest показує його, коли у вас понад 10 дощок. Зміну буде видно, коли ви наступного разу збережете пін.
-Install microG-RE to use Google sign-in.	Щоб увійти через Google, установіть microG-RE.
+# context: %s is a version name, MicroG 7 or MicroG 8, and stays as it is
+Install %s to use Google sign-in.	Щоб увійти через Google, установіть %s.
+# context: Both are version names, MicroG 7 and MicroG 8. The phone has the second one only
+Install %1$s. This build can't use %2$s.	Установіть %1$s. Ця збірка не може використовувати %2$s.
 Turn on microG-RE to use Google sign-in.	Щоб увійти через Google, увімкніть microG-RE.
 microG-RE didn't answer. Open it, then try again.	microG-RE не відповідає. Відкрийте його й спробуйте ще раз.
 This build sends Google sign-in to microG-RE. Add your Google account in microG-RE first. If your phone limits background apps, let microG-RE start on its own.	У цій збірці вхід через Google працює через microG-RE. Спочатку додайте свій обліковий запис Google у microG-RE. Якщо телефон обмежує додатки у фоновому режимі, дозвольте microG-RE запускатися самостійно.

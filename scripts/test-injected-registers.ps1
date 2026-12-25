@@ -691,6 +691,7 @@ try {
         'feature-browser-id-false-capability' = $false
         'feature-browser-id-bad-stub' = $false
         'feature-browser-id-gmscore-renamed' = $true
+        'feature-browser-id-gmscore-eight' = $true
         'feature-browser-id-gmscore-unselected' = $false
         'feature-browser-id-gmscore-other-package' = $false
         'feature-sign-in-failure-good' = $true

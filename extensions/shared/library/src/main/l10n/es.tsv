@@ -212,6 +212,8 @@ Pinterest's original signature is added to the app	La firma original de Pinteres
 GmsCore support	Compatibilidad con GmsCore
 Google sign-in and push notifications go through microG-RE instead of Google Play services, so microG-RE has to stay installed. Set when patching. Patch again without it to go back.	El inicio de sesión con Google y las notificaciones push pasan por microG-RE en lugar de los servicios de Google Play, así que microG-RE tiene que seguir instalado. Se define al parchear. Vuelve a parchear sin él para volver atrás.
 Google sign-in and push notifications go through microG-RE	El inicio de sesión con Google y las notificaciones push pasan por microG-RE
+# context: Both are version names, MicroG 7 and MicroG 8. GmsCore support is a patch name and stays in English
+This build uses %1$s, but this phone only has %2$s, so Google sign-in and push notifications don't work. Install %1$s, or patch again and pick %2$s in GmsCore support's options.	Esta versión usa %1$s, pero este teléfono solo tiene %2$s, así que el inicio de sesión con Google y las notificaciones push no funcionan. Instala %1$s, o vuelve a parchear y elige %2$s en las opciones de GmsCore support.
 Change package name	Cambiar el nombre del paquete
 This copy runs as %1$s, so it installs beside Pinterest with its own sign-in. Set when patching.	Esta copia se ejecuta como %1$s, así que se instala junto a Pinterest con su propio inicio de sesión. Se define al parchear.
 This copy has its own package name, so it installs beside Pinterest	Esta copia tiene su propio nombre de paquete, así que se instala junto a Pinterest
@@ -798,7 +800,10 @@ When you save from a pin you opened, Pinterest waits a moment after you tap a bo
 # context: a switch under Save right away. Pinterest has a search field in its Save to sheet, the list of your boards, and shows it only to some accounts; the switch turns it on.
 Board search box	Buscador de tableros
 Adds Pinterest's own search box to the Save to sheet, so you can find a board by typing its name. Pinterest shows it once you have more than 10 boards. The change shows the next time you save a pin.	Añade el buscador de Pinterest a la hoja de Guardar para que encuentres un tablero escribiendo su nombre. Pinterest lo muestra cuando tienes más de 10 tableros. El cambio se ve la próxima vez que guardes un pin.
-Install microG-RE to use Google sign-in.	Instala microG-RE para iniciar sesión con Google.
+# context: %s is a version name, MicroG 7 or MicroG 8, and stays as it is
+Install %s to use Google sign-in.	Instala %s para iniciar sesión con Google.
+# context: Both are version names, MicroG 7 and MicroG 8. The phone has the second one only
+Install %1$s. This build can't use %2$s.	Instala %1$s. Esta versión no puede usar %2$s.
 Turn on microG-RE to use Google sign-in.	Activa microG-RE para iniciar sesión con Google.
 microG-RE didn't answer. Open it, then try again.	microG-RE no respondió. Ábrelo e inténtalo de nuevo.
 This build sends Google sign-in to microG-RE. Add your Google account in microG-RE first. If your phone limits background apps, let microG-RE start on its own.	Esta versión envía el inicio de sesión con Google a microG-RE. Primero agrega tu cuenta de Google en microG-RE. Si tu teléfono limita las aplicaciones en segundo plano, permite que microG-RE se inicie por sí solo.

@@ -174,6 +174,7 @@
         "extensions/pinterest/src/main/java/app/hushpinterest/extension/pinterest/settings/SetupGuidancePreference.java",
         "extensions/pinterest/src/main/java/app/hushpinterest/extension/pinterest/settings/PushReadiness.java",
         "extensions/pinterest/src/main/java/app/hushpinterest/extension/pinterest/settings/GoogleSignInReadiness.java",
+        "extensions/pinterest/src/main/java/app/hushpinterest/extension/pinterest/settings/MicroGTarget.java",
         "extensions/pinterest/src/main/java/app/hushpinterest/extension/pinterest/settings/NativeControls.java",
         "extensions/pinterest/src/main/java/app/hushpinterest/extension/pinterest/settings/NativeSettingsItem.java",
         "patches/src/main/kotlin/app/morphe/patches/pinterest/misc/settings/NativeSettingsEntry.kt",
@@ -242,7 +243,7 @@
         "https://gitlab.com/ReVanced/revanced-patches"
       ],
       "license": "GPL-3.0-only with the Morphe section 7 notices",
-      "changes": "Adapted from Morphe's shared GmsCore support: its permission, action and authority lists, with the identity credentials, App set ID, SMS retriever and ads actions microG-RE 7.2.2 serves only under app.revanced added. Pinterest's own shapes in place of the YouTube fingerprints: Play services' availability check found by its strings, and androidx Credential Manager's framework provider answering unavailable so Android 14 and later fall back to the rerouted Play services path. Every check runs before any edit, and the manifest change is limited to Firebase messaging's c2dm names and a package query. Morphe's checks for an installed GmsCore and its battery optimization prompt were left out.",
+      "changes": "Adapted from Morphe's shared GmsCore support: its permission, action and authority lists, with the identity credentials, App set ID, SMS retriever and ads actions microG-RE 7.2.2 serves only under app.revanced added. Pinterest's own shapes in place of the YouTube fingerprints: Play services' availability check found by its strings, and androidx Credential Manager's framework provider answering unavailable so Android 14 and later fall back to the rerouted Play services path. An option picks which microG-RE the names go to, app.revanced or app.morphe, with both names read from Morphe's own change. Every check runs before any edit, and the manifest change is limited to Firebase messaging's c2dm names and two package queries. Morphe's checks for an installed GmsCore and its battery optimization prompt were left out.",
       "commit": "e72fe6eb324d5499449f85897f001624f4e9a7c7"
     },
     {

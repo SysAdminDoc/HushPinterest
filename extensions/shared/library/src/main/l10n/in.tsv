@@ -212,6 +212,8 @@ Pinterest's original signature is added to the app	Tanda tangan asli Pinterest d
 GmsCore support	Dukungan GmsCore
 Google sign-in and push notifications go through microG-RE instead of Google Play services, so microG-RE has to stay installed. Set when patching. Patch again without it to go back.	Masuk dengan Google dan notifikasi push melewati microG-RE, bukan Google Play services, jadi microG-RE harus tetap terpasang. Diatur saat menambal. Tambal ulang tanpanya untuk kembali.
 Google sign-in and push notifications go through microG-RE	Masuk dengan Google dan notifikasi push melewati microG-RE
+# context: Both are version names, MicroG 7 and MicroG 8. GmsCore support is a patch name and stays in English
+This build uses %1$s, but this phone only has %2$s, so Google sign-in and push notifications don't work. Install %1$s, or patch again and pick %2$s in GmsCore support's options.	Versi ini memakai %1$s, tetapi ponsel ini hanya punya %2$s, jadi masuk dengan Google dan notifikasi push tidak berfungsi. Instal %1$s, atau tambal ulang dan pilih %2$s di opsi GmsCore support.
 Change package name	Ubah nama paket
 This copy runs as %1$s, so it installs beside Pinterest with its own sign-in. Set when patching.	Salinan ini berjalan sebagai %1$s, jadi terpasang di samping Pinterest dengan login sendiri. Diatur saat menambal.
 This copy has its own package name, so it installs beside Pinterest	Salinan ini punya nama paket sendiri, jadi terpasang di samping Pinterest
@@ -798,7 +800,10 @@ When you save from a pin you opened, Pinterest waits a moment after you tap a bo
 # context: a switch under Save right away. Pinterest has a search field in its Save to sheet, the list of your boards, and shows it only to some accounts; the switch turns it on.
 Board search box	Kotak pencarian papan
 Adds Pinterest's own search box to the Save to sheet, so you can find a board by typing its name. Pinterest shows it once you have more than 10 boards. The change shows the next time you save a pin.	Menambahkan kotak pencarian Pinterest ke lembar Simpan agar kamu bisa menemukan papan dengan mengetik namanya. Pinterest menampilkannya jika kamu punya lebih dari 10 papan. Perubahannya terlihat saat kamu menyimpan pin berikutnya.
-Install microG-RE to use Google sign-in.	Instal microG-RE untuk masuk dengan Google.
+# context: %s is a version name, MicroG 7 or MicroG 8, and stays as it is
+Install %s to use Google sign-in.	Instal %s untuk masuk dengan Google.
+# context: Both are version names, MicroG 7 and MicroG 8. The phone has the second one only
+Install %1$s. This build can't use %2$s.	Instal %1$s. Versi ini tidak bisa memakai %2$s.
 Turn on microG-RE to use Google sign-in.	Aktifkan microG-RE untuk masuk dengan Google.
 microG-RE didn't answer. Open it, then try again.	microG-RE tidak merespons. Buka lalu coba lagi.
 This build sends Google sign-in to microG-RE. Add your Google account in microG-RE first. If your phone limits background apps, let microG-RE start on its own.	Versi ini meneruskan proses masuk dengan Google ke microG-RE. Tambahkan dulu akun Google kamu di microG-RE. Jika ponselmu membatasi aplikasi latar belakang, izinkan microG-RE berjalan sendiri.

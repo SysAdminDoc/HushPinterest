@@ -21,6 +21,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.pm.ActivityInfo;
+import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.PackageInfo;
 import android.content.pm.ResolveInfo;
@@ -145,9 +146,20 @@ public class PushReadinessTest {
 
         PackageInfo microG = new PackageInfo();
         microG.packageName = "app.revanced.android.gms";
+        microG.applicationInfo = new ApplicationInfo();
+        microG.applicationInfo.packageName = microG.packageName;
         pm.installPackage(microG);
         report = String.join("\n", PushReadiness.REPORT.lines());
         assertTrue(report, report.contains("microg_re: installed"));
+
+        // Patched for MicroG 8, the same phone has only the one this build can't reach.
+        MicroGTarget.vendorForTests = "app.morphe";
+        report = String.join("\n", PushReadiness.REPORT.lines());
+        assertTrue(report, report.contains("microg_target: MicroG 8 (app.morphe.android.gms)"));
+        assertTrue(report, report.contains("microg_re: missing"));
+        assertTrue(report, report.contains("microg_other: MicroG 7 installed"));
+        assertTrue(report, report.contains("messaging_receivers: missing"));
+        MicroGTarget.vendorForTests = null;
 
         // A stock build listens for Google's action, so microG's alone counts as missing there.
         PushReadiness.gmsCoreForTests = false;
@@ -170,6 +182,7 @@ public class PushReadinessTest {
         if (controller != null) controller.close();
         PatchFamily.inBuildForTests = null;
         PushReadiness.gmsCoreForTests = null;
+        MicroGTarget.vendorForTests = null;
         Settings.FIX_PUSH_NOTIFICATIONS.resetToDefault();
         ShadowToast.reset();
     }

@@ -212,6 +212,8 @@ Pinterest's original signature is added to the app	Pinterest'in orijinal imzası
 GmsCore support	GmsCore desteği
 Google sign-in and push notifications go through microG-RE instead of Google Play services, so microG-RE has to stay installed. Set when patching. Patch again without it to go back.	Google ile giriş ve anlık bildirimler Google Play hizmetleri yerine microG-RE üzerinden geçer, bu yüzden microG-RE yüklü kalmalı. Yamalarken ayarlanır. Geri dönmek için bu yama olmadan yeniden yamala.
 Google sign-in and push notifications go through microG-RE	Google ile giriş ve anlık bildirimler microG-RE üzerinden geçer
+# context: Both are version names, MicroG 7 and MicroG 8. GmsCore support is a patch name and stays in English
+This build uses %1$s, but this phone only has %2$s, so Google sign-in and push notifications don't work. Install %1$s, or patch again and pick %2$s in GmsCore support's options.	Bu sürüm %1$s kullanıyor, ama bu telefonda yalnızca %2$s var, bu yüzden Google ile giriş ve anlık bildirimler çalışmıyor. %1$s yükle ya da yeniden yamala ve GmsCore support seçeneklerinde %2$s seç.
 Change package name	Paket adını değiştir
 This copy runs as %1$s, so it installs beside Pinterest with its own sign-in. Set when patching.	Bu kopya %1$s olarak çalışır, bu yüzden kendi oturumuyla Pinterest'in yanına kurulur. Yamalarken ayarlanır.
 This copy has its own package name, so it installs beside Pinterest	Bu kopyanın kendi paket adı var, bu yüzden Pinterest'in yanına kurulur
@@ -798,7 +800,10 @@ When you save from a pin you opened, Pinterest waits a moment after you tap a bo
 # context: a switch under Save right away. Pinterest has a search field in its Save to sheet, the list of your boards, and shows it only to some accounts; the switch turns it on.
 Board search box	Pano arama kutusu
 Adds Pinterest's own search box to the Save to sheet, so you can find a board by typing its name. Pinterest shows it once you have more than 10 boards. The change shows the next time you save a pin.	Kaydet sayfasına Pinterest'in kendi arama kutusunu ekler, böylece bir panoyu adını yazarak bulabilirsin. Pinterest bunu 10'dan fazla panon olunca gösterir. Değişiklik bir sonraki pin kaydedişinde görünür.
-Install microG-RE to use Google sign-in.	Google ile giriş için microG-RE'yi yükle.
+# context: %s is a version name, MicroG 7 or MicroG 8, and stays as it is
+Install %s to use Google sign-in.	Google ile giriş için %s yükle.
+# context: Both are version names, MicroG 7 and MicroG 8. The phone has the second one only
+Install %1$s. This build can't use %2$s.	%1$s yükle. Bu sürüm %2$s kullanamaz.
 Turn on microG-RE to use Google sign-in.	Google ile giriş için microG-RE'yi aç.
 microG-RE didn't answer. Open it, then try again.	microG-RE yanıt vermedi. Açıp tekrar dene.
 This build sends Google sign-in to microG-RE. Add your Google account in microG-RE first. If your phone limits background apps, let microG-RE start on its own.	Bu sürüm Google ile girişi microG-RE'ye yönlendirir. Önce Google hesabını microG-RE'ye ekle. Telefonun arka plan uygulamalarını kısıtlıyorsa microG-RE'nin kendi kendine başlamasına izin ver.

@@ -93,8 +93,9 @@ final class PrivacyPage {
                         SettingsIcons.ABOUT));
             }
             if (build.contains(PatchFamily.GMS_CORE_SUPPORT)) {
-                privacy.addPreference(mark(info(context, L10n.t("GmsCore support"),
-                        L10n.t("Google sign-in and push notifications go through microG-RE instead of Google Play "
+                String mismatch = MicroGTarget.mismatch(context);
+                privacy.addPreference(mark(info(context, L10n.t("GmsCore support"), mismatch != null ? mismatch
+                        : L10n.t("Google sign-in and push notifications go through microG-RE instead of Google Play "
                             + "services, so microG-RE has to stay installed. Set when patching. Patch again without it "
                             + "to go back.")),
                         SettingsIcons.ABOUT));

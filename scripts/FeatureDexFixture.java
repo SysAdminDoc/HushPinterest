@@ -718,6 +718,7 @@ public final class FeatureDexFixture {
         }
         // A Play services name, which GmsCore support renames inside this hooked method too.
         save.add(literal(variant.startsWith("gmscore-other") ? "app.revanced.android.gsf"
+                : variant.equals("gmscore-eight") ? "app.morphe.android.gms"
                 : variant.startsWith("gmscore-") ? "app.revanced.android.gms" : "com.google.android.gms", 0));
         save.addAll(record("StoreBytesData;"));
         if (variant.equals("changed-original")) save.set(save.size() - 2, new ImmutableInstruction21c(Opcode.CHECK_CAST, 0, new ImmutableTypeReference(OBJECT)));
@@ -985,10 +986,10 @@ public final class FeatureDexFixture {
         browserId(browserClean, "clean");
         write(root, "feature-browser-id-clean", browserClean, false);
         for (String variant : List.of("good", "missing", "misrouted", "bad-fallback", "save-missing", "save-bad-fallback",
-                "changed-original", "false-capability", "bad-stub", "gmscore-renamed", "gmscore-unselected", "gmscore-other-package")) {
+                "changed-original", "false-capability", "bad-stub", "gmscore-renamed", "gmscore-eight", "gmscore-unselected", "gmscore-other-package")) {
             reset(); enable("hideAdvertisingId");
             if (variant.equals("false-capability")) FLAGS.put("browserId", false);
-            boolean gmsCore = variant.equals("gmscore-renamed") || variant.equals("gmscore-other-package");
+            boolean gmsCore = List.of("gmscore-renamed", "gmscore-eight", "gmscore-other-package").contains(variant);
             // This fixture has no sign-in listener, so that capability has nothing to claim here.
             if (gmsCore) { enable("gmsCoreSupport"); FLAGS.put("signInFailure", false); }
             Map<String, List<Method>> classes = new LinkedHashMap<>(settings);
