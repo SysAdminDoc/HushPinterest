@@ -289,8 +289,8 @@ final class InterfacePage {
             }
             patchToggle(ui, context, build, PatchFamily.SHOW_IMAGE_SIZE, Settings.SHOW_IMAGE_SIZE,
                     L10n.t("Show image size"),
-                    L10n.t("Shows a picture's size under it when you open a pin, beside the posted date when that's "
-                        + "on. Pick what it shows in the next row. It reads the largest copy Pinterest sends the app, "
+                    L10n.t("Shows a picture's size and file type under it when you open a pin, beside the posted date "
+                        + "when that's on. Pick what it shows in the next row. It reads the largest copy Pinterest sends the app, "
                         + "which can be smaller than the original upload, unless you pick the original a download "
                         + "saves. Videos show nothing. The change shows on the next pin you open."), SettingsIcons.TOOLS);
             if (build.contains(PatchFamily.SHOW_IMAGE_SIZE) && PatchFamily.Capability.IMAGE_SIZE.installed()) {
