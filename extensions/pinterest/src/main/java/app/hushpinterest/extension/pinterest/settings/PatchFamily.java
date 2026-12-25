@@ -174,10 +174,12 @@ public enum PatchFamily {
 
     /**
      * The switches of the settings entry itself, which no family owns: every build with this screen
-     * carries them. Today that's the release check. Pause turns them off like a family's switches,
-     * so the screen draws them above the Pause row with the rest.
+     * carries them: the release check and the kept backup file. Pause turns them off like a family's
+     * switches, so the screen draws them above the Pause row with the rest, but for Keep a backup
+     * file, which sits with the other backup rows.
      */
-    static final List<BooleanSetting> ENTRY_SWITCHES = Collections.singletonList(Settings.CHECK_FOR_RELEASES);
+    static final List<BooleanSetting> ENTRY_SWITCHES = Collections.unmodifiableList(Arrays.asList(
+            Settings.CHECK_FOR_RELEASES, Settings.KEEP_BACKUP));
 
 
     /** The families a test says this build carries, instead of asking {@link SettingsStatus}. */

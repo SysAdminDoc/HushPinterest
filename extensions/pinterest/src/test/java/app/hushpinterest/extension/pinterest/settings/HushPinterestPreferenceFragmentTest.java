@@ -211,6 +211,8 @@ public class HushPinterestPreferenceFragmentTest {
             int pause = indexOfKey(rows, BaseSettings.PAUSED.key);
             assertTrue("the Pause row is missing", pause >= 0);
             for (String key : switchKeys) {
+                // Keep a backup file sits with Export and Import, which come after Pause.
+                if (key.equals(Settings.KEEP_BACKUP.key)) continue;
                 assertTrue(key + " is drawn below the Pause row", indexOfKey(rows, key) < pause);
             }
             assertTrue("Debug logging is drawn above the Pause row", indexOfKey(rows, BaseSettings.DEBUG.key) > pause);

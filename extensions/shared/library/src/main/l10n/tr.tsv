@@ -37,6 +37,13 @@ Save your switches and list choices to a file, with your muted words and colors.
 Settings exported, but the app holding it blocked the check.	Ayarlar dışa aktarıldı ama dosyayı tutan uygulama kontrolü engelledi.
 The file's app is too slow. Nothing was changed.	Dosyanın uygulaması çok yavaş. Hiçbir şey değiştirilmedi.
 The app with the last settings file hasn't answered. Try later.	Son ayar dosyasını tutan uygulama hâlâ yanıt vermedi. Daha sonra tekrar dene.
+# context: A switch's name, on the page with Export settings
+Keep a backup file	Yedek dosyası tut
+Pick a file once, and HushPinterest saves your settings to it again a few seconds after you change one. It holds what Export settings saves, so you can import it after a reinstall. If the file can't be written, this turns itself off and tells you.	Bir kez dosya seç, HushPinterest bir ayarı değiştirmenden birkaç saniye sonra ayarlarını o dosyaya yeniden kaydeder. İçinde Ayarları dışa aktar'ın kaydettikleri olur, yani yeniden kurduktan sonra içe aktarabilirsin. Dosyaya yazılamazsa bu seçenek kendini kapatır ve sana haber verir.
+Backup file saved. It updates when you change a setting.	Yedek dosyası kaydedildi. Bir ayarı değiştirdiğinde güncellenir.
+# context: A message shown once, when a switch has turned itself off. It names that switch
+Couldn't update the backup file, so Keep a backup file is off.	Yedek dosyası güncellenemedi, Yedek dosyası tut kapatıldı.
+That app can't keep a backup file. Pick a place on this phone.	Bu uygulama yedek dosyasını tutamıyor. Telefonda bir yer seç.
 The file's app is too slow. Check the file before you use it.	Dosyanın uygulaması çok yavaş. Kullanmadan önce dosyayı kontrol et.
 Delete %1$s from %2$s, then tap Resume again.	%1$s dosyasını %2$s içinden sil, sonra yeniden Devam et'e dokun.
 Settings file saved but reads back wrong. Save it as a new file.	Ayar dosyası kaydedildi ama yanlış okunuyor. Yeni dosya olarak kaydet.

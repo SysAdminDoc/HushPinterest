@@ -223,13 +223,15 @@ public class PausedHooksTest {
         PatchFamily.capabilitiesForTests = null;
         PatchFamily.inBuildForTests = null;
         ReleaseCheckForTests.forget();
+        BackupFile.forget();
         Utils.setActivity(null);
         HookStatus.clear();
     }
 
     /**
      * The settings entry's own switches, which no family owns, one probe each, held to the same
-     * promise as a family's: paused, or before the settings are ready, a start makes no request.
+     * promise as a family's: paused, or before the settings are ready, a start makes no request and
+     * writes no file.
      */
     private static Map<BooleanSetting, Probe> entryProbes() {
         Map<BooleanSetting, Probe> probes = new LinkedHashMap<>();
@@ -238,6 +240,13 @@ public class PausedHooksTest {
         ReleaseCheck.Stored.CHECKED_AT.savedValue();
         // A Pinterest start a day after the last try asks GitHub for the newest release.
         probes.put(Settings.CHECK_FOR_RELEASES, ReleaseCheckForTests::aStartAsksGitHub);
+        // A start with a backup file picked has a write due.
+        BackupFile.Stored.FILE.savedValue();
+        probes.put(Settings.KEEP_BACKUP, () -> {
+            BackupFile.forgetTheWaitForTests();
+            BackupFile.onPinterestStart();
+            return BackupFile.isWaiting();
+        });
         return probes;
     }
 

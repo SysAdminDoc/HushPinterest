@@ -37,6 +37,13 @@ Save your switches and list choices to a file, with your muted words and colors.
 Settings exported, but the app holding it blocked the check.	Configurações exportadas, mas o app do arquivo impediu a conferência.
 The file's app is too slow. Nothing was changed.	O app do arquivo está lento demais. Nada foi alterado.
 The app with the last settings file hasn't answered. Try later.	O app do último arquivo de configurações não respondeu. Tente depois.
+# context: A switch's name, on the page with Export settings
+Keep a backup file	Manter um arquivo de backup
+Pick a file once, and HushPinterest saves your settings to it again a few seconds after you change one. It holds what Export settings saves, so you can import it after a reinstall. If the file can't be written, this turns itself off and tells you.	Escolha um arquivo uma vez, e o HushPinterest salva suas configurações nele de novo alguns segundos depois de cada mudança. Ele guarda o mesmo que Exportar configurações salva, então você pode importá-lo depois de reinstalar. Se não der para gravar no arquivo, esta opção se desativa sozinha e avisa você.
+Backup file saved. It updates when you change a setting.	Arquivo de backup salvo. Ele se atualiza a cada mudança.
+# context: A message shown once, when a switch has turned itself off. It names that switch
+Couldn't update the backup file, so Keep a backup file is off.	Não deu para atualizar. Manter um arquivo de backup foi desativado.
+That app can't keep a backup file. Pick a place on this phone.	Esse app não consegue manter o backup. Escolha um lugar no celular.
 The file's app is too slow. Check the file before you use it.	O app do arquivo está lento demais. Confira o arquivo antes de usá-lo.
 Delete %1$s from %2$s, then tap Resume again.	Exclua %1$s de %2$s e toque em Retomar de novo.
 Settings file saved but reads back wrong. Save it as a new file.	Arquivo salvo, mas não confere ao ser lido. Salve como um arquivo novo.

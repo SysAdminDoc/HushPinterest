@@ -46,6 +46,13 @@ Save your switches and list choices to a file, with your muted words and colors.
 Settings exported, but the app holding it blocked the check.	Настройки экспортированы, но приложение, где лежит файл, не дало его проверить.
 The file's app is too slow. Nothing was changed.	Приложение с файлом отвечает слишком медленно. Ничего не изменено.
 The app with the last settings file hasn't answered. Try later.	Приложение с последним файлом настроек не отвечает. Попробуйте позже.
+# context: A switch's name, on the page with Export settings
+Keep a backup file	Вести файл резервной копии
+Pick a file once, and HushPinterest saves your settings to it again a few seconds after you change one. It holds what Export settings saves, so you can import it after a reinstall. If the file can't be written, this turns itself off and tells you.	Выберите файл один раз, и HushPinterest будет заново сохранять в него настройки через несколько секунд после каждого изменения. В нём то же, что сохраняет «Экспорт настроек», поэтому его можно импортировать после переустановки. Если записать файл не удастся, переключатель выключится сам и сообщит об этом.
+Backup file saved. It updates when you change a setting.	Файл резервной копии сохранён. Он обновляется при каждом изменении.
+# context: A message shown once, when a switch has turned itself off. It names that switch
+Couldn't update the backup file, so Keep a backup file is off.	Файл не обновлён, «Вести файл резервной копии» выключено.
+That app can't keep a backup file. Pick a place on this phone.	Это приложение не может хранить копию. Выберите место на телефоне.
 The file's app is too slow. Check the file before you use it.	Приложение с файлом слишком медленное. Проверьте файл перед использованием.
 Delete %1$s from %2$s, then tap Resume again.	Удалите %1$s из папки %2$s, затем снова нажмите «Возобновить».
 Settings file saved but reads back wrong. Save it as a new file.	Файл настроек сохранён, но читается с ошибками. Сохраните его как новый файл.

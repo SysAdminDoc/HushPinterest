@@ -136,10 +136,12 @@ public class SettingsBackupTest {
      * static that loads Settings here would load it before the rule sets a context, and that
      * poisons the sandbox for every class after this one (SettingsContextRule).
      */
-    private static final Map<String, String> STAYS_OUT = Collections.singletonMap(
+    private static final Map<String, String> STAYS_OUT = Map.of(
             "hushpinterest_check_releases",
             "It puts the phone online. A shared settings file mustn't opt this phone into a release "
-                    + "check, so it's switched on from the phone's own screen.");
+                    + "check, so it's switched on from the phone's own screen.",
+            "hushpinterest_keep_backup",
+            "It's on only where a backup file was picked on this phone, and an import brings none.");
 
     /**
      * Text settings anywhere in the extension that stay out of a settings file, each with the
@@ -162,6 +164,8 @@ public class SettingsBackupTest {
                 + "files, kept under board ids of the account signed in here.");
         out.put("hushpinterest_opening_board", "Names a board on the account signed in here, so it stays out of "
                 + "exported settings files.");
+        out.put("hushpinterest_backup_file", granted);
+        out.put("hushpinterest_backup_written", "What was last written to that file, which goes with it.");
         String release = "What this phone's own release check last found online, which only the check writes.";
         out.put("hushpinterest_release_result", release);
         out.put("hushpinterest_release_newest", release);
@@ -186,6 +190,7 @@ public class SettingsBackupTest {
     private static final String EXPORT_ROW = "action_export_settings";
     private static final String IMPORT_ROW = "action_import_settings";
     private static final String UNDO_ROW = "action_undo_import";
+    private static final String BACKUP_ROW = "hushpinterest_keep_backup";
     /** The app behind every file the tests pick. */
     private static final String AUTHORITY = "settings-test";
 
@@ -212,8 +217,12 @@ public class SettingsBackupTest {
         ShadowLooper.idleMainLooper();
         for (BooleanSetting setting : SettingsBackup.ALLOWLIST) setting.resetToDefault();
         for (StringSetting setting : SettingsBackup.TEXTS) setting.resetToDefault();
-        // The release check stays out of every file, so the list above doesn't reach it.
+        // These stay out of every file, so the list above doesn't reach them.
         Settings.CHECK_FOR_RELEASES.resetToDefault();
+        Settings.KEEP_BACKUP.resetToDefault();
+        BackupFile.forget();
+        ReleaseCheck.versionForTests = null;
+        ReleaseCheck.pinterestForTests = null;
         BaseSettings.PAUSED.resetToDefault();
         BaseSettings.DEBUG.resetToDefault();
         BaseSettings.DEBUG_LOG_FILTERS.resetToDefault();
@@ -2038,6 +2047,8 @@ public class SettingsBackupTest {
     @Config(sdk = {29, 30, 33, 36})
     public void exportWritesTheFileThroughTheSystemPicker() throws Exception {
         Settings.HIDE_ADS.save(false);
+        ReleaseCheck.versionForTests = "0.7.0";
+        ReleaseCheck.pinterestForTests = "14.47.0";
         try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
             Activity activity = controller.get();
             HushPinterestPreferenceFragment page = SettingsL10nTest.pageOf(SettingsL10nTest.show(activity));
@@ -2047,7 +2058,8 @@ public class SettingsBackupTest {
             assertEquals("application/json", started.intent.getType());
             assertTrue(started.intent.hasCategory(Intent.CATEGORY_OPENABLE));
             String name = started.intent.getStringExtra(Intent.EXTRA_TITLE);
-            assertTrue("the picker would suggest " + name, name.matches("hushpinterest-settings-\\d{8}-\\d{6}\\.json"));
+            assertTrue("the picker would suggest " + name, name.matches(
+                    "hushpinterest-settings-0\\.7\\.0-pinterest-14\\.47\\.0-\\d{8}-\\d{6}\\.json"));
 
             Uri uri = SettingsFileProvider.put(AUTHORITY, "export.json", new byte[0]);
             shadowOf(activity).receiveResult(started.intent, Activity.RESULT_OK, new Intent().setData(uri));
@@ -2647,6 +2659,81 @@ public class SettingsBackupTest {
             export(activity, page, SettingsFileProvider.put(AUTHORITY, "next.json", new byte[0]));
             assertEquals("Settings exported.", ShadowToast.getTextOfLatestToast());
         }
+    }
+
+    // ---- Keep a backup file --------------------------------------------------------------------
+
+    @Test
+    public void aFilePickedOnceIsWrittenAgainAfterEachChangeAndImportsLikeAnExport() throws Exception {
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            Activity activity = controller.get();
+            HushPinterestPreferenceFragment page = SettingsL10nTest.pageOf(SettingsL10nTest.show(activity));
+            Uri uri = keepBackup(activity, page);
+            assertEquals("Backup file saved. It updates when you change a setting.", ShadowToast.getTextOfLatestToast());
+            assertTrue(((SwitchPreference) page.findPreference(BACKUP_ROW)).isChecked());
+            assertEquals(SettingsBackup.create(), textOf(uri));
+
+            boolean ads = Settings.HIDE_ADS.savedValue();
+            Settings.HIDE_ADS.save(!ads);
+            settleAfter(BackupFile.SETTLE_MS);
+            assertEquals(!ads, SettingsBackup.parse(textOf(uri)).values.get(Settings.HIDE_ADS));
+            assertEquals("a later write says nothing", 1, ShadowToast.shownToastCount());
+
+            // The process ended before the next change was written, so the next start catches up.
+            Settings.HIDE_ADS.save(ads);
+            BackupFile.forgetTheWaitForTests();
+            BackupFile.onPinterestStart();
+            settleAfter(BackupFile.SETTLE_MS);
+            assertEquals(ads, SettingsBackup.parse(textOf(uri)).values.get(Settings.HIDE_ADS));
+        }
+    }
+
+    @Test
+    public void aBackupFileThatCantBeWrittenTurnsItsSwitchOffAndSaysSoOnce() throws Exception {
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            Activity activity = controller.get();
+            HushPinterestPreferenceFragment page = SettingsL10nTest.pageOf(SettingsL10nTest.show(activity));
+            keepBackup(activity, page);
+            ShadowToast.reset();
+
+            SettingsFileProvider.writeFailure = new SecurityException("The file is gone");
+            Settings.HIDE_ADS.save(!Settings.HIDE_ADS.savedValue());
+            settleAfter(BackupFile.SETTLE_MS);
+            assertTrue("one failure gets another try", Settings.KEEP_BACKUP.savedValue());
+            settleAfter(BackupFile.RETRY_MS);
+            assertFalse(Settings.KEEP_BACKUP.savedValue());
+            assertFalse(((SwitchPreference) page.findPreference(BACKUP_ROW)).isChecked());
+            assertEquals("Couldn't update the backup file, so Keep a backup file is off.", ShadowToast.getTextOfLatestToast());
+            assertEquals("the grant is handed back", Collections.emptyList(),
+                    activity.getContentResolver().getPersistedUriPermissions());
+
+            Settings.HIDE_ADS.save(!Settings.HIDE_ADS.savedValue());
+            settleAfter(BackupFile.SETTLE_MS + BackupFile.RETRY_MS);
+            assertEquals("said once", 1, ShadowToast.shownToastCount());
+        }
+    }
+
+    /** Turns Keep a backup file on through its row, the picker and the file it answers with. */
+    private static Uri keepBackup(Activity activity, HushPinterestPreferenceFragment page) throws Exception {
+        SwitchPreference row = (SwitchPreference) page.findPreference(BACKUP_ROW);
+        assertFalse("it's on only once a file is picked", row.getOnPreferenceChangeListener().onPreferenceChange(row, true));
+        ShadowActivity.IntentForResult started = shadowOf(activity).getNextStartedActivityForResult();
+        assertNotNull("no picker opened", started);
+        assertEquals(Intent.ACTION_CREATE_DOCUMENT, started.intent.getAction());
+        assertEquals(BackupFile.PICK, started.requestCode);
+        Uri uri = SettingsFileProvider.put(AUTHORITY, "kept.json", new byte[0]);
+        shadowOf(activity).receiveResult(started.intent, Activity.RESULT_OK, new Intent().setData(uri));
+        settle();
+        return uri;
+    }
+
+    private static String textOf(Uri uri) throws Exception {
+        return new String(SettingsFileProvider.get(uri), StandardCharsets.UTF_8);
+    }
+
+    private static void settleAfter(long milliseconds) throws Exception {
+        ShadowLooper.idleMainLooper(milliseconds, TimeUnit.MILLISECONDS);
+        settle();
     }
 
     // ---- Helpers -------------------------------------------------------------------------------

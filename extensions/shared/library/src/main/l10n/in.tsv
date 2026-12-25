@@ -37,6 +37,13 @@ Save your switches and list choices to a file, with your muted words and colors.
 Settings exported, but the app holding it blocked the check.	Pengaturan diekspor, tetapi aplikasi penyimpannya menolak pemeriksaan.
 The file's app is too slow. Nothing was changed.	Aplikasi file itu terlalu lambat. Tidak ada yang diubah.
 The app with the last settings file hasn't answered. Try later.	Aplikasi file pengaturan terakhir belum merespons. Coba lagi nanti.
+# context: A switch's name, on the page with Export settings
+Keep a backup file	Simpan file cadangan
+Pick a file once, and HushPinterest saves your settings to it again a few seconds after you change one. It holds what Export settings saves, so you can import it after a reinstall. If the file can't be written, this turns itself off and tells you.	Pilih file sekali, lalu HushPinterest menyimpan ulang pengaturanmu ke file itu beberapa detik setelah kamu mengubahnya. Isinya sama dengan yang disimpan Ekspor pengaturan, jadi bisa kamu impor setelah memasang ulang. Jika file tidak bisa ditulis, opsi ini mati sendiri dan memberi tahumu.
+Backup file saved. It updates when you change a setting.	File cadangan disimpan. Diperbarui saat kamu mengubah pengaturan.
+# context: A message shown once, when a switch has turned itself off. It names that switch
+Couldn't update the backup file, so Keep a backup file is off.	File cadangan gagal diperbarui, jadi Simpan file cadangan dimatikan.
+That app can't keep a backup file. Pick a place on this phone.	Aplikasi itu tidak bisa menyimpan cadangan. Pilih tempat di ponsel ini.
 The file's app is too slow. Check the file before you use it.	Aplikasi file itu terlalu lambat. Periksa file sebelum memakainya.
 Delete %1$s from %2$s, then tap Resume again.	Hapus %1$s dari %2$s, lalu ketuk Lanjutkan lagi.
 Settings file saved but reads back wrong. Save it as a new file.	File pengaturan disimpan, tetapi isinya tidak cocok. Simpan sebagai file baru.

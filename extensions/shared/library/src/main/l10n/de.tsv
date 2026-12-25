@@ -37,6 +37,13 @@ Save your switches and list choices to a file, with your muted words and colors.
 Settings exported, but the app holding it blocked the check.	Einstellungen exportiert, aber die Dateien-App ließ keine Prüfung zu.
 The file's app is too slow. Nothing was changed.	Die App der Datei ist zu langsam. Es wurde nichts geändert.
 The app with the last settings file hasn't answered. Try later.	Die App mit der letzten Einstellungsdatei antwortet nicht. Versuch es später.
+# context: A switch's name, on the page with Export settings
+Keep a backup file	Sicherungsdatei aktuell halten
+Pick a file once, and HushPinterest saves your settings to it again a few seconds after you change one. It holds what Export settings saves, so you can import it after a reinstall. If the file can't be written, this turns itself off and tells you.	Wähle einmal eine Datei, und HushPinterest speichert deine Einstellungen ein paar Sekunden nach jeder Änderung neu darin. Sie enthält dasselbe wie „Einstellungen exportieren“, du kannst sie also nach einer Neuinstallation importieren. Lässt sich die Datei nicht schreiben, schaltet sich diese Option ab und sagt dir Bescheid.
+Backup file saved. It updates when you change a setting.	Sicherungsdatei gespeichert. Sie wird bei jeder Änderung aktualisiert.
+# context: A message shown once, when a switch has turned itself off. It names that switch
+Couldn't update the backup file, so Keep a backup file is off.	Schreiben fehlgeschlagen, „Sicherungsdatei aktuell halten“ ist jetzt aus.
+That app can't keep a backup file. Pick a place on this phone.	Diese App kann die Datei nicht behalten. Wähle einen Ort auf dem Handy.
 The file's app is too slow. Check the file before you use it.	Die App der Datei ist zu langsam. Prüfe die Datei, bevor du sie nutzt.
 Delete %1$s from %2$s, then tap Resume again.	Lösche %1$s aus %2$s und tippe dann erneut auf Fortsetzen.
 Settings file saved but reads back wrong. Save it as a new file.	Einstellungsdatei gespeichert, aber fehlerhaft. Speichere sie als neue Datei.

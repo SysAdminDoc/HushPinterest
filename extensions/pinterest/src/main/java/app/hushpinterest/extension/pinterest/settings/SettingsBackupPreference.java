@@ -137,7 +137,7 @@ public class SettingsBackupPreference extends Preference implements ImmediateAct
     private static volatile Run stalled;
 
     /** One read, write or import, with what the screen needs to stop waiting for it. */
-    private static final class Run {
+    static final class Run {
         /** Reaches the file's app while it opens the file, for an app that honours it. */
         final CancellationSignal cancel = new CancellationSignal();
         /** The file the worker has open, closed when the screen stops waiting. */
@@ -156,6 +156,22 @@ public class SettingsBackupPreference extends Preference implements ImmediateAct
             }
             return file;
         }
+
+        /** Cancels the open through the file's app and closes the file. An app can ignore both. */
+        void abandon() {
+            cancel.cancel();
+            Closeable held = open;
+            // Closing can wait on the app too, so not on the main thread.
+            if (held != null) new Thread(() -> closeQuietly(held), "hushpinterest-settings-file").start();
+        }
+    }
+
+    /** What reading a written file back showed. */
+    enum Written {
+        CHECKED,
+        /** The app holding the file took it and won't hand it back. */
+        UNCHECKED,
+        DIFFERENT
     }
 
     /** The rows on the page right now, so a run can take them all out of reach. */
@@ -174,8 +190,7 @@ public class SettingsBackupPreference extends Preference implements ImmediateAct
 
     @Nullable private static SharedPreferences observedStore;
     private static final SharedPreferences.OnSharedPreferenceChangeListener undoListener = (store, key) -> {
-        if (key != null && SettingsBackup.ALLOWLIST.stream().noneMatch(setting -> setting.key.equals(key))
-                && SettingsBackup.TEXTS.stream().noneMatch(setting -> setting.key.equals(key))) return;
+        if (!SettingsBackup.carries(key)) return;
         Utils.runOnMainThread(() -> {
             // Review successful saved revisions after the write and any rollback finish.
             if (OWNER.get() == null) setRowsBusy(0, null);
@@ -229,9 +244,19 @@ public class SettingsBackupPreference extends Preference implements ImmediateAct
         current.registerOnSharedPreferenceChangeListener(undoListener);
     }
 
-    /** A readable, sortable name for the file, stamped in UTC like the diagnostic report. */
+    /**
+     * A readable name for the file: the HushPinterest and Pinterest versions it was saved from, then
+     * the time in UTC like the diagnostic report.
+     */
     static String suggestedExportName() {
-        return "hushpinterest-settings-" + LogBufferManager.fileTimestamp() + ".json";
+        return "hushpinterest-settings-" + inFileName("", ReleaseCheck.runningVersion())
+                + inFileName("pinterest-", ReleaseCheck.runningPinterest()) + LogBufferManager.fileTimestamp() + ".json";
+    }
+
+    /** [version] after [label] and with nothing a file name can't hold, or nothing for a version nobody knows. */
+    private static String inFileName(String label, @Nullable String version) {
+        String kept = version == null ? "" : version.replaceAll("[^A-Za-z0-9._-]", "");
+        return kept.isEmpty() ? "" : label + kept + "-";
     }
 
     private static void pickFile(HushPinterestPreferenceFragment page, int action) {
@@ -242,8 +267,13 @@ public class SettingsBackupPreference extends Preference implements ImmediateAct
         } else {
             intent.setType("*/*").putExtra(Intent.EXTRA_MIME_TYPES, OPENABLE_TYPES);
         }
+        openPicker(page, intent, action);
+    }
+
+    /** Opens Android's file picker for [request], or says why it didn't open. */
+    static void openPicker(HushPinterestPreferenceFragment page, Intent intent, int request) {
         try {
-            page.startActivityForResult(intent, action);
+            page.startActivityForResult(intent, request);
         } catch (ActivityNotFoundException missing) {
             Logger.printInfo(() -> "No file picker for the settings file");
             Utils.showToastLong(L10n.t("This phone has no file picker, so a file can't be chosen."));
@@ -274,7 +304,11 @@ public class SettingsBackupPreference extends Preference implements ImmediateAct
         boolean accepted = Utils.runOnBackgroundThread(() -> {
             String said = null;
             try {
-                said = write(context.getContentResolver(), uri, SettingsBackup.create().getBytes(StandardCharsets.UTF_8), run);
+                switch (write(context.getContentResolver(), uri, SettingsBackup.create().getBytes(StandardCharsets.UTF_8), run)) {
+                    case CHECKED: said = L10n.t("Settings exported."); break;
+                    case UNCHECKED: said = L10n.t("Settings exported, but the app holding it blocked the check."); break;
+                    default: said = L10n.t("Settings file saved but reads back wrong. Save it as a new file.");
+                }
             } catch (Exception error) {
                 Logger.printInfo(() -> "Settings export failed: " + error.getClass().getSimpleName());
                 said = L10n.t("Couldn't save the settings file. Try again.");
@@ -293,7 +327,7 @@ public class SettingsBackupPreference extends Preference implements ImmediateAct
      * the new end. The read back catches that and anything else that keeps the file from importing.
      * An app that won't hand the file back leaves it unchecked, and the answer says so.
      */
-    private static String write(ContentResolver resolver, Uri uri, byte[] bytes, Run run) throws IOException {
+    static Written write(ContentResolver resolver, Uri uri, byte[] bytes, Run run) throws IOException {
         AssetFileDescriptor file;
         try {
             file = resolver.openAssetFileDescriptor(uri, "wt", run.cancel);
@@ -307,14 +341,12 @@ public class SettingsBackupPreference extends Preference implements ImmediateAct
         try {
             back = read(resolver, uri, run);
         } catch (SettingsBackup.Rejected refused) {
-            if (refused.reason == SettingsBackup.Reason.UNREADABLE) {
-                return L10n.t("Settings exported, but the app holding it blocked the check.");
-            }
+            if (refused.reason == SettingsBackup.Reason.UNREADABLE) return Written.UNCHECKED;
             back = null;
         }
-        if (new String(bytes, StandardCharsets.UTF_8).equals(back)) return L10n.t("Settings exported.");
-        Logger.printInfo(() -> "Settings export read back differently");
-        return L10n.t("Settings file saved but reads back wrong. Save it as a new file.");
+        if (new String(bytes, StandardCharsets.UTF_8).equals(back)) return Written.CHECKED;
+        Logger.printInfo(() -> "Settings file read back differently");
+        return Written.DIFFERENT;
     }
 
     private static void readForPreview(HushPinterestPreferenceFragment page, Uri uri) {
@@ -982,10 +1014,7 @@ public class SettingsBackupPreference extends Preference implements ImmediateAct
         Utils.runOnMainThreadDelayed(() -> {
             if (!finish(run)) return;
             if (!run.ended) stalled = run;
-            run.cancel.cancel();
-            Closeable open = run.open;
-            // Closing can wait on the app too, so not on the main thread.
-            if (open != null) new Thread(() -> closeQuietly(open), "hushpinterest-settings-file").start();
+            run.abandon();
             Logger.printInfo(() -> "Settings file: stopped waiting on the app holding it");
             Utils.showToastLong(message);
         }, timeoutMs);

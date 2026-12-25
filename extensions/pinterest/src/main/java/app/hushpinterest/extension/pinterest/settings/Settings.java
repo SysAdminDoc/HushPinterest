@@ -541,4 +541,12 @@ public class Settings extends BaseSettings {
      */
     public static final BooleanSetting CHECK_FOR_RELEASES =
             new BooleanSetting("hushpinterest_check_releases", FALSE);
+
+    /**
+     * Save the settings to a picked file again whenever one changes ({@link BackupFile}). The
+     * settings entry's own switch too, off until a file is picked, and never in a settings file:
+     * another phone has no such file.
+     */
+    public static final BooleanSetting KEEP_BACKUP =
+            new BooleanSetting("hushpinterest_keep_backup", FALSE);
 }

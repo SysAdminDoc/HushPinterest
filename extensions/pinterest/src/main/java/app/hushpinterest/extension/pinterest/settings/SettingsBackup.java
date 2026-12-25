@@ -79,7 +79,8 @@ import app.hushpinterest.extension.shared.settings.StringSetting;
  * large, isn't JSON, names something twice, holds a value of the wrong type or comes from a newer
  * version changes nothing.
  * <p>The release check stays out of the file: it puts the phone online, so it's switched on
- * from the phone's own screen, never by a file.
+ * from the phone's own screen, never by a file. Keep a backup file stays out as well: it's only on
+ * where a file was picked on this phone.
  *
  * <p>Call the file and preference work on a worker thread.
  */
@@ -557,6 +558,12 @@ public final class SettingsBackup {
             discardUndo();
             return UndoResult.UNDONE;
         }
+    }
+
+    /** Whether a file carries the setting under [key]. Null stands for all of them, as a cleared store reports it. */
+    static boolean carries(@Nullable String key) {
+        return key == null || ALLOWLIST.stream().anyMatch(setting -> setting.key.equals(key))
+                || TEXTS.stream().anyMatch(setting -> setting.key.equals(key));
     }
 
     /**

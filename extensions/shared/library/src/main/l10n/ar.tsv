@@ -48,6 +48,13 @@ Save your switches and list choices to a file, with your muted words and colors.
 Settings exported, but the app holding it blocked the check.	تم تصدير الإعدادات، لكن التطبيق الذي يحتفظ بها منع التحقق منها.
 The file's app is too slow. Nothing was changed.	تطبيق الملف بطيء جدًا. لم يتغير شيء.
 The app with the last settings file hasn't answered. Try later.	لم يستجب التطبيق الذي به ملف الإعدادات الأخير. حاول لاحقًا.
+# context: A switch's name, on the page with Export settings
+Keep a backup file	الاحتفاظ بملف نسخة احتياطية
+Pick a file once, and HushPinterest saves your settings to it again a few seconds after you change one. It holds what Export settings saves, so you can import it after a reinstall. If the file can't be written, this turns itself off and tells you.	اختر ملفًا مرة واحدة، وسيحفظ HushPinterest إعداداتك فيه من جديد بعد ثوانٍ من تغيير أي إعداد. يحتوي على ما يحفظه «تصدير الإعدادات»، لذا يمكنك استيراده بعد إعادة التثبيت. إذا تعذّرت الكتابة في الملف، يتوقف هذا الخيار من تلقاء نفسه ويخبرك بذلك.
+Backup file saved. It updates when you change a setting.	تم حفظ ملف النسخة الاحتياطية. يُحدَّث عند تغيير أي إعداد.
+# context: A message shown once, when a switch has turned itself off. It names that switch
+Couldn't update the backup file, so Keep a backup file is off.	تعذّر تحديث الملف، لذا أُوقف «الاحتفاظ بملف نسخة احتياطية».
+That app can't keep a backup file. Pick a place on this phone.	لا يمكن لذلك التطبيق الاحتفاظ بالملف. اختر مكانًا على هذا الهاتف.
 The file's app is too slow. Check the file before you use it.	تطبيق الملف بطيء جدًا. تحقق من الملف قبل استخدامه.
 Delete %1$s from %2$s, then tap Resume again.	احذف %1$s من %2$s، ثم انقر على "استئناف" مرة أخرى.
 Settings file saved but reads back wrong. Save it as a new file.	تم حفظ ملف الإعدادات لكن محتواه غير سليم. احفظه كملف جديد.
