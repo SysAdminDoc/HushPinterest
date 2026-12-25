@@ -4,6 +4,7 @@ Every HushPinterest release, newest first.
 
 ## Unreleased
 
+* New `Shuffle boards` switch (Pin actions, under Download board, starts off) adds Shuffle to a board's menu. It mixes up the pins loaded so far, and the same row then reads Original order and puts them back. Nothing is sent to Pinterest.
 * New `Switches Pinterest can see` row on the Privacy page lists every switch with the red ! and whether it's on. You can turn them off there one at a time, or tap `Turn them all off` and get an Undo. A Restart Pinterest button shows up when a change needs it.
 * New `Hide recent apps preview` patch adds a switch under Privacy that keeps Pinterest's picture off Android's recent apps screen, so your boards and searches don't show there. Screenshots still work. It needs Android 13 or newer and starts off.
 * `GmsCore support` has a new option when you patch, `MicroG version`. Pick MicroG 8 if that's the microG-RE on your phone. MicroG 7 stays the default, and the settings page tells you when the phone only has the other one.
