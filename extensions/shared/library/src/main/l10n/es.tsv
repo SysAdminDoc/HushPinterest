@@ -1176,6 +1176,14 @@ Pinterest doesn't allow changed versions of its app. So far we haven't seen any 
 Got it	Entendido
 # context: the red line under a switch that changes what the app tells Pinterest, beside the red ! mark
 Pinterest can see this.	Pinterest puede ver esto.
+# context: a button in the Switches Pinterest can see list, shown once a change there waits for Pinterest to restart; it restarts Pinterest
+Restart Pinterest	Reiniciar Pinterest
+# context: a button in the Switches Pinterest can see list that turns off every switch in it that's on, with Undo after
+Turn them all off	Desactivar todos
+The switches Pinterest can see are off.	Los interruptores que Pinterest puede ver están desactivados.
+# context: a row at the end of the Privacy page and the title of the list it opens: every switch marked with the red ! (the ones that change what the app tells Pinterest), each ticked while it's on
+Switches Pinterest can see	Interruptores que Pinterest puede ver
+Every switch with the red ! in one list, ticked while it's on. Turn them off here one at a time or all at once.	Todos los interruptores con el ! rojo en una lista, marcados mientras están activados. Desactívalos aquí de uno en uno o todos a la vez.
 # context: a row near the bottom of the main page that shows every category's rows on one page
 Show all settings as a list	Mostrar todos los ajustes en una lista
 # context: the button under search while that list shows, back to the category cards

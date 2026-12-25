@@ -1247,6 +1247,14 @@ Pinterest doesn't allow changed versions of its app. So far we haven't seen any 
 Got it	Зрозуміло
 # context: the red line under a switch that changes what the app tells Pinterest, beside the red ! mark
 Pinterest can see this.	Pinterest це бачить.
+# context: a button in the Switches Pinterest can see list, shown once a change there waits for Pinterest to restart; it restarts Pinterest
+Restart Pinterest	Перезапустити Pinterest
+# context: a button in the Switches Pinterest can see list that turns off every switch in it that's on, with Undo after
+Turn them all off	Вимкнути всі
+The switches Pinterest can see are off.	Перемикачі, які бачить Pinterest, вимкнено.
+# context: a row at the end of the Privacy page and the title of the list it opens: every switch marked with the red ! (the ones that change what the app tells Pinterest), each ticked while it's on
+Switches Pinterest can see	Перемикачі, які бачить Pinterest
+Every switch with the red ! in one list, ticked while it's on. Turn them off here one at a time or all at once.	Усі перемикачі з червоним ! в одному списку, позначені, поки ввімкнені. Вимикайте їх тут по одному або всі разом.
 # context: a row near the bottom of the main page that shows every category's rows on one page
 Show all settings as a list	Показати всі налаштування списком
 # context: the button under search while that list shows, back to the category cards

@@ -35,7 +35,7 @@ import app.hushpinterest.extension.shared.L10n;
 final class PrivacyPage {
     private PrivacyPage() {}
 
-    static void add(PreferenceScreen screen, Context context, Set<PatchFamily> build) {
+    static void add(HushPinterestPreferenceFragment page, PreferenceScreen screen, Context context, Set<PatchFamily> build) {
         if (!Collections.disjoint(build, PatchFamily.PRIVACY_PAGE)) {
             PreferenceCategory privacy = category(screen, L10n.t("Privacy"));
             patchToggle(privacy, context, build, PatchFamily.DISABLE_ANALYTICS, Settings.DISABLE_ANALYTICS,
@@ -90,6 +90,10 @@ final class PrivacyPage {
                             + "services, so microG-RE has to stay installed. Set when patching. Patch again without it "
                             + "to go back.")),
                         SettingsIcons.ABOUT));
+            }
+            // Every switch with the red !, in one list with one tap to turn them all off.
+            if (PinterestSees.inBuild(build)) {
+                privacy.addPreference(mark(new PinterestSeesPreference(page, context), SettingsIcons.MENU));
             }
         }
     }

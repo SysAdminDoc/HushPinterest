@@ -561,6 +561,62 @@ public class SettingsNavigationTest {
         assertFalse(BaseSettings.PAUSED.savedValue());
     }
 
+    /**
+     * Switches Pinterest can see lists every switch with the red !, ticked while it's on. A tick there
+     * is the switch's own row changing, Restart Pinterest shows the moment one needs a restart, and
+     * Turn them all off turns off the ones that are on with the Undo Reset to defaults leaves.
+     */
+    @Test public void switchesPinterestCanSeeTurnsThemAllOffWithUndo() {
+        try {
+            Settings.ORIGINAL_IMAGES.save(true);
+            page.refreshSwitches();
+            page.navigation.navigate("Privacy");
+            org.robolectric.shadows.ShadowAlertDialog.reset();
+            tap(PinterestSeesPreference.KEY);
+            android.app.AlertDialog sheet = org.robolectric.shadows.ShadowAlertDialog.getLatestAlertDialog();
+            assertNotNull("the list didn't open", sheet);
+            android.widget.ListView items = sheet.getListView();
+            Map<String, Integer> at = new java.util.HashMap<>();
+            for (int i = 0; i < items.getCount(); i++) at.put(String.valueOf(items.getItemAtPosition(i)), i);
+            java.util.Set<String> marked = new java.util.HashSet<>();
+            for (String key : PinterestSees.KEYS) marked.add(String.valueOf(page.findPreference(key).getTitle()));
+            assertEquals("the list is the switches with the red !", marked, at.keySet());
+            for (String key : PinterestSees.KEYS) {
+                Preference row = page.findPreference(key);
+                assertEquals(key, ((android.preference.TwoStatePreference) row).isChecked(),
+                        items.isItemChecked(at.get(String.valueOf(row.getTitle()))));
+            }
+            assertEquals("nothing waits for a restart yet", View.GONE,
+                    sheet.getButton(android.app.AlertDialog.BUTTON_NEGATIVE).getVisibility());
+
+            int analytics = at.get(String.valueOf(page.findPreference(Settings.DISABLE_ANALYTICS.key).getTitle()));
+            items.performItemClick(items.getAdapter().getView(analytics, null, items), analytics, items.getItemIdAtPosition(analytics));
+            ShadowLooper.idleMainLooper();
+            assertFalse("the tick left Disable analytics on", Settings.DISABLE_ANALYTICS.savedValue());
+            assertEquals("Disable analytics waits for a restart", View.VISIBLE,
+                    sheet.getButton(android.app.AlertDialog.BUTTON_NEGATIVE).getVisibility());
+
+            assertTrue(sheet.getButton(android.app.AlertDialog.BUTTON_NEUTRAL).performClick());
+            ShadowLooper.idleMainLooper();
+            assertFalse(Settings.HIDE_ADVERTISING_ID.savedValue());
+            assertFalse(Settings.ORIGINAL_IMAGES.savedValue());
+            assertFalse("the list stayed open", sheet.isShowing());
+            assertTrue(dialog.undoShown());
+            View bar = dialog.getView().findViewWithTag(SettingsDialog.UNDO_BAR);
+            assertTrue(allText(bar).contains("The switches Pinterest can see are off."));
+            assertTrue(bar.findViewWithTag(SettingsDialog.UNDO_ACTION).performClick());
+            ShadowLooper.idleMainLooper();
+            assertTrue("Undo left Hide advertising ID off", Settings.HIDE_ADVERTISING_ID.savedValue());
+            assertTrue(Settings.ORIGINAL_IMAGES.savedValue());
+            assertFalse("Undo turned on a switch that was off already", Settings.DISABLE_ANALYTICS.savedValue());
+        } finally {
+            Settings.DISABLE_ANALYTICS.resetToDefault();
+            Settings.HIDE_ADVERTISING_ID.resetToDefault();
+            Settings.ORIGINAL_IMAGES.resetToDefault();
+            Settings.BEST_VIDEO_QUALITY.resetToDefault();
+        }
+    }
+
     /** A pick goes back to where it started with the switches, and Undo brings the pick back too. */
     @Test public void resetToDefaultsPutsAPickBackToo() {
         app.hushpinterest.extension.shared.settings.StringSetting tab =

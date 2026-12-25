@@ -288,7 +288,7 @@ public final class HushPinterestPreferenceFragment extends AbstractPreferenceFra
         Set<PatchFamily> build = PatchFamily.inThisBuild();
 
         FeedPage.add(this, screen, context, build);
-        PrivacyPage.add(screen, context, build);
+        PrivacyPage.add(this, screen, context, build);
         PinActionsPage.add(this, screen, context, build);
         InterfacePage.add(this, screen, context, build);
         LinksPage.add(this, screen, context, build);
