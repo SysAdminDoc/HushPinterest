@@ -213,6 +213,7 @@ final class Sketches {
         put(sketches, Settings.EXPAND_BOARD_LIST, Sketches::boardList);
         choice(sketches, "action_board_sheet_size", () -> L10n.t("Pinterest's own height"),
                 () -> L10n.t("Full screen"), Sketches::boardSheetHeight);
+        put(sketches, Settings.BOARD_SEARCH, Sketches::boardSearch);
         put(sketches, Settings.BOARD_ORDER_WHEN_SAVING, Sketches::boardOrder);
         // Notifications
         put(sketches, Settings.HIDE_INBOX_UPDATES, Sketches::inboxUpdates);
@@ -1323,6 +1324,17 @@ final class Sketches {
         p.box(0.66f, 0.29f, 0.26f, 0.045f, 0.1f, p.palette.screen);
         grid(p, 0.38f);
         bottomBar(p, -1, -1, p.palette.screen);
+    }
+
+    /** The Save to sheet, with a search box over your boards in the accent while on. */
+    private static void boardSearch(PicturePair.Pen p, boolean on) {
+        grid(p, 0.03f);
+        sheet(p, 0.3f, p.palette.screen);
+        if (on) {
+            p.box(0.07f, 0.35f, 0.86f, 0.055f, 0.1f, p.palette.changed);
+            p.ring(0.13f, 0.3775f, 0.022f, p.palette.screen);
+        }
+        sheetRows(p, on ? 0.43f : 0.35f, 10, p.palette.quiet);
     }
 
     /** The Save to sheet with the board your profile lists first down the list while off, and on top while on. */

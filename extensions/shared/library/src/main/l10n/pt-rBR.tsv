@@ -792,6 +792,9 @@ Full screen	Tela cheia
 Pinterest's own height	Altura própria do Pinterest
 Save right away	Salvar na hora
 When you save from a pin you opened, Pinterest waits a moment after you tap a board before it saves. With this on, it saves and closes the sheet at once. A save that fails still tells you.	Quando você salva de um pin aberto, o Pinterest espera um momento depois que você toca numa pasta antes de salvar. Com isto ativado, ele salva e fecha a janela na hora. Se o salvamento falhar, você ainda fica sabendo.
+# context: a switch under Save right away. Pinterest has a search field in its Save to sheet, the list of your boards, and shows it only to some accounts; the switch turns it on.
+Board search box	Caixa de pesquisa de pastas
+Adds Pinterest's own search box to the Save to sheet, so you can find a board by typing its name. Pinterest shows it once you have more than 10 boards. The change shows the next time you save a pin.	Adiciona a caixa de pesquisa do próprio Pinterest à tela de Salvar, para você achar uma pasta digitando o nome dela. O Pinterest a mostra quando você tem mais de 10 pastas. A mudança aparece na próxima vez que você salvar um pin.
 Install microG-RE to use Google sign-in.	Instale o microG-RE para entrar com o Google.
 Turn on microG-RE to use Google sign-in.	Ative o microG-RE para entrar com o Google.
 microG-RE didn't answer. Open it, then try again.	O microG-RE não respondeu. Abra-o e tente de novo.

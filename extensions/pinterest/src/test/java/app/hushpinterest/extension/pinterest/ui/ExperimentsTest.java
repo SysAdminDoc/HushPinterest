@@ -47,6 +47,7 @@ public class ExperimentsTest {
         Settings.TRANSPARENT_GESTURE_BAR.resetToDefault();
         Settings.LONG_PRESS_HIDE_SEE_MORE.resetToDefault();
         Settings.LONG_PRESS_LIST.resetToDefault();
+        Settings.BOARD_SEARCH.resetToDefault();
         PatchFamilyForTests.capabilities(null);
         HookStatus.clear();
     }
@@ -144,6 +145,22 @@ public class ExperimentsTest {
         PatchFamilyForTests.capabilities(EnumSet.of(PatchFamily.Capability.LONG_PRESS_LIST));
         assertNull("one capability doesn't answer for the other", Experiments.group("android_see_more_see_less_long_press"));
         assertEquals("enabled", Experiments.group("android_longpress_menu_v2"));
+    }
+
+    /** The search field in the Save to sheet, on its own switch and only where the patch found its experiment. */
+    @Test public void boardSearchAnswersEnabledForTheSaveSheetExperimentOnly() {
+        String experiment = "hfp_android_board_picker_searchbar";
+        PatchFamilyForTests.capabilities(EnumSet.of(PatchFamily.Capability.BOARD_SEARCH));
+        assertNull("off to start", Experiments.group(experiment));
+        Settings.BOARD_SEARCH.save(true);
+        assertEquals("enabled", Experiments.group(experiment));
+        assertNull(Experiments.group("android_longpress_menu_v2"));
+        assertTrue(line(FamilyNames.EXPAND_BOARD_LIST), line(FamilyNames.EXPAND_BOARD_LIST).contains("experiment answered"));
+        PauseForTests.pause(HushPinterestPause.Reason.SWITCH);
+        assertNull("paused, Pinterest's own answer", Experiments.group(experiment));
+        PauseForTests.resume();
+        PatchFamilyForTests.capabilities(EnumSet.of(PatchFamily.Capability.BOARD_LIST_HEIGHT));
+        assertNull("a build without its hook", Experiments.group(experiment));
     }
 
     @Test public void pausedPinterestKeepsEveryAnswer() {

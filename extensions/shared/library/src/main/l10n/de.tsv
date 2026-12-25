@@ -795,6 +795,9 @@ Full screen	Ganzer Bildschirm
 Pinterest's own height	Pinterests eigene Höhe
 Save right away	Sofort merken
 When you save from a pin you opened, Pinterest waits a moment after you tap a board before it saves. With this on, it saves and closes the sheet at once. A save that fails still tells you.	Wenn du aus einem geöffneten Pin merkst, wartet Pinterest nach dem Tippen auf eine Pinnwand kurz, bevor es merkt. Ist das an, merkt es sofort und schließt das Fenster gleich. Schlägt das Merken fehl, siehst du es trotzdem.
+# context: a switch under Save right away. Pinterest has a search field in its Save to sheet, the list of your boards, and shows it only to some accounts; the switch turns it on.
+Board search box	Suchfeld für Pinnwände
+Adds Pinterest's own search box to the Save to sheet, so you can find a board by typing its name. Pinterest shows it once you have more than 10 boards. The change shows the next time you save a pin.	Fügt Pinterests eigenes Suchfeld ins Speichern-Menü ein, damit du eine Pinnwand über ihren Namen findest. Pinterest zeigt es ab mehr als 10 Pinnwänden. Die Änderung zeigt sich beim nächsten Speichern eines Pins.
 Install microG-RE to use Google sign-in.	Installiere microG-RE für die Google-Anmeldung.
 Turn on microG-RE to use Google sign-in.	Aktiviere microG-RE für die Google-Anmeldung.
 microG-RE didn't answer. Open it, then try again.	microG-RE antwortet nicht. Öffne es und versuche es erneut.

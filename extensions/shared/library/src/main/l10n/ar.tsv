@@ -845,6 +845,9 @@ Full screen	ملء الشاشة
 Pinterest's own height	الارتفاع الذي يحدده Pinterest
 Save right away	الحفظ فورًا
 When you save from a pin you opened, Pinterest waits a moment after you tap a board before it saves. With this on, it saves and closes the sheet at once. A save that fails still tells you.	عند الحفظ من منشور فتحته، ينتظر Pinterest لحظة بعد النقر على لوحة قبل الحفظ. عند تفعيل هذا، يتم الحفظ وإغلاق النافذة فورًا. ستظل تعرف إذا تعذّر الحفظ.
+# context: a switch under Save right away. Pinterest has a search field in its Save to sheet, the list of your boards, and shows it only to some accounts; the switch turns it on.
+Board search box	مربع البحث عن اللوحات
+Adds Pinterest's own search box to the Save to sheet, so you can find a board by typing its name. Pinterest shows it once you have more than 10 boards. The change shows the next time you save a pin.	يضيف مربع البحث الخاص بـ Pinterest إلى نافذة "حفظ في" لتعثر على لوحة بكتابة اسمها. يعرضه Pinterest عندما يكون لديك أكثر من 10 لوحات. يظهر التغيير عند حفظ منشور في المرة القادمة.
 Install microG-RE to use Google sign-in.	ثبّت microG-RE لاستخدام تسجيل الدخول عبر Google.
 Turn on microG-RE to use Google sign-in.	فعِّل microG-RE لاستخدام تسجيل الدخول عبر Google.
 microG-RE didn't answer. Open it, then try again.	لم يستجب microG-RE. افتحه، ثم حاول مرة أخرى.

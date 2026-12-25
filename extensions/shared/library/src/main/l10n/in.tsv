@@ -795,6 +795,9 @@ Full screen	Layar penuh
 Pinterest's own height	Tinggi bawaan Pinterest
 Save right away	Langsung simpan
 When you save from a pin you opened, Pinterest waits a moment after you tap a board before it saves. With this on, it saves and closes the sheet at once. A save that fails still tells you.	Saat kamu menyimpan dari pin yang dibuka, Pinterest menunggu sebentar setelah kamu mengetuk papan sebelum menyimpan. Jika ini aktif, pin langsung disimpan dan lembar langsung ditutup. Jika gagal, kamu tetap diberi tahu.
+# context: a switch under Save right away. Pinterest has a search field in its Save to sheet, the list of your boards, and shows it only to some accounts; the switch turns it on.
+Board search box	Kotak pencarian papan
+Adds Pinterest's own search box to the Save to sheet, so you can find a board by typing its name. Pinterest shows it once you have more than 10 boards. The change shows the next time you save a pin.	Menambahkan kotak pencarian Pinterest ke lembar Simpan agar kamu bisa menemukan papan dengan mengetik namanya. Pinterest menampilkannya jika kamu punya lebih dari 10 papan. Perubahannya terlihat saat kamu menyimpan pin berikutnya.
 Install microG-RE to use Google sign-in.	Instal microG-RE untuk masuk dengan Google.
 Turn on microG-RE to use Google sign-in.	Aktifkan microG-RE untuk masuk dengan Google.
 microG-RE didn't answer. Open it, then try again.	microG-RE tidak merespons. Buka lalu coba lagi.

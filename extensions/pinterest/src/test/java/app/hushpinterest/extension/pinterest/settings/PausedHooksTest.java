@@ -793,6 +793,8 @@ public class PausedHooksTest {
         probes.put(Settings.EXPAND_BOARD_LIST, Arrays.asList(() -> UiHooks.saveSheetHeight(73) != 73,
                 () -> UiHooks.boardSheetState(null, 4) != 4));
         probes.put(Settings.SAVE_RIGHT_AWAY, Collections.singletonList(() -> UiHooks.boardSavePause(800L) != 800L));
+        probes.put(Settings.BOARD_SEARCH, Collections.singletonList(
+                () -> Experiments.group("hfp_android_board_picker_searchbar") != null));
         probes.put(Settings.BOARD_ORDER_WHEN_SAVING, Collections.singletonList(() -> {
             UiHooks.profileBoardSort("custom");
             return !"alphabetical".equals(UiHooks.boardPickerSort("alphabetical"));

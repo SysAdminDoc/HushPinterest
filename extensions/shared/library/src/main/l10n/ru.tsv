@@ -833,6 +833,9 @@ Full screen	Весь экран
 Pinterest's own height	Высота как в Pinterest
 Save right away	Сохранять сразу
 When you save from a pin you opened, Pinterest waits a moment after you tap a board before it saves. With this on, it saves and closes the sheet at once. A save that fails still tells you.	Когда вы сохраняете из открытого пина, Pinterest после нажатия на доску немного ждёт, прежде чем сохранить. Если это включено, пин сохраняется и панель закрывается сразу. О неудачном сохранении вы всё равно узнаете.
+# context: a switch under Save right away. Pinterest has a search field in its Save to sheet, the list of your boards, and shows it only to some accounts; the switch turns it on.
+Board search box	Поиск по доскам
+Adds Pinterest's own search box to the Save to sheet, so you can find a board by typing its name. Pinterest shows it once you have more than 10 boards. The change shows the next time you save a pin.	Добавляет на панель «Сохранить на» строку поиска Pinterest, чтобы доску можно было найти по названию. Pinterest показывает её, когда у вас больше 10 досок. Изменение появится, когда вы снова сохраните пин.
 Install microG-RE to use Google sign-in.	Установите microG-RE, чтобы входить через Google.
 Turn on microG-RE to use Google sign-in.	Включите microG-RE, чтобы входить через Google.
 microG-RE didn't answer. Open it, then try again.	microG-RE не ответил. Откройте его и попробуйте ещё раз.

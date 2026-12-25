@@ -39,6 +39,11 @@ public final class Experiments {
     static final String SEE_MORE_SEE_LESS = "android_see_more_see_less_long_press";
     /** Pinterest's list long-press menu in place of the round one (#69). */
     static final String LONG_PRESS_LIST = "android_longpress_menu_v2";
+    /**
+     * The search field in the list Save to sheet. Pinterest adds it to a sheet it has finished
+     * loading, for an account with more than ten boards, secret ones included.
+     */
+    static final String BOARD_SEARCH = "hfp_android_board_picker_searchbar";
     /** The group every check of these experiments looks for. */
     static final String ENABLED = "enabled";
     /** A group no check looks for: Pinterest's answer for an account outside an experiment. */
@@ -65,6 +70,9 @@ public final class Experiments {
             case LONG_PRESS_LIST:
                 return installed(PatchFamily.Capability.LONG_PRESS_LIST)
                         ? answer(FamilyNames.LONG_PRESS_DOWNLOAD, Settings.LONG_PRESS_LIST, ENABLED) : null;
+            case BOARD_SEARCH:
+                return installed(PatchFamily.Capability.BOARD_SEARCH)
+                        ? answer(FamilyNames.EXPAND_BOARD_LIST, Settings.BOARD_SEARCH) : null;
             default:
                 return null;
         }
@@ -86,14 +94,15 @@ public final class Experiments {
     }
 
     /**
-     * The long-press switches share the lookup with other patches, so a build that went in without
-     * their own hook (an imported settings file can still hold them on) leaves Pinterest's answer.
+     * A switch that sits beside other hooks in its patch shares the lookup with other patches, so a
+     * build that went in without its own hook (an imported settings file can still hold it on)
+     * leaves Pinterest's answer.
      */
     private static boolean installed(PatchFamily.Capability capability) {
         try {
             return capability.installed();
         } catch (Throwable failure) {
-            HookStatus.threw(FamilyNames.LONG_PRESS_DOWNLOAD, "capability read", failure);
+            HookStatus.threw(capability.family.patchName, "capability read", failure);
             return false;
         }
     }

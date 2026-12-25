@@ -36,6 +36,9 @@ internal const val BOARD_SAVE_PAUSE_HOOK = "$UI_HOOKS->boardSavePause(J)J"
  * Save right away (#48): the list sheet opened from a pin waits a fixed pause after a board tap
  * before it sends the save. The pause goes through the extension, which answers none while the
  * switch is on.
+ *
+ * Board search box: the list sheet has a search field Pinterest shows only to accounts in one
+ * experiment, so the switch answers that experiment and hooks nothing in the sheet itself.
  */
 @Suppress("unused")
 val expandBoardListPatch = patch(
@@ -43,7 +46,8 @@ val expandBoardListPatch = patch(
     description = "Opens the Save to sheet all the way up when you save a pin, so more of your boards show " +
         "without dragging it. Board list height picks full screen, just tall enough for your boards or Pinterest's " +
         "own height. The Save " +
-        "right away switch skips the short pause Pinterest takes after you tap a board. Both switches start off. " +
+        "right away switch skips the short pause Pinterest takes after you tap a board. Board search box brings out " +
+        "Pinterest's own search box once you have more than 10 boards. All three switches start off. " +
         "Turn them on in HushPinterest settings > Interface.",
 ) {
     category("Interface")
@@ -54,6 +58,7 @@ val expandBoardListPatch = patch(
         requireStatusMethod("expandBoardList")
         requireStatusMethod("boardListHeight")
         requireStatusMethod("boardSavePause")
+        requireStatusMethod("boardSearch")
         val height = mutable(boardPickerHeight(PATCH))
         val (index, answer) = height.instructions().withIndex().filter { (_, instruction) ->
             instruction.opcode == Opcode.RETURN
@@ -77,6 +82,11 @@ val expandBoardListPatch = patch(
                 move-result-wide v$low
             """)
             enableCapability("boardSavePause")
+        }
+        optionalTarget(PATCH, "Board search box") {
+            requireExperiment(PATCH, BOARD_SEARCH_EXPERIMENT)
+            askExtensionFirstForExperiments()
+            enableCapability("boardSearch")
         }
         enableStatus("expandBoardList")
     }

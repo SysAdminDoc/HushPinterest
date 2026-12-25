@@ -1809,6 +1809,8 @@ public class SettingsNavigationTest {
                 "swipe sideways", "leave on the last pin you saw", "Videos are skipped", "next pin you open");
         summaryContains(Settings.FULL_SIZE_PROFILE_PHOTOS.key, "profile photo", "full size", "next profile you open");
         summaryContains(Settings.BEST_VIDEO_QUALITY.key, "largest size", "more data", "next video you open");
+        summaryContains(Settings.BOARD_SEARCH.key, "search box to the Save to sheet", "more than 10 boards",
+                "next time you save a pin");
         summaryContains(Settings.BOARD_ORDER_WHEN_SAVING.key, "Save to sheet", "custom order", "A to Z");
         summaryContains(Settings.ALWAYS_ASK_FOR_BOARD.key, "straight to your profile", "Save to sheet",
                 "Profile row", "next time you save a pin");

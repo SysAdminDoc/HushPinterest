@@ -485,6 +485,9 @@ public class Settings extends BaseSettings {
     /** #48: a board tapped on the Save to sheet gets the pin without Pinterest's short pause first. */
     public static final BooleanSetting SAVE_RIGHT_AWAY =
             new BooleanSetting("hushpinterest_save_right_away", FALSE);
+    /** The list Save to sheet shows Pinterest's own search field over your boards. */
+    public static final BooleanSetting BOARD_SEARCH =
+            new BooleanSetting("hushpinterest_board_search", FALSE);
     /** #48: the Save to sheet lists your boards in your profile's order instead of A to Z. */
     public static final BooleanSetting BOARD_ORDER_WHEN_SAVING =
             new BooleanSetting("hushpinterest_board_order_when_saving", FALSE);

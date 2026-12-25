@@ -795,6 +795,9 @@ Full screen	Tam ekran
 Pinterest's own height	Pinterest'in kendi yüksekliği
 Save right away	Hemen kaydet
 When you save from a pin you opened, Pinterest waits a moment after you tap a board before it saves. With this on, it saves and closes the sheet at once. A save that fails still tells you.	Açtığın bir pinden kaydederken Pinterest, bir panoya dokunduktan sonra kaydetmeden önce kısa bir süre bekler. Bu açıkken hemen kaydeder ve sayfayı kapatır. Kaydetme başarısız olursa yine haber verir.
+# context: a switch under Save right away. Pinterest has a search field in its Save to sheet, the list of your boards, and shows it only to some accounts; the switch turns it on.
+Board search box	Pano arama kutusu
+Adds Pinterest's own search box to the Save to sheet, so you can find a board by typing its name. Pinterest shows it once you have more than 10 boards. The change shows the next time you save a pin.	Kaydet sayfasına Pinterest'in kendi arama kutusunu ekler, böylece bir panoyu adını yazarak bulabilirsin. Pinterest bunu 10'dan fazla panon olunca gösterir. Değişiklik bir sonraki pin kaydedişinde görünür.
 Install microG-RE to use Google sign-in.	Google ile giriş için microG-RE'yi yükle.
 Turn on microG-RE to use Google sign-in.	Google ile giriş için microG-RE'yi aç.
 microG-RE didn't answer. Open it, then try again.	microG-RE yanıt vermedi. Açıp tekrar dene.

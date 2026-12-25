@@ -550,6 +550,13 @@ final class InterfacePage {
                             + "before it saves. With this on, it saves and closes the sheet at once. A save that "
                             + "fails still tells you.")), SettingsIcons.FEED));
             }
+            // Its own experiment: no row where Pinterest no longer reads it.
+            if (build.contains(PatchFamily.EXPAND_BOARD_LIST) && PatchFamily.Capability.BOARD_SEARCH.installed()) {
+                ui.addPreference(mark(toggle(context, Settings.BOARD_SEARCH, L10n.t("Board search box"),
+                        L10n.t("Adds Pinterest's own search box to the Save to sheet, so you can find a board by "
+                            + "typing its name. Pinterest shows it once you have more than 10 boards. The change "
+                            + "shows the next time you save a pin.")), SettingsIcons.FEED));
+            }
             patchToggle(ui, context, build, PatchFamily.BOARD_ORDER_WHEN_SAVING, Settings.BOARD_ORDER_WHEN_SAVING,
                     L10n.t("Board order when saving"),
                     L10n.t("Lists your boards in the Save to sheet in the order your profile shows them, a custom order "
