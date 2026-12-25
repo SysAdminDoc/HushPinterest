@@ -194,7 +194,7 @@ Interface	Интерфейс
 Hide shopping and product pins	Скрыть пины магазинов и товаров
 # context: a Feed switch right under Hide shopping and product pins. "Paid link" is the tag Pinterest puts under pins whose links earn their creator money; use the tag Pinterest shows in your language.
 Hide Paid link pins	Скрыть пины с пометкой «Платная ссылка»
-Hides product pins, shopping stories, other people's shop boards and Shop the look under pins. Your own boards and a pin's Visit button stay.	Скрывает пины товаров, истории покупок, чужие доски магазинов и блок «Купить образ» под пинами. Ваши доски и кнопка «Перейти» на пине остаются.
+Hides product pins, shopping stories, other people's shop boards, Shop the look under pins and a Deal Board tab on Home. Your own boards and a pin's Visit button stay.	Скрывает пины товаров, истории покупок, чужие доски магазинов, блок «Купить образ» под пинами и вкладку с доской скидок на главной. Ваши доски и кнопка «Перейти» на пине остаются.
 # context: the summary under Hide Paid link pins. Use Pinterest's own word for the Paid link tag.
 Removes pins tagged Paid link, whose links pay their creator, from your home feed, search, related pins and other people's boards. Your own pins stay.	Убирает пины с пометкой «Платная ссылка», ссылки которых приносят доход автору, из главной ленты, поиска, похожих пинов и чужих досок. Ваши пины остаются.
 # context: a Feed switch under Hide shopping and product pins, from the Filter feed patch. It removes pins that play a video (video pins and idea pins with video) from the lists Pinterest shows. Photos and animated GIFs stay. The title is also the name of that part of the patch in the build report.
@@ -930,6 +930,7 @@ Leaves the Updates section out of your Inbox, and Pinterest doesn't load it. You
 saved pins in search	сохранённые пины в поиске
 saved pins in More to explore	сохранённые пины в «Больше идей»
 Shop the look under pins	«Купить образ» под пинами
+the Deal Board tab on Home	вкладка с доской скидок на главной
 Back leaves Home right away	«Назад» сразу покидает главную
 When you've scrolled down Home, Back leaves Pinterest instead of jumping to the top and loading new pins first.	Если вы прокрутили главную ленту вниз, «Назад» закрывает Pinterest, а не перескакивает наверх с загрузкой новых пинов.
 Hide download toasts	Скрыть сообщения о скачивании

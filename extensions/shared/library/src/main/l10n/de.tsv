@@ -184,7 +184,7 @@ Interface	Oberfläche
 Hide shopping and product pins	Shopping und Produkt-Pins ausblenden
 # context: a Feed switch right under Hide shopping and product pins. "Paid link" is the tag Pinterest puts under pins whose links earn their creator money; use the tag Pinterest shows in your language.
 Hide Paid link pins	Pins mit „Bezahlter Link“ ausblenden
-Hides product pins, shopping stories, other people's shop boards and Shop the look under pins. Your own boards and a pin's Visit button stay.	Blendet Produkt-Pins, Shopping-Stories, Shop-Pinnwände anderer und Shop the look unter Pins aus. Deine eigenen Pinnwände und der Besuchslink eines Pins bleiben.
+Hides product pins, shopping stories, other people's shop boards, Shop the look under pins and a Deal Board tab on Home. Your own boards and a pin's Visit button stay.	Blendet Produkt-Pins, Shopping-Stories, Shop-Pinnwände anderer, Shop the look unter Pins und einen Tab mit Angeboten (Deal Board) im Startfeed aus. Deine eigenen Pinnwände und der Besuchslink eines Pins bleiben.
 # context: the summary under Hide Paid link pins. Use Pinterest's own word for the Paid link tag.
 Removes pins tagged Paid link, whose links pay their creator, from your home feed, search, related pins and other people's boards. Your own pins stay.	Entfernt Pins mit der Kennzeichnung „Bezahlter Link“, deren Links ihren Erstellern Geld einbringen, aus deinem Home-Feed, der Suche, ähnlichen Pins und den Pinnwänden anderer. Deine eigenen Pins bleiben.
 # context: a Feed switch under Hide shopping and product pins, from the Filter feed patch. It removes pins that play a video (video pins and idea pins with video) from the lists Pinterest shows. Photos and animated GIFs stay. The title is also the name of that part of the patch in the build report.
@@ -880,6 +880,7 @@ Leaves the Updates section out of your Inbox, and Pinterest doesn't load it. You
 saved pins in search	gemerkte Pins in der Suche
 saved pins in More to explore	gemerkte Pins bei „Weitere entdecken“
 Shop the look under pins	Shop the look unter Pins
+the Deal Board tab on Home	der Tab mit dem Deal Board im Startfeed
 Back leaves Home right away	Zurück verlässt den Startfeed sofort
 When you've scrolled down Home, Back leaves Pinterest instead of jumping to the top and loading new pins first.	Wenn du im Startfeed nach unten gescrollt hast, verlässt Zurück Pinterest, statt erst nach oben zu springen und neue Pins zu laden.
 Hide download toasts	Download-Hinweise ausblenden

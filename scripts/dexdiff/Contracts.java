@@ -121,7 +121,7 @@ final class Contracts {
             Map.entry("longPressChoices", 1), Map.entry("longPressView", 2), Map.entry("longPressCopy", 2), Map.entry("longPressDelete", 4), Map.entry("longPressStays", 2), Map.entry("savedElsewhere", 3), Map.entry("homeBack", 1), Map.entry("offlineBanner", 1), Map.entry("refreshPill", 1),
             Map.entry("downloadToasts", 1),
             Map.entry("blackToasts", 1), Map.entry("blackButtons", 1), Map.entry("blackSearchGuides", 1), Map.entry("blackSettingsCard", 1), Map.entry("blackSearchBubbles", 1),
-            Map.entry("homeTabs", 1),
+            Map.entry("homeTabs", 1), Map.entry("dealBoardTab", 2),
             Map.entry("searchLanding", 2), Map.entry("searchSuggestions", 1), Map.entry("experimentGroup", 1), Map.entry("pinPageArrows", 2), Map.entry("volumeKeys", 3), Map.entry("loadAhead", 3), Map.entry("swipeBetweenPins", 3), Map.entry("historyReturn", 4), Map.entry("earlierLikes", 1), Map.entry("pinPageFullScreen", 2), Map.entry("silentSaveTaps", 3),
             Map.entry("searchKeyboard", 1),
             Map.entry("navBadge", 1), Map.entry("tips", 2), Map.entry("landingTab", 1),

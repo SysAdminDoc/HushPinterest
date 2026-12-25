@@ -197,7 +197,7 @@ Interface	Інтерфейс
 Hide shopping and product pins	Приховувати піни магазинів і товарів
 # context: a Feed switch right under Hide shopping and product pins. "Paid link" is the tag Pinterest puts under pins whose links earn their creator money; use the tag Pinterest shows in your language.
 Hide Paid link pins	Приховувати піни з міткою «Посилання від спонсора»
-Hides product pins, shopping stories, other people's shop boards and Shop the look under pins. Your own boards and a pin's Visit button stay.	Приховує піни товарів, добірки покупок, чужі дошки-магазини та блок «Купити подібне» під пінами. Ваші власні дошки й кнопка переходу на сайт у піна лишаються.
+Hides product pins, shopping stories, other people's shop boards, Shop the look under pins and a Deal Board tab on Home. Your own boards and a pin's Visit button stay.	Приховує піни товарів, добірки покупок, чужі дошки-магазини, блок «Купити подібне» під пінами та вкладку з дошкою знижок на головній. Ваші власні дошки й кнопка переходу на сайт у піна лишаються.
 # context: the summary under Hide Paid link pins. Use Pinterest's own word for the Paid link tag.
 Removes pins tagged Paid link, whose links pay their creator, from your home feed, search, related pins and other people's boards. Your own pins stay.	Прибирає піни з міткою «Посилання від спонсора», за посилання в яких автор отримує гроші, з головної стрічки, пошуку, схожих пінів і чужих дощок. Ваші власні піни лишаються.
 # context: a Feed switch under Hide shopping and product pins, from the Filter feed patch. It removes pins that play a video (video pins and idea pins with video) from the lists Pinterest shows. Photos and animated GIFs stay. The title is also the name of that part of the patch in the build report.
@@ -933,6 +933,7 @@ Leaves the Updates section out of your Inbox, and Pinterest doesn't load it. You
 saved pins in search	збережені піни в пошуку
 saved pins in More to explore	збережені піни в «Більше ідей»
 Shop the look under pins	«Купити подібне» під пінами
+the Deal Board tab on Home	вкладка з дошкою знижок на головній
 Back leaves Home right away	«Назад» одразу виходить із головної
 When you've scrolled down Home, Back leaves Pinterest instead of jumping to the top and loading new pins first.	Якщо ви прогорнули головну вниз, «Назад» закриває Pinterest, а не повертає спочатку вгору із завантаженням нових пінів.
 Hide download toasts	Приховувати повідомлення про завантаження

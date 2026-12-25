@@ -219,6 +219,7 @@ public enum PatchFamily {
         BLUR_AI_PINS(HIDE_AI_PINS, "blurAiPins", "blurred AI pins"),
         FEED_SHOPPING(HIDE_SHOPPING, "feedShopping", "Hide shopping and product pins"),
         CLOSEUP_SHOPPING(HIDE_SHOPPING, "closeupShopping", "Shop the look under pins"),
+        DEAL_BOARD_TAB(HIDE_SHOPPING, "dealBoardTab", "the Deal Board tab on Home"),
         FEED_VIDEO_PINS(FILTER_FEED, "feedVideoPins", "Hide video pins"),
         FEED_MUTED_WORDS(FILTER_FEED, "feedMutedWords", "Muted words"),
         FEED_SAVED_PINS(FILTER_FEED, "feedSavedPins", "Hide pins you've already saved"),

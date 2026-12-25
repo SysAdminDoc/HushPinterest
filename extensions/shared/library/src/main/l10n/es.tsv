@@ -184,7 +184,7 @@ Interface	Interfaz
 Hide shopping and product pins	Ocultar compras y pines de productos
 # context: a Feed switch right under Hide shopping and product pins. "Paid link" is the tag Pinterest puts under pins whose links earn their creator money; use the tag Pinterest shows in your language.
 Hide Paid link pins	Ocultar pines con «Enlace pagado»
-Hides product pins, shopping stories, other people's shop boards and Shop the look under pins. Your own boards and a pin's Visit button stay.	Oculta pines de productos, historias de compras, tableros de tienda de otras personas y Shop the look bajo los pines. Tus propios tableros y el enlace de visita de un pin se quedan.
+Hides product pins, shopping stories, other people's shop boards, Shop the look under pins and a Deal Board tab on Home. Your own boards and a pin's Visit button stay.	Oculta pines de productos, historias de compras, tableros de tienda de otras personas, Shop the look bajo los pines y una pestaña con un tablero de ofertas en Inicio. Tus propios tableros y el enlace de visita de un pin se quedan.
 # context: the summary under Hide Paid link pins. Use Pinterest's own word for the Paid link tag.
 Removes pins tagged Paid link, whose links pay their creator, from your home feed, search, related pins and other people's boards. Your own pins stay.	Quita los pines con la etiqueta «Enlace pagado», cuyos enlaces le pagan a su creador, de tu feed de inicio, la búsqueda, los pines relacionados y los tableros de otras personas. Tus propios pines se quedan.
 # context: a Feed switch under Hide shopping and product pins, from the Filter feed patch. It removes pins that play a video (video pins and idea pins with video) from the lists Pinterest shows. Photos and animated GIFs stay. The title is also the name of that part of the patch in the build report.
@@ -880,6 +880,7 @@ Leaves the Updates section out of your Inbox, and Pinterest doesn't load it. You
 saved pins in search	pines guardados en la búsqueda
 saved pins in More to explore	pines guardados en «Más que explorar»
 Shop the look under pins	Shop the look bajo los pines
+the Deal Board tab on Home	la pestaña con el tablero de ofertas en Inicio
 Back leaves Home right away	Atrás sale de Inicio al instante
 When you've scrolled down Home, Back leaves Pinterest instead of jumping to the top and loading new pins first.	Si bajaste por Inicio, Atrás sale de Pinterest en lugar de volver arriba y cargar pines nuevos primero.
 Hide download toasts	Ocultar avisos de descarga

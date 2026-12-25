@@ -195,7 +195,7 @@ Interface	Interfejs
 Hide shopping and product pins	Ukrywaj Piny zakupowe i produktowe
 # context: a Feed switch right under Hide shopping and product pins. "Paid link" is the tag Pinterest puts under pins whose links earn their creator money; use the tag Pinterest shows in your language.
 Hide Paid link pins	Ukrywaj Piny z oznaczeniem „Płatny link”
-Hides product pins, shopping stories, other people's shop boards and Shop the look under pins. Your own boards and a pin's Visit button stay.	Ukrywa Piny produktów, relacje zakupowe, cudze tablice ze sklepami i „Kupuj w tym stylu” pod Pinami. Twoje własne tablice i przycisk „Odwiedź” na Pinie zostają.
+Hides product pins, shopping stories, other people's shop boards, Shop the look under pins and a Deal Board tab on Home. Your own boards and a pin's Visit button stay.	Ukrywa Piny produktów, relacje zakupowe, cudze tablice ze sklepami, „Kupuj w tym stylu” pod Pinami i kartę z tablicą okazji na stronie głównej. Twoje własne tablice i przycisk „Odwiedź” na Pinie zostają.
 # context: the summary under Hide Paid link pins. Use Pinterest's own word for the Paid link tag.
 Removes pins tagged Paid link, whose links pay their creator, from your home feed, search, related pins and other people's boards. Your own pins stay.	Usuwa Piny z oznaczeniem „Płatny link”, których linki przynoszą twórcy pieniądze, z Aktualności, wyszukiwania, podobnych Pinów i cudzych tablic. Twoje własne Piny zostają.
 # context: a Feed switch under Hide shopping and product pins, from the Filter feed patch. It removes pins that play a video (video pins and idea pins with video) from the lists Pinterest shows. Photos and animated GIFs stay. The title is also the name of that part of the patch in the build report.
@@ -921,6 +921,7 @@ Leaves the Updates section out of your Inbox, and Pinterest doesn't load it. You
 saved pins in search	zapisane Piny w wyszukiwaniu
 saved pins in More to explore	zapisane Piny w „Więcej do odkrycia”
 Shop the look under pins	„Kupuj w tym stylu” pod Pinami
+the Deal Board tab on Home	karta z tablicą okazji na stronie głównej
 Back leaves Home right away	„Wstecz” od razu opuszcza stronę główną
 When you've scrolled down Home, Back leaves Pinterest instead of jumping to the top and loading new pins first.	Gdy strona główna jest przewinięta w dół, „Wstecz” wychodzi z Pinteresta, zamiast najpierw wracać na górę i ładować nowe Piny.
 Hide download toasts	Ukrywaj komunikaty o pobieraniu

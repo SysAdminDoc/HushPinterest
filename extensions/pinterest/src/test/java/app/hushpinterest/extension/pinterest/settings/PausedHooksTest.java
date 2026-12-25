@@ -97,6 +97,7 @@ import app.hushpinterest.extension.pinterest.ads.HomeFeed;
 import app.hushpinterest.extension.pinterest.ads.SavedPins;
 import app.hushpinterest.extension.pinterest.ads.SeenPins;
 import app.hushpinterest.extension.pinterest.ads.SeenPinsForTests;
+import app.hushpinterest.extension.pinterest.ads.Shopping;
 import app.hushpinterest.extension.pinterest.privacy.ActivityHistory;
 import app.hushpinterest.extension.pinterest.privacy.ActivityHistoryForTests;
 import app.hushpinterest.extension.pinterest.privacy.Analytics;
@@ -171,6 +172,11 @@ public class PausedHooksTest {
         @Json("is_video") Boolean video;
         @Json("created_at") Date createdAt;
         @Json("is_owned_by_viewer") Boolean owned;
+    }
+
+    /** One of Home's extra tabs, a Deal Board. */
+    static final class ProbeDealTab {
+        @Json("tab_type") String type = "deal_ads_board";
     }
 
     /** A pin with an ID, which Hide pins you've already seen notes by. */
@@ -459,7 +465,8 @@ public class PausedHooksTest {
             ProbePin product = new ProbePin();
             product.shoppable = true;
             return filtersOut(product);
-        }, () -> UiHooks.closeupShoppingVisibility(View.INVISIBLE) != View.INVISIBLE,
+        }, () -> Shopping.withoutDealBoards(Collections.singletonList(new ProbeDealTab())).isEmpty(),
+                () -> UiHooks.closeupShoppingVisibility(View.INVISIBLE) != View.INVISIBLE,
                 () -> UiHooks.closeupShoppingMeasureSpec(MEASURE_SPEC) != MEASURE_SPEC));
         // A pin tagged Paid link leaves the page.
         probes.put(Settings.HIDE_PAID_LINKS, Collections.singletonList(() -> {

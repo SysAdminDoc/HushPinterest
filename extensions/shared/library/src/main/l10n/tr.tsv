@@ -184,7 +184,7 @@ Interface	Arayüz
 Hide shopping and product pins	Alışveriş ve ürün Pinlerini gizle
 # context: a Feed switch right under Hide shopping and product pins. "Paid link" is the tag Pinterest puts under pins whose links earn their creator money; use the tag Pinterest shows in your language.
 Hide Paid link pins	"Ücretli bağlantı" pinlerini gizle
-Hides product pins, shopping stories, other people's shop boards and Shop the look under pins. Your own boards and a pin's Visit button stay.	Ürün pinlerini, alışveriş hikayelerini, başkalarının mağaza panolarını ve pinlerin altındaki Shop the look bölümünü gizler. Kendi panoların ve bir pinin ziyaret bağlantısı kalır.
+Hides product pins, shopping stories, other people's shop boards, Shop the look under pins and a Deal Board tab on Home. Your own boards and a pin's Visit button stay.	Ürün pinlerini, alışveriş hikayelerini, başkalarının mağaza panolarını, pinlerin altındaki Shop the look bölümünü ve Ana Sayfa'daki fırsat panosu sekmesini gizler. Kendi panoların ve bir pinin ziyaret bağlantısı kalır.
 # context: the summary under Hide Paid link pins. Use Pinterest's own word for the Paid link tag.
 Removes pins tagged Paid link, whose links pay their creator, from your home feed, search, related pins and other people's boards. Your own pins stay.	"Ücretli bağlantı" etiketli, bağlantıları içerik üreticisine para kazandıran pinleri ana akışından, aramadan, ilgili pinlerden ve başkalarının panolarından kaldırır. Kendi pinlerin kalır.
 # context: a Feed switch under Hide shopping and product pins, from the Filter feed patch. It removes pins that play a video (video pins and idea pins with video) from the lists Pinterest shows. Photos and animated GIFs stay. The title is also the name of that part of the patch in the build report.
@@ -880,6 +880,7 @@ Leaves the Updates section out of your Inbox, and Pinterest doesn't load it. You
 saved pins in search	aramadaki kayıtlı pinler
 saved pins in More to explore	"Daha fazlasını keşfet" bölümündeki kayıtlı pinler
 Shop the look under pins	pinlerin altındaki Shop the look bölümü
+the Deal Board tab on Home	Ana Sayfa'daki fırsat panosu sekmesi
 Back leaves Home right away	Geri, Ana Sayfa'dan hemen çıkar
 When you've scrolled down Home, Back leaves Pinterest instead of jumping to the top and loading new pins first.	Ana Sayfa'da aşağı kaydırdığında Geri, önce en üste atlayıp yeni pinler yüklemek yerine Pinterest'ten çıkar.
 Hide download toasts	İndirme bildirimlerini gizle

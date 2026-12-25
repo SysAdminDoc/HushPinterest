@@ -237,6 +237,7 @@ final class FeatureCheck extends CloseupRules {
                 case "downloadToasts": downloadToasts(c); break;
                 case "blackToasts": blackToasts(c); break;
                 case "homeTabs": homeTabs(c); break;
+                case "dealBoardTab": dealBoardTab(c); break;
                 case "searchLanding": searchLanding(c); break;
                 case "searchSuggestions": searchSuggestions(c); break;
                 case "experimentGroup": experimentGroup(c); break;

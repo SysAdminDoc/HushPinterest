@@ -1076,6 +1076,7 @@ public final class FeatureDexFixture {
             FLAGS.put("blurFilteredPins", false);
             FLAGS.put("boardsOpenOnSaves", false);
             FLAGS.put("closeupShopping", false);
+            FLAGS.put("dealBoardTab", false);
             Map<String, List<Method>> classes = new LinkedHashMap<>(settings);
             feed(classes, variant);
             write(root, "feature-feed-" + variant, classes, true, selected);

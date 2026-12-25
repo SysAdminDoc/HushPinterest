@@ -201,7 +201,7 @@ Interface	الواجهة
 Hide shopping and product pins	إخفاء منشورات التسوق والمنتجات
 # context: a Feed switch right under Hide shopping and product pins. "Paid link" is the tag Pinterest puts under pins whose links earn their creator money; use the tag Pinterest shows in your language.
 Hide Paid link pins	إخفاء منشورات "رابط مدفوع"
-Hides product pins, shopping stories, other people's shop boards and Shop the look under pins. Your own boards and a pin's Visit button stay.	يخفي منشورات المنتجات وقصص التسوق ولوحات المتاجر الخاصة بالآخرين و"اشترِ كل ما يقع عليه نظرك" أسفل المنشورات. تبقى لوحاتك وزر "زيارة" في المنشور.
+Hides product pins, shopping stories, other people's shop boards, Shop the look under pins and a Deal Board tab on Home. Your own boards and a pin's Visit button stay.	يخفي منشورات المنتجات وقصص التسوق ولوحات المتاجر الخاصة بالآخرين و"اشترِ كل ما يقع عليه نظرك" أسفل المنشورات وتبويب لوحة العروض في الصفحة الرئيسية. تبقى لوحاتك وزر "زيارة" في المنشور.
 # context: the summary under Hide Paid link pins. Use Pinterest's own word for the Paid link tag.
 Removes pins tagged Paid link, whose links pay their creator, from your home feed, search, related pins and other people's boards. Your own pins stay.	يزيل المنشورات الموسومة "رابط مدفوع"، التي تدرّ روابطها المال على منشئها، من خلاصة الصفحة الرئيسية والبحث والمنشورات ذات الصلة ولوحات الآخرين. تبقى منشوراتك.
 # context: a Feed switch under Hide shopping and product pins, from the Filter feed patch. It removes pins that play a video (video pins and idea pins with video) from the lists Pinterest shows. Photos and animated GIFs stay. The title is also the name of that part of the patch in the build report.
@@ -942,6 +942,7 @@ Leaves the Updates section out of your Inbox, and Pinterest doesn't load it. You
 saved pins in search	المنشورات المحفوظة في البحث
 saved pins in More to explore	المنشورات المحفوظة في "المزيد للاستكشاف"
 Shop the look under pins	عبارة "اشترِ كل ما يقع عليه نظرك" أسفل المنشورات
+the Deal Board tab on Home	تبويب لوحة العروض في الصفحة الرئيسية
 Back leaves Home right away	الخروج فورًا من الصفحة الرئيسية بزر الرجوع
 When you've scrolled down Home, Back leaves Pinterest instead of jumping to the top and loading new pins first.	عند التمرير لأسفل في الصفحة الرئيسية، يخرج زر الرجوع من Pinterest بدلًا من الانتقال إلى الأعلى وتحميل منشورات جديدة أولًا.
 Hide download toasts	إخفاء رسائل التنزيل
