@@ -492,6 +492,10 @@ New downloads wait for an unmetered network, usually home Wi-Fi. Metered Wi-Fi a
 No downloads while roaming	Не скачивать в роуминге
 New downloads avoid roaming data. They wait for Wi-Fi or your home mobile network. Queued downloads keep their original rule.	Новые скачивания не используют роуминг. Они ждут Wi-Fi или домашнюю мобильную сеть. Скачивания в очереди сохраняют прежнее правило.
 Only the 32 most recent downloads and selection results are listed. Saved files are kept.	Показаны только 32 последних скачивания и результата выбора. Сохранённые файлы остаются.
+# context: The choice Download pin opens on a pin that has several pictures or videos to swipe through: save the one on screen (This picture, or This video when it's a video), or every one of them. %d is how many there are, always 2 or more.
+This picture	Это изображение
+This video	Это видео
+All of them (%d)	Все (%d)
 # context: Download board, a row in a board's own menu and its switch on the Pin actions page.
 # context: A small dialog counts the pins while the rest of the board loads, and Stop loading ends that early.
 # context: In the line about Pinterest's list, %1$d is the pins it gave and %2$d the pins it says the board has.
