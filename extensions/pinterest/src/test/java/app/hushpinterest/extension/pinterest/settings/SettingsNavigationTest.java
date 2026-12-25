@@ -1750,7 +1750,7 @@ public class SettingsNavigationTest {
         summaryContains(Settings.LONG_PRESS_HIDE_SEND_APP.key, "straight to WhatsApp or the app you last shared with", "long-press menu", "Send still lists every app");
         summaryContains(Settings.LONG_PRESS_HIDE_SEARCH.key, "Pinterest's Search image button", "long-press menu", "The lens on a pin you open still searches");
         summaryContains(Settings.LONG_PRESS_HIDE_SEE_MORE.key, "the heart and the crossed-out eye", "long-press menu");
-        summaryContains(Settings.LONG_PRESS_LIST.key, "list of named buttons", "instead of the round menu", "works only on the round one");
+        summaryContains("action_long_press_menu", "which menu opens when you long-press a grid pin", "round one or its list of named buttons", "works only on the round one");
         summaryContains(Settings.LONG_PRESS_VIEW.key, "View to a grid pin's long-press menu", "full screen without opening the pin", "Pinch or double-tap to zoom",
                 "Swipe sideways for the next pin");
         summaryContains(Settings.VIEWER_ARROWS.key, "arrow buttons", "pins before and after it in the grid", "Swiping sideways works either way");

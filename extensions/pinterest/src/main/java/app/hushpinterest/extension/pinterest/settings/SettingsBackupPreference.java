@@ -507,6 +507,7 @@ public class SettingsBackupPreference extends Preference implements ImmediateAct
         if (choice == BoardTabCovers.DIMMING) return L10n.t("Board cover dimming");
         if (choice == PinMenuRows.PICKED) return L10n.t("Pick pin menu rows");
         if (choice == BoardSheet.SIZE) return L10n.t("Board list height");
+        if (choice == LongPressMenuSetting.PICKED) return L10n.t("Long-press menu");
         throw new IllegalArgumentException("Unlisted backup choice");
     }
 
@@ -528,6 +529,7 @@ public class SettingsBackupPreference extends Preference implements ImmediateAct
         if (choice == BoardTabCovers.DIMMING) return BoardCoverDimmingPreference.label(saved);
         if (choice == PinMenuRows.PICKED) return rowCount(saved);
         if (choice == BoardSheet.SIZE) return BoardSheetSizePreference.label(saved);
+        if (choice == LongPressMenuSetting.PICKED) return LongPressMenuPreference.label(saved);
         throw new IllegalArgumentException("Unlisted backup choice");
     }
 
@@ -574,6 +576,9 @@ public class SettingsBackupPreference extends Preference implements ImmediateAct
         }
         if (choice == PinMenuRows.PICKED) {
             return PatchFamily.HIDE_PIN_MENU_ITEMS.inBuild() && PatchFamily.Capability.PIN_MENU_ROWS.installed();
+        }
+        if (choice == LongPressMenuSetting.PICKED) {
+            return PatchFamily.LONG_PRESS_DOWNLOAD.inBuild() && PatchFamily.Capability.LONG_PRESS_LIST.installed();
         }
         return PatchFamily.EXPAND_BOARD_LIST.inBuild();
     }
@@ -627,7 +632,6 @@ public class SettingsBackupPreference extends Preference implements ImmediateAct
             case "hushpinterest_long_press_hide_search": return L10n.t("Hide Search image in the long-press menu");
             case "hushpinterest_long_press_hide_send_app": return L10n.t("Hide Send with an app in the long-press menu");
             case "hushpinterest_long_press_hide_see_more": return L10n.t("Hide See more and See less in the long-press menu");
-            case "hushpinterest_long_press_list": return L10n.t("Long-press menu as a list");
             case "hushpinterest_external_browser": return L10n.t("Open links in your browser");
             case "hushpinterest_system_share": return L10n.t("System share sheet");
             case "hushpinterest_hide_screenshot_share": return L10n.t("No screenshot share menu");

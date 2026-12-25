@@ -294,7 +294,8 @@ public class SettingsBackupTest {
                 Collections.emptyList(), notSwitches);
         assertEquals(Arrays.asList(AiPins.LABEL, SeenPins.FOR, SeenPins.KEEP, LandingTab.TAB, PostedDate.SIZE_SHOWS,
                 PinPageArrows.PREVIOUS_SPOT, PinPageArrows.NEXT_SPOT, LoadAhead.PINS_AHEAD, SaveSound.VOLUME, SaveSound.STREAM,
-                BoardTabs.POSITION, BoardTabCovers.DIMMING, PinMenuRows.PICKED, BoardSheet.SIZE), SettingsBackup.CHOICES);
+                BoardTabs.POSITION, BoardTabCovers.DIMMING, PinMenuRows.PICKED, BoardSheet.SIZE,
+                LongPressMenuSetting.PICKED), SettingsBackup.CHOICES);
         List<StringSetting> texts = new ArrayList<>(Arrays.asList(Settings.MUTED_WORDS,
                 SaveButtonColorSetting.SAVE_BUTTON_COLOR, SaveButtonColorSetting.NAV_BADGE_COLOR));
         texts.addAll(SettingsBackup.CHOICES);
@@ -304,7 +305,7 @@ public class SettingsBackupTest {
                         Settings.HIDE_ADVERTISING_ID, Settings.LIKE_COMMENT_HISTORY, Settings.DOWNLOAD_PINS, Settings.SAVE_IN_PINTEREST_FOLDER,
                         Settings.DOWNLOAD_UNMETERED_ONLY, Settings.DOWNLOAD_NO_ROAMING, Settings.COPY_IMAGE, Settings.SHARE_IMAGE, Settings.SAVE_DOWNLOADED_PINS, Settings.DOWNLOAD_SAVED_PINS, Settings.DOWNLOAD_BOARD, Settings.BOARD_FOLDERS, Settings.LONG_PRESS_DOWNLOAD, Settings.LONG_PRESS_VIEW, Settings.VIEWER_ARROWS, Settings.LONG_PRESS_COPY, Settings.LONG_PRESS_DELETE, Settings.LONG_PRESS_STAYS,
                         Settings.LONG_PRESS_HIDE_SAVE, Settings.LONG_PRESS_HIDE_SEND, Settings.LONG_PRESS_HIDE_SEARCH,
-                        Settings.LONG_PRESS_HIDE_SEND_APP, Settings.LONG_PRESS_HIDE_SEE_MORE, Settings.LONG_PRESS_LIST,
+                        Settings.LONG_PRESS_HIDE_SEND_APP, Settings.LONG_PRESS_HIDE_SEE_MORE,
                         Settings.EXTERNAL_BROWSER, Settings.SYSTEM_SHARE,
                         Settings.HIDE_SCREENSHOT_SHARE, Settings.HIDE_ASSISTANT, Settings.HIDE_SEARCH_HISTORY,
                         Settings.BLANK_SEARCH_PAGE, Settings.HIDE_SEARCH_SUGGESTIONS,
@@ -1606,6 +1607,7 @@ public class SettingsBackupTest {
         picked.put(BoardTabCovers.DIMMING, BoardTabCovers.LIGHT);
         picked.put(PinMenuRows.PICKED, "reason,share,download_pin");
         picked.put(BoardSheet.SIZE, BoardSheet.SIZES[1]);
+        picked.put(LongPressMenuSetting.PICKED, LongPressMenuSetting.ROUND);
         return picked;
     }
 
@@ -1731,11 +1733,14 @@ public class SettingsBackupTest {
         wrong.put(BoardTabCovers.DIMMING, new String[]{"dark", "50%"});
         wrong.put(PinMenuRows.PICKED, new String[]{"share,not_a_row", "reason;share"});
         wrong.put(BoardSheet.SIZE, new String[]{"half", ""});
+        wrong.put(LongPressMenuSetting.PICKED, new String[]{"List", "true", ""});
         assertEquals(SettingsBackup.CHOICES, new ArrayList<>(wrong.keySet()));
         for (Map.Entry<StringSetting, String[]> choice : wrong.entrySet()) {
             List<Object> values = new ArrayList<>(Arrays.asList(choice.getValue()));
-            values.addAll(Arrays.asList(true, 3, JSONObject.NULL, new JSONArray().put(choice.getKey().defaultValue),
+            values.addAll(Arrays.asList(3, JSONObject.NULL, new JSONArray().put(choice.getKey().defaultValue),
                     new JSONObject()));
+            // The long-press menu was a switch once, so true and false still read there.
+            if (choice.getKey() != LongPressMenuSetting.PICKED) values.add(true);
             for (Object value : values) {
                 assertEquals(choice.getKey().key + " = " + value, SettingsBackup.Reason.VALUE,
                         reasonFor(fileWith(Settings.HIDE_ADS, false, choice.getKey(), value)));
@@ -1757,6 +1762,20 @@ public class SettingsBackupTest {
         SettingsBackup.apply(SettingsBackup.parse(fileWith(SeenPins.KEEP, SeenPins.UNLIMITED, PinMenuRows.PICKED, "")));
         assertEquals(SeenPins.UNLIMITED, SeenPins.KEEP.savedValue());
         assertEquals("", PinMenuRows.PICKED.savedValue());
+    }
+
+    /** A file from when the long-press menu was a switch: on meant the list, off Pinterest's own pick. */
+    @Test
+    public void aFilesLongPressListSwitchReadsAsTheMenuItMeant() throws Exception {
+        PatchFamily.capabilitiesForTests = EnumSet.allOf(PatchFamily.Capability.class);
+        SettingsBackup.Snapshot on = SettingsBackup.parse(fileWith(LongPressMenuSetting.PICKED, true));
+        assertEquals(0, on.unknown);
+        assertEquals("1 choice will change.\n\nLong-press menu (Pinterest's choice to List of buttons)",
+                SettingsBackupPreference.previewMessage(on));
+        SettingsBackup.apply(on);
+        assertEquals(LongPressMenuSetting.LIST, LongPressMenuSetting.PICKED.savedValue());
+        SettingsBackup.apply(SettingsBackup.parse(fileWith(LongPressMenuSetting.PICKED, false)));
+        assertEquals(LongPressMenuSetting.OWN, LongPressMenuSetting.PICKED.savedValue());
     }
 
     /**

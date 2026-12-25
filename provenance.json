@@ -187,6 +187,8 @@
         "extensions/pinterest/src/main/java/app/hushpinterest/extension/pinterest/settings/BoardTabPositionPreference.java",
         "extensions/pinterest/src/main/java/app/hushpinterest/extension/pinterest/settings/LandingTabPreference.java",
         "extensions/pinterest/src/main/java/app/hushpinterest/extension/pinterest/settings/BoardSheetSizePreference.java",
+        "extensions/pinterest/src/main/java/app/hushpinterest/extension/pinterest/settings/LongPressMenuPreference.java",
+        "extensions/pinterest/src/main/java/app/hushpinterest/extension/pinterest/settings/LongPressMenuSetting.java",
         "extensions/pinterest/src/main/java/app/hushpinterest/extension/pinterest/settings/SaveSoundPreference.java",
         "extensions/pinterest/src/main/java/app/hushpinterest/extension/pinterest/settings/SaveSoundVolumePreference.java",
         "extensions/pinterest/src/main/java/app/hushpinterest/extension/pinterest/settings/FontFilePreference.java",

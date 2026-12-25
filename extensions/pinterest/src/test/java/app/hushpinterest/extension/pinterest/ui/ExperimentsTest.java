@@ -21,6 +21,7 @@ import org.robolectric.RobolectricTestRunner;
 import org.robolectric.annotation.Config;
 
 import app.hushpinterest.extension.pinterest.settings.FamilyNames;
+import app.hushpinterest.extension.pinterest.settings.LongPressMenuSetting;
 import app.hushpinterest.extension.pinterest.settings.PatchFamily;
 import app.hushpinterest.extension.pinterest.settings.PatchFamilyForTests;
 import app.hushpinterest.extension.pinterest.settings.Settings;
@@ -46,7 +47,7 @@ public class ExperimentsTest {
         Settings.BEST_VIDEO_QUALITY.resetToDefault();
         Settings.TRANSPARENT_GESTURE_BAR.resetToDefault();
         Settings.LONG_PRESS_HIDE_SEE_MORE.resetToDefault();
-        Settings.LONG_PRESS_LIST.resetToDefault();
+        LongPressMenuSetting.PICKED.resetToDefault();
         Settings.BOARD_SEARCH.resetToDefault();
         PatchFamilyForTests.capabilities(null);
         HookStatus.clear();
@@ -123,13 +124,15 @@ public class ExperimentsTest {
         assertNull("paused, Pinterest's own answer", Experiments.group(experiment));
     }
 
-    /** #69: Pinterest's list long-press menu in place of the round one. */
-    @Test public void longPressListAnswersEnabledForTheListMenuExperimentOnly() {
+    /** #69: the list answers "enabled", the round menu "control", and Pinterest's choice nothing. */
+    @Test public void theLongPressMenuChoiceAnswersItsOwnExperimentOnly() {
         String experiment = "android_longpress_menu_v2";
         PatchFamilyForTests.capabilities(EnumSet.of(PatchFamily.Capability.LONG_PRESS_LIST));
-        assertNull("off to start", Experiments.group(experiment));
-        Settings.LONG_PRESS_LIST.save(true);
+        assertNull("Pinterest's choice to start", Experiments.group(experiment));
+        LongPressMenuSetting.PICKED.save(LongPressMenuSetting.LIST);
         assertEquals("enabled", Experiments.group(experiment));
+        LongPressMenuSetting.PICKED.save(LongPressMenuSetting.ROUND);
+        assertEquals("control", Experiments.group(experiment));
         assertNull(Experiments.group("android_see_more_see_less_long_press"));
         PauseForTests.pause(HushPinterestPause.Reason.SWITCH);
         assertNull("paused, Pinterest's own answer", Experiments.group(experiment));
@@ -139,7 +142,7 @@ public class ExperimentsTest {
     @Test public void theLongPressSwitchesNeedTheirOwnHooks() {
         PatchFamilyForTests.capabilities(EnumSet.noneOf(PatchFamily.Capability.class));
         Settings.LONG_PRESS_HIDE_SEE_MORE.save(true);
-        Settings.LONG_PRESS_LIST.save(true);
+        LongPressMenuSetting.PICKED.save(LongPressMenuSetting.LIST);
         assertNull(Experiments.group("android_see_more_see_less_long_press"));
         assertNull(Experiments.group("android_longpress_menu_v2"));
         PatchFamilyForTests.capabilities(EnumSet.of(PatchFamily.Capability.LONG_PRESS_LIST));

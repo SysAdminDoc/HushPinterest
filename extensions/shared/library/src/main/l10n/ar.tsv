@@ -1288,14 +1288,17 @@ Tap to apply changes	انقر لتطبيق التغييرات
 Picture: %1$s, %2$s, then %3$s	صورة: %1$s، %2$s، ثم %3$s
 # context: Settings help sheet: the label under the second small phone picture for the Save button color and Notifications dot color rows, the one painted in a color the user picked (the first is labeled Pinterest's red).
 Your color	لونك
-# context: two switches on the Pin actions page under Long-press download (#69). See more is Pinterest's heart button and See less its crossed-out eye button in the round long-press menu; the list is Pinterest's other long-press menu, a column of buttons with names.
+# context: a switch and a choice on the Pin actions page under Long-press download (#69). See more is Pinterest's heart button and See less its crossed-out eye button in the round long-press menu; the list is Pinterest's other long-press menu, a column of buttons with names.
 Hide See more and See less in the long-press menu	إخفاء "الاطِّلاع على المزيد" و"عرض أقل" من قائمة الضغط مع الاستمرار
 Takes the heart and the crossed-out eye out of a grid pin's long-press menu.	يزيل القلب والعين المشطوبة من قائمة الضغط مع الاستمرار لمنشورات الشبكة.
-Long-press menu as a list	قائمة الضغط مع الاستمرار بشكل قائمة أزرار
-Long-pressing a grid pin opens Pinterest's list of named buttons instead of the round menu. Keep the long-press menu open works only on the round one.	يؤدي الضغط مع الاستمرار على منشور في الشبكة إلى فتح قائمة Pinterest ذات الأزرار المسماة بدلًا من القائمة المستديرة. لا يعمل "إبقاء قائمة الضغط مع الاستمرار مفتوحة" إلا على القائمة المستديرة.
+Long-press menu	قائمة الضغط مع الاستمرار
+%s. Picks which menu opens when you long-press a grid pin, Pinterest's round one or its list of named buttons. Keep the long-press menu open works only on the round one.	%s. يحدد القائمة التي تفتح عند الضغط مع الاستمرار على منشور في الشبكة: قائمة Pinterest المستديرة أو قائمته ذات الأزرار المسماة. لا يعمل "إبقاء قائمة الضغط مع الاستمرار مفتوحة" إلا على القائمة المستديرة.
+# context: the other two choices of the Long-press menu row (#69), beside "Pinterest's choice". Round menu is Pinterest's circle of icon buttons around your finger; List of buttons is its other menu, a column of buttons with names. The picked one also starts the row's description, before a period.
+Round menu	القائمة المستديرة
+List of buttons	قائمة أزرار
 # context: names of two parts of the Long-press download patch (#69), dropped into "This build doesn't include the parts that handle %1$s." and "It's missing the parts for %2$s." Lowercase noun phrases, like the other part names. See more and See less are Pinterest's heart and crossed-out eye buttons in the round long-press menu; the list is its other long-press menu.
 hiding See more and See less in the long-press menu	إخفاء "الاطِّلاع على المزيد" و"عرض أقل" في قائمة الضغط مع الاستمرار
-the long-press menu as a list	عرض قائمة الضغط مع الاستمرار بشكل قائمة أزرار
+the long-press menu choice	اختيار قائمة الضغط مع الاستمرار
 # context: heading of the settings import preview when the file changes no switch and only list choices (settings picked from a list, such as Opening tab or AI label); %1$d is how many, here exactly one
 %1$d choice will change.	سيتغير اختيار واحد (%1$d).
 # context: the same for any other number

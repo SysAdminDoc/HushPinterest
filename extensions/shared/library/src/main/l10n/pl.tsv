@@ -1261,14 +1261,17 @@ Tap to apply changes	Kliknij, aby zastosować zmiany
 Picture: %1$s, %2$s, then %3$s	Obraz: %1$s, %2$s, a potem %3$s
 # context: Settings help sheet: the label under the second small phone picture for the Save button color and Notifications dot color rows, the one painted in a color the user picked (the first is labeled Pinterest's red).
 Your color	Twój kolor
-# context: two switches on the Pin actions page under Long-press download (#69). See more is Pinterest's heart button and See less its crossed-out eye button in the round long-press menu; the list is Pinterest's other long-press menu, a column of buttons with names.
+# context: a switch and a choice on the Pin actions page under Long-press download (#69). See more is Pinterest's heart button and See less its crossed-out eye button in the round long-press menu; the list is Pinterest's other long-press menu, a column of buttons with names.
 Hide See more and See less in the long-press menu	Ukrywaj „Zobacz więcej” i „Zobacz mniej” w menu po przytrzymaniu
 Takes the heart and the crossed-out eye out of a grid pin's long-press menu.	Usuwa serce i przekreślone oko z menu po przytrzymaniu Pina w siatce.
-Long-press menu as a list	Menu po przytrzymaniu jako lista
-Long-pressing a grid pin opens Pinterest's list of named buttons instead of the round menu. Keep the long-press menu open works only on the round one.	Przytrzymanie Pina w siatce otwiera listę przycisków z nazwami zamiast okrągłego menu Pinteresta. „Nie zamykaj menu po przytrzymaniu” działa tylko z okrągłym.
+Long-press menu	Menu po przytrzymaniu
+%s. Picks which menu opens when you long-press a grid pin, Pinterest's round one or its list of named buttons. Keep the long-press menu open works only on the round one.	%s. Określa, które menu otwiera się po przytrzymaniu Pina w siatce: okrągłe menu Pinteresta czy lista przycisków z nazwami. „Nie zamykaj menu po przytrzymaniu” działa tylko z okrągłym.
+# context: the other two choices of the Long-press menu row (#69), beside "Pinterest's choice". Round menu is Pinterest's circle of icon buttons around your finger; List of buttons is its other menu, a column of buttons with names. The picked one also starts the row's description, before a period.
+Round menu	Okrągłe menu
+List of buttons	Lista przycisków
 # context: names of two parts of the Long-press download patch (#69), dropped into "This build doesn't include the parts that handle %1$s." and "It's missing the parts for %2$s." Lowercase noun phrases, like the other part names. See more and See less are Pinterest's heart and crossed-out eye buttons in the round long-press menu; the list is its other long-press menu.
 hiding See more and See less in the long-press menu	ukrywanie „Zobacz więcej” i „Zobacz mniej” w menu po przytrzymaniu
-the long-press menu as a list	menu po przytrzymaniu w postaci listy
+the long-press menu choice	wybór menu po przytrzymaniu
 # context: heading of the settings import preview when the file changes no switch and only list choices (settings picked from a list, such as Opening tab or AI label); %1$d is how many, here exactly one
 %1$d choice will change.	Zmieni się %1$d wybór.
 # context: the same for any other number

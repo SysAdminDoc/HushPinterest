@@ -113,7 +113,7 @@ public final class SettingsBackup {
             Settings.HIDE_ADVERTISING_ID, Settings.LIKE_COMMENT_HISTORY, Settings.DOWNLOAD_PINS, Settings.SAVE_IN_PINTEREST_FOLDER,
             Settings.DOWNLOAD_UNMETERED_ONLY, Settings.DOWNLOAD_NO_ROAMING, Settings.COPY_IMAGE, Settings.SHARE_IMAGE, Settings.SAVE_DOWNLOADED_PINS, Settings.DOWNLOAD_SAVED_PINS, Settings.DOWNLOAD_BOARD, Settings.BOARD_FOLDERS, Settings.LONG_PRESS_DOWNLOAD, Settings.LONG_PRESS_VIEW, Settings.VIEWER_ARROWS, Settings.LONG_PRESS_COPY, Settings.LONG_PRESS_DELETE, Settings.LONG_PRESS_STAYS,
             Settings.LONG_PRESS_HIDE_SAVE, Settings.LONG_PRESS_HIDE_SEND, Settings.LONG_PRESS_HIDE_SEARCH,
-            Settings.LONG_PRESS_HIDE_SEND_APP, Settings.LONG_PRESS_HIDE_SEE_MORE, Settings.LONG_PRESS_LIST,
+            Settings.LONG_PRESS_HIDE_SEND_APP, Settings.LONG_PRESS_HIDE_SEE_MORE,
             Settings.EXTERNAL_BROWSER, Settings.SYSTEM_SHARE,
             Settings.HIDE_SCREENSHOT_SHARE, Settings.HIDE_ASSISTANT, Settings.HIDE_SEARCH_HISTORY,
             Settings.BLANK_SEARCH_PAGE,
@@ -159,7 +159,8 @@ public final class SettingsBackup {
     static final List<StringSetting> CHOICES = Collections.unmodifiableList(Arrays.asList(
             AiPins.LABEL, SeenPins.FOR, SeenPins.KEEP, LandingTab.TAB, PostedDate.SIZE_SHOWS,
             PinPageArrows.PREVIOUS_SPOT, PinPageArrows.NEXT_SPOT, LoadAhead.PINS_AHEAD, SaveSound.VOLUME, SaveSound.STREAM,
-            BoardTabs.POSITION, BoardTabCovers.DIMMING, PinMenuRows.PICKED, BoardSheet.SIZE));
+            BoardTabs.POSITION, BoardTabCovers.DIMMING, PinMenuRows.PICKED, BoardSheet.SIZE,
+            LongPressMenuSetting.PICKED));
 
     /**
      * The text settings a file carries beside the switches, in the same settings object: the muted
@@ -424,6 +425,7 @@ public final class SettingsBackup {
         if (setting == BoardTabs.POSITION) return BoardTabs.POSITIONS;
         if (setting == BoardTabCovers.DIMMING) return BoardTabCovers.DIMMINGS;
         if (setting == BoardSheet.SIZE) return BoardSheet.SIZES;
+        if (setting == LongPressMenuSetting.PICKED) return LongPressMenuSetting.MENUS;
         return null;
     }
 
@@ -714,9 +716,13 @@ public final class SettingsBackup {
 
     /**
      * A choice as a file holds it, the string its row saves. A value the row doesn't offer, or one
-     * that isn't a string, refuses the file.
+     * that isn't a string, refuses the file. The long-press menu was a switch before it was a
+     * choice, so a file from then holds true or false for it, which reads as the choice it meant.
      */
     private static String choiceFrom(StringSetting setting, @Nullable Object value, String name) throws Rejected {
+        if (setting == LongPressMenuSetting.PICKED && value instanceof Boolean) {
+            return LongPressMenuSetting.fromSwitch((Boolean) value);
+        }
         String choice = value instanceof String ? cleaned(setting, (String) value) : null;
         if (choice == null) throw new Rejected(Reason.VALUE, "Not a choice its row offers: " + name);
         return choice;

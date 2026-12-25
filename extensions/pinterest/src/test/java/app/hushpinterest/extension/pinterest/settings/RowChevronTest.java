@@ -80,7 +80,7 @@ public class RowChevronTest {
             "Export diagnostic report", "Source code and issues", "Licenses", "Release notes", "Update instructions",
             "Setup and backup guide", "Muted words", "Pinterest's own AI setting", "Save button color",
             "Pick a save sound", "Pick a board save sound", "Save sound volume", "Save sound follows", "Font file", "Board name position",
-            "Board list height", "Pick pin menu rows", "Hide seen pins for",
+            "Board list height", "Pick pin menu rows", "Long-press menu", "Hide seen pins for",
             "Seen pins to remember", "AI label", "Image size shows", "Pins loaded ahead", "Notifications dot color",
             "Opening tab", "Opening board", "Board cover dimming"));
 

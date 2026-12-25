@@ -112,7 +112,8 @@ final class Sketches {
         put(sketches, Settings.LONG_PRESS_HIDE_SEND_APP, (p, on) -> longPressMenu(p, on, 2));
         put(sketches, Settings.LONG_PRESS_HIDE_SEARCH, (p, on) -> longPressMenu(p, on, 3));
         put(sketches, Settings.LONG_PRESS_HIDE_SEE_MORE, Sketches::longPressSeeMore);
-        put(sketches, Settings.LONG_PRESS_LIST, Sketches::longPressList);
+        choice(sketches, "action_long_press_menu", () -> L10n.t("Round menu"),
+                () -> L10n.t("List of buttons"), Sketches::longPressList);
         put(sketches, Settings.HIDE_SCREENSHOT_SHARE, Sketches::screenshotShare);
         // Interface: search and the bars
         put(sketches, Settings.HIDE_ASSISTANT, Sketches::assistant);
@@ -1245,7 +1246,7 @@ final class Sketches {
         p.line(0.575f, 0.345f, 0.625f, 0.375f, p.palette.screen);
     }
 
-    /** A grid pin held down: its round buttons while off, and a sheet of named ones while on. */
+    /** A grid pin held down: its round buttons first, and a sheet of named ones as the second picture. */
     private static void longPressList(PicturePair.Pen p, boolean on) {
         if (!on) {
             heldPin(p);

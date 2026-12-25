@@ -148,9 +148,7 @@ final class PinActionsPage {
                             + "eye out of a grid pin's long-press menu.")), SettingsIcons.BLOCK));
             }
             if (build.contains(PatchFamily.LONG_PRESS_DOWNLOAD) && PatchFamily.Capability.LONG_PRESS_LIST.installed()) {
-                actions.addPreference(mark(toggle(context, Settings.LONG_PRESS_LIST, L10n.t("Long-press menu as a list"),
-                        L10n.t("Long-pressing a grid pin opens Pinterest's list of named buttons instead of the round "
-                            + "menu. Keep the long-press menu open works only on the round one.")), SettingsIcons.DOWNLOADS));
+                actions.addPreference(mark(new LongPressMenuPreference(context), SettingsIcons.DOWNLOADS));
             }
             patchToggle(actions, context, build, PatchFamily.SYSTEM_SHARE, Settings.SYSTEM_SHARE,
                     L10n.t("System share sheet"), L10n.t("Sharing a pin link opens Android's own share menu."), SettingsIcons.EXPORT);

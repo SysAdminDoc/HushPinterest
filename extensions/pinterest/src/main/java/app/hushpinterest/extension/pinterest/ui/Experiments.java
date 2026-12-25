@@ -7,8 +7,10 @@
 package app.hushpinterest.extension.pinterest.ui;
 
 import app.hushpinterest.extension.pinterest.settings.FamilyNames;
+import app.hushpinterest.extension.pinterest.settings.LongPressMenuSetting;
 import app.hushpinterest.extension.pinterest.settings.PatchFamily;
 import app.hushpinterest.extension.pinterest.settings.Settings;
+import app.hushpinterest.extension.shared.Utils;
 import app.hushpinterest.extension.shared.diagnostics.HookStatus;
 import app.hushpinterest.extension.shared.settings.BooleanSetting;
 
@@ -37,7 +39,7 @@ public final class Experiments {
      * Its switch hides them, so it answers the group of accounts outside the test.
      */
     static final String SEE_MORE_SEE_LESS = "android_see_more_see_less_long_press";
-    /** Pinterest's list long-press menu in place of the round one (#69). */
+    /** Whether a long-press opens Pinterest's list menu or the round one (#69), picked by a choice row. */
     static final String LONG_PRESS_LIST = "android_longpress_menu_v2";
     /**
      * The search field in the list Save to sheet. Pinterest adds it to a sheet it has finished
@@ -68,8 +70,7 @@ public final class Experiments {
                 return installed(PatchFamily.Capability.LONG_PRESS_SEE_MORE)
                         ? answer(FamilyNames.LONG_PRESS_DOWNLOAD, Settings.LONG_PRESS_HIDE_SEE_MORE, CONTROL) : null;
             case LONG_PRESS_LIST:
-                return installed(PatchFamily.Capability.LONG_PRESS_LIST)
-                        ? answer(FamilyNames.LONG_PRESS_DOWNLOAD, Settings.LONG_PRESS_LIST, ENABLED) : null;
+                return installed(PatchFamily.Capability.LONG_PRESS_LIST) ? longPressMenu() : null;
             case BOARD_SEARCH:
                 return installed(PatchFamily.Capability.BOARD_SEARCH)
                         ? answer(FamilyNames.EXPAND_BOARD_LIST, Settings.BOARD_SEARCH) : null;
@@ -89,6 +90,22 @@ public final class Experiments {
             return group;
         } catch (Throwable failure) {
             HookStatus.threw(family, "experiment answer", failure);
+            return null;
+        }
+    }
+
+    /** The group for the long-press menu that was picked, or null to leave it to Pinterest. */
+    private static String longPressMenu() {
+        HookStatus.invoked(FamilyNames.LONG_PRESS_DOWNLOAD);
+        try {
+            if (!Utils.settingsReady()) return null;
+            String menu = LongPressMenuSetting.PICKED.get();
+            boolean list = LongPressMenuSetting.LIST.equals(menu);
+            if (!list && !LongPressMenuSetting.ROUND.equals(menu)) return null;
+            HookStatus.counted(FamilyNames.LONG_PRESS_DOWNLOAD, "experiment answered");
+            return list ? ENABLED : CONTROL;
+        } catch (Throwable failure) {
+            HookStatus.threw(FamilyNames.LONG_PRESS_DOWNLOAD, "experiment answer", failure);
             return null;
         }
     }

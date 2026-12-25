@@ -1106,11 +1106,11 @@ public class HushPinterestPreferenceFragmentTest {
     }
 
     /**
-     * #69: Hide See more and See less and Long-press menu as a list come right after the four hide
-     * switches, start off, and each shows only where its own experiment answer went in.
+     * #69: Hide See more and See less and Long-press menu come right after the four hide switches,
+     * start off and at Pinterest's choice, and each shows only where its own experiment answer went in.
      */
     @Test
-    public void seeMoreAndListSwitchesShowAfterTheHidesOnlyWhereTheirAnswerWentIn() {
+    public void seeMoreAndTheMenuChoiceShowAfterTheHidesOnlyWhereTheirAnswerWentIn() {
         PatchFamily.inBuildForTests = EnumSet.allOf(PatchFamily.class);
         Set<PatchFamily.Capability> withoutThem = EnumSet.allOf(PatchFamily.Capability.class);
         withoutThem.remove(PatchFamily.Capability.LONG_PRESS_SEE_MORE);
@@ -1119,7 +1119,7 @@ public class HushPinterestPreferenceFragmentTest {
         try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
             HushPinterestPreferenceFragment page = pageOf(controller);
             assertNull(page.findPreference(Settings.LONG_PRESS_HIDE_SEE_MORE.key));
-            assertNull(page.findPreference(Settings.LONG_PRESS_LIST.key));
+            assertNull(page.findPreference("action_long_press_menu"));
             assertNotNull("the other hides stay", page.findPreference(Settings.LONG_PRESS_HIDE_SEARCH.key));
         }
         Set<PatchFamily.Capability> listOnly = EnumSet.allOf(PatchFamily.Capability.class);
@@ -1128,7 +1128,7 @@ public class HushPinterestPreferenceFragmentTest {
         try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
             HushPinterestPreferenceFragment page = pageOf(controller);
             assertNull(page.findPreference(Settings.LONG_PRESS_HIDE_SEE_MORE.key));
-            assertNotNull(page.findPreference(Settings.LONG_PRESS_LIST.key));
+            assertNotNull(page.findPreference("action_long_press_menu"));
         }
         PatchFamily.capabilitiesForTests = EnumSet.allOf(PatchFamily.Capability.class);
         try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
@@ -1136,15 +1136,15 @@ public class HushPinterestPreferenceFragmentTest {
             List<Preference> rows = new ArrayList<>();
             collect(page.getPreferenceScreen(), rows);
             SwitchPreference seeMore = (SwitchPreference) page.findPreference(Settings.LONG_PRESS_HIDE_SEE_MORE.key);
-            SwitchPreference list = (SwitchPreference) page.findPreference(Settings.LONG_PRESS_LIST.key);
+            Preference menu = page.findPreference("action_long_press_menu");
             assertNotNull(seeMore);
-            assertNotNull(list);
+            assertNotNull(menu);
             assertEquals("Hide See more and See less in the long-press menu", String.valueOf(seeMore.getTitle()));
-            assertEquals("Long-press menu as a list", String.valueOf(list.getTitle()));
+            assertEquals("Long-press menu", String.valueOf(menu.getTitle()));
             assertFalse("Hide See more and See less starts off", seeMore.isChecked());
-            assertFalse("the list menu starts off", list.isChecked());
+            assertTrue(String.valueOf(menu.getSummary()), String.valueOf(menu.getSummary()).startsWith("Pinterest's choice. "));
             assertEquals(indexOfKey(rows, Settings.LONG_PRESS_HIDE_SEARCH.key) + 1, indexOfKey(rows, Settings.LONG_PRESS_HIDE_SEE_MORE.key));
-            assertEquals(indexOfKey(rows, Settings.LONG_PRESS_HIDE_SEE_MORE.key) + 1, indexOfKey(rows, Settings.LONG_PRESS_LIST.key));
+            assertEquals(indexOfKey(rows, Settings.LONG_PRESS_HIDE_SEE_MORE.key) + 1, indexOfKey(rows, "action_long_press_menu"));
         }
     }
 
