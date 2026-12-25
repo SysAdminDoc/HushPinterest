@@ -719,12 +719,14 @@ Hides pins whose title or description has a word or phrase you add here. None ye
 Hiding pins that mention %1$d word or phrase. Tap to change the list.	Ocultando pines que mencionan %1$d palabra o frase. Toca para cambiar la lista.
 # context: the same line for any other number of entries
 Hiding pins that mention any of %1$d words or phrases. Tap to change the list.	Ocultando pines que mencionan alguna de %1$d palabras o frases. Toca para cambiar la lista.
-# context: example shown in the empty Muted words box: two everyday words or phrases in this language, separated by a comma
-cake, wedding dress	pastel, vestido de novia
+# context: example shown in the empty Muted words box: two everyday words or phrases in this language and a website, separated by commas. Keep example.com
+cake, wedding dress, example.com	pastel, vestido de novia, example.com
 # context: the message above the Muted words box; %1$d is how many entries the list holds at most, %2$d how many characters each can have
 Put each word or phrase on its own line or after a comma. Up to %1$d, each up to %2$d characters. Capitals don't matter, and only whole words count.	Escribe cada palabra o frase en su propia línea o después de una coma. Hasta %1$d, cada una de hasta %2$d caracteres. Las mayúsculas no importan, y solo cuentan las palabras completas.
 # context: the sentence after the one above in the Muted words dialog (#65). @username stands for a Pinterest username typed after an @, like @cakebakery; translate the word username and keep the @.
 Add @username to hide the pins that account saves or makes too.	Añade @usuario para ocultar también los pines que esa cuenta guarda o crea.
+# context: the last sentence in the Muted words dialog, after the @username one. A website is typed as its address, like example.com, which stays as it is; "it" is that website
+Add a website, like example.com, to hide the pins that link to it too.	Añade un sitio web, como example.com, para ocultar también los pines que enlazan a él.
 # context: button in the Muted words box that saves the list
 Save	Guardar
 # context: button in the Muted words box that empties the list at once

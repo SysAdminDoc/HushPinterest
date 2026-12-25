@@ -757,12 +757,14 @@ Hiding pins that mention any of %1$d words or phrases. Tap to change the list.	�
 Hiding pins that mention any of %1$d words or phrases. Tap to change the list.|two	يخفي المنشورات التي تذكر أيًا من كلمتين أو عبارتين (%1$d). انقر لتغيير القائمة.
 Hiding pins that mention any of %1$d words or phrases. Tap to change the list.|few	يخفي المنشورات التي تذكر أيًا من %1$d كلمات أو عبارات. انقر لتغيير القائمة.
 Hiding pins that mention any of %1$d words or phrases. Tap to change the list.|many	يخفي المنشورات التي تذكر أيًا من %1$d كلمة أو عبارة. انقر لتغيير القائمة.
-# context: example shown in the empty Muted words box: two everyday words or phrases in this language, separated by a comma
-cake, wedding dress	كعكة، فستان زفاف
+# context: example shown in the empty Muted words box: two everyday words or phrases in this language and a website, separated by commas. Keep example.com
+cake, wedding dress, example.com	كعكة، فستان زفاف، example.com
 # context: the message above the Muted words box; %1$d is how many entries the list holds at most, %2$d how many characters each can have
 Put each word or phrase on its own line or after a comma. Up to %1$d, each up to %2$d characters. Capitals don't matter, and only whole words count.	ضع كل كلمة أو عبارة في سطر خاص بها أو بعد فاصلة. الحد الأقصى للعدد %1$d، ولطول كل منها %2$d من الأحرف. لا فرق بين الأحرف الكبيرة والصغيرة، ولا تُحتسب إلا الكلمات الكاملة.
 # context: the sentence after the one above in the Muted words dialog (#65). @username stands for a Pinterest username typed after an @, like @cakebakery; translate the word username and keep the @.
 Add @username to hide the pins that account saves or makes too.	أضف @اسم_المستخدم لإخفاء المنشورات التي يحفظها ذلك الحساب أو ينشئها أيضًا.
+# context: the last sentence in the Muted words dialog, after the @username one. A website is typed as its address, like example.com, which stays as it is; "it" is that website
+Add a website, like example.com, to hide the pins that link to it too.	أضف موقعًا، مثل example.com، لإخفاء المنشورات التي ترتبط به أيضًا.
 # context: button in the Muted words box that saves the list
 Save	حفظ
 # context: button in the Muted words box that empties the list at once

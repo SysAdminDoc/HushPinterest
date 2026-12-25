@@ -744,12 +744,14 @@ Hiding pins that mention %1$d word or phrase. Tap to change the list.	Ukrywa Pin
 Hiding pins that mention any of %1$d words or phrases. Tap to change the list.	Ukrywa Piny, które zawierają coś z %1$d słowa lub frazy. Kliknij, aby zmienić listę.
 Hiding pins that mention any of %1$d words or phrases. Tap to change the list.|few	Ukrywa Piny, które zawierają którekolwiek z %1$d słów lub fraz. Kliknij, aby zmienić listę.
 Hiding pins that mention any of %1$d words or phrases. Tap to change the list.|many	Ukrywa Piny, które zawierają którekolwiek z %1$d słów lub fraz. Kliknij, aby zmienić listę.
-# context: example shown in the empty Muted words box: two everyday words or phrases in this language, separated by a comma
-cake, wedding dress	ciasto, suknia ślubna
+# context: example shown in the empty Muted words box: two everyday words or phrases in this language and a website, separated by commas. Keep example.com
+cake, wedding dress, example.com	ciasto, suknia ślubna, example.com
 # context: the message above the Muted words box; %1$d is how many entries the list holds at most, %2$d how many characters each can have
 Put each word or phrase on its own line or after a comma. Up to %1$d, each up to %2$d characters. Capitals don't matter, and only whole words count.	Wpisz każde słowo lub frazę w osobnym wierszu albo po przecinku. Maksymalnie %1$d, każde do %2$d znaków. Wielkość liter nie ma znaczenia i liczą się tylko całe słowa.
 # context: the sentence after the one above in the Muted words dialog (#65). @username stands for a Pinterest username typed after an @, like @cakebakery; translate the word username and keep the @.
 Add @username to hide the pins that account saves or makes too.	Dodaj @nazwaużytkownika, aby ukryć też Piny, które to konto zapisuje lub tworzy.
+# context: the last sentence in the Muted words dialog, after the @username one. A website is typed as its address, like example.com, which stays as it is; "it" is that website
+Add a website, like example.com, to hide the pins that link to it too.	Dodaj stronę, na przykład example.com, aby ukryć też Piny, które do niej prowadzą.
 # context: button in the Muted words box that saves the list
 Save	Zapisz
 # context: button in the Muted words box that empties the list at once

@@ -752,12 +752,14 @@ Hiding pins that mention %1$d word or phrase. Tap to change the list.	Прихо
 Hiding pins that mention any of %1$d words or phrases. Tap to change the list.	Приховано піни, у яких згадується будь-що з %1$d слова чи фрази. Торкніться, щоб змінити список.
 Hiding pins that mention any of %1$d words or phrases. Tap to change the list.|few	Приховано піни, у яких згадується будь-що з %1$d слів чи фраз. Торкніться, щоб змінити список.
 Hiding pins that mention any of %1$d words or phrases. Tap to change the list.|many	Приховано піни, у яких згадується будь-що з %1$d слів чи фраз. Торкніться, щоб змінити список.
-# context: example shown in the empty Muted words box: two everyday words or phrases in this language, separated by a comma
-cake, wedding dress	торт, весільна сукня
+# context: example shown in the empty Muted words box: two everyday words or phrases in this language and a website, separated by commas. Keep example.com
+cake, wedding dress, example.com	торт, весільна сукня, example.com
 # context: the message above the Muted words box; %1$d is how many entries the list holds at most, %2$d how many characters each can have
 Put each word or phrase on its own line or after a comma. Up to %1$d, each up to %2$d characters. Capitals don't matter, and only whole words count.	Вводьте кожне слово чи фразу з нового рядка або через кому. Не більше ніж %1$d, у кожному до %2$d символів. Великі й малі літери не розрізняються, враховуються лише цілі слова.
 # context: the sentence after the one above in the Muted words dialog (#65). @username stands for a Pinterest username typed after an @, like @cakebakery; translate the word username and keep the @.
 Add @username to hide the pins that account saves or makes too.	Додайте @ім’якористувача, щоб приховати й піни, які цей обліковий запис зберігає чи створює.
+# context: the last sentence in the Muted words dialog, after the @username one. A website is typed as its address, like example.com, which stays as it is; "it" is that website
+Add a website, like example.com, to hide the pins that link to it too.	Додайте сайт, наприклад example.com, щоб приховати й піни, які ведуть на нього.
 # context: button in the Muted words box that saves the list
 Save	Зберегти
 # context: button in the Muted words box that empties the list at once
