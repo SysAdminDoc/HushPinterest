@@ -598,7 +598,18 @@ public final class LogBufferManager {
             for (ApplicationExitInfo candidate : history) {
                 if (packageName.equals(candidate.getProcessName())) exits.add(candidate);
             }
-            Collections.sort(exits, (a, b) -> Long.compare(b.getTimestamp(), a.getTimestamp()));
+            // Newest first, sorted here and not by a comparator: a lambda's body is a method of its
+            // own, outside the SDK check above, and the device build refuses its getTimestamp() on
+            // minSdk 29.
+            for (int index = 1; index < exits.size(); index++) {
+                ApplicationExitInfo moved = exits.get(index);
+                int slot = index;
+                while (slot > 0 && exits.get(slot - 1).getTimestamp() < moved.getTimestamp()) {
+                    exits.set(slot, exits.get(slot - 1));
+                    slot--;
+                }
+                exits.set(slot, moved);
+            }
             StringBuilder lines = new StringBuilder();
             int traceChars = 0;
             boolean traceCapped = false;
