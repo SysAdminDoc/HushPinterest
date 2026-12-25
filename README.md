@@ -35,7 +35,7 @@ The latest release is [v0.0.17](https://github.com/SysAdminDoc/HushPinterest/rel
 
 1. Install [Morphe Manager](https://github.com/MorpheApp/morphe-manager) 2.11.0 or newer.
 2. Add HushPinterest as a patch source with the link above. Or in Manager open **Sources**, tap **+**, choose **Remote** and enter `github.com/SysAdminDoc/HushPinterest`.
-3. Get Pinterest 14.47.0, version code 14478010. APKMirror has it as a plain APK for Android 10 or newer, so there's nothing to merge. Pick that file in Manager.
+3. Get Pinterest 14.47.0, version code 14478010. APKMirror has it as a plain APK for Android 10 or newer, so there's nothing to merge. It lists two builds of 14.47.0 now, so check the version code on the download page. Pick that file in Manager.
 4. Patch it with the default selection. It holds every switch, so you don't need Expert mode. GmsCore support, Spoof signature for Google sign-in and Change package name are left out. If you want one, turn on **Settings > Advanced > Expert mode** in Manager and pick it before you patch.
 
 A patched Pinterest can't install over the stock app, because Android only accepts an update signed with the same key. Save anything local you need, uninstall stock Pinterest, then install the patched one. Your boards and pins come back when you sign in. Local settings and drafts don't. If you'd rather keep stock Pinterest, patch with Change package name and the patched app installs beside it as a separate app with its own sign-in.
@@ -191,6 +191,8 @@ Each release patches its own build only, so an older Pinterest is refused. SHA-2
 ```
 
 On Windows, compare yours with `Get-FileHash -Algorithm SHA256 .\pinterest.apk`. Other Pinterest versions aren't supported.
+
+Pinterest posted a second build of 14.47.0 on December 18, version code 14478020. v0.0.17 refuses it. The next release takes both builds, so stick with 14478010 until that's out.
 
 ## Verify a release download
 

@@ -437,8 +437,10 @@ class LongPressDownloadFixtureTest {
                 assertEquals("Lxxx;->e(Lrxw;)Z", "${found.ownPin}")
                 assertEquals("Lwxx;->J0(Lrxw;)Z", "${found.ideaPin}")
                 assertEquals("Lcxx;-><init>(Luee0;Lrxw;Lkvy;Lthg;Lvly;Lk3e0;Lul1;Lnv5;)V", "${found.handler}")
+                // The component's seven-instruction getter is s() in 14478010 and t() in 14478020, the one name here the rebuild moved.
+                val getter = if (build.name.contains("-14478010")) "s" else "t"
                 assertEquals(listOf("Lddd;->w3:Lp910;", null, "Lddd;->D1:Lp910;", "Lddd;->x0:Lp910;", "Lddd;->K4:Lp910;", "Lddd;->o1:Lp910;",
-                    "Lddd;->s()Lul1;", "Lddd;->w4:Lt6e;"), found.parts.map { part -> part?.let { "${it.provider ?: it.getter}" } })
+                    "Lddd;->$getter()Lul1;", "Lddd;->w4:Lt6e;"), found.parts.map { part -> part?.let { "${it.provider ?: it.getter}" } })
                 assertEquals(3, found.bus)
                 assertEquals(listOf("Lz650;->r()Landroid/content/Context;", "Luih0;->m(Landroid/content/Context;Ljava/lang/Class;)Ljava/lang/Object;", "Lpk;"),
                     listOf("${found.context}", "${found.entry}", found.entryPoint))

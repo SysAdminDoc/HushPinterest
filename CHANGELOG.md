@@ -4,6 +4,7 @@ Every HushPinterest release, newest first.
 
 ## Unreleased
 
+* Pinterest 14.47.0's second build, version code 14478020, is supported beside 14478010. APKMirror has offered it since December 18, and Manager refused it before.
 * Hide pins you've already seen no longer loses pins when its sorted file can't be swapped in (storage that can't rename in one step falls back to a plain replace, and any other failure keeps every pin for the next save), and its count on the settings page reads no files.
 * Settings created on a background thread no longer race the settings screen or a backup reading the list, and exporting settings no longer reorders them.
 * Sharing a video caps generated preview frames at 2048 pixels on the longer side, and leftover share preview frames and stream download parts from a crash are swept automatically after an hour instead of accumulating.

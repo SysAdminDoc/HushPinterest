@@ -32,7 +32,8 @@
               "version": "14.47.0",
               "experimental": false,
               "versionCodes": {
-                "ARM64_V8A": 14478010
+                "ARM64_V8A": 14478020,
+                "ARMEABI_V7A": 14478010
               }
             }
           ]
@@ -68,7 +69,8 @@
               "version": "14.47.0",
               "experimental": false,
               "versionCodes": {
-                "ARM64_V8A": 14478010
+                "ARM64_V8A": 14478020,
+                "ARMEABI_V7A": 14478010
               }
             }
           ]
@@ -104,7 +106,8 @@
               "version": "14.47.0",
               "experimental": false,
               "versionCodes": {
-                "ARM64_V8A": 14478010
+                "ARM64_V8A": 14478020,
+                "ARMEABI_V7A": 14478010
               }
             }
           ]
@@ -140,7 +143,8 @@
               "version": "14.47.0",
               "experimental": false,
               "versionCodes": {
-                "ARM64_V8A": 14478010
+                "ARM64_V8A": 14478020,
+                "ARMEABI_V7A": 14478010
               }
             }
           ]
@@ -195,7 +199,8 @@
               "version": "14.47.0",
               "experimental": false,
               "versionCodes": {
-                "ARM64_V8A": 14478010
+                "ARM64_V8A": 14478020,
+                "ARMEABI_V7A": 14478010
               }
             }
           ]
@@ -231,7 +236,8 @@
               "version": "14.47.0",
               "experimental": false,
               "versionCodes": {
-                "ARM64_V8A": 14478010
+                "ARM64_V8A": 14478020,
+                "ARMEABI_V7A": 14478010
               }
             }
           ]
@@ -267,7 +273,8 @@
               "version": "14.47.0",
               "experimental": false,
               "versionCodes": {
-                "ARM64_V8A": 14478010
+                "ARM64_V8A": 14478020,
+                "ARMEABI_V7A": 14478010
               }
             }
           ]
@@ -313,7 +320,8 @@
               "version": "14.47.0",
               "experimental": false,
               "versionCodes": {
-                "ARM64_V8A": 14478010
+                "ARM64_V8A": 14478020,
+                "ARMEABI_V7A": 14478010
               }
             }
           ]
@@ -349,7 +357,8 @@
               "version": "14.47.0",
               "experimental": false,
               "versionCodes": {
-                "ARM64_V8A": 14478010
+                "ARM64_V8A": 14478020,
+                "ARMEABI_V7A": 14478010
               }
             }
           ]
@@ -385,7 +394,8 @@
               "version": "14.47.0",
               "experimental": false,
               "versionCodes": {
-                "ARM64_V8A": 14478010
+                "ARM64_V8A": 14478020,
+                "ARMEABI_V7A": 14478010
               }
             }
           ]
@@ -421,7 +431,8 @@
               "version": "14.47.0",
               "experimental": false,
               "versionCodes": {
-                "ARM64_V8A": 14478010
+                "ARM64_V8A": 14478020,
+                "ARMEABI_V7A": 14478010
               }
             }
           ]
@@ -457,7 +468,8 @@
               "version": "14.47.0",
               "experimental": false,
               "versionCodes": {
-                "ARM64_V8A": 14478010
+                "ARM64_V8A": 14478020,
+                "ARMEABI_V7A": 14478010
               }
             }
           ]
@@ -493,7 +505,8 @@
               "version": "14.47.0",
               "experimental": false,
               "versionCodes": {
-                "ARM64_V8A": 14478010
+                "ARM64_V8A": 14478020,
+                "ARMEABI_V7A": 14478010
               }
             }
           ]
@@ -529,7 +542,8 @@
               "version": "14.47.0",
               "experimental": false,
               "versionCodes": {
-                "ARM64_V8A": 14478010
+                "ARM64_V8A": 14478020,
+                "ARMEABI_V7A": 14478010
               }
             }
           ]
@@ -565,7 +579,8 @@
               "version": "14.47.0",
               "experimental": false,
               "versionCodes": {
-                "ARM64_V8A": 14478010
+                "ARM64_V8A": 14478020,
+                "ARMEABI_V7A": 14478010
               }
             }
           ]
@@ -601,7 +616,8 @@
               "version": "14.47.0",
               "experimental": false,
               "versionCodes": {
-                "ARM64_V8A": 14478010
+                "ARM64_V8A": 14478020,
+                "ARMEABI_V7A": 14478010
               }
             }
           ]
@@ -638,7 +654,8 @@
               "version": "14.47.0",
               "experimental": false,
               "versionCodes": {
-                "ARM64_V8A": 14478010
+                "ARM64_V8A": 14478020,
+                "ARMEABI_V7A": 14478010
               }
             }
           ]
@@ -674,7 +691,8 @@
               "version": "14.47.0",
               "experimental": false,
               "versionCodes": {
-                "ARM64_V8A": 14478010
+                "ARM64_V8A": 14478020,
+                "ARMEABI_V7A": 14478010
               }
             }
           ]
@@ -710,7 +728,8 @@
               "version": "14.47.0",
               "experimental": false,
               "versionCodes": {
-                "ARM64_V8A": 14478010
+                "ARM64_V8A": 14478020,
+                "ARMEABI_V7A": 14478010
               }
             }
           ]
@@ -746,7 +765,8 @@
               "version": "14.47.0",
               "experimental": false,
               "versionCodes": {
-                "ARM64_V8A": 14478010
+                "ARM64_V8A": 14478020,
+                "ARMEABI_V7A": 14478010
               }
             }
           ]
@@ -782,7 +802,8 @@
               "version": "14.47.0",
               "experimental": false,
               "versionCodes": {
-                "ARM64_V8A": 14478010
+                "ARM64_V8A": 14478020,
+                "ARMEABI_V7A": 14478010
               }
             }
           ]
@@ -818,7 +839,8 @@
               "version": "14.47.0",
               "experimental": false,
               "versionCodes": {
-                "ARM64_V8A": 14478010
+                "ARM64_V8A": 14478020,
+                "ARMEABI_V7A": 14478010
               }
             }
           ]
@@ -854,7 +876,8 @@
               "version": "14.47.0",
               "experimental": false,
               "versionCodes": {
-                "ARM64_V8A": 14478010
+                "ARM64_V8A": 14478020,
+                "ARMEABI_V7A": 14478010
               }
             }
           ]
@@ -890,7 +913,8 @@
               "version": "14.47.0",
               "experimental": false,
               "versionCodes": {
-                "ARM64_V8A": 14478010
+                "ARM64_V8A": 14478020,
+                "ARMEABI_V7A": 14478010
               }
             }
           ]
@@ -926,7 +950,8 @@
               "version": "14.47.0",
               "experimental": false,
               "versionCodes": {
-                "ARM64_V8A": 14478010
+                "ARM64_V8A": 14478020,
+                "ARMEABI_V7A": 14478010
               }
             }
           ]
@@ -962,7 +987,8 @@
               "version": "14.47.0",
               "experimental": false,
               "versionCodes": {
-                "ARM64_V8A": 14478010
+                "ARM64_V8A": 14478020,
+                "ARMEABI_V7A": 14478010
               }
             }
           ]
@@ -998,7 +1024,8 @@
               "version": "14.47.0",
               "experimental": false,
               "versionCodes": {
-                "ARM64_V8A": 14478010
+                "ARM64_V8A": 14478020,
+                "ARMEABI_V7A": 14478010
               }
             }
           ]
@@ -1034,7 +1061,8 @@
               "version": "14.47.0",
               "experimental": false,
               "versionCodes": {
-                "ARM64_V8A": 14478010
+                "ARM64_V8A": 14478020,
+                "ARMEABI_V7A": 14478010
               }
             }
           ]
@@ -1070,7 +1098,8 @@
               "version": "14.47.0",
               "experimental": false,
               "versionCodes": {
-                "ARM64_V8A": 14478010
+                "ARM64_V8A": 14478020,
+                "ARMEABI_V7A": 14478010
               }
             }
           ]
@@ -1106,7 +1135,8 @@
               "version": "14.47.0",
               "experimental": false,
               "versionCodes": {
-                "ARM64_V8A": 14478010
+                "ARM64_V8A": 14478020,
+                "ARMEABI_V7A": 14478010
               }
             }
           ]
@@ -1142,7 +1172,8 @@
               "version": "14.47.0",
               "experimental": false,
               "versionCodes": {
-                "ARM64_V8A": 14478010
+                "ARM64_V8A": 14478020,
+                "ARMEABI_V7A": 14478010
               }
             }
           ]
@@ -1178,7 +1209,8 @@
               "version": "14.47.0",
               "experimental": false,
               "versionCodes": {
-                "ARM64_V8A": 14478010
+                "ARM64_V8A": 14478020,
+                "ARMEABI_V7A": 14478010
               }
             }
           ]
@@ -1214,7 +1246,8 @@
               "version": "14.47.0",
               "experimental": false,
               "versionCodes": {
-                "ARM64_V8A": 14478010
+                "ARM64_V8A": 14478020,
+                "ARMEABI_V7A": 14478010
               }
             }
           ]
@@ -1250,7 +1283,8 @@
               "version": "14.47.0",
               "experimental": false,
               "versionCodes": {
-                "ARM64_V8A": 14478010
+                "ARM64_V8A": 14478020,
+                "ARMEABI_V7A": 14478010
               }
             }
           ]
@@ -1286,7 +1320,8 @@
               "version": "14.47.0",
               "experimental": false,
               "versionCodes": {
-                "ARM64_V8A": 14478010
+                "ARM64_V8A": 14478020,
+                "ARMEABI_V7A": 14478010
               }
             }
           ]
@@ -1322,7 +1357,8 @@
               "version": "14.47.0",
               "experimental": false,
               "versionCodes": {
-                "ARM64_V8A": 14478010
+                "ARM64_V8A": 14478020,
+                "ARMEABI_V7A": 14478010
               }
             }
           ]
@@ -1358,7 +1394,8 @@
               "version": "14.47.0",
               "experimental": false,
               "versionCodes": {
-                "ARM64_V8A": 14478010
+                "ARM64_V8A": 14478020,
+                "ARMEABI_V7A": 14478010
               }
             }
           ]
@@ -1394,7 +1431,8 @@
               "version": "14.47.0",
               "experimental": false,
               "versionCodes": {
-                "ARM64_V8A": 14478010
+                "ARM64_V8A": 14478020,
+                "ARMEABI_V7A": 14478010
               }
             }
           ]
@@ -1430,7 +1468,8 @@
               "version": "14.47.0",
               "experimental": false,
               "versionCodes": {
-                "ARM64_V8A": 14478010
+                "ARM64_V8A": 14478020,
+                "ARMEABI_V7A": 14478010
               }
             }
           ]
@@ -1466,7 +1505,8 @@
               "version": "14.47.0",
               "experimental": false,
               "versionCodes": {
-                "ARM64_V8A": 14478010
+                "ARM64_V8A": 14478020,
+                "ARMEABI_V7A": 14478010
               }
             }
           ]
@@ -1502,7 +1542,8 @@
               "version": "14.47.0",
               "experimental": false,
               "versionCodes": {
-                "ARM64_V8A": 14478010
+                "ARM64_V8A": 14478020,
+                "ARMEABI_V7A": 14478010
               }
             }
           ]
@@ -1537,7 +1578,8 @@
               "version": "14.47.0",
               "experimental": false,
               "versionCodes": {
-                "ARM64_V8A": 14478010
+                "ARM64_V8A": 14478020,
+                "ARMEABI_V7A": 14478010
               }
             }
           ]
@@ -1573,7 +1615,8 @@
               "version": "14.47.0",
               "experimental": false,
               "versionCodes": {
-                "ARM64_V8A": 14478010
+                "ARM64_V8A": 14478020,
+                "ARMEABI_V7A": 14478010
               }
             }
           ]
@@ -1609,7 +1652,8 @@
               "version": "14.47.0",
               "experimental": false,
               "versionCodes": {
-                "ARM64_V8A": 14478010
+                "ARM64_V8A": 14478020,
+                "ARMEABI_V7A": 14478010
               }
             }
           ]
@@ -1645,7 +1689,8 @@
               "version": "14.47.0",
               "experimental": false,
               "versionCodes": {
-                "ARM64_V8A": 14478010
+                "ARM64_V8A": 14478020,
+                "ARMEABI_V7A": 14478010
               }
             }
           ]
@@ -1682,7 +1727,8 @@
               "version": "14.47.0",
               "experimental": false,
               "versionCodes": {
-                "ARM64_V8A": 14478010
+                "ARM64_V8A": 14478020,
+                "ARMEABI_V7A": 14478010
               }
             }
           ]
@@ -1718,7 +1764,8 @@
               "version": "14.47.0",
               "experimental": false,
               "versionCodes": {
-                "ARM64_V8A": 14478010
+                "ARM64_V8A": 14478020,
+                "ARMEABI_V7A": 14478010
               }
             }
           ]
@@ -1754,7 +1801,8 @@
               "version": "14.47.0",
               "experimental": false,
               "versionCodes": {
-                "ARM64_V8A": 14478010
+                "ARM64_V8A": 14478020,
+                "ARMEABI_V7A": 14478010
               }
             }
           ]
@@ -1790,7 +1838,8 @@
               "version": "14.47.0",
               "experimental": false,
               "versionCodes": {
-                "ARM64_V8A": 14478010
+                "ARM64_V8A": 14478020,
+                "ARMEABI_V7A": 14478010
               }
             }
           ]
@@ -1826,7 +1875,8 @@
               "version": "14.47.0",
               "experimental": false,
               "versionCodes": {
-                "ARM64_V8A": 14478010
+                "ARM64_V8A": 14478020,
+                "ARMEABI_V7A": 14478010
               }
             }
           ]
@@ -1862,7 +1912,8 @@
               "version": "14.47.0",
               "experimental": false,
               "versionCodes": {
-                "ARM64_V8A": 14478010
+                "ARM64_V8A": 14478020,
+                "ARMEABI_V7A": 14478010
               }
             }
           ]
@@ -1898,7 +1949,8 @@
               "version": "14.47.0",
               "experimental": false,
               "versionCodes": {
-                "ARM64_V8A": 14478010
+                "ARM64_V8A": 14478020,
+                "ARMEABI_V7A": 14478010
               }
             }
           ]
@@ -1934,7 +1986,8 @@
               "version": "14.47.0",
               "experimental": false,
               "versionCodes": {
-                "ARM64_V8A": 14478010
+                "ARM64_V8A": 14478020,
+                "ARMEABI_V7A": 14478010
               }
             }
           ]
@@ -1970,7 +2023,8 @@
               "version": "14.47.0",
               "experimental": false,
               "versionCodes": {
-                "ARM64_V8A": 14478010
+                "ARM64_V8A": 14478020,
+                "ARMEABI_V7A": 14478010
               }
             }
           ]
@@ -2006,7 +2060,8 @@
               "version": "14.47.0",
               "experimental": false,
               "versionCodes": {
-                "ARM64_V8A": 14478010
+                "ARM64_V8A": 14478020,
+                "ARMEABI_V7A": 14478010
               }
             }
           ]
@@ -2042,7 +2097,8 @@
               "version": "14.47.0",
               "experimental": false,
               "versionCodes": {
-                "ARM64_V8A": 14478010
+                "ARM64_V8A": 14478020,
+                "ARMEABI_V7A": 14478010
               }
             }
           ]
@@ -2078,7 +2134,8 @@
               "version": "14.47.0",
               "experimental": false,
               "versionCodes": {
-                "ARM64_V8A": 14478010
+                "ARM64_V8A": 14478020,
+                "ARMEABI_V7A": 14478010
               }
             }
           ]
@@ -2114,7 +2171,8 @@
               "version": "14.47.0",
               "experimental": false,
               "versionCodes": {
-                "ARM64_V8A": 14478010
+                "ARM64_V8A": 14478020,
+                "ARMEABI_V7A": 14478010
               }
             }
           ]
@@ -2150,7 +2208,8 @@
               "version": "14.47.0",
               "experimental": false,
               "versionCodes": {
-                "ARM64_V8A": 14478010
+                "ARM64_V8A": 14478020,
+                "ARMEABI_V7A": 14478010
               }
             }
           ]
