@@ -40,6 +40,7 @@ family|keepHomeFeed|Keep Home feed|homeFeed,homeBack,refreshPill
 family|disableAnalytics|Disable analytics|analyticsTasks,analyticsUploads
 family|stripLinkTracking|Strip link tracking|linkTracking,plainPinLinks
 family|hideAdvertisingId|Hide advertising ID|advertisingId,browserId
+family|hideRecentsPreview|Hide recent apps preview|
 family|likeCommentHistory|Like and comment history|likeHistory,earlierLikes,commentHistory,historyReturn
 family|removeAdTrackingPermissions|Remove ad tracking permissions|
 family|spoofSignature|Spoof signature for Google sign-in|

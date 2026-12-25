@@ -1176,6 +1176,9 @@ Pinterest doesn't allow changed versions of its app. So far we haven't seen any 
 Got it	Entendido
 # context: the red line under a switch that changes what the app tells Pinterest, beside the red ! mark
 Pinterest can see this.	Pinterest puede ver esto.
+# context: a switch on the Privacy page under Hide advertising ID, shown from Android 13. Android's recent apps screen (the overview of open apps) shows a picture of each app's last screen; the switch leaves Pinterest's out
+Hide recent apps preview	Ocultar la vista previa en apps recientes
+Keeps Pinterest's picture off Android's recent apps screen, so the boards and searches you had open don't show there. Screenshots still work. The change shows the next time you leave Pinterest.	Deja la imagen de Pinterest fuera de la pantalla de apps recientes de Android, así no se ven ahí los tableros y búsquedas que tenías abiertos. Las capturas de pantalla siguen funcionando. El cambio se ve la próxima vez que salgas de Pinterest.
 # context: a button in the Switches Pinterest can see list, shown once a change there waits for Pinterest to restart; it restarts Pinterest
 Restart Pinterest	Reiniciar Pinterest
 # context: a button in the Switches Pinterest can see list that turns off every switch in it that's on, with Undo after

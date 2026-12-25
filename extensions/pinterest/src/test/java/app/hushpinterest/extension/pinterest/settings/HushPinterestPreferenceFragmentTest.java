@@ -100,6 +100,7 @@ public class HushPinterestPreferenceFragmentTest {
         ROW_TITLES.put(PatchFamily.DISABLE_ANALYTICS, "Disable analytics");
         ROW_TITLES.put(PatchFamily.STRIP_LINK_TRACKING, "Strip link tracking");
         ROW_TITLES.put(PatchFamily.HIDE_ADVERTISING_ID, "Hide advertising ID");
+        ROW_TITLES.put(PatchFamily.HIDE_RECENTS_PREVIEW, "Hide recent apps preview");
         ROW_TITLES.put(PatchFamily.LIKE_COMMENT_HISTORY, "Like and comment history");
         ROW_TITLES.put(PatchFamily.REMOVE_AD_TRACKING_PERMISSIONS, "Remove ad tracking permissions");
         ROW_TITLES.put(PatchFamily.SPOOF_SIGNATURE, "Spoof signature for Google sign-in");
@@ -188,6 +189,7 @@ public class HushPinterestPreferenceFragmentTest {
 
             Set<String> switchKeys = new HashSet<>();
             for (PatchFamily family : PatchFamily.values()) {
+                if (!offeredHere(family)) continue;
                 for (BooleanSetting setting : family.switches) switchKeys.add(setting.key);
             }
             // The settings entry's own switches are Pause's to turn off too.
@@ -217,6 +219,34 @@ public class HushPinterestPreferenceFragmentTest {
         }
     }
 
+    /** Hide recent apps preview's switch is offered only where Android has its call, 13 and newer. */
+    private static boolean offeredHere(PatchFamily family) {
+        return family != PatchFamily.HIDE_RECENTS_PREVIEW
+                || app.hushpinterest.extension.pinterest.privacy.RecentsPreview.supported();
+    }
+
+    /** From Android 13 Hide recent apps preview sits under Hide advertising ID and starts off. Before, it isn't there. */
+    @Test
+    @Config(sdk = {30, 33})
+    public void hideRecentAppsPreviewIsOfferedFromAndroid13() {
+        PatchFamily.inBuildForTests = EnumSet.allOf(PatchFamily.class);
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            HushPinterestPreferenceFragment page = pageOf(controller);
+            Preference row = page.findPreference(Settings.HIDE_RECENTS_PREVIEW.key);
+            if (android.os.Build.VERSION.SDK_INT < 33) {
+                assertNull("offered on Android " + android.os.Build.VERSION.SDK_INT, row);
+                return;
+            }
+            assertNotNull(row);
+            assertEquals("Hide recent apps preview", String.valueOf(row.getTitle()));
+            assertFalse("starts off", ((SwitchPreference) row).isChecked());
+            assertTrue(String.valueOf(row.getSummary()), String.valueOf(row.getSummary()).contains("Screenshots still work."));
+            List<Preference> rows = new ArrayList<>();
+            collect(page.getPreferenceScreen(), rows);
+            assertEquals(indexOfKey(rows, Settings.HIDE_ADVERTISING_ID.key) + 1, indexOfKey(rows, Settings.HIDE_RECENTS_PREVIEW.key));
+        }
+    }
+
     /**
      * Each patch's row is on the screen only when the patch is in the build: alone, with every
      * other patch, and not at all. A section with nothing of its build to show isn't drawn, and the
@@ -240,14 +270,15 @@ public class HushPinterestPreferenceFragmentTest {
                 Set<String> titles = new HashSet<>();
                 for (Preference row : rows) titles.add(String.valueOf(row.getTitle()));
                 for (Map.Entry<PatchFamily, String> row : ROW_TITLES.entrySet()) {
-                    if (build.contains(row.getKey()) != titles.contains(row.getValue())) {
-                        wrong.add(build + ": " + row.getValue() + (build.contains(row.getKey()) ? " is missing" : " is shown"));
+                    boolean offered = build.contains(row.getKey()) && offeredHere(row.getKey());
+                    if (offered != titles.contains(row.getValue())) {
+                        wrong.add(build + ": " + row.getValue() + (offered ? " is missing" : " is shown"));
                     }
                 }
                 for (PatchFamily family : PatchFamily.values()) {
                     for (BooleanSetting setting : family.switches) {
                         boolean drawn = page.findPreference(setting.key) != null;
-                        if (drawn != build.contains(family)) wrong.add(build + ": " + setting.key + (drawn ? " is drawn" : " isn't drawn"));
+                        if (drawn != (build.contains(family) && offeredHere(family))) wrong.add(build + ": " + setting.key + (drawn ? " is drawn" : " isn't drawn"));
                     }
                 }
 

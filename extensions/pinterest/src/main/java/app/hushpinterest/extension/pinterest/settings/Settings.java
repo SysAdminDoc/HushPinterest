@@ -177,6 +177,12 @@ public class Settings extends BaseSettings {
             new BooleanSetting("hushpinterest_plain_pin_links", FALSE);
     public static final BooleanSetting HIDE_ADVERTISING_ID =
             new BooleanSetting("hushpinterest_hide_ad_id", TRUE);
+    /**
+     * Android's recent apps screen gets no picture of Pinterest, from Android 13 on. Screenshots
+     * still work. Off to start.
+     */
+    public static final BooleanSetting HIDE_RECENTS_PREVIEW =
+            new BooleanSetting("hushpinterest_hide_recents_preview", FALSE);
     /** #48: a list on the phone of the pins you like and the comments you post. */
     public static final BooleanSetting LIKE_COMMENT_HISTORY =
             new BooleanSetting("hushpinterest_like_comment_history", FALSE);

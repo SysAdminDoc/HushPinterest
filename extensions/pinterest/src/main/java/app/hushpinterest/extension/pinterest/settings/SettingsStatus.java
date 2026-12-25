@@ -70,6 +70,7 @@ public final class SettingsStatus {
     public static boolean linkTracking() { return false; }
     public static boolean plainPinLinks() { return false; }
     public static boolean hideAdvertisingId() { return false; }
+    public static boolean hideRecentsPreview() { return false; }
     public static boolean advertisingId() { return false; }
     public static boolean browserId() { return false; }
     public static boolean likeCommentHistory() { return false; }

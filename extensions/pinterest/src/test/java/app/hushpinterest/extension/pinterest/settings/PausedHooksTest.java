@@ -105,6 +105,7 @@ import app.hushpinterest.extension.pinterest.privacy.AdvertisingId;
 import app.hushpinterest.extension.pinterest.notifications.PushNotificationsTest;
 import app.hushpinterest.extension.pinterest.privacy.LinkTracking;
 import app.hushpinterest.extension.pinterest.privacy.PlainPinLinks;
+import app.hushpinterest.extension.pinterest.privacy.RecentsPreview;
 import app.hushpinterest.extension.pinterest.ui.AmoledBlack;
 import app.hushpinterest.extension.pinterest.ui.CloseupButtons;
 import app.hushpinterest.extension.pinterest.ui.CustomFontForTests;
@@ -430,7 +431,7 @@ public class PausedHooksTest {
         // Every hook is in this build, so the filter reads each family's switch.
         PatchFamily.capabilitiesForTests = EnumSet.allOf(PatchFamily.Capability.class);
         PatchFamily.inBuildForTests = EnumSet.of(PatchFamily.DISABLE_ANALYTICS, PatchFamily.HIDE_ADVERTISING_ID,
-                PatchFamily.FIX_PUSH_NOTIFICATIONS, PatchFamily.FOLD_RELATED_PINS);
+                PatchFamily.FIX_PUSH_NOTIFICATIONS, PatchFamily.FOLD_RELATED_PINS, PatchFamily.HIDE_RECENTS_PREVIEW);
         Map<BooleanSetting, List<Probe>> probes = new LinkedHashMap<>();
         // A promoted pin leaves the page, and an ad-only view stays hidden and sizeless.
         probes.put(Settings.HIDE_ADS, Arrays.asList(
@@ -584,6 +585,7 @@ public class PausedHooksTest {
                 () -> !"real".equals(AdvertisingId.id("real")),
                 () -> AdvertisingId.limitTracking(false),
                 () -> AdvertisingId.skipBrowserId("pid")));
+        probes.put(Settings.HIDE_RECENTS_PREVIEW, Collections.singletonList(RecentsPreview::hidden));
         // A like, an unlike, a comment and a reply each change the list.
         probes.put(Settings.LIKE_COMMENT_HISTORY, Arrays.asList(
                 () -> ActivityHistoryForTests.notes(() -> ActivityHistory.likeSent(null, "4242", 1)),

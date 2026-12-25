@@ -80,7 +80,7 @@ From a feed, search or board grid, **Download visible pins** in a pin's menu let
 
 ## Patches
 
-There are 59 patches. Where a patch has a switch, its description names the settings page that holds it.
+There are 60 patches. Where a patch has a switch, its description names the settings page that holds it.
 
 | Patch | What it does |
 |---|---|
@@ -117,6 +117,7 @@ There are 59 patches. Where a patch has a switch, its description names the sett
 | `Hide pin author` | Removes the creator's whole row, picture and name included, from under a pin you open. Starts off. Turn it on in HushPinterest settings > Interface. |
 | `Hide pin title and description` | Removes the title and description under a pin you open. The likes and comments bar stays, and so do the posted date and image size when they're on. Two more switches take the title and the "..." button off the pins in Home, search, boards and related pins. Long-pressing a pin still opens its menu. They all start off. Turn them on in HushPinterest settings > Interface. |
 | `Hide pop-up banners` | Closes pop-up banners such as "Shop recommended merchants" the way their X does, so Pinterest records that you dismissed them. A second switch hides the bar at the top that says you're offline, then back online. A third turns down Pinterest's how-to tips, the first-time tours it shows again and the "Invite collaborators" pop-up after you save. A fourth turns down only the save-for-later hint on the Save button. All start off. Turn them on in HushPinterest settings > Interface. |
+| `Hide recent apps preview` | Keeps Pinterest's picture off Android's recent apps screen, so the boards and searches you had open don't show there. Screenshots still work. Needs Android 13 or newer. Starts off. Turn it on in HushPinterest settings > Privacy. |
 | `Hide related pins` | Leaves the grid of related pins out from under a pin you open, so it doesn't load. The pin, its comments and its buttons stay. Starts off. Turn it on in HushPinterest settings > Interface. |
 | `Hide save toasts` | Stops the pop-up Pinterest shows after you save a pin, such as the Saved to your board message or a suggestion to follow the creator. The pin is still saved. A second switch does the same for the messages after a download. Starts off. Turn them on in HushPinterest settings > Interface. |
 | `Hide search history` | Hides your recent searches on the search screen of this phone. It doesn't delete your account's search history. A second switch leaves only the search bar on the Search page, and a third hides the colored suggested searches under the search bar on search results. All start off. Turn them on in HushPinterest settings > Interface. |
