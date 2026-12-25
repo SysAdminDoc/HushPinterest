@@ -173,7 +173,8 @@ public final class DownloadFolder {
         }
         int end = name.length();
         while (end > 0 && (name.charAt(end - 1) == ' ' || name.charAt(end - 1) == '.')) end--;
-        return name.substring(0, end);
+        // String's substring, not StringBuilder's: Android declares that one only on a hidden parent class.
+        return name.toString().substring(0, end);
     }
 
     /** The folder called [name] inside [folder], or inside Download for null. */
