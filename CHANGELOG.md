@@ -4,6 +4,7 @@ Every HushPinterest release, newest first.
 
 ## Unreleased
 
+* **Tooling:** The notes on why the build forces Bouncy Castle 1.87 now list all nine advisories it steps around, with GitHub's current ranges, and a fresh dependency scan finds nothing known against the 206 libraries the build resolves.
 * **Tooling:** The README's Help section now says what happens when HushPinterest pauses itself after three crashed starts, how to turn it back on, and where the `hushpinterest-safe-mode` file goes when Pinterest won't open far enough to reach the settings.
 * Pinterest 14.47.0's second build, version code 14478020, is supported beside 14478010. APKMirror has offered it since December 18, and Manager refused it before.
 * Hide pins you've already seen no longer loses pins when its sorted file can't be swapped in (storage that can't rename in one step falls back to a plain replace, and any other failure keeps every pin for the next save), and its count on the settings page reads no files.
