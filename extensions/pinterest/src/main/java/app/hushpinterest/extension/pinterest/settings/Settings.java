@@ -220,6 +220,9 @@ public class Settings extends BaseSettings {
     /** Download board's second switch: each board's pins go into a folder with the board's name. Starts off. */
     public static final BooleanSetting BOARD_FOLDERS =
             new BooleanSetting("hushpinterest_board_folders", FALSE);
+    /** Download board's third switch: Shuffle in a board's menu reorders the pins loaded so far. Starts off. */
+    public static final BooleanSetting SHUFFLE_BOARDS =
+            new BooleanSetting("hushpinterest_shuffle_boards", FALSE);
     public static final BooleanSetting LONG_PRESS_DOWNLOAD =
             new BooleanSetting("hushpinterest_long_press_download", FALSE);
     /** View in the long-press menu (#37): the pin's picture full screen, without opening the pin. */

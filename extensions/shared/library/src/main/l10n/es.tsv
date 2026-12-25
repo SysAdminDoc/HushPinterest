@@ -512,6 +512,16 @@ loaded board pins	pines cargados del tablero
 Board folders	Carpetas por tablero
 Puts each board's pins in a folder with the board's name, inside your download folder. Needs Download board on.	Guarda los pines de cada tablero en una carpeta con el nombre del tablero, dentro de tu carpeta de descargas. Necesita Descargar tablero activado.
 The files go to %s.	Los archivos van a %s.
+# context: Shuffle boards, a switch under Download board on the Pin actions page, and the row it adds to a board's own menu. The row reads Shuffle, and then Original order once the pins are shuffled. The four sentences after them are short messages shown after the row is tapped. The last line names the row in a list of what this build covers.
+Shuffle boards	Mezclar tableros
+Adds Shuffle to a board's menu to mix up the pins loaded so far. The same row then reads Original order and puts them back. Nothing changes on Pinterest.	Añade Mezclar al menú de un tablero para desordenar los pines cargados hasta ahora. La misma fila pasa a llamarse Orden original y los devuelve a su sitio. En Pinterest no cambia nada.
+Shuffle	Mezclar
+Original order	Orden original
+Shuffled the pins loaded so far.	Se mezclaron los pines cargados hasta ahora.
+The pins are back in the board's order.	Los pines vuelven a estar en el orden del tablero.
+This board is still loading. Try again in a moment.	Este tablero aún se está cargando. Reinténtalo en un momento.
+This board has no pins to shuffle yet.	Este tablero aún no tiene pines para mezclar.
+Shuffle in board menus	Mezclar en menús de tableros
 # context: Long-press download, a button added to the round menu a held pin opens, and its switch on the Pin actions page.
 Long-press download	Descarga con pulsación larga
 Adds Download to a grid pin's long-press menu. Slide onto it and release. Needs Download pins on.	Añade Descargar al menú al mantener pulsado un pin en la cuadrícula. Desliza hasta él y suelta. Necesita Descargar pines activado.

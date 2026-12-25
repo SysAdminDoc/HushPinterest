@@ -512,6 +512,16 @@ loaded board pins	geladene Pinnwand-Pins
 Board folders	Pinnwand-Ordner
 Puts each board's pins in a folder with the board's name, inside your download folder. Needs Download board on.	Legt die Pins jeder Pinnwand in einen Ordner mit dem Namen der Pinnwand, in deinem Download-Ordner. Pinnwand herunterladen muss an sein.
 The files go to %s.	Die Dateien landen in %s.
+# context: Shuffle boards, a switch under Download board on the Pin actions page, and the row it adds to a board's own menu. The row reads Shuffle, and then Original order once the pins are shuffled. The four sentences after them are short messages shown after the row is tapped. The last line names the row in a list of what this build covers.
+Shuffle boards	Pinnwände mischen
+Adds Shuffle to a board's menu to mix up the pins loaded so far. The same row then reads Original order and puts them back. Nothing changes on Pinterest.	Fügt dem Menü einer Pinnwand Mischen hinzu, um die bisher geladenen Pins durcheinanderzubringen. Dieselbe Zeile heißt dann Ursprüngliche Reihenfolge und stellt sie wieder her. Auf Pinterest ändert sich nichts.
+Shuffle	Mischen
+Original order	Ursprüngliche Reihenfolge
+Shuffled the pins loaded so far.	Die bisher geladenen Pins sind gemischt.
+The pins are back in the board's order.	Die Pins stehen wieder in der Reihenfolge der Pinnwand.
+This board is still loading. Try again in a moment.	Diese Pinnwand lädt noch. Versuch es gleich noch mal.
+This board has no pins to shuffle yet.	Diese Pinnwand hat noch keine Pins zum Mischen.
+Shuffle in board menus	Mischen in Pinnwand-Menüs
 # context: Long-press download, a button added to the round menu a held pin opens, and its switch on the Pin actions page.
 Long-press download	Download per langem Drücken
 Adds Download to a grid pin's long-press menu. Slide onto it and release. Needs Download pins on.	Fügt Download zum Menü beim Gedrückthalten eines Pins im Raster hinzu. Zieh den Finger darauf und lass los. Pins herunterladen muss an sein.

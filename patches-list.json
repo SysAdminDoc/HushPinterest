@@ -405,7 +405,7 @@
     },
     {
       "name": "Download board",
-      "description": "Adds Download board to a board's menu. It loads the rest of the board for you, then saves up to 5,000 of its pins and skips ones already in Download history, so you can keep a board without picking pins one at a time. Needs Download pins on too. Board folders, a second switch, puts each board's pins in a folder with the board's name. Both start off. Turn them on in HushPinterest settings > Pin actions.",
+      "description": "Adds Download board to a board's menu. It loads the rest of the board for you, then saves up to 5,000 of its pins and skips ones already in Download history, so you can keep a board without picking pins one at a time. Needs Download pins on too. Board folders, a second switch, puts each board's pins in a folder with the board's name. Shuffle boards, a third, adds Shuffle to the same menu to mix up the pins loaded so far, and Original order puts them back. All three start off. Turn them on in HushPinterest settings > Pin actions.",
       "category": "Downloads",
       "use": true,
       "dependencies": [

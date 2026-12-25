@@ -25,10 +25,14 @@ import app.morphe.patches.pinterest.misc.extension.requireThisIntact
 import app.morphe.patches.pinterest.misc.extension.writeStub
 import app.morphe.patches.pinterest.misc.settings.EXTENSION_ROOT
 import app.morphe.patches.pinterest.misc.settings.settingsPatch
+import app.morphe.patches.pinterest.ui.calls
+import app.morphe.patches.pinterest.ui.fields
 import app.morphe.patches.pinterest.ui.instructions
 import app.morphe.patches.pinterest.ui.methodsWithString
 import app.morphe.patches.pinterest.ui.mutable
 import app.morphe.patches.pinterest.ui.one
+import app.morphe.patches.pinterest.ui.optionalTarget
+import app.morphe.patches.pinterest.ui.parameters
 import app.morphe.patches.pinterest.ui.strings
 import app.morphe.patches.shared.compat.AppCompatibilities
 import com.android.tools.smali.dexlib2.AccessFlags
@@ -51,6 +55,7 @@ private const val PATCH = "Download board"
 
 internal const val BOARD_DOWNLOADS = "$EXTENSION_PACKAGE/actions/BoardDownloads;"
 internal const val BOARD_MENU_HOOK = "$BOARD_DOWNLOADS->menu(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;"
+internal const val BOARD_SHUFFLE = "$EXTENSION_PACKAGE/actions/BoardShuffle;"
 
 /** The extra a board screen puts its board id under. Its presenter is found by holding it. */
 internal const val BOARD_ID_EXTRA = "com.pinterest.EXTRA_BOARD_ID"
@@ -73,6 +78,17 @@ private val BOARD_OPTIONS = setOf("Edit", "Merge", "Archive", "Unarchive", "Prev
 
 /** The extension's stubs this patch writes. */
 private val STUBS = listOf("menuItems", "menuHandler", "menuCopy", "menuRow", "titleResource", "boardId", "dismissMenu")
+
+/** What Pinterest's paged list logs as it queues a change of its own. */
+private const val QUEUED = "queueOperation"
+
+/** What the paged list's move names when a position is out of range. */
+private const val MOVED_FROM = "fromPosition:"
+private const val MOVED_TO = "toPosition:"
+private const val QUEUE = "Ljava/util/ArrayDeque;"
+
+/** The extension's Shuffle stubs, written only when the paged list is found. */
+private val SHUFFLE_STUBS = listOf("rows", "waiting", "move")
 
 private fun FieldReference.smali() = "$definingClass->$name:$type"
 private fun MethodReference.smali() = "$definingClass->$name(${parameterTypes.joinToString("")})$returnType"
@@ -118,7 +134,8 @@ val downloadBoardPatch = patch(
     description = "Adds Download board to a board's menu. It loads the rest of the board for you, then saves up to 5,000 of its pins " +
         "and skips ones already in Download history, so you can keep a board without picking pins one at a time. " +
         "Needs Download pins on too. Board folders, a second switch, puts each board's pins in a folder with the board's name. " +
-        "Both start off. Turn them on in HushPinterest settings > Pin actions.",
+        "Shuffle boards, a third, adds Shuffle to the same menu to mix up the pins loaded so far, and Original order puts them back. " +
+        "All three start off. Turn them on in HushPinterest settings > Pin actions.",
 ) {
     category("Downloads")
     dependsOn(settingsPatch, pinterestExtensionPatch, feedListHookPatch)
@@ -127,6 +144,7 @@ val downloadBoardPatch = patch(
         requireStatusMethod("downloadBoard")
         requireStatusMethod("boardMenu")
         requireStatusMethod("boardPins")
+        requireStatusMethod("boardShuffle")
         if (feedListHoldersHooked == 0) throw PatchException("$PATCH: no list holder was hooked, so no board's pins can be kept")
         val board = boardMenu()
         val extension = mutableClassDefBy(BOARD_DOWNLOADS)
@@ -200,7 +218,77 @@ val downloadBoardPatch = patch(
         enableCapability("boardMenu")
         enableCapability("boardPins")
         enableStatus("downloadBoard")
+
+        // Shuffle rides on the same menu hook and changes nothing of Pinterest's: its stubs only read the
+        // board's list and move rows through the list's own move. A build without that list keeps Download board.
+        optionalTarget(PATCH, "Shuffle boards") {
+            val list = pagedList()
+            val extension = classDefByOrNull(BOARD_SHUFFLE) ?: throw PatchException("$PATCH: missing $BOARD_SHUFFLE")
+            for (name in SHUFFLE_STUBS) {
+                if (extension.methods.count { it.name == name && AccessFlags.STATIC.isSet(it.accessFlags) } != 1) {
+                    throw PatchException("$PATCH: missing extension stub $name")
+                }
+            }
+            writeStub(BOARD_SHUFFLE, "rows", 2, """
+                instance-of v0, p0, ${list.type}
+                if-eqz v0, :hush_not_a_list
+                check-cast p0, ${list.type}
+                invoke-virtual { p0 }, ${list.rows.smali()}
+                move-result-object v0
+                return-object v0
+                :hush_not_a_list
+                const/4 v0, 0x0
+                return-object v0
+            """)
+            writeStub(BOARD_SHUFFLE, "waiting", 2, """
+                check-cast p0, ${list.type}
+                iget-object v0, p0, ${list.queue.smali()}
+                invoke-virtual { v0 }, $QUEUE->size()I
+                move-result v0
+                return v0
+            """)
+            writeStub(BOARD_SHUFFLE, "move", 3, """
+                check-cast p0, ${list.type}
+                invoke-virtual { p0, p1, p2 }, ${list.move.smali()}
+                return-void
+            """)
+            enableCapability("boardShuffle")
+        }
     }
+}
+
+/**
+ * Pinterest's paged list, which the lists a board screen keeps its pins in are built on, and what
+ * Shuffle boards uses of it.
+ *
+ * @property rows its method that answers a copy of its rows
+ * @property move its method that moves one row, which a dragged pin goes through
+ * @property queue the changes it still has to make, which it makes one at a time
+ */
+internal class PagedList(val type: String, val rows: Method, val move: Method, val queue: Field)
+
+/** Finds and checks every part of [PagedList]. Throws naming the part that isn't there exactly once. */
+internal fun pagedList(): PagedList {
+    val type = methodsWithString(QUEUED).filter { !it.definingClass.startsWith(EXTENSION_ROOT) }
+        .map { it.definingClass }.distinct().one("$PATCH: paged list")
+    val owner = classDefByOrNull(type) ?: throw PatchException("$PATCH: no paged list class $type")
+    val own = owner.methods.filter { !AccessFlags.STATIC.isSet(it.accessFlags) && it.implementation != null }
+    val move = own.filter { method ->
+        method.returnType == "V" && method.parameters() == listOf("I", "I") && method.strings().containsAll(listOf(MOVED_FROM, MOVED_TO))
+    }.one("$PATCH: paged list move")
+    val rows = own.filter { it.parameterTypes.isEmpty() && it.returnType == LIST }.one("$PATCH: paged list rows")
+    val queue = owner.fields.filter { !AccessFlags.STATIC.isSet(it.accessFlags) && it.type == QUEUE }.one("$PATCH: paged list queue")
+    // The rows answered and the rows moved are one list, and a move waits in the queue like any change of its own.
+    val held = rows.fields().filter { it.definingClass == type && it.type == LIST }.map { it.name }.distinct()
+        .one("$PATCH: paged list rows field")
+    if (move.fields().none { it.definingClass == type && it.name == held && it.type == LIST }) {
+        throw PatchException("$PATCH: the paged list's move isn't of the rows it answers")
+    }
+    val queues = move.calls().filter { it.definingClass == type }.mapNotNull { call ->
+        own.firstOrNull { it.name == call.name && it.parameters() == call.parameters() }
+    }.filter { method -> QUEUED in method.strings() && method.fields().any { it.definingClass == type && it.name == queue.name } }
+    if (queues.isEmpty()) throw PatchException("$PATCH: the paged list's move doesn't go through its queue")
+    return PagedList(type, rows, move, queue)
 }
 
 /** Finds and checks every part of [BoardMenu]. Throws naming the part that isn't there exactly once. */

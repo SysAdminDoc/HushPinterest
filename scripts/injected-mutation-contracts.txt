@@ -47,7 +47,7 @@ family|spoofSignature|Spoof signature for Google sign-in|
 family|gmsCoreSupport|GmsCore support|signInFailure
 family|changePackageName|Change package name|
 family|downloadPins|Download pins|pinDownloads,copyImage,shareImage,saveAndDownload,downloadReturn
-family|downloadBoard|Download board|boardMenu,boardPins
+family|downloadBoard|Download board|boardMenu,boardPins,boardShuffle
 family|longPressDownload|Long-press download|longPressMenu,longPressChoices,longPressView,longPressCopy,longPressDelete,longPressStays,longPressSeeMore,longPressList
 family|externalBrowser|Open links in your browser|visitLinks
 family|systemShare|System share sheet|pinShare
@@ -110,7 +110,7 @@ mutation|likeHistory|likeHistory|Lapp/hushpinterest/extension/pinterest/privacy/
 mutation|commentHistory|commentHistory|Lapp/hushpinterest/extension/pinterest/privacy/ActivityHistory;->commentPosted(Ljava/lang/String;Ljava/lang/String;)V|Lapp/hushpinterest/extension/pinterest/privacy/ActivityHistory;->replyPosted(Ljava/lang/String;Ljava/lang/String;)V
 mutation|earlierLikes|earlierLikes|Lapp/hushpinterest/extension/pinterest/privacy/ActivityHistory;->pinOpened(Ljava/lang/Object;)V
 mutation|pinDownloads,copyImage,shareImage|downloads|Lapp/hushpinterest/extension/pinterest/actions/PinDownloads;->attach(Ljava/lang/Object;)V|Lcom/pinterest/feature/gridactions/modal/view/PinOverflowMenuModalImpl;
-mutation|boardMenu|boardMenu|Lapp/hushpinterest/extension/pinterest/actions/BoardDownloads;->menu(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+mutation|boardMenu,boardShuffle|boardMenu|Lapp/hushpinterest/extension/pinterest/actions/BoardDownloads;->menu(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
 mutation|longPressMenu|longPress|Lapp/hushpinterest/extension/pinterest/actions/LongPressDownload;->show(Ljava/lang/Object;Ljava/lang/Object;)V|Lcom/pinterest/ui/menu/ContextMenuView;|Lapp/hushpinterest/extension/pinterest/actions/LongPressDownload;->composeItems(Ljava/util/ArrayList;Ljava/lang/Object;)Ljava/util/ArrayList;|Lapp/hushpinterest/extension/pinterest/actions/LongPressDownload;->composeClick(Ljava/lang/Object;Ljava/lang/Object;)Z
 mutation|longPressChoices|longPressChoices|Lapp/hushpinterest/extension/pinterest/actions/LongPressDownload;->buttonKind(Ljava/lang/Object;)I
 mutation|longPressView|longPressView|Lapp/hushpinterest/extension/pinterest/actions/LongPressDownload;->viewItem(Landroid/content/Context;I)Landroid/view/View;|Lapp/hushpinterest/extension/pinterest/actions/LongPressDownload;->composeViewIconAndLabel(I)Ljava/lang/Object;

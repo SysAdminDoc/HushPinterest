@@ -91,6 +91,11 @@ final class PinActionsPage {
                         L10n.t("Puts each board's pins in a folder with the board's name, inside your download folder. "
                             + "Needs Download board on.")), SettingsIcons.DOWNLOADS));
             }
+            if (build.contains(PatchFamily.DOWNLOAD_BOARD) && PatchFamily.Capability.BOARD_SHUFFLE.installed()) {
+                actions.addPreference(mark(toggle(context, Settings.SHUFFLE_BOARDS, L10n.t("Shuffle boards"),
+                        L10n.t("Adds Shuffle to a board's menu to mix up the pins loaded so far. The same row then reads "
+                            + "Original order and puts them back. Nothing changes on Pinterest.")), SettingsIcons.DOWNLOADS));
+            }
             patchToggle(actions, context, build, PatchFamily.LONG_PRESS_DOWNLOAD, Settings.LONG_PRESS_DOWNLOAD,
                     L10n.t("Long-press download"), L10n.t("Adds Download to a grid pin's long-press menu. Slide onto it "
                         + "and release. Needs Download pins on."),

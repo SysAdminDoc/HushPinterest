@@ -78,6 +78,7 @@ import java.util.function.Function;
 
 import app.hushpinterest.extension.pinterest.actions.BoardDownloads;
 import app.hushpinterest.extension.pinterest.actions.BoardFolders;
+import app.hushpinterest.extension.pinterest.actions.BoardShuffle;
 import app.hushpinterest.extension.pinterest.actions.ExternalBrowser;
 import app.hushpinterest.extension.pinterest.actions.PinchZoom;
 import app.hushpinterest.extension.pinterest.actions.LongPressDownloadForTests;
@@ -613,6 +614,7 @@ public class PausedHooksTest {
         probes.put(Settings.DOWNLOAD_SAVED_PINS, Collections.singletonList(() -> withDownloadPins(() -> SaveAndDownloadForTests.downloadsASave(PIN))));
         probes.put(Settings.DOWNLOAD_BOARD, Collections.singletonList(() -> BoardDownloads.record(Collections.singletonList(BOARD_PIN))));
         probes.put(Settings.BOARD_FOLDERS, Collections.singletonList(BoardFolders::on));
+        probes.put(Settings.SHUFFLE_BOARDS, Collections.singletonList(BoardShuffle::active));
         probes.put(Settings.LONG_PRESS_DOWNLOAD, Collections.singletonList(PausedHooksTest::addsLongPressDownload));
         probes.put(Settings.LONG_PRESS_VIEW, Collections.singletonList(LongPressDownloadForTests::addsViewButton));
         probes.put(Settings.VIEWER_ARROWS, Collections.singletonList(LongPressDownloadForTests::viewerHasArrows));

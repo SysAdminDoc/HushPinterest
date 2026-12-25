@@ -131,12 +131,15 @@ public final class BoardDownloads {
 
     /**
      * Injected right after a board screen builds its menu. Hands back the same menu, or a copy with
-     * a Download board row at the end whose index no row of Pinterest's uses. The copy's handler
-     * takes that index itself and passes every other one to Pinterest's handler unchanged.
+     * rows of ours at the end, Download board and then Shuffle, each at an index no row of
+     * Pinterest's uses. The copy's handler takes those indexes itself and passes every other one to
+     * Pinterest's handler unchanged. Shuffle comes only once the board has pins on screen to move.
      */
     public static Object menu(Object menu, Object screen) {
         HookStatus.invoked(FamilyNames.DOWNLOAD_BOARD);
-        if (menu == null || !active()) return menu;
+        boolean download = active();
+        boolean shuffle = BoardShuffle.active();
+        if (menu == null || !download && !shuffle) return menu;
         try {
             String board = boardId(screen);
             if (!PinMedia.isNumericId(board)) return menu;
@@ -144,21 +147,35 @@ public final class BoardDownloads {
             Object handler = menuHandler(menu);
             int title = title();
             if (items == null || items.isEmpty() || handler == null || title == 0) return menu;
-            int index = items.size();
-            Object row = menuRow(title, index, L10n.t("Download board"));
-            WeakReference<Object> owner = new WeakReference<>(screen);
-            Object routed = row == null ? null : route(handler, index, () -> chosen(owner.get(), board));
-            if (routed == null) return menu;
             List<Object> rows = new ArrayList<>(items);
-            rows.add(row);
+            Map<Integer, Runnable> ours = new HashMap<>();
+            WeakReference<Object> owner = new WeakReference<>(screen);
+            boolean saving = download && row(rows, ours, title, L10n.t("Download board"), () -> chosen(owner.get(), board));
+            Object list = shuffle ? BoardShuffle.list(screen, board) : null;
+            WeakReference<Object> pins = new WeakReference<>(list);
+            boolean mixing = list != null
+                    && row(rows, ours, title, BoardShuffle.label(list), () -> shuffle(owner.get(), pins.get(), board));
+            Object routed = ours.isEmpty() ? null : route(handler, ours);
+            if (routed == null) return menu;
             Object copy = menuCopy(menu, rows, routed);
             if (copy == null) return menu;
-            HookStatus.counted(FamilyNames.DOWNLOAD_BOARD, "download row added to board menu");
+            if (saving) HookStatus.counted(FamilyNames.DOWNLOAD_BOARD, "download row added to board menu");
+            if (mixing) HookStatus.counted(FamilyNames.DOWNLOAD_BOARD, "shuffle row added to board menu");
             return copy;
         } catch (Throwable failure) {
             HookStatus.threw(FamilyNames.DOWNLOAD_BOARD, "add board menu row", failure);
             return menu;
         }
+    }
+
+    /** Adds a row reading [text] at the menu's next index, whose tap runs [action]. False when it can't be built. */
+    private static boolean row(List<Object> rows, Map<Integer, Runnable> ours, int title, String text, Runnable action) {
+        int index = rows.size();
+        Object row = menuRow(title, index, text);
+        if (row == null) return false;
+        rows.add(row);
+        ours.put(index, action);
+        return true;
     }
 
     /**
@@ -303,10 +320,11 @@ public final class BoardDownloads {
     }
 
     /**
-     * Pinterest's handler behind a Function1 of the same interface: [index] runs [chosen], any
-     * other row goes to Pinterest's handler as it was. Null when the handler isn't a Function1.
+     * Pinterest's handler behind a Function1 of the same interface: each index in [ours] runs its
+     * action, any other row goes to Pinterest's handler as it was. Null when the handler isn't a
+     * Function1.
      */
-    static Object route(Object handler, int index, Runnable chosen) {
+    static Object route(Object handler, Map<Integer, Runnable> ours) {
         Class<?> face = function1(handler.getClass());
         if (face == null) return null;
         Object unit = unit(face.getClassLoader());
@@ -315,10 +333,11 @@ public final class BoardDownloads {
                 switch (method.getName()) {
                     case "equals": return proxy == args[0];
                     case "hashCode": return System.identityHashCode(proxy);
-                    default: return "Download board row handler";
+                    default: return "Board menu row handler";
                 }
             }
-            if (args != null && args.length == 1 && args[0] instanceof Integer && (Integer) args[0] == index) {
+            Runnable chosen = args != null && args.length == 1 && args[0] instanceof Integer ? ours.get(args[0]) : null;
+            if (chosen != null) {
                 chosen.run();
                 return unit;
             }
@@ -391,12 +410,22 @@ public final class BoardDownloads {
         return null;
     }
 
-    private static void chosen(Object screen, String board) {
+    /** Closes the menu sheet [screen] opened, the way Pinterest's own rows close it. */
+    private static void close(Object screen) {
         try {
             if (screen != null) dismissMenu(screen);
         } catch (Throwable failure) {
             HookStatus.threw(FamilyNames.DOWNLOAD_BOARD, "close board menu", failure);
         }
+    }
+
+    private static void shuffle(Object screen, Object list, String board) {
+        close(screen);
+        BoardShuffle.chosen(list, board);
+    }
+
+    private static void chosen(Object screen, String board) {
+        close(screen);
         // The open screen's own name for the board beats the one its pins came with.
         titled(board, read(screen, board, "name", String.class::isInstance));
         start(board, printed(screen, board));

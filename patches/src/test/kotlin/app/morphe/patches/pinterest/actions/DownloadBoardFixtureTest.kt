@@ -97,6 +97,16 @@ class DownloadBoardFixtureTest {
             assertTrue(build.name, refs("boardId").any { it.startsWith("${board.presenter}->") && it.endsWith(":Ljava/lang/String;") })
             assertTrue(build.name, refs("dismissMenu").any { it == "${board.dismiss.definingClass}->${board.dismiss.name}(${board.dismiss.parameterTypes.single()})V" })
             assertEquals("${build.name}: row title, index and text", listOf(0, 1, 4), listOf(board.title, board.index, board.text))
+
+            // Shuffle boards: its stubs only read Pinterest's paged list and move rows through the list's own move.
+            assertEquals("${build.name}: boardShuffle", 1, flag(context, "boardShuffle"))
+            val list = context.asCurrent { pagedList() }
+            val shuffle = context.mutableClassDefBy(BOARD_SHUFFLE).methods.associateBy { it.name }
+            fun shuffleRefs(name: String) = shuffle.getValue(name).implementation!!.instructions.mapNotNull { (it as? ReferenceInstruction)?.reference?.toString() }
+            assertTrue(build.name, shuffleRefs("rows").contains("${list.type}->${list.rows.name}()Ljava/util/List;"))
+            assertTrue(build.name, shuffleRefs("waiting").contains("${list.type}->${list.queue.name}:Ljava/util/ArrayDeque;"))
+            assertTrue(build.name, shuffleRefs("move").contains("${list.type}->${list.move.name}(II)V"))
+            println("${build.name}: Shuffle moves rows through ${list.type}->${list.move.name}(II)V")
         }
     }
 
@@ -204,7 +214,7 @@ class DownloadBoardFixtureTest {
                     texts.any { it in HOLDER_TEXT || it == GROUP_TEXT || it == "OptionItem(titleRes=" } ||
                     owner.fields.any { it.name == PLAIN_TEXT } ||
                     (owner.superclass == "Ljava/lang/Enum;" && owner.fields.any { it.name == "PreviewBoard" }) ||
-                    owner.methods.any { it.postsShape() || BOARD_ID_EXTRA in it.texts() }
+                    owner.methods.any { it.postsShape() || BOARD_ID_EXTRA in it.texts() || "queueOperation" in it.texts() }
                 if (keep && owner.type !in wanted) wanted[owner.type] = ImmutableClassDef.of(owner)
             }
         }

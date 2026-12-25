@@ -541,6 +541,16 @@ loaded board pins	منشورات اللوحة المحمَّلة
 Board folders	مجلدات اللوحات
 Puts each board's pins in a folder with the board's name, inside your download folder. Needs Download board on.	يضع منشورات كل لوحة في مجلد باسم اللوحة داخل مجلد التنزيل لديك. يتطلب تفعيل "تنزيل اللوحة".
 The files go to %s.	تُحفظ الملفات في %s.
+# context: Shuffle boards, a switch under Download board on the Pin actions page, and the row it adds to a board's own menu. The row reads Shuffle, and then Original order once the pins are shuffled. The four sentences after them are short messages shown after the row is tapped. The last line names the row in a list of what this build covers.
+Shuffle boards	خلط اللوحات
+Adds Shuffle to a board's menu to mix up the pins loaded so far. The same row then reads Original order and puts them back. Nothing changes on Pinterest.	يضيف "خلط" إلى قائمة اللوحة لخلط المنشورات التي حُمّلت حتى الآن. ثم يصبح اسم الصف نفسه "الترتيب الأصلي" ويعيدها كما كانت. لا يتغير شيء على Pinterest.
+Shuffle	خلط
+Original order	الترتيب الأصلي
+Shuffled the pins loaded so far.	تم خلط المنشورات التي حُمّلت حتى الآن.
+The pins are back in the board's order.	عادت المنشورات إلى ترتيب اللوحة.
+This board is still loading. Try again in a moment.	لا تزال اللوحة قيد التحميل. حاول مرة أخرى بعد قليل.
+This board has no pins to shuffle yet.	لا توجد في هذه اللوحة منشورات لخلطها بعد.
+Shuffle in board menus	"خلط" في قوائم اللوحات
 # context: Long-press download, a button added to the round menu a held pin opens, and its switch on the Pin actions page.
 Long-press download	التنزيل بالضغط مع الاستمرار
 Adds Download to a grid pin's long-press menu. Slide onto it and release. Needs Download pins on.	يضيف "تنزيل" إلى قائمة الضغط مع الاستمرار لمنشورات الشبكة. مرّر إصبعك إليه ثم ارفعه. يتطلب تفعيل "تنزيل المنشورات".

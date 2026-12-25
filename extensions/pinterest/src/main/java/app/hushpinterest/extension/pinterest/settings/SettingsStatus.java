@@ -92,6 +92,7 @@ public final class SettingsStatus {
     public static boolean downloadBoard() { return false; }
     public static boolean boardMenu() { return false; }
     public static boolean boardPins() { return false; }
+    public static boolean boardShuffle() { return false; }
     public static boolean longPressDownload() { return false; }
     public static boolean longPressMenu() { return false; }
     public static boolean longPressChoices() { return false; }

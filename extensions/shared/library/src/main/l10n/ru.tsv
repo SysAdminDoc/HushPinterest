@@ -534,6 +534,16 @@ loaded board pins	загруженные пины доски
 Board folders	Папки для досок
 Puts each board's pins in a folder with the board's name, inside your download folder. Needs Download board on.	Кладёт пины каждой доски в папку с названием этой доски внутри вашей папки для скачиваний. Нужно включить «Скачать доску».
 The files go to %s.	Файлы сохраняются в папку %s.
+# context: Shuffle boards, a switch under Download board on the Pin actions page, and the row it adds to a board's own menu. The row reads Shuffle, and then Original order once the pins are shuffled. The four sentences after them are short messages shown after the row is tapped. The last line names the row in a list of what this build covers.
+Shuffle boards	Перемешивание досок
+Adds Shuffle to a board's menu to mix up the pins loaded so far. The same row then reads Original order and puts them back. Nothing changes on Pinterest.	Добавляет «Перемешать» в меню доски, чтобы перемешать уже загруженные пины. Затем та же строка называется «Исходный порядок» и возвращает их на места. На Pinterest ничего не меняется.
+Shuffle	Перемешать
+Original order	Исходный порядок
+Shuffled the pins loaded so far.	Загруженные пины перемешаны.
+The pins are back in the board's order.	Пины снова в порядке доски.
+This board is still loading. Try again in a moment.	Доска ещё загружается. Повторите попытку чуть позже.
+This board has no pins to shuffle yet.	На этой доске пока нечего перемешивать.
+Shuffle in board menus	«Перемешать» в меню досок
 # context: Long-press download, a button added to the round menu a held pin opens, and its switch on the Pin actions page.
 Long-press download	Скачивание долгим нажатием
 Adds Download to a grid pin's long-press menu. Slide onto it and release. Needs Download pins on.	Добавляет «Скачать» в меню долгого нажатия на пин в сетке. Проведите на кнопку и отпустите. Нужно включить скачивание пинов.

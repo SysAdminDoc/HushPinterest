@@ -1903,6 +1903,9 @@ public class HushPinterestPreferenceFragmentTest {
             // Board folders is Download board's second switch, right under it, and starts off too.
             assertEquals(indexOfKey(rows, Settings.DOWNLOAD_BOARD.key) + 1, indexOfKey(rows, Settings.BOARD_FOLDERS.key));
             assertFalse(((SwitchPreference) page.findPreference(Settings.BOARD_FOLDERS.key)).isChecked());
+            // Shuffle boards, its third, comes right after and starts off as well.
+            assertEquals(indexOfKey(rows, Settings.BOARD_FOLDERS.key) + 1, indexOfKey(rows, Settings.SHUFFLE_BOARDS.key));
+            assertFalse(((SwitchPreference) page.findPreference(Settings.SHUFFLE_BOARDS.key)).isChecked());
         }
     }
 

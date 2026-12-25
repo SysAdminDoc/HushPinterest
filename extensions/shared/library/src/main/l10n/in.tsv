@@ -512,6 +512,16 @@ loaded board pins	Pin papan yang dimuat
 Board folders	Folder per papan
 Puts each board's pins in a folder with the board's name, inside your download folder. Needs Download board on.	Menaruh Pin setiap papan di folder dengan nama papannya, di dalam folder unduhanmu. Unduh papan harus aktif.
 The files go to %s.	File disimpan ke %s.
+# context: Shuffle boards, a switch under Download board on the Pin actions page, and the row it adds to a board's own menu. The row reads Shuffle, and then Original order once the pins are shuffled. The four sentences after them are short messages shown after the row is tapped. The last line names the row in a list of what this build covers.
+Shuffle boards	Acak papan
+Adds Shuffle to a board's menu to mix up the pins loaded so far. The same row then reads Original order and puts them back. Nothing changes on Pinterest.	Menambahkan Acak ke menu papan untuk mengacak Pin yang sudah dimuat. Baris yang sama lalu bernama Urutan asli dan mengembalikannya. Tidak ada yang berubah di Pinterest.
+Shuffle	Acak
+Original order	Urutan asli
+Shuffled the pins loaded so far.	Pin yang sudah dimuat telah diacak.
+The pins are back in the board's order.	Pin kembali ke urutan papan.
+This board is still loading. Try again in a moment.	Papan ini masih dimuat. Coba lagi sebentar lagi.
+This board has no pins to shuffle yet.	Papan ini belum punya Pin untuk diacak.
+Shuffle in board menus	Acak di menu papan
 # context: Long-press download, a button added to the round menu a held pin opens, and its switch on the Pin actions page.
 Long-press download	Unduh dengan tekan lama
 Adds Download to a grid pin's long-press menu. Slide onto it and release. Needs Download pins on.	Menambahkan Unduh ke menu tekan lama pin di kisi. Geser ke sana lalu lepaskan. Unduh Pin harus aktif.
