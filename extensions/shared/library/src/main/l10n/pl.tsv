@@ -299,6 +299,9 @@ Turns off the soft tap you hear when you tap Save on a pin or pick a board to sa
 Custom splash logo	Własne logo na ekranie startowym
 Shows the logo picked when patching on the screen you see while Pinterest starts, instead of Pinterest's. Android 13 and newer. It shows from the next start.	Na ekranie widocznym podczas uruchamiania Pinteresta pokazuje logo wybrane przy łataniu zamiast logo Pinteresta. Android 13 i nowsze. Pojawi się od następnego uruchomienia.
 Shows the logo you picked when patching on the screen you see while Pinterest starts. It's part of this build, so it can show with this off too. To get Pinterest's logo back, patch again without picking one.	Na ekranie widocznym podczas uruchamiania Pinteresta pokazuje logo wybrane przez Ciebie przy łataniu. Jest częścią tej wersji, więc może się pojawiać także po wyłączeniu tej opcji. Aby przywrócić logo Pinteresta, załataj aplikację ponownie bez wybierania logo.
+# context: Interface switch right under Custom splash logo. Around Christmas Pinterest plays a full-screen holiday animation as it opens. "Home" is Pinterest's Home tab.
+Hide holiday animation	Ukrywaj animację świąteczną
+Skips the seasonal animation Pinterest plays when it opens, so the app goes straight to Home. Pinterest's own logo stays. The change shows the next time Pinterest starts.	Pomija sezonową animację, którą Pinterest odtwarza przy otwieraniu, więc aplikacja od razu przechodzi do strony głównej. Logo Pinteresta zostaje. Zmiana będzie widoczna przy następnym uruchomieniu Pinteresta.
 Disable update nag	Wyłącz ponaglenia o aktualizacji
 Download pin	Pobierz Pina
 Share pin	Udostępnij Pina

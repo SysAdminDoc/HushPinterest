@@ -204,6 +204,7 @@ public final class SettingsStatus {
     public static boolean boardSaveSound() { return false; }
     public static boolean silentSaveTaps() { return false; }
     public static boolean customSplashLogo() { return false; }
+    public static boolean holidayLaunch() { return false; }
     public static boolean customFont() { return false; }
     public static boolean boardTabs() { return false; }
     public static boolean boardTabHeader() { return false; }

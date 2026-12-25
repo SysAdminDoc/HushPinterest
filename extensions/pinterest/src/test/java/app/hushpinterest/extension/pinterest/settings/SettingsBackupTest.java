@@ -322,7 +322,7 @@ public class SettingsBackupTest {
                         Settings.HIDE_PIN_MENU_COLLAGE, Settings.HIDE_PIN_MENU_VISUAL_SEARCH,
                         Settings.HIDE_PIN_MENU_PIN_BOOST, Settings.HIDE_PIN_MENU_ROWS, Settings.HIDE_COMMENTS, Settings.HIDE_SUGGESTED_REPLIES, Settings.HIDE_COMMENT_PREVIEWS,
                         Settings.HIDE_TOPIC_SUGGESTIONS,
-                        Settings.HIDE_INBOX_UPDATES, Settings.QUIET_EMAIL_REMINDER, Settings.HIDE_SURVEY_PROMPTS, Settings.HIDE_POPUP_BANNERS, Settings.HIDE_OFFLINE_BANNER, Settings.HIDE_TIPS, Settings.HIDE_SAVE_BUTTON_HINT, Settings.HIDE_RELATED_PINS, Settings.HIDE_CREATOR_NAME, Settings.HIDE_PIN_AUTHOR, Settings.HIDE_PIN_DESCRIPTION, Settings.HIDE_GRID_TITLES, Settings.HIDE_GRID_MENU_BUTTON, Settings.SHOW_IMAGE_SIZE, Settings.SWIPE_TO_CLOSE_PINS, Settings.PIN_PAGE_ARROWS, Settings.PLAIN_ARROWS, Settings.VOLUME_KEYS_CHANGE_PINS, Settings.LOAD_PINS_AHEAD, Settings.SWIPE_BETWEEN_PINS, Settings.PIN_PAGE_FULL_SCREEN, Settings.FULL_SIZE_PROFILE_PHOTOS, Settings.BEST_VIDEO_QUALITY, Settings.HIDE_HIGHLIGHT_RING, Settings.HIDE_VISUAL_SEARCH_THUMBNAILS, Settings.FOLD_RELATED_PINS, Settings.LET_SCREEN_SLEEP, Settings.CUSTOM_SAVE_SOUND, Settings.SILENT_SAVE_TAPS, Settings.CUSTOM_SPLASH_LOGO, Settings.CUSTOM_FONT, Settings.HIDE_BOARD_TAB_BUTTON, Settings.HIDE_BOARD_TAB_SUBTITLE, Settings.BOARD_TAB_COVERS, Settings.HIDE_SAVE_TOASTS, Settings.HIDE_DOWNLOAD_TOASTS, Settings.ORIGINAL_IMAGES,
+                        Settings.HIDE_INBOX_UPDATES, Settings.QUIET_EMAIL_REMINDER, Settings.HIDE_SURVEY_PROMPTS, Settings.HIDE_POPUP_BANNERS, Settings.HIDE_OFFLINE_BANNER, Settings.HIDE_TIPS, Settings.HIDE_SAVE_BUTTON_HINT, Settings.HIDE_RELATED_PINS, Settings.HIDE_CREATOR_NAME, Settings.HIDE_PIN_AUTHOR, Settings.HIDE_PIN_DESCRIPTION, Settings.HIDE_GRID_TITLES, Settings.HIDE_GRID_MENU_BUTTON, Settings.SHOW_IMAGE_SIZE, Settings.SWIPE_TO_CLOSE_PINS, Settings.PIN_PAGE_ARROWS, Settings.PLAIN_ARROWS, Settings.VOLUME_KEYS_CHANGE_PINS, Settings.LOAD_PINS_AHEAD, Settings.SWIPE_BETWEEN_PINS, Settings.PIN_PAGE_FULL_SCREEN, Settings.FULL_SIZE_PROFILE_PHOTOS, Settings.BEST_VIDEO_QUALITY, Settings.HIDE_HIGHLIGHT_RING, Settings.HIDE_VISUAL_SEARCH_THUMBNAILS, Settings.FOLD_RELATED_PINS, Settings.LET_SCREEN_SLEEP, Settings.CUSTOM_SAVE_SOUND, Settings.SILENT_SAVE_TAPS, Settings.CUSTOM_SPLASH_LOGO, Settings.HIDE_HOLIDAY_ANIMATION, Settings.CUSTOM_FONT, Settings.HIDE_BOARD_TAB_BUTTON, Settings.HIDE_BOARD_TAB_SUBTITLE, Settings.BOARD_TAB_COVERS, Settings.HIDE_SAVE_TOASTS, Settings.HIDE_DOWNLOAD_TOASTS, Settings.ORIGINAL_IMAGES,
                         Settings.SHOW_POSTED_DATE, Settings.HIDE_SUGGESTED_BOARDS, Settings.EXPAND_BOARD_LIST, Settings.SAVE_RIGHT_AWAY, Settings.BOARD_ORDER_WHEN_SAVING, Settings.ALWAYS_ASK_FOR_BOARD,
                         Settings.NO_PIN_VIDEO_AUTOPLAY, Settings.START_PIN_VIDEOS_MUTED, Settings.PINCH_TO_ZOOM_ONLY,
                         Settings.DISABLE_UPDATE_NAG, Settings.FIX_PUSH_NOTIFICATIONS),
@@ -1080,6 +1080,27 @@ public class SettingsBackupTest {
         assertEquals(SettingsBackup.UndoResult.UNDONE, SettingsBackup.undo());
         assertFalse(Settings.DOWNLOAD_PINS.savedValue());
         assertFalse(Settings.EXTERNAL_BROWSER.savedValue());
+    }
+
+    /**
+     * Custom font and Custom splash logo have no hook told apart, and the import preview said their
+     * patches weren't in builds that carry them. The holiday switch (#75) is there with its own hook.
+     */
+    @Test
+    public void wholePatchesInTheBuildAreNotNamedAsMissing() throws Exception {
+        String unavailable = "Your choice is saved, but this build doesn't include the patch for it.";
+        SettingsBackup.Snapshot snapshot = SettingsBackup.parse(fileWith(Settings.CUSTOM_SPLASH_LOGO, true,
+                Settings.HIDE_HOLIDAY_ANIMATION, true, Settings.CUSTOM_FONT, true));
+        PatchFamily.inBuildForTests = EnumSet.of(PatchFamily.CUSTOM_SPLASH_LOGO, PatchFamily.CUSTOM_FONT);
+        PatchFamily.capabilitiesForTests = EnumSet.of(PatchFamily.Capability.HOLIDAY_LAUNCH);
+        String complete = SettingsBackupPreference.previewMessage(snapshot);
+        assertTrue(complete, complete.contains("Hide holiday animation (Off to On)"));
+        assertFalse(complete, complete.contains(unavailable));
+
+        PatchFamily.capabilitiesForTests = EnumSet.noneOf(PatchFamily.Capability.class);
+        String withoutTheCheck = SettingsBackupPreference.previewMessage(snapshot);
+        assertTrue(withoutTheCheck, withoutTheCheck.contains("Hide holiday animation (Off to On)\n" + unavailable));
+        assertEquals(withoutTheCheck, withoutTheCheck.indexOf(unavailable), withoutTheCheck.lastIndexOf(unavailable));
     }
 
     @Test

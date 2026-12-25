@@ -447,6 +447,14 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting CUSTOM_SPLASH_LOGO =
             new BooleanSetting("hushpinterest_custom_splash_logo", FALSE, true);
     /**
+     * Pinterest's seasonal animation over the launch screen is skipped, and its own logo stays
+     * ({@link app.hushpinterest.extension.pinterest.ui.SplashLogo#holidayLaunch}, #75). Pinterest
+     * asks as it opens, so a change shows from the next start and nothing on screen needs one. Off
+     * to start.
+     */
+    public static final BooleanSetting HIDE_HOLIDAY_ANIMATION =
+            new BooleanSetting("hushpinterest_hide_holiday_animation", FALSE);
+    /**
      * Pinterest's text is shown in a font file the person picks
      * ({@link app.hushpinterest.extension.pinterest.ui.CustomFont}). Pinterest keeps the fonts it
      * loaded, so a change waits for a restart. Off to start.

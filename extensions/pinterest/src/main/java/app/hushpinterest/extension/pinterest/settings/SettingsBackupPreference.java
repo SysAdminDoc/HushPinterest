@@ -705,6 +705,7 @@ public class SettingsBackupPreference extends Preference implements ImmediateAct
             case "hushpinterest_custom_save_sound": return L10n.t("Custom save sound");
             case "hushpinterest_silent_save_taps": return L10n.t("No tap sound when saving");
             case "hushpinterest_custom_splash_logo": return L10n.t("Custom splash logo");
+            case "hushpinterest_hide_holiday_animation": return L10n.t("Hide holiday animation");
             case "hushpinterest_custom_font": return L10n.t("Custom font");
             case "hushpinterest_hide_board_tab_button": return L10n.t("Hide See board on board tabs");
             case "hushpinterest_hide_board_tab_subtitle": return L10n.t("Hide More ideas for on board tabs");
@@ -727,10 +728,19 @@ public class SettingsBackupPreference extends Preference implements ImmediateAct
         }
     }
 
+    /**
+     * Whether this build does anything with [setting]. A patch whose hooks aren't told apart, such as
+     * Custom font, is there as soon as the build carries it, and so is Custom splash logo, whose one
+     * told-apart hook belongs to the holiday switch alone.
+     */
     private static boolean available(BooleanSetting setting) {
+        if (setting == Settings.HIDE_HOLIDAY_ANIMATION) {
+            return PatchFamily.CUSTOM_SPLASH_LOGO.inBuild() && PatchFamily.Capability.HOLIDAY_LAUNCH.installed();
+        }
         for (PatchFamily family : PatchFamily.values()) {
             if (family.switches.contains(setting)) {
-                return family.inBuild() && !family.installedCapabilities().isEmpty();
+                return family.inBuild() && (setting == Settings.CUSTOM_SPLASH_LOGO
+                        || family.expectedCapabilities().isEmpty() || !family.installedCapabilities().isEmpty());
             }
         }
         return false;

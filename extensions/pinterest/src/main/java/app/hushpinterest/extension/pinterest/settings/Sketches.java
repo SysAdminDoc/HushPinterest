@@ -179,6 +179,7 @@ final class Sketches {
         put(sketches, Settings.FOLD_RELATED_PINS, (p, on) -> pinPage(p, FOLDED, on));
         // Interface: the look of the whole app
         put(sketches, Settings.CUSTOM_SPLASH_LOGO, Sketches::splashLogo);
+        put(sketches, Settings.HIDE_HOLIDAY_ANIMATION, Sketches::holidayAnimation);
         put(sketches, Settings.CUSTOM_FONT, Sketches::font);
         // Interface: board tabs on Home
         put(sketches, Settings.HIDE_BOARD_TAB_BUTTON, (p, on) -> boardTab(p, on, true));
@@ -1035,6 +1036,26 @@ final class Sketches {
             p.dot(0.5f, 0.52f, 0.07f, p.palette.screen);
         } else {
             p.dot(0.5f, 0.52f, 0.16f, p.palette.mid);
+        }
+    }
+
+    /** Pinterest opening: a snowflake and falling snow over the whole screen while off, Home while on. */
+    private static void holidayAnimation(PicturePair.Pen p, boolean on) {
+        if (on) {
+            homeTabsRow(p, p.palette.quiet);
+            grid(p, 0.09f);
+            bottomBar(p, -1, -1, p.palette.screen);
+            return;
+        }
+        int accent = p.palette.changed;
+        p.box(0, 0, 1, 1, 0, p.palette.quieter);
+        // Three strokes crossing at the middle. The screen is about twice as tall as it's wide.
+        p.line(0.5f, 0.41f, 0.5f, 0.63f, accent);
+        p.line(0.31f, 0.465f, 0.69f, 0.575f, accent);
+        p.line(0.31f, 0.575f, 0.69f, 0.465f, accent);
+        for (float[] flake : new float[][] {{0.2f, 0.16f}, {0.66f, 0.1f}, {0.82f, 0.3f}, {0.14f, 0.38f},
+                {0.24f, 0.74f}, {0.78f, 0.7f}, {0.5f, 0.86f}}) {
+            p.dot(flake[0], flake[1], 0.03f, accent);
         }
     }
 

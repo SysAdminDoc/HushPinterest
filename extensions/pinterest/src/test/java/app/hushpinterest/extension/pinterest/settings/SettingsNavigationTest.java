@@ -1829,6 +1829,8 @@ public class SettingsNavigationTest {
                 "Restart Pinterest");
         summaryContains(Settings.CUSTOM_SPLASH_LOGO.key, "logo picked when patching", "Android 13 and newer",
                 "from the next start");
+        summaryContains(Settings.HIDE_HOLIDAY_ANIMATION.key, "seasonal animation", "straight to Home",
+                "Pinterest's own logo stays", "next time Pinterest starts");
         summaryContains(Settings.HIDE_BOARD_TAB_BUTTON.key, "See board button", "board tab on Home", "next time the tab opens");
         summaryContains(Settings.HIDE_BOARD_TAB_SUBTITLE.key, "More ideas for", "only the board name", "next time the tab opens");
         summaryContains(Settings.BOARD_TAB_COVERS.key, "Long-press", "board tab on Home", "go black");

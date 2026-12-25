@@ -77,7 +77,7 @@ family|hideVisualSearchThumbnails|Hide visual search thumbnails|visualSearchThum
 family|foldRelatedPins|Fold related pins|relatedPinsFold
 family|letScreenSleep|Let the screen sleep|screenSleep
 family|customSaveSound|Custom save sound|saveSound,boardSaveSound,silentSaveTaps
-family|customSplashLogo|Custom splash logo|
+family|customSplashLogo|Custom splash logo|holidayLaunch
 family|customFont|Custom font|
 family|boardTabs|Customize board tabs|boardTabHeader,boardTabCovers
 family|hideSaveToasts|Hide save toasts|saveToasts,downloadToasts
@@ -226,8 +226,9 @@ mutation|changePackageName|reportedPackage|Lapp/hushpinterest/extension/pinteres
 # read of Android's default fonts to the extension's stand-ins.
 mutation|customFont|fontResource|Lapp/hushpinterest/extension/pinterest/ui/CustomFont;->resourceFont(Landroid/graphics/Typeface;I)Landroid/graphics/Typeface;
 # Custom splash logo hands each answer of Pinterest's holiday launch check to the extension right
-# at its return, which answers no while the switch is on, so the holiday animation never plays.
-mutation|customSplashLogo|holidayLaunch|Lapp/hushpinterest/extension/pinterest/ui/SplashLogo;->holidayLaunch(I)I
+# at its return, which answers no while that switch or Hide holiday animation is on, so the holiday
+# animation never plays. A build without the check has no capability and no Hide holiday animation.
+mutation|holidayLaunch|holidayLaunch|Lapp/hushpinterest/extension/pinterest/ui/SplashLogo;->holidayLaunch(I)I
 # Transparent status bar clears the bar from AMOLED black's start-up, which the settings entry
 # already runs and which watches each activity as it starts. Each pin page hands its view over
 # first thing in its own onViewCreated, before Pinterest pads it for the status bar, so the pin

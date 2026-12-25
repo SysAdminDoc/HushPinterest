@@ -339,6 +339,14 @@ public class HushPinterestPreferenceFragmentTest {
                     assertFalse(kept, kept.contains("This build"));
                     continue;
                 }
+                if (missing == PatchFamily.Capability.HOLIDAY_LAUNCH) {
+                    // Its own row goes, and the logo's row, whole without it, keeps what it says.
+                    assertNull(page.findPreference(Settings.HIDE_HOLIDAY_ANIMATION.key));
+                    String kept = String.valueOf(page.findPreference(Settings.CUSTOM_SPLASH_LOGO.key).getSummary());
+                    assertTrue(kept, kept.startsWith("Shows the logo picked when patching "));
+                    assertFalse(kept, kept.contains("This build"));
+                    continue;
+                }
                 if (missing == PatchFamily.Capability.PAGES_UNDER_STATUS_BAR) {
                     // The same row, which still promises the pins.
                     String kept = String.valueOf(page.findPreference(Settings.TRANSPARENT_STATUS_BAR.key).getSummary());
@@ -1371,6 +1379,24 @@ public class HushPinterestPreferenceFragmentTest {
             assertFalse("it starts off", row.isChecked());
             assertTrue("under the save sound it leaves playing",
                     indexOfKey(rows, Settings.CUSTOM_SAVE_SOUND.key) < indexOfKey(rows, Settings.SILENT_SAVE_TAPS.key));
+        }
+    }
+
+    /** Hide holiday animation (#75) sits right under Custom splash logo and starts off. */
+    @Test
+    public void hideHolidayAnimationFollowsTheSplashLogoAndStartsOff() {
+        PatchFamily.inBuildForTests = EnumSet.allOf(PatchFamily.class);
+        PatchFamily.capabilitiesForTests = EnumSet.allOf(PatchFamily.Capability.class);
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            HushPinterestPreferenceFragment page = pageOf(controller);
+            List<Preference> rows = new ArrayList<>();
+            collect(page.getPreferenceScreen(), rows);
+            SwitchPreference row = (SwitchPreference) page.findPreference(Settings.HIDE_HOLIDAY_ANIMATION.key);
+            assertNotNull(row);
+            assertEquals("Hide holiday animation", String.valueOf(row.getTitle()));
+            assertFalse("it starts off", row.isChecked());
+            assertEquals(indexOfKey(rows, Settings.CUSTOM_SPLASH_LOGO.key) + 1,
+                    indexOfKey(rows, Settings.HIDE_HOLIDAY_ANIMATION.key));
         }
     }
 

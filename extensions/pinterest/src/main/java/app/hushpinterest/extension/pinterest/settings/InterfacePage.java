@@ -403,15 +403,25 @@ final class InterfacePage {
                             + "to. A sound you picked above still plays. The change shows on the next pins and "
                             + "boards that load.")), SettingsIcons.BELL));
             }
-            patchToggle(ui, context, build, PatchFamily.CUSTOM_SPLASH_LOGO, Settings.CUSTOM_SPLASH_LOGO,
-                    L10n.t("Custom splash logo"),
-                    SplashLogo.pickedWhenPatching(context)
-                        ? L10n.t("Shows the logo you picked when patching on the screen you see while Pinterest starts. "
-                            + "It's part of this build, so it can show with this off too. To get Pinterest's logo "
-                            + "back, patch again without picking one.")
-                        : L10n.t("Shows the logo picked when patching on the screen you see while Pinterest starts, "
-                        + "instead of Pinterest's. Android 13 and newer. It shows from the next start."),
-                    SettingsIcons.OPENING);
+            if (build.contains(PatchFamily.CUSTOM_SPLASH_LOGO)) {
+                // Not a patchToggle: the logo works whole without the holiday hook, so its row has no part to miss.
+                ui.addPreference(mark(toggle(context, Settings.CUSTOM_SPLASH_LOGO, L10n.t("Custom splash logo"),
+                        SplashLogo.pickedWhenPatching(context)
+                            ? L10n.t("Shows the logo you picked when patching on the screen you see while Pinterest starts. "
+                                + "It's part of this build, so it can show with this off too. To get Pinterest's logo "
+                                + "back, patch again without picking one.")
+                            : L10n.t("Shows the logo picked when patching on the screen you see while Pinterest starts, "
+                                + "instead of Pinterest's. Android 13 and newer. It shows from the next start.")),
+                        SettingsIcons.OPENING));
+                // Its own hook, on Pinterest's check for the animation: no row where that wasn't found.
+                if (PatchFamily.Capability.HOLIDAY_LAUNCH.installed()) {
+                    ui.addPreference(mark(toggle(context, Settings.HIDE_HOLIDAY_ANIMATION,
+                            L10n.t("Hide holiday animation"),
+                            L10n.t("Skips the seasonal animation Pinterest plays when it opens, so the app goes "
+                                + "straight to Home. Pinterest's own logo stays. The change shows the next time "
+                                + "Pinterest starts.")), SettingsIcons.OPENING));
+                }
+            }
             patchToggle(ui, context, build, PatchFamily.CUSTOM_FONT, Settings.CUSTOM_FONT,
                     L10n.t("Custom font"),
                     L10n.t("Shows Pinterest's text in the font you pick below, the system font or a font file. "
