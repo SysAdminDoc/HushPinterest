@@ -4,6 +4,10 @@ Every HushPinterest release, newest first.
 
 ## Unreleased
 
+* New `Board search box` switch under Interface adds Pinterest's own search box to the list Save to sheet, so you can find a board by typing its name. Pinterest shows it once you have more than 10 boards. It starts off.
+* New `Hide AI tips on pins` switch under Interface leaves out the box marked AI tip that Pinterest writes on some pins. It starts off.
+* `Hide shopping and product pins` now also takes the Deal Board tab off the top of Home. Your own board tabs stay.
+* New `Search bar at the top` switch under Interface puts the search bar back at the top for accounts where Pinterest moved it to the bottom, where the keyboard can cover it. The usual bottom bar buttons come back with it. It starts off and needs a restart.
 * A streamed video whose clock restarts partway through now saves as one video that plays in order, instead of a file that stalls or jumps.
 * A long-press menu held open by `Keep the long-press menu open` also closes with Back on Android 13 and newer when Pinterest hands Back to the app the newer way.
 * New `Board folders` switch under Pin actions puts each board's pins in a folder named after the board when you use `Download board`. Two boards with the same name get a folder each. It starts off.
@@ -34,7 +38,7 @@ Every HushPinterest release, newest first.
 * `Download board` now loads the whole board for you, so you don't have to scroll to the end first. It shows how many pins it's found, you can stop it early and take what's there, and it saves up to 5,000 pins instead of 500. Pins inside a section are included once you've opened that section. (#74)
 * The diagnostics report now lists the last five times Pinterest closed. After a freeze or a crash in native code it includes the trace Android kept, so one report says where the app was stuck.
 * New `Hide See more and See less in the long-press menu` switch under Pin actions takes the heart and the crossed-out eye out of a grid pin's long-press menu. Pinterest started adding them on 14.47.0 for some accounts. (#69)
-* New `Long-press menu as a list` switch under Pin actions opens Pinterest's list of named buttons when you long-press a grid pin, instead of the round menu. Download, View and the hide switches work there too. (#69)
+* New `Long-press menu` row under Pin actions picks the menu a long-pressed grid pin opens: Pinterest's choice, the round menu or the list of named buttons. The round one comes back on accounts Pinterest moved to the list, and Download, View and the hide switches work in both. If you'd turned on the list before, you stay on the list. (#69)
 * New `Long-press copy` switch under Pin actions adds a Copy button to the menu you get when you hold a pin in a grid, the round one and the list. Let go on it and the full-size picture is on your clipboard, ready to paste into another app. It works with `Download pins` off, and videos don't get it. (#72)
 * New `Long-press delete` switch under Pin actions adds a button to the menu you get when you hold a pin of yours in a grid. It says Delete on a pin you made and Unsave Pin on one you saved, and Pinterest asks before anything goes. Other people's pins don't get it. The idea comes from [Wagg13Patch](https://github.com/WaggBR/Wagg13Patch_Morphe), which has a Delete button there.
 * New `Swipe between pins` switch under Interface brings back the sideways swipe to the next and previous pin. Pinterest takes it away from accounts that are new or just came back after a break, and from a few test groups, so pins opened one at a time there. `Arrows on pin pages` and `Volume buttons change pins` had nothing to move to on those accounts, and now turn it on themselves. (#67)
