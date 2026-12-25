@@ -1704,6 +1704,7 @@ public class SettingsNavigationTest {
         summaryContains(Settings.HIDE_NAV_CREATE.key, "Create in the bottom bar", "at the top of Home", "next time they update");
         summaryContains(Settings.HIDE_NAV_NOTIFICATIONS.key, "Notifications in the bottom bar", "Inbox at the top of Home", "next time they update");
         summaryContains(Settings.HIDE_NAV_SEARCH.key, "Search in the bottom bar", "next time the bar updates");
+        summaryContains(Settings.SEARCH_BAR_TOP.key, "Some accounts", "keyboard can cover it", "back at the top", "usual bottom bar", "Restart Pinterest");
         summaryContains(Settings.SEARCH_TAB_KEYBOARD.key, "pressing Search in the bottom bar again", "opens the keyboard");
         summaryContains(Settings.HIDE_NAV_BADGE.key, "red dot on Notifications", "top of Home",
                 "notifications still come in", "next time the dot updates");

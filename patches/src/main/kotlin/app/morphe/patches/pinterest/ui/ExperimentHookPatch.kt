@@ -63,6 +63,16 @@ internal const val BOARD_SEARCH_EXPERIMENT = "hfp_android_board_picker_searchbar
 internal const val AI_TIPS_EXPERIMENT = "android_closeup_genai_insights"
 
 /**
+ * The five tests that move the search bar to the bottom of the screen. Pinterest's one check for that
+ * layout says yes when any of them is on, and the bottom bar drops Create and Notifications for the same
+ * five, so the switch answers them together.
+ */
+internal val BOTTOM_SEARCH_EXPERIMENTS = listOf(
+    "android_search_fos_parity_prefetching", "android_search_fos_parity_v3", "android_fos_global_i18n",
+    "android_search_fos2", "ads_l13d_main",
+)
+
+/**
  * Whether Pinterest's own code still reads [experiment]. A class initializer doesn't count: one
  * lists every experiment's name with its groups, whether or not anything asks for it.
  */

@@ -48,6 +48,15 @@ public final class Experiments {
     static final String BOARD_SEARCH = "hfp_android_board_picker_searchbar";
     /** The box marked "AI tip" on a pin page, written by Pinterest's AI. */
     static final String AI_TIPS = "android_closeup_genai_insights";
+    /**
+     * The five tests that move the search bar to the bottom and give the bottom bar fewer buttons.
+     * Pinterest uses that layout when any one of them is on, so the switch answers all five.
+     */
+    static final String BOTTOM_SEARCH_PREFETCHING = "android_search_fos_parity_prefetching";
+    static final String BOTTOM_SEARCH_PARITY = "android_search_fos_parity_v3";
+    static final String BOTTOM_SEARCH_LANGUAGES = "android_fos_global_i18n";
+    static final String BOTTOM_SEARCH_SECOND = "android_search_fos2";
+    static final String BOTTOM_SEARCH_ADS = "ads_l13d_main";
     /** The group every check of these experiments looks for. */
     static final String ENABLED = "enabled";
     /** A group no check looks for: Pinterest's answer for an account outside an experiment. */
@@ -87,6 +96,13 @@ public final class Experiments {
                 // pin carries without asking about the experiment.
                 return installed(PatchFamily.Capability.AI_TIPS)
                         ? answer(FamilyNames.HIDE_ASSISTANT, Settings.HIDE_AI_TIPS, NONE) : null;
+            case BOTTOM_SEARCH_PREFETCHING:
+            case BOTTOM_SEARCH_PARITY:
+            case BOTTOM_SEARCH_LANGUAGES:
+            case BOTTOM_SEARCH_SECOND:
+            case BOTTOM_SEARCH_ADS:
+                return installed(PatchFamily.Capability.SEARCH_BAR_TOP)
+                        ? answer(FamilyNames.HIDE_NAVIGATION_BUTTONS, Settings.SEARCH_BAR_TOP, CONTROL) : null;
             default:
                 return null;
         }

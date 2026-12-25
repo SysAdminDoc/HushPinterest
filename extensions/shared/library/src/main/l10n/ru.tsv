@@ -939,6 +939,9 @@ Black toasts	Чёрные всплывающие сообщения
 In dark mode, paints the messages Pinterest pops up, such as the one after you save or download a pin, pure black. Light mode stays as it is. The change shows on the next message.	В тёмном режиме окрашивает всплывающие сообщения Pinterest, например после сохранения или скачивания пина, в чистый чёрный цвет. Светлый режим не меняется. Изменение появится на следующем сообщении.
 Hide Home tabs	Скрыть вкладки на главной
 Takes the row of tabs, All and your board names, off the top of Home. The change shows the next time Home updates.	Убирает ряд вкладок, «Все» и названия ваших досок, сверху главной страницы. Изменение появится при следующем обновлении главной.
+# context: a switch on the Interface page, before Second Search tap opens the keyboard. Pinterest is trying a layout on some accounts with the search bar at the bottom of the screen and fewer buttons in the bottom bar; the switch goes back to the usual layout.
+Search bar at the top	Строка поиска вверху
+Some accounts have the search bar at the bottom of the screen, where the keyboard can cover it. This puts it back at the top and brings back the usual bottom bar. Restart Pinterest to see the change.	У некоторых аккаунтов строка поиска находится внизу экрана, где её может закрыть клавиатура. Эта настройка возвращает её наверх, а вместе с ней и обычную нижнюю панель. Перезапустите Pinterest, чтобы увидеть изменение.
 Blank Search page	Пустая страница поиска
 Leaves only the search bar on the Search page, with nothing under it. Searching works as usual. The change shows the next time the page updates.	Оставляет на странице поиска только строку поиска, без ничего под ней. Поиск работает как обычно. Изменение появится при следующем обновлении страницы.
 Second Search tap opens the keyboard	Повторное нажатие «Поиска» открывает клавиатуру

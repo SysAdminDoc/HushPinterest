@@ -889,6 +889,9 @@ Black toasts	Notifikasi hitam
 In dark mode, paints the messages Pinterest pops up, such as the one after you save or download a pin, pure black. Light mode stays as it is. The change shows on the next message.	Dalam mode gelap, membuat pesan yang muncul dari Pinterest, seperti setelah menyimpan atau mengunduh pin, menjadi hitam pekat. Mode terang tetap seperti semula. Perubahan terlihat pada pesan berikutnya.
 Hide Home tabs	Sembunyikan tab Beranda
 Takes the row of tabs, All and your board names, off the top of Home. The change shows the next time Home updates.	Menghapus deretan tab, Semua dan nama papan Anda, dari bagian atas Beranda. Perubahan terlihat saat Beranda diperbarui berikutnya.
+# context: a switch on the Interface page, before Second Search tap opens the keyboard. Pinterest is trying a layout on some accounts with the search bar at the bottom of the screen and fewer buttons in the bottom bar; the switch goes back to the usual layout.
+Search bar at the top	Bilah pencarian di atas
+Some accounts have the search bar at the bottom of the screen, where the keyboard can cover it. This puts it back at the top and brings back the usual bottom bar. Restart Pinterest to see the change.	Di sebagian akun, bilah pencarian ada di bagian bawah layar dan bisa tertutup keyboard. Ini mengembalikannya ke atas dan memunculkan lagi bilah bawah yang biasa. Mulai ulang Pinterest untuk melihat perubahannya.
 Blank Search page	Halaman Cari kosong
 Leaves only the search bar on the Search page, with nothing under it. Searching works as usual. The change shows the next time the page updates.	Hanya menyisakan bilah pencarian di halaman Cari, tanpa apa pun di bawahnya. Pencarian berfungsi seperti biasa. Perubahan terlihat saat halaman diperbarui berikutnya.
 Second Search tap opens the keyboard	Ketuk Cari kedua kali membuka keyboard

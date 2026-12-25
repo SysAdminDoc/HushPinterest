@@ -121,6 +121,7 @@ final class Sketches {
         put(sketches, Settings.HIDE_SEARCH_HISTORY, Sketches::searchHistory);
         put(sketches, Settings.BLANK_SEARCH_PAGE, Sketches::blankSearch);
         put(sketches, Settings.HIDE_SEARCH_SUGGESTIONS, Sketches::searchSuggestions);
+        put(sketches, Settings.SEARCH_BAR_TOP, Sketches::searchBarTop);
         put(sketches, Settings.SEARCH_TAB_KEYBOARD, Sketches::searchKeyboard);
         put(sketches, Settings.HIDE_NAV_CREATE, (p, on) -> navButton(p, on, 2));
         put(sketches, Settings.HIDE_NAV_NOTIFICATIONS, (p, on) -> navButton(p, on, 3));
@@ -532,6 +533,16 @@ final class Sketches {
             float y = top + 0.035f + (i / 2) * 0.13f;
             p.box(0.035f + (i % 2) * 0.485f, y, 0.445f, 0.115f, 0.06f, color);
         }
+    }
+
+    /** The Search page: its search bar is down by the bottom bar while off and at the top while on. */
+    private static void searchBarTop(PicturePair.Pen p, boolean on) {
+        float bar = on ? 0.03f : BAR - 0.075f;
+        ideas(p, on ? 0.12f : 0.04f, p.palette.quieter);
+        if (!on) p.box(0, BAR - 0.09f, 1, 0.09f, 0, p.palette.screen);
+        p.box(0.05f, bar, 0.9f, 0.055f, 0.1f, p.palette.changed);
+        p.ring(0.11f, bar + 0.0275f, 0.022f, p.palette.screen);
+        bottomBar(p, -1, 1, p.palette.screen);
     }
 
     /** The Search page: a second tap on Search puts the cursor in the bar and opens the keyboard while on. */

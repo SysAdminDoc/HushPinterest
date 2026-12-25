@@ -273,6 +273,13 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting SEARCH_TAB_KEYBOARD =
             new BooleanSetting("hushpinterest_search_tab_keyboard", FALSE);
     /**
+     * The search bar goes back to the top for accounts where Pinterest moved it to the bottom. Hide
+     * navigation buttons' patch, its own switch. Pinterest settles the layout once per start, so it
+     * needs a restart. Off to start.
+     */
+    public static final BooleanSetting SEARCH_BAR_TOP =
+            new BooleanSetting("hushpinterest_search_bar_top", FALSE, true);
+    /**
      * The red dot on Notifications, in the bottom bar and at the top of Home, isn't drawn (#48).
      * Hide navigation buttons' patch, its own switch. Your notifications still come in. Off to start.
      */

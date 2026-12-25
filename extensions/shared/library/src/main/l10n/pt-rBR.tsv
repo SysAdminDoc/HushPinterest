@@ -886,6 +886,9 @@ Black toasts	Avisos em preto
 In dark mode, paints the messages Pinterest pops up, such as the one after you save or download a pin, pure black. Light mode stays as it is. The change shows on the next message.	No modo escuro, pinta de preto puro as mensagens que o Pinterest mostra, como a que aparece ao salvar ou baixar um pin. O modo claro continua igual. A mudança aparece na próxima mensagem.
 Hide Home tabs	Ocultar abas do Início
 Takes the row of tabs, All and your board names, off the top of Home. The change shows the next time Home updates.	Remove a fileira de abas, Tudo e os nomes das suas pastas, do topo do Início. A mudança aparece na próxima vez que o Início for atualizado.
+# context: a switch on the Interface page, before Second Search tap opens the keyboard. Pinterest is trying a layout on some accounts with the search bar at the bottom of the screen and fewer buttons in the bottom bar; the switch goes back to the usual layout.
+Search bar at the top	Barra de pesquisa no topo
+Some accounts have the search bar at the bottom of the screen, where the keyboard can cover it. This puts it back at the top and brings back the usual bottom bar. Restart Pinterest to see the change.	Em algumas contas, a barra de pesquisa fica na parte de baixo da tela, onde o teclado pode cobri-la. Isto a coloca de volta no topo e traz de volta a barra inferior de sempre. Reinicie o Pinterest para ver a mudança.
 Blank Search page	Página de pesquisa em branco
 Leaves only the search bar on the Search page, with nothing under it. Searching works as usual. The change shows the next time the page updates.	Deixa só a barra de pesquisa na página Pesquisar, sem nada embaixo. A pesquisa funciona normalmente. A mudança aparece na próxima vez que a página for atualizada.
 Second Search tap opens the keyboard	Segundo toque em Pesquisar abre o teclado

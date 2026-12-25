@@ -930,6 +930,9 @@ Black toasts	Czarne komunikaty
 In dark mode, paints the messages Pinterest pops up, such as the one after you save or download a pin, pure black. Light mode stays as it is. The change shows on the next message.	W trybie ciemnym komunikaty wyświetlane przez Pinterest, na przykład po zapisaniu lub pobraniu Pina, stają się całkiem czarne. Tryb jasny się nie zmienia. Zmianę zobaczysz w następnym komunikacie.
 Hide Home tabs	Ukrywaj karty na stronie głównej
 Takes the row of tabs, All and your board names, off the top of Home. The change shows the next time Home updates.	Usuwa z góry strony głównej rząd kart, czyli „Wszystko” i nazwy Twoich tablic. Zmianę zobaczysz po następnym odświeżeniu strony głównej.
+# context: a switch on the Interface page, before Second Search tap opens the keyboard. Pinterest is trying a layout on some accounts with the search bar at the bottom of the screen and fewer buttons in the bottom bar; the switch goes back to the usual layout.
+Search bar at the top	Pasek wyszukiwania u góry
+Some accounts have the search bar at the bottom of the screen, where the keyboard can cover it. This puts it back at the top and brings back the usual bottom bar. Restart Pinterest to see the change.	Na niektórych kontach pasek wyszukiwania jest na dole ekranu, gdzie może go zasłonić klawiatura. Ta opcja przenosi go z powrotem na górę i przywraca zwykły dolny pasek. Uruchom ponownie Pinterest, aby zobaczyć zmianę.
 Blank Search page	Pusta strona wyszukiwania
 Leaves only the search bar on the Search page, with nothing under it. Searching works as usual. The change shows the next time the page updates.	Zostawia na stronie wyszukiwania tylko pasek wyszukiwania, bez niczego pod nim. Wyszukiwanie działa jak zwykle. Zmianę zobaczysz po następnym odświeżeniu strony.
 Second Search tap opens the keyboard	Drugie kliknięcie „Szukaj” otwiera klawiaturę

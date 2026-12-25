@@ -53,7 +53,7 @@ family|systemShare|System share sheet|pinShare
 family|hideScreenshotShare|No screenshot share menu|screenshotShare
 family|hideAssistant|Hide Assistant|assistantEntries,aiTips
 family|hideSearchHistory|Hide search history|searchHistory,recentSearchRows,recentSearchHeading,searchLanding,searchSuggestions
-family|hideNavigationButtons|Hide navigation buttons|navigationButtons,homeTabs,searchKeyboard,navBadge,landingTab,messagesTab
+family|hideNavigationButtons|Hide navigation buttons|navigationButtons,homeTabs,searchKeyboard,navBadge,landingTab,messagesTab,searchBarTop
 family|hideHeaderButtons|Hide header buttons|headerButtons,creatorHub
 family|amoledBlack|AMOLED black|blackBottomBar,blackComments,blackPinMenu,blackSaveSheet,blackSheets,blackBoards,blackToasts,blackButtons,blackSearchGuides,blackSettingsCard,blackSearchBubbles,transparentGestureBar,transparentStatusBar,pinUnderStatusBar,pagesUnderStatusBar
 family|hideCloseupButtons|Hide closeup buttons|closeupButtons,closeupSearchLabel,closeupActionBar,closeupRemix,closeupShuffles,closeupRemixedFrom,closeupVisitSite,closeupSaveButton
@@ -206,7 +206,7 @@ mutation|blackSettingsCard|blackSettingsCard|Lapp/hushpinterest/extension/pinter
 mutation|blackSearchBubbles|blackSearchBubbles|Lapp/hushpinterest/extension/pinterest/ui/AmoledBlack;->searchBubble(Landroid/view/View;)V
 mutation|homeTabs|homeTabs|Lapp/hushpinterest/extension/pinterest/ui/InterfaceControls;->homeTabsHeight(Landroid/view/View;II)I
 mutation|searchLanding|searchLanding|Lapp/hushpinterest/extension/pinterest/ui/InterfaceControls;->searchLanding(Landroid/view/View;)V|Lapp/hushpinterest/extension/pinterest/ui/InterfaceControls;->searchBarBelow(I)I
-mutation|pullToDismiss,profilePhotoSheet,videoSizeCap,transparentGestureBar,longPressSeeMore,longPressList,boardSearch,aiTips|experimentGroup|Lapp/hushpinterest/extension/pinterest/ui/Experiments;->group(Ljava/lang/String;)Ljava/lang/String;
+mutation|pullToDismiss,profilePhotoSheet,videoSizeCap,transparentGestureBar,longPressSeeMore,longPressList,boardSearch,aiTips,searchBarTop|experimentGroup|Lapp/hushpinterest/extension/pinterest/ui/Experiments;->group(Ljava/lang/String;)Ljava/lang/String;
 mutation|pinPageArrows|pinPageArrows|Lapp/hushpinterest/extension/pinterest/ui/PinPageArrows;->pager(Landroid/view/View;)V|Lcom/pinterest/closeup/screens/PinFeatureLocation$PIN_PAGER;
 mutation|volumeKeys|volumeKeys|Lapp/hushpinterest/extension/pinterest/ui/VolumeKeys;->down(Landroid/app/Activity;ILandroid/view/KeyEvent;)I|Lapp/hushpinterest/extension/pinterest/ui/VolumeKeys;->up(Landroid/app/Activity;ILandroid/view/KeyEvent;)I|Lcom/pinterest/activityLibrary/activity/task/activity/MainActivity;
 mutation|loadAhead|loadAhead|Lapp/hushpinterest/extension/pinterest/ui/LoadAhead;->limit(Landroid/view/View;I)I|Landroidx/viewpager/widget/ViewPager;|Lcom/pinterest/closeup/screens/PinFeatureLocation$PIN_PAGER;

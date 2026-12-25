@@ -90,6 +90,13 @@ final class InterfacePage {
                         L10n.t("Takes the row of tabs, All and your board names, off the top of Home. The change "
                             + "shows the next time Home updates.")), SettingsIcons.BLOCK));
             }
+            // Pinterest's experiments for the bottom layout, answered in its lookup: no row where none was found.
+            if (build.contains(PatchFamily.HIDE_NAVIGATION_BUTTONS) && PatchFamily.Capability.SEARCH_BAR_TOP.installed()) {
+                ui.addPreference(mark(toggle(context, Settings.SEARCH_BAR_TOP, L10n.t("Search bar at the top"),
+                        L10n.t("Some accounts have the search bar at the bottom of the screen, where the keyboard can "
+                            + "cover it. This puts it back at the top and brings back the usual bottom bar. Restart "
+                            + "Pinterest to see the change.")), SettingsIcons.SEARCH));
+            }
             if (build.contains(PatchFamily.HIDE_NAVIGATION_BUTTONS) && PatchFamily.Capability.SEARCH_KEYBOARD.installed()) {
                 ui.addPreference(mark(toggle(context, Settings.SEARCH_TAB_KEYBOARD, L10n.t("Second Search tap opens the keyboard"),
                         L10n.t("On the Search page, pressing Search in the bottom bar again puts the cursor in the "

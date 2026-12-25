@@ -11,7 +11,9 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
+import java.util.Arrays;
 import java.util.EnumSet;
+import java.util.List;
 
 import org.junit.After;
 import org.junit.Rule;
@@ -50,6 +52,7 @@ public class ExperimentsTest {
         LongPressMenuSetting.PICKED.resetToDefault();
         Settings.BOARD_SEARCH.resetToDefault();
         Settings.HIDE_AI_TIPS.resetToDefault();
+        Settings.SEARCH_BAR_TOP.resetToDefault();
         PatchFamilyForTests.capabilities(null);
         HookStatus.clear();
     }
@@ -149,6 +152,22 @@ public class ExperimentsTest {
         PatchFamilyForTests.capabilities(EnumSet.of(PatchFamily.Capability.LONG_PRESS_LIST));
         assertNull("one capability doesn't answer for the other", Experiments.group("android_see_more_see_less_long_press"));
         assertEquals("enabled", Experiments.group("android_longpress_menu_v2"));
+    }
+
+    /** Any one of five tests moves the search bar down, so the switch says no to all five. */
+    @Test public void searchBarAtTheTopSaysNoToEveryTestThatMovesItDown() {
+        List<String> tests = Arrays.asList("android_search_fos_parity_prefetching", "android_search_fos_parity_v3",
+                "android_fos_global_i18n", "android_search_fos2", "ads_l13d_main");
+        PatchFamilyForTests.capabilities(EnumSet.of(PatchFamily.Capability.SEARCH_BAR_TOP));
+        for (String test : tests) assertNull(test + " is off to start", Experiments.group(test));
+        Settings.SEARCH_BAR_TOP.save(true);
+        for (String test : tests) assertEquals(test, "control", Experiments.group(test));
+        assertNull("the logging test stays Pinterest's", Experiments.group("android_search_onebar_obstruction_fix"));
+        PauseForTests.pause(HushPinterestPause.Reason.SWITCH);
+        for (String test : tests) assertNull(test + " while paused", Experiments.group(test));
+        PauseForTests.resume();
+        PatchFamilyForTests.capabilities(EnumSet.of(PatchFamily.Capability.SEARCH_KEYBOARD));
+        for (String test : tests) assertNull(test + " in a build without its hook", Experiments.group(test));
     }
 
     /** The AI tip is answered with a group nothing checks for, since "control" still loads it. */

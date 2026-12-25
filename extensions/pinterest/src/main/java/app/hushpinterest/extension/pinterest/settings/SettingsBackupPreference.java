@@ -644,6 +644,7 @@ public class SettingsBackupPreference extends Preference implements ImmediateAct
             case "hushpinterest_blank_search_page": return L10n.t("Blank Search page");
             case "hushpinterest_hide_search_suggestions": return L10n.t("Hide suggested searches");
             case "hushpinterest_hide_home_tabs": return L10n.t("Hide Home tabs");
+            case "hushpinterest_search_bar_top": return L10n.t("Search bar at the top");
             case "hushpinterest_search_tab_keyboard": return L10n.t("Second Search tap opens the keyboard");
             case "hushpinterest_hide_nav_badge": return L10n.t("Hide Notifications dot");
             case "hushpinterest_messages_tab": return L10n.t("Messages tab");

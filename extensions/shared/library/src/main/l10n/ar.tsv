@@ -951,6 +951,9 @@ Black toasts	رسائل منبثقة سوداء
 In dark mode, paints the messages Pinterest pops up, such as the one after you save or download a pin, pure black. Light mode stays as it is. The change shows on the next message.	في الوضع الداكن، يلوّن بالأسود الخالص الرسائل التي يعرضها Pinterest، مثل الرسالة التي تظهر بعد حفظ منشور أو تنزيله. لا يتغير الوضع الفاتح. يظهر التغيير في الرسالة التالية.
 Hide Home tabs	إخفاء علامات تبويب الصفحة الرئيسية
 Takes the row of tabs, All and your board names, off the top of Home. The change shows the next time Home updates.	يزيل صف علامات التبويب، أي "الكل" وأسماء لوحاتك، من أعلى الصفحة الرئيسية. يظهر التغيير عند تحديث الصفحة الرئيسية في المرة القادمة.
+# context: a switch on the Interface page, before Second Search tap opens the keyboard. Pinterest is trying a layout on some accounts with the search bar at the bottom of the screen and fewer buttons in the bottom bar; the switch goes back to the usual layout.
+Search bar at the top	شريط البحث في الأعلى
+Some accounts have the search bar at the bottom of the screen, where the keyboard can cover it. This puts it back at the top and brings back the usual bottom bar. Restart Pinterest to see the change.	يظهر شريط البحث في بعض الحسابات أسفل الشاشة، حيث قد تغطيه لوحة المفاتيح. يعيده هذا الخيار إلى الأعلى ويعيد الشريط السفلي المعتاد. أعد تشغيل Pinterest لرؤية التغيير.
 Blank Search page	صفحة بحث فارغة
 Leaves only the search bar on the Search page, with nothing under it. Searching works as usual. The change shows the next time the page updates.	يُبقي شريط البحث فقط في صفحة البحث، بدون أي شيء أسفله. يعمل البحث كالمعتاد. يظهر التغيير عند تحديث الصفحة في المرة القادمة.
 Second Search tap opens the keyboard	فتح لوحة المفاتيح بالنقر ثانيةً على "بحث"

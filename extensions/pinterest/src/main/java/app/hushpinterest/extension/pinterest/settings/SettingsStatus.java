@@ -119,6 +119,7 @@ public final class SettingsStatus {
     public static boolean navigationButtons() { return false; }
     public static boolean homeTabs() { return false; }
     public static boolean searchKeyboard() { return false; }
+    public static boolean searchBarTop() { return false; }
     public static boolean navBadge() { return false; }
     public static boolean landingTab() { return false; }
     public static boolean messagesTab() { return false; }
