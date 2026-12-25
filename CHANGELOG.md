@@ -4,6 +4,11 @@ Every HushPinterest release, newest first.
 
 ## Unreleased
 
+* A streamed video whose clock restarts partway through now saves as one video that plays in order, instead of a file that stalls or jumps.
+* A long-press menu held open by `Keep the long-press menu open` also closes with Back on Android 13 and newer when Pinterest hands Back to the app the newer way.
+* New `Board folders` switch under Pin actions puts each board's pins in a folder named after the board when you use `Download board`. Two boards with the same name get a folder each. It starts off.
+* `Download pin` on a pin with several pictures now asks whether you want the one on screen or all of them. A pin with one picture still saves on the tap.
+* `Show image size` now names the file type too: JPEG, PNG, WebP or GIF.
 * **Tooling:** The notes on why the build forces Bouncy Castle 1.87 now list all nine advisories it steps around, with GitHub's current ranges, and a fresh dependency scan finds nothing known against the 206 libraries the build resolves.
 * **Tooling:** The README's Help section now says what happens when HushPinterest pauses itself after three crashed starts, how to turn it back on, and where the `hushpinterest-safe-mode` file goes when Pinterest won't open far enough to reach the settings.
 * Pinterest 14.47.0's second build, version code 14478020, is supported beside 14478010. APKMirror has offered it since December 18, and Manager refused it before.
