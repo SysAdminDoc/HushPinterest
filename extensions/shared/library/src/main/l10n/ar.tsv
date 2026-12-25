@@ -598,6 +598,9 @@ Refine your recommendations	تحسين توصياتك
 AI content	محتوى الذكاء الاصطناعي
 Autoplay videos on cellular data	تشغيل مقاطع الفيديو تلقائيًا على بيانات الشبكة الخلوية
 Turned off, videos don't start on their own on cellular data. Pinterest may still load some of a video ahead of time.	عند إيقافه، لا تبدأ الفيديوهات من تلقاء نفسها على بيانات الشبكة الخلوية. قد يظل Pinterest يحمّل جزءًا من الفيديو مسبقًا.
+# context: Pinterest's own name for this setting (settings_social_permissions_autoplay_wifi_title), next to the cellular one
+Autoplay videos on Wi-Fi	التشغيل التلقائي لمقاطع الفيديو عند الاتصال بشبكة Wi-Fi
+Turned off, videos don't start on their own on Wi-Fi. Pinterest may still load some of a video ahead of time.	عند إيقافه، لا تبدأ الفيديوهات من تلقاء نفسها على شبكة Wi-Fi. قد يظل Pinterest يحمّل جزءًا من الفيديو مسبقًا.
 Social permissions	الأذونات الاجتماعية
 In Pinterest: %1$s	في Pinterest: %1$s
 Pick a download folder	اختيار مجلد التنزيل

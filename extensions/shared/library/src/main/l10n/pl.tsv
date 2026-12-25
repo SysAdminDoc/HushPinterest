@@ -588,6 +588,9 @@ Refine your recommendations	Uściślij swoje rekomendacje
 AI content	Treści AI
 Autoplay videos on cellular data	Autoodtwarzanie filmów w transmisji komórkowej
 Turned off, videos don't start on their own on cellular data. Pinterest may still load some of a video ahead of time.	Po wyłączeniu filmy nie uruchamiają się same w transmisji komórkowej. Pinterest nadal może ładować z wyprzedzeniem część filmu.
+# context: Pinterest's own name for this setting (settings_social_permissions_autoplay_wifi_title), next to the cellular one
+Autoplay videos on Wi-Fi	Automatyczne odtwarzanie filmów podczas korzystania z sieci Wi-Fi
+Turned off, videos don't start on their own on Wi-Fi. Pinterest may still load some of a video ahead of time.	Po wyłączeniu filmy nie uruchamiają się same w sieci Wi-Fi. Pinterest nadal może ładować z wyprzedzeniem część filmu.
 Social permissions	Uprawnienia społecznościowe
 In Pinterest: %1$s	W Pintereście: %1$s
 Pick a download folder	Wybierz folder pobierania

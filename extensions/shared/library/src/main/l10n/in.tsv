@@ -569,6 +569,9 @@ Refine your recommendations	Persempit rekomendasi Anda
 AI content	Konten AI
 Autoplay videos on cellular data	Otomatis putar video di jaringan seluler
 Turned off, videos don't start on their own on cellular data. Pinterest may still load some of a video ahead of time.	Jika dimatikan, video tidak diputar sendiri saat memakai data seluler. Pinterest mungkin tetap memuat sebagian video lebih dulu.
+# context: Pinterest's own name for this setting (settings_social_permissions_autoplay_wifi_title), next to the cellular one
+Autoplay videos on Wi-Fi	Putar otomatis video dengan wifi
+Turned off, videos don't start on their own on Wi-Fi. Pinterest may still load some of a video ahead of time.	Jika dimatikan, video tidak diputar sendiri saat memakai Wi-Fi. Pinterest mungkin tetap memuat sebagian video lebih dulu.
 Social permissions	Izin fitur sosial
 In Pinterest: %1$s	Di Pinterest: %1$s
 Pick a download folder	Pilih folder unduhan

@@ -287,7 +287,7 @@ public class PushReadinessTest {
             if ("Pinterest's own settings".contentEquals(section.getTitle())) pinterest = (PreferenceGroup) section;
         }
         assertNotNull(pinterest);
-        assertEquals(NativeControls.controls().size() + 1, pinterest.getPreferenceCount());
+        assertEquals(NativeControls.controls(page.getActivity()).size() + 1, pinterest.getPreferenceCount());
         for (int i = 0; i < pinterest.getPreferenceCount(); i++) {
             Preference control = pinterest.getPreference(i);
             assertFalse(control.getTitle() + " can be tapped", control.isSelectable());

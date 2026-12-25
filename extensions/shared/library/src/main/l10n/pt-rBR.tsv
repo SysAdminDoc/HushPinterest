@@ -566,6 +566,9 @@ Refine your recommendations	Refinar suas recomendações
 AI content	Conteúdo de IA
 Autoplay videos on cellular data	Reproduzir vídeos automaticamente com dados móveis
 Turned off, videos don't start on their own on cellular data. Pinterest may still load some of a video ahead of time.	Desativado, os vídeos não começam sozinhos com dados móveis. O Pinterest ainda pode carregar parte de um vídeo antes.
+# context: Pinterest's own name for this setting (settings_social_permissions_autoplay_wifi_title), next to the cellular one
+Autoplay videos on Wi-Fi	Reproduzir vídeos automaticamente com Wi-Fi
+Turned off, videos don't start on their own on Wi-Fi. Pinterest may still load some of a video ahead of time.	Desativado, os vídeos não começam sozinhos no Wi-Fi. O Pinterest ainda pode carregar parte de um vídeo antes.
 Social permissions	Permissões para redes sociais
 In Pinterest: %1$s	No Pinterest: %1$s
 Pick a download folder	Escolher uma pasta de downloads

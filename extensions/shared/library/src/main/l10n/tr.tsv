@@ -569,6 +569,9 @@ Refine your recommendations	Önerilerinizi daraltın
 AI content	Yapay Zeka içeriği
 Autoplay videos on cellular data	Hücresel veri ile videoları otomatik oynat
 Turned off, videos don't start on their own on cellular data. Pinterest may still load some of a video ahead of time.	Kapalıyken videolar mobil veride kendiliğinden başlamaz. Pinterest yine de bir videonun bir kısmını önceden yükleyebilir.
+# context: Pinterest's own name for this setting (settings_social_permissions_autoplay_wifi_title), next to the cellular one
+Autoplay videos on Wi-Fi	Wi-Fi ile videoları otomatik oynat
+Turned off, videos don't start on their own on Wi-Fi. Pinterest may still load some of a video ahead of time.	Kapalıyken videolar Wi-Fi'da kendiliğinden başlamaz. Pinterest yine de bir videonun bir kısmını önceden yükleyebilir.
 Social permissions	Sosyal izinler
 In Pinterest: %1$s	Pinterest'te: %1$s
 Pick a download folder	İndirme klasörü seç
