@@ -23,6 +23,7 @@ Every HushPinterest release, newest first.
 * New `Load pins ahead` switch and `Pins loaded ahead` choice (2, 3 or 5 pins on each side) under Interface keep more neighboring pins ready while swiping through open pins. (#67)
 * New `Hide holiday animation` switch under Interface skips the seasonal animation Pinterest plays when it opens and keeps Pinterest's own logo. `Custom splash logo` already skipped it, but only if you changed the logo too. (#75)
 * `Import settings` no longer lists `Custom splash logo` and `Custom font` as missing from your build when they're in it.
+* The diagnostics report now lists the last five times Pinterest closed. After a freeze or a crash in native code it includes the trace Android kept, so one report says where the app was stuck.
 * New `Hide See more and See less in the long-press menu` switch under Pin actions takes the heart and the crossed-out eye out of a grid pin's long-press menu. Pinterest started adding them on 14.47.0 for some accounts. (#69)
 * New `Long-press menu as a list` switch under Pin actions opens Pinterest's list of named buttons when you long-press a grid pin, instead of the round menu. Download, View and the hide switches work there too. (#69)
 * New `Long-press copy` switch under Pin actions adds a Copy button to the menu you get when you hold a pin in a grid, the round one and the list. Let go on it and the full-size picture is on your clipboard, ready to paste into another app. It works with `Download pins` off, and videos don't get it. (#72)
