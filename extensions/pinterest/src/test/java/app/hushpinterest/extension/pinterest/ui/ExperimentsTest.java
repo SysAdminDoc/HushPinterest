@@ -49,6 +49,7 @@ public class ExperimentsTest {
         Settings.LONG_PRESS_HIDE_SEE_MORE.resetToDefault();
         LongPressMenuSetting.PICKED.resetToDefault();
         Settings.BOARD_SEARCH.resetToDefault();
+        Settings.HIDE_AI_TIPS.resetToDefault();
         PatchFamilyForTests.capabilities(null);
         HookStatus.clear();
     }
@@ -148,6 +149,22 @@ public class ExperimentsTest {
         PatchFamilyForTests.capabilities(EnumSet.of(PatchFamily.Capability.LONG_PRESS_LIST));
         assertNull("one capability doesn't answer for the other", Experiments.group("android_see_more_see_less_long_press"));
         assertEquals("enabled", Experiments.group("android_longpress_menu_v2"));
+    }
+
+    /** The AI tip is answered with a group nothing checks for, since "control" still loads it. */
+    @Test public void hideAiTipsAnswersAGroupPinterestHasNothingFor() {
+        String experiment = "android_closeup_genai_insights";
+        PatchFamilyForTests.capabilities(EnumSet.of(PatchFamily.Capability.AI_TIPS));
+        assertNull("off to start", Experiments.group(experiment));
+        Settings.HIDE_AI_TIPS.save(true);
+        assertEquals("none", Experiments.group(experiment));
+        assertNull(Experiments.group("android_longpress_menu_v2"));
+        assertTrue(line(FamilyNames.HIDE_ASSISTANT), line(FamilyNames.HIDE_ASSISTANT).contains("experiment answered"));
+        PauseForTests.pause(HushPinterestPause.Reason.SWITCH);
+        assertNull("paused, Pinterest's own answer", Experiments.group(experiment));
+        PauseForTests.resume();
+        PatchFamilyForTests.capabilities(EnumSet.of(PatchFamily.Capability.ASSISTANT_ENTRIES));
+        assertNull("a build without its hook", Experiments.group(experiment));
     }
 
     /** The search field in the Save to sheet, on its own switch and only where the patch found its experiment. */

@@ -117,6 +117,7 @@ final class Sketches {
         put(sketches, Settings.HIDE_SCREENSHOT_SHARE, Sketches::screenshotShare);
         // Interface: search and the bars
         put(sketches, Settings.HIDE_ASSISTANT, Sketches::assistant);
+        put(sketches, Settings.HIDE_AI_TIPS, (p, on) -> pinPage(p, AI_TIP, !on));
         put(sketches, Settings.HIDE_SEARCH_HISTORY, Sketches::searchHistory);
         put(sketches, Settings.BLANK_SEARCH_PAGE, Sketches::blankSearch);
         put(sketches, Settings.HIDE_SEARCH_SUGGESTIONS, Sketches::searchSuggestions);
@@ -805,6 +806,7 @@ final class Sketches {
     private static final int TOPICS = 22;
     private static final int ARROWS = 23;
     private static final int SAVE = 24;
+    private static final int AI_TIP = 25;
 
     /**
      * A pin you opened: its picture, the buttons over and under it, who made it, its title and
@@ -874,6 +876,12 @@ final class Sketches {
             p.box(0.05f, y, 0.62f, 0.026f, 0.02f, color);
             p.text(0.05f, y + 0.04f, 0.88f, color);
             p.text(0.05f, y + 0.068f, 0.55f, color);
+            y += 0.1f;
+        }
+        if (has(part, shown, AI_TIP)) {
+            p.box(0.05f, y, 0.9f, 0.085f, 0.04f, accent);
+            p.text(0.09f, y + 0.02f, 0.2f, p.palette.screen);
+            p.text(0.09f, y + 0.048f, 0.7f, p.palette.screen);
             y += 0.1f;
         }
         boolean date = has(part, shown, DATE);

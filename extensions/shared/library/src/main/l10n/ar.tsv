@@ -863,6 +863,9 @@ Save and download	الحفظ والتنزيل
 # context: an Interface switch that removes Pinterest's AI Assistant from the search page, boards and pins; "Assistant" is that feature's name
 Hide Assistant	إخفاء المساعد
 Takes Pinterest's AI Assistant out of search, boards and pins. Search works as usual. The change shows the next time the screen updates.	يزيل مساعد الذكاء الاصطناعي في Pinterest من البحث واللوحات والمنشورات. يعمل البحث كالمعتاد. يظهر التغيير عند تحديث الشاشة في المرة القادمة.
+# context: a switch under Hide Assistant. On some pins Pinterest shows a box labeled "AI TIP" with a sentence or two its AI wrote; the switch leaves that box out.
+Hide AI tips on pins	إخفاء نصائح الذكاء الاصطناعي على المنشورات
+Leaves out the box marked AI tip that Pinterest's AI writes on some pins you open. Only some accounts get it. The change shows on the next pin you open.	يزيل المربع الذي يحمل عنوان "نصيحة الذكاء الاصطناعي" ويكتبه الذكاء الاصطناعي في Pinterest على بعض المنشورات التي تفتحها. لا يظهر إلا لبعض الحسابات. يظهر التغيير في المنشور التالي الذي تفتحه.
 # context: a Feed switch from the Filter feed patch. It takes pins the person has already saved to a board out of their home feed only; boards still show them, and the switch under it covers search. The title is also the name of that part of the patch in the build report.
 Hide pins you've already saved	إخفاء المنشورات التي حفظتها بالفعل
 Takes pins you've saved out of your home feed. Your boards still show them.	يزيل المنشورات التي حفظتها من خلاصة الصفحة الرئيسية. تظل ظاهرة في لوحاتك.

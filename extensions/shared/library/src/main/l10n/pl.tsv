@@ -846,6 +846,9 @@ Save and download	Zapisywanie i pobieranie
 # context: an Interface switch that removes Pinterest's AI Assistant from the search page, boards and pins; "Assistant" is that feature's name
 Hide Assistant	Ukrywaj Asystenta
 Takes Pinterest's AI Assistant out of search, boards and pins. Search works as usual. The change shows the next time the screen updates.	Usuwa Asystenta AI Pinteresta z wyszukiwania, tablic i Pinów. Wyszukiwanie działa jak zwykle. Zmianę zobaczysz po następnym odświeżeniu ekranu.
+# context: a switch under Hide Assistant. On some pins Pinterest shows a box labeled "AI TIP" with a sentence or two its AI wrote; the switch leaves that box out.
+Hide AI tips on pins	Ukryj wskazówki AI na Pinach
+Leaves out the box marked AI tip that Pinterest's AI writes on some pins you open. Only some accounts get it. The change shows on the next pin you open.	Usuwa ramkę z napisem „Wskazówka AI”, którą AI Pinteresta dodaje na niektórych otwieranych Pinach. Widzą ją tylko niektóre konta. Zmianę widać przy następnym otwartym Pinie.
 # context: a Feed switch from the Filter feed patch. It takes pins the person has already saved to a board out of their home feed only; boards still show them, and the switch under it covers search. The title is also the name of that part of the patch in the build report.
 Hide pins you've already saved	Ukrywaj już zapisane Piny
 Takes pins you've saved out of your home feed. Your boards still show them.	Usuwa zapisane przez Ciebie Piny z Aktualności. Na Twoich tablicach nadal je widać.

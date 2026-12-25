@@ -46,10 +46,18 @@ public final class Experiments {
      * loading, for an account with more than ten boards, secret ones included.
      */
     static final String BOARD_SEARCH = "hfp_android_board_picker_searchbar";
+    /** The box marked "AI tip" on a pin page, written by Pinterest's AI. */
+    static final String AI_TIPS = "android_closeup_genai_insights";
     /** The group every check of these experiments looks for. */
     static final String ENABLED = "enabled";
     /** A group no check looks for: Pinterest's answer for an account outside an experiment. */
     static final String CONTROL = "control";
+    /**
+     * A group Pinterest has for nothing, for an experiment that does something in "control" too.
+     * One word: Pinterest reads the number after a group's last underscore, and anything else there
+     * throws.
+     */
+    static final String NONE = "none";
 
     /**
      * Injected first thing in Pinterest's experiment group lookup, with the experiment's name. A
@@ -74,6 +82,11 @@ public final class Experiments {
             case BOARD_SEARCH:
                 return installed(PatchFamily.Capability.BOARD_SEARCH)
                         ? answer(FamilyNames.EXPAND_BOARD_LIST, Settings.BOARD_SEARCH) : null;
+            case AI_TIPS:
+                // "control" still asks the servers for the tip, and the newer pin page draws whatever a
+                // pin carries without asking about the experiment.
+                return installed(PatchFamily.Capability.AI_TIPS)
+                        ? answer(FamilyNames.HIDE_ASSISTANT, Settings.HIDE_AI_TIPS, NONE) : null;
             default:
                 return null;
         }

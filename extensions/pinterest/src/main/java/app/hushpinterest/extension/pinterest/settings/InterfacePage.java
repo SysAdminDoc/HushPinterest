@@ -50,6 +50,12 @@ final class InterfacePage {
                     L10n.t("Hide Assistant"),
                     L10n.t("Takes Pinterest's AI Assistant out of search, boards and pins. Search works as usual. "
                         + "The change shows the next time the screen updates."), SettingsIcons.BLOCK);
+            // A Pinterest experiment its lookup answers: a build where it wasn't found has no row for it.
+            if (build.contains(PatchFamily.HIDE_ASSISTANT) && PatchFamily.Capability.AI_TIPS.installed()) {
+                ui.addPreference(mark(toggle(context, Settings.HIDE_AI_TIPS, L10n.t("Hide AI tips on pins"),
+                        L10n.t("Leaves out the box marked AI tip that Pinterest's AI writes on some pins you open. Only "
+                            + "some accounts get it. The change shows on the next pin you open.")), SettingsIcons.BLOCK));
+            }
             patchToggle(ui, context, build, PatchFamily.HIDE_SEARCH_HISTORY, Settings.HIDE_SEARCH_HISTORY,
                     L10n.t("Hide search history"),
                     L10n.t("Hides your recent searches. It doesn't delete your account's search history. The change "

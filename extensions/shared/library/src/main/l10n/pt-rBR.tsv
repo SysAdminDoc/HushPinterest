@@ -810,6 +810,9 @@ Save and download	Salvar e baixar
 # context: an Interface switch that removes Pinterest's AI Assistant from the search page, boards and pins; "Assistant" is that feature's name
 Hide Assistant	Ocultar Assistente
 Takes Pinterest's AI Assistant out of search, boards and pins. Search works as usual. The change shows the next time the screen updates.	Tira o Assistente de IA do Pinterest da busca, das pastas e dos Pins. A busca funciona normalmente. A mudança aparece na próxima vez que a tela atualizar.
+# context: a switch under Hide Assistant. On some pins Pinterest shows a box labeled "AI TIP" with a sentence or two its AI wrote; the switch leaves that box out.
+Hide AI tips on pins	Ocultar dicas de IA nos pins
+Leaves out the box marked AI tip that Pinterest's AI writes on some pins you open. Only some accounts get it. The change shows on the next pin you open.	Tira a caixa marcada como dica de IA que a IA do Pinterest escreve em alguns pins que você abre. Só algumas contas recebem. A mudança aparece no próximo pin que você abrir.
 # context: a Feed switch from the Filter feed patch. It takes pins the person has already saved to a board out of their home feed only; boards still show them, and the switch under it covers search. The title is also the name of that part of the patch in the build report.
 Hide pins you've already saved	Ocultar pins que você já salvou
 Takes pins you've saved out of your home feed. Your boards still show them.	Remove do seu feed inicial os pins que você salvou. Suas pastas continuam mostrando.

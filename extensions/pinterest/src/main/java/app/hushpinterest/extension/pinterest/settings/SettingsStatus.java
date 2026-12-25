@@ -106,6 +106,7 @@ public final class SettingsStatus {
     public static boolean hideScreenshotShare() { return false; }
     public static boolean hideAssistant() { return false; }
     public static boolean assistantEntries() { return false; }
+    public static boolean aiTips() { return false; }
     public static boolean screenshotShare() { return false; }
     public static boolean hideSearchHistory() { return false; }
     public static boolean searchHistory() { return false; }

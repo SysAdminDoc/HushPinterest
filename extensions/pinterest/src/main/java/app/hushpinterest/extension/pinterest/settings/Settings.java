@@ -286,6 +286,12 @@ public class Settings extends BaseSettings {
             new BooleanSetting("hushpinterest_messages_tab", FALSE);
     public static final BooleanSetting HIDE_ASSISTANT =
             new BooleanSetting("hushpinterest_hide_assistant", FALSE);
+    /**
+     * The box Pinterest's AI writes about a pin you open, marked "AI tip" and shown only to some
+     * accounts. Hide Assistant's patch, its own switch. Off to start.
+     */
+    public static final BooleanSetting HIDE_AI_TIPS =
+            new BooleanSetting("hushpinterest_hide_ai_tips", FALSE);
     public static final BooleanSetting BLACK_BOTTOM_BAR =
             new BooleanSetting("hushpinterest_black_bottom_bar", FALSE);
     public static final BooleanSetting BLACK_GESTURE_STRIP =

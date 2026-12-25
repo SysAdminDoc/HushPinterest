@@ -59,6 +59,9 @@ internal const val SEE_MORE_EXPERIMENT = "android_see_more_see_less_long_press"
 /** The search field in the list Save to sheet. */
 internal const val BOARD_SEARCH_EXPERIMENT = "hfp_android_board_picker_searchbar"
 
+/** The box marked "AI tip" on a pin page, and the request for what it says. */
+internal const val AI_TIPS_EXPERIMENT = "android_closeup_genai_insights"
+
 /**
  * Whether Pinterest's own code still reads [experiment]. A class initializer doesn't count: one
  * lists every experiment's name with its groups, whether or not anything asks for it.

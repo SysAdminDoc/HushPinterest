@@ -854,6 +854,9 @@ Save and download	Збереження та завантаження
 # context: an Interface switch that removes Pinterest's AI Assistant from the search page, boards and pins; "Assistant" is that feature's name
 Hide Assistant	Приховувати помічника
 Takes Pinterest's AI Assistant out of search, boards and pins. Search works as usual. The change shows the next time the screen updates.	Прибирає ШІ-помічника Pinterest із пошуку, дощок і пінів. Пошук працює як звичайно. Зміну буде видно після наступного оновлення екрана.
+# context: a switch under Hide Assistant. On some pins Pinterest shows a box labeled "AI TIP" with a sentence or two its AI wrote; the switch leaves that box out.
+Hide AI tips on pins	Приховати поради ШІ на пінах
+Leaves out the box marked AI tip that Pinterest's AI writes on some pins you open. Only some accounts get it. The change shows on the next pin you open.	Прибирає блок із позначкою «Порада ШІ», який ШІ Pinterest пише на деяких відкритих пінах. Він є не в усіх акаунтів. Зміну видно на наступному відкритому піні.
 # context: a Feed switch from the Filter feed patch. It takes pins the person has already saved to a board out of their home feed only; boards still show them, and the switch under it covers search. The title is also the name of that part of the patch in the build report.
 Hide pins you've already saved	Приховувати вже збережені піни
 Takes pins you've saved out of your home feed. Your boards still show them.	Прибирає збережені вами піни з головної стрічки. На ваших дошках їх і далі видно.
