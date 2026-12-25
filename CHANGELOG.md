@@ -17,6 +17,7 @@ Every HushPinterest release, newest first.
 * `Transparent gesture bar` clears the dark gradient scrim behind the floating bottom bar so no shadow band stays behind the gesture handle. (#70)
 * `Transparent status bar` re-lays out moved pin pages in place instead of skipping a frame, stopping the brief status-bar band flash on pin pages and transitions. (#56)
 * `Transparent status bar` covers Home and Search now too. Pins scroll up behind the clock there, the way an open pin already did, and the tabs and search box stay where you can tap them. (#56)
+* The strip behind the gesture handle gets its color back when a black sheet closes. It sometimes stayed black after you went back to Home, when the page you left held two black sheets or Pinterest only hid the sheet. (#56)
 * `Black Save to sheet` now paints the `Create board` row pinned at the bottom of the list Save to sheet pure black. (#67)
 * `Plain arrows` under Interface now styles the arrow buttons in full-screen View mode too. (#67)
 * New `Load pins ahead` switch and `Pins loaded ahead` choice (2, 3 or 5 pins on each side) under Interface keep more neighboring pins ready while swiping through open pins. (#67)
