@@ -86,6 +86,11 @@ final class PinActionsPage {
             patchToggle(actions, context, build, PatchFamily.DOWNLOAD_BOARD, Settings.DOWNLOAD_BOARD,
                     L10n.t("Download board"), L10n.t("Loads the whole board, then downloads up to 5,000 pins, skipping "
                         + "those in Download history. Needs Download pins on."), SettingsIcons.DOWNLOADS);
+            if (build.contains(PatchFamily.DOWNLOAD_BOARD)) {
+                actions.addPreference(mark(toggle(context, Settings.BOARD_FOLDERS, L10n.t("Board folders"),
+                        L10n.t("Puts each board's pins in a folder with the board's name, inside your download folder. "
+                            + "Needs Download board on.")), SettingsIcons.DOWNLOADS));
+            }
             patchToggle(actions, context, build, PatchFamily.LONG_PRESS_DOWNLOAD, Settings.LONG_PRESS_DOWNLOAD,
                     L10n.t("Long-press download"), L10n.t("Adds Download to a grid pin's long-press menu. Slide onto it "
                         + "and release. Needs Download pins on."),

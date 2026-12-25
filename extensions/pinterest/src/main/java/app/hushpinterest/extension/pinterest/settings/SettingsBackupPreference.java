@@ -611,6 +611,7 @@ public class SettingsBackupPreference extends Preference implements ImmediateAct
             case "hushpinterest_download_unmetered_only": return L10n.t("Download on unmetered networks only");
             case "hushpinterest_download_no_roaming": return L10n.t("No downloads while roaming");
             case "hushpinterest_download_board": return L10n.t("Download board");
+            case "hushpinterest_board_folders": return L10n.t("Board folders");
             case "hushpinterest_copy_image": return L10n.t("Copy image");
             case "hushpinterest_share_image": return L10n.t("Share image");
             case "hushpinterest_save_downloaded_pins": return L10n.t("Save pins you download");

@@ -495,6 +495,10 @@ Every pin loaded from this board is already in Download history.	Todos los pines
 Couldn't start the board download. Try again from its menu.	No se pudo iniciar la descarga del tablero. Reinténtalo desde su menú.
 board menus	menús de tableros
 loaded board pins	pines cargados del tablero
+# context: Board folders, a switch under Download board on the Pin actions page. With it on, a board's pins go into a folder named after the board, inside the folder downloads go to. The last line is on the progress dialog of a board download, and %s is that folder, such as Download/Recipes.
+Board folders	Carpetas por tablero
+Puts each board's pins in a folder with the board's name, inside your download folder. Needs Download board on.	Guarda los pines de cada tablero en una carpeta con el nombre del tablero, dentro de tu carpeta de descargas. Necesita Descargar tablero activado.
+The files go to %s.	Los archivos van a %s.
 # context: Long-press download, a button added to the round menu a held pin opens, and its switch on the Pin actions page.
 Long-press download	Descarga con pulsación larga
 Adds Download to a grid pin's long-press menu. Slide onto it and release. Needs Download pins on.	Añade Descargar al menú al mantener pulsado un pin en la cuadrícula. Desliza hasta él y suelta. Necesita Descargar pines activado.

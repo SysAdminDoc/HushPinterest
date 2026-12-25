@@ -505,8 +505,14 @@ final class GridDownloads {
      */
     static boolean queue(Activity activity, List<Object> pins, String title, String note, List<Object> known,
             boolean recordStops) {
+        return queue(activity, pins, title, note, known, recordStops, null);
+    }
+
+    /** The same, with every pin saved in [folder], or for null in the folder downloads go to. */
+    static boolean queue(Activity activity, List<Object> pins, String title, String note, List<Object> known,
+            boolean recordStops, @Nullable String folder) {
         if (activity == null || pins.isEmpty() || !RUNNING.compareAndSet(false, true)) return false;
-        new Batch(activity, pins, title, note, known, recordStops).begin();
+        new Batch(activity, pins, title, note, known, recordStops, folder).begin();
         return true;
     }
 
@@ -546,6 +552,8 @@ final class GridDownloads {
         final String title, note;
         final int known;
         final boolean recordStops;
+        /** The folder every pin of the batch goes to, or null for the one downloads go to. */
+        final String folder;
         /** Every pin the batch was given, those Download history already had first, and what became of each. */
         final PinManifest.Entry[] named;
         final PinManifest.Results.Outcome[] outcomes;
@@ -555,7 +563,8 @@ final class GridDownloads {
         PinManifest.Results results;
         int position, queued, skipped, unsupported, failed, untracked;
 
-        Batch(Activity activity, List<Object> pins, String title, String note, List<Object> known, boolean recordStops) {
+        Batch(Activity activity, List<Object> pins, String title, String note, List<Object> known, boolean recordStops,
+                @Nullable String folder) {
             this.activity = new WeakReference<>(activity);
             app = activity.getApplicationContext();
             this.pins = pins;
@@ -563,6 +572,7 @@ final class GridDownloads {
             this.note = note;
             this.known = known.size();
             this.recordStops = recordStops;
+            this.folder = folder;
             skipped = this.known;
             named = new PinManifest.Entry[this.known + pins.size()];
             outcomes = new PinManifest.Results.Outcome[named.length];
@@ -634,9 +644,10 @@ final class GridDownloads {
                     + (untracked == 0 ? "" : "\n\n" + untrackedNote());
         }
 
-        /** What the batch says beside its counts: pins it skipped up front, and its [note]. */
+        /** What the batch says beside its counts: pins it skipped up front, a folder of its own, and its [note]. */
         private String details() {
             return (known == 0 ? "" : "\n\n" + L10n.f("Skipped because they're already in Download history: %d", known))
+                    + (folder == null ? "" : "\n\n" + L10n.f("The files go to %s.", L10n.isolate(folder)))
                     + (note == null ? "" : "\n\n" + note);
         }
 
@@ -645,7 +656,7 @@ final class GridDownloads {
         }
 
         private String untrackedNote() {
-            String folder = DownloadFolder.current();
+            String folder = this.folder != null ? this.folder : DownloadFolder.current();
             return folder != null
                     ? L10n.quantity(untracked, "Couldn't save history for one result. Check %2$s.",
                             "Couldn't save history for %1$d results. Check %2$s.", untracked, folder)
@@ -712,7 +723,7 @@ final class GridDownloads {
             named[known + position] = named(pin);
             if (stopped || host == null || host.isFinishing() || host.isDestroyed()) {
                 result(id, PinDownloads.Result.SKIPPED, recordStops);
-            } else PinDownloads.startEvery(pin, host, outcome -> result(id, outcome, true));
+            } else PinDownloads.startEvery(pin, host, folder, outcome -> result(id, outcome, true));
         }
 
         void result(String id, PinDownloads.Result outcome, boolean record) {

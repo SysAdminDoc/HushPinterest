@@ -563,8 +563,8 @@ public class DownloadLedgerTest {
         assertEquals(DownloadLedger.State.MISSING, job.state);
         assertEquals("Android dropped this request. Check " + folder + " before retrying.", job.reasonText());
         // A full history of the longest folders, every character escaped, still reads back whole.
-        String longest = "Documents/" + ",".repeat(DownloadFolder.MAX_LENGTH - "Documents/".length());
-        assertEquals(DownloadFolder.MAX_LENGTH, longest.length());
+        String longest = "Documents/" + ",".repeat(DownloadFolder.FULL_LENGTH - "Documents/".length());
+        assertEquals(DownloadFolder.FULL_LENGTH, longest.length());
         for (int i = 0; i < DownloadLedger.LIMIT; i++) {
             assertTrue(DownloadLedger.record(app, 1_000_000_000_000_000_000L + i, "9".repeat(30), longest));
         }

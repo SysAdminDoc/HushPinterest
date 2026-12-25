@@ -211,6 +211,9 @@ public class Settings extends BaseSettings {
             new BooleanSetting("hushpinterest_download_saved_pins", FALSE);
     public static final BooleanSetting DOWNLOAD_BOARD =
             new BooleanSetting("hushpinterest_download_board", FALSE);
+    /** Download board's second switch: each board's pins go into a folder with the board's name. Starts off. */
+    public static final BooleanSetting BOARD_FOLDERS =
+            new BooleanSetting("hushpinterest_board_folders", FALSE);
     public static final BooleanSetting LONG_PRESS_DOWNLOAD =
             new BooleanSetting("hushpinterest_long_press_download", FALSE);
     /** View in the long-press menu (#37): the pin's picture full screen, without opening the pin. */

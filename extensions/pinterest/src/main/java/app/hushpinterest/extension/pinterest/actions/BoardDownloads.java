@@ -26,6 +26,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Predicate;
 
 import app.hushpinterest.extension.pinterest.settings.FamilyNames;
 import app.hushpinterest.extension.pinterest.settings.HushDialogs;
@@ -85,6 +86,14 @@ public final class BoardDownloads {
                     return size() > BOARDS;
                 }
             };
+
+    /** What Pinterest calls the boards last loaded or opened, for Board folders. */
+    private static final LinkedHashMap<String, String> TITLES = new LinkedHashMap<String, String>(8, 0.75f, true) {
+        @Override
+        protected boolean removeEldestEntry(Map.Entry<String, String> eldest) {
+            return size() > 2 * BOARDS;
+        }
+    };
 
     /** Rewritten by the patch to read the rows of Pinterest's menu model. */
     private static List<?> menuItems(Object menu) { return null; }
@@ -191,6 +200,7 @@ public final class BoardDownloads {
                 for (Object item : items) {
                     String id = PinMedia.id(item);
                     if (id == null || !board.equals(boardOf(item))) continue;
+                    if (!TITLES.containsKey(board)) titled(board, PinMedia.field(PinMedia.field(item, "board"), "name"));
                     if (loaded.containsKey(id) || loaded.size() < PINS) {
                         // PinDownloads takes the resolved media in place of the pin.
                         PinMedia.Resolution media = PinMedia.resolve(item);
@@ -255,6 +265,22 @@ public final class BoardDownloads {
     static void forget() {
         synchronized (LOADED) {
             LOADED.clear();
+            TITLES.clear();
+        }
+    }
+
+    /** Keeps what Pinterest calls [board], when [title] says. */
+    private static void titled(String board, Object title) {
+        if (!(title instanceof String) || ((String) title).trim().isEmpty()) return;
+        synchronized (LOADED) {
+            TITLES.put(board, (String) title);
+        }
+    }
+
+    /** What Pinterest calls [board], or null when nothing has said. */
+    private static String titleOf(String board) {
+        synchronized (LOADED) {
+            return TITLES.get(board);
         }
     }
 
@@ -334,12 +360,19 @@ public final class BoardDownloads {
         return null;
     }
 
-    /**
-     * How many pins Pinterest says [board] has, or 0 when that can't be read. The board's screen
-     * keeps Pinterest's model of the board, found by its id and the JSON name its count has, since
-     * the field it's in is renamed in every build.
-     */
+    /** How many pins Pinterest says [board] has, or 0 when that can't be read. */
     static int printed(Object screen, String board) {
+        Object count = read(screen, board, "pin_count", value -> value instanceof Integer && (Integer) value > 0);
+        // Without its count, loading goes by the list's end alone.
+        return count == null ? 0 : (Integer) count;
+    }
+
+    /**
+     * What Pinterest's model of [board] has under the JSON name [json], when it's [wanted], else null.
+     * The board's screen keeps that model, found by its id and the JSON name, since the field it's in
+     * is renamed in every build.
+     */
+    private static Object read(Object screen, String board, String json, Predicate<Object> wanted) {
         for (Class<?> at = screen == null ? null : screen.getClass(); at != null; at = at.getSuperclass()) {
             for (Field field : at.getDeclaredFields()) {
                 if (Modifier.isStatic(field.getModifiers()) || field.getType().isPrimitive()) continue;
@@ -348,14 +381,14 @@ public final class BoardDownloads {
                     Object model = field.get(screen);
                     if (model == null || model instanceof View || model instanceof Context) continue;
                     if (!board.equals(PinMedia.field(model, "id"))) continue;
-                    Object count = PinMedia.field(model, "pin_count");
-                    if (count instanceof Integer && (Integer) count > 0) return (Integer) count;
+                    Object value = PinMedia.field(model, json);
+                    if (wanted.test(value)) return value;
                 } catch (ReflectiveOperationException | RuntimeException unreadable) {
-                    // Not the board, then. Without its count, loading goes by the list's end alone.
+                    // Not the board, then.
                 }
             }
         }
-        return 0;
+        return null;
     }
 
     private static void chosen(Object screen, String board) {
@@ -364,6 +397,8 @@ public final class BoardDownloads {
         } catch (Throwable failure) {
             HookStatus.threw(FamilyNames.DOWNLOAD_BOARD, "close board menu", failure);
         }
+        // The open screen's own name for the board beats the one its pins came with.
+        titled(board, read(screen, board, "name", String.class::isInstance));
         start(board, printed(screen, board));
     }
 
@@ -535,13 +570,15 @@ public final class BoardDownloads {
         boolean scheduled = Utils.runOnBackgroundThread(() -> {
             Set<String> history = DownloadLedger.downloadedPinIds(app);
             List<Object> pins = loaded(board);
-            Utils.runOnMainThread(() -> queue(host.get(), pins, history, filter, note));
+            // Which folder is this board's is kept on disk, so it's settled off the main thread too.
+            String folder = BoardFolders.on() ? BoardFolders.of(app, board, titleOf(board)) : null;
+            Utils.runOnMainThread(() -> queue(host.get(), pins, history, filter, note, folder));
         });
         if (!scheduled) failed(new IllegalStateException("Worker unavailable"));
     }
 
     private static void queue(Activity activity, List<Object> pins, Set<String> history, GridDownloads.Filter filter,
-            String note) {
+            String note, String folder) {
         try {
             if (!active()) {
                 Utils.showToastLong(L10n.t("Resume HushPinterest, turn on Download pins and Download board."));
@@ -559,7 +596,8 @@ public final class BoardDownloads {
                 Utils.showToastLong(L10n.t("Download history already has each pin chosen from this board."));
                 return;
             }
-            if (GridDownloads.queue(activity, fresh, L10n.t("Download board"), note, known, false)) {
+            if (GridDownloads.queue(activity, fresh, L10n.t("Download board"), note, known, false, folder)) {
+                if (folder != null) HookStatus.counted(FamilyNames.DOWNLOAD_BOARD, "board folder used");
                 HookStatus.counted(FamilyNames.DOWNLOAD_BOARD, "board download started");
             } else {
                 Utils.showToastLong(L10n.t("A pin selection is still being saved."));

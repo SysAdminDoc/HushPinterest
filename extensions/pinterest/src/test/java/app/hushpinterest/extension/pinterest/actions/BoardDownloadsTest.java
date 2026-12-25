@@ -43,6 +43,7 @@ import java.lang.reflect.Proxy;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.List;
@@ -320,6 +321,46 @@ public class BoardDownloadsTest {
             assertEquals("https://i.pinimg.com/originals/" + (100 + id) + ".jpg",
                     Shadow.<ShadowDownloadManager.ShadowRequest>extract(downloads.getRequest(id)).getUri().toString());
         }
+    }
+
+    /** Board folders: a folder with the board's name, one for each board, and the usual place with the switch off. */
+    @Test public void boardFoldersKeepEachBoardsPinsTogetherAndApartFromAnotherOfTheSameName() throws Exception {
+        assertFalse(Settings.BOARD_FOLDERS.savedValue());
+        assertNull("off, a board's pins go to Download", folderOf("77", "Art/Design: ideas.", 100));
+        Settings.BOARD_FOLDERS.save(true);
+        try {
+            assertEquals("Download/Art Design ideas", folderOf("77", "Art/Design: ideas.", 101));
+            assertTrue("Download history keeps the folder", activity.getSharedPreferences(DownloadLedger.STORE, Context.MODE_PRIVATE)
+                    .getString(DownloadLedger.RECORDS, "").split("\n")[0].endsWith(",F:Download/Art Design ideas"));
+            assertEquals("Download/art design ideas (2)", folderOf("78", "art design ideas", 102));
+            DownloadFolder.PICKED.save("Pictures/Pins");
+            assertEquals("Pictures/Pins/Art Design ideas", folderOf("77", "Art/Design: ideas.", 103));
+            assertEquals("Pictures/Pins/Board 79", folderOf("79", "???", 104));
+            // A retry goes back to the board's folder. Any other download's goes where downloads go now.
+            assertEquals("Download/Art Design ideas", BoardFolders.retried(activity, "Download/Art Design ideas"));
+            assertEquals("Pictures/Pins", BoardFolders.retried(activity, "DCIM/Mine"));
+        } finally {
+            Settings.BOARD_FOLDERS.save(false);
+            DownloadFolder.PICKED.save("");
+        }
+    }
+
+    /** Queues one new pin of [board], called [name], and hands back the folder it was sent to. */
+    private String folderOf(String board, String name, int pin) throws Exception {
+        BoardDownloads.forget();
+        Map<String, Object> model = new HashMap<>(pin(String.valueOf(pin), board));
+        model.put("board", Map.of("id", board, "name", name));
+        assertTrue(BoardDownloads.record(Collections.singletonList(model)));
+        assertTrue(BoardDownloads.start(board, 0));
+        settle();
+        ShadowAlertDialog.getLatestAlertDialog().getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+        settle();
+        assertFalse(GridDownloads.running());
+        ShadowAlertDialog.getLatestAlertDialog().dismiss();
+        ShadowDownloadManager downloads = Shadows.shadowOf((DownloadManager) activity.getSystemService(Context.DOWNLOAD_SERVICE));
+        ShadowDownloadManager.ShadowRequest request = Shadow.extract(downloads.getRequest(downloads.getRequestCount() - 1));
+        assertEquals("https://i.pinimg.com/originals/" + pin + ".jpg", request.getUri().toString());
+        return DownloadFolder.of(request.getDestination().toString());
     }
 
     private static void settle() throws Exception {

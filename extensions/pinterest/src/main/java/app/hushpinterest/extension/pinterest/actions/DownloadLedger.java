@@ -62,7 +62,7 @@ public final class DownloadLedger {
      * The longest history text read: every line at its longest, with a request ID, a pin ID, a time
      * and a folder path whose every character is escaped.
      */
-    static final int RECORDS_LENGTH = LIMIT * (19 + 30 + 19 + 3 + 3 + DownloadFolder.MAX_LENGTH * 3 + 1);
+    static final int RECORDS_LENGTH = LIMIT * (19 + 30 + 19 + 3 + 3 + DownloadFolder.FULL_LENGTH * 3 + 1);
     static final String EARLIER = "earlier_v1";
     /** One earlier history line: a request ID, then the pin ID. */
     private static final Pattern EARLIER_LINE = Pattern.compile("([0-9]{1,19}),([0-9]{1,30})");
@@ -599,7 +599,7 @@ public final class DownloadLedger {
                 return;
             }
             String name = "Pinterest_" + current.pinId + "_" + Long.toUnsignedString(System.nanoTime()) + current.source.suffix;
-            String folder = DownloadFolder.current();
+            String folder = BoardFolders.retried(app, current.folder);
             long next = manager().enqueue(PinDownloads.request(current.source, name, folder));
             if (next < 0) throw new IllegalStateException("Download service rejected retry");
             // Enqueue and preference persistence cannot be one transaction. Never remove the

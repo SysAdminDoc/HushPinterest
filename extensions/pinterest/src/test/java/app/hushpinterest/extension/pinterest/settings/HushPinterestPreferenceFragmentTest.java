@@ -1867,6 +1867,9 @@ public class HushPinterestPreferenceFragmentTest {
             assertFalse(roaming.isChecked());
             // Unmetered isn't the same as Wi-Fi, and the summary says so.
             assertTrue(String.valueOf(unmetered.getSummary()).contains("Metered Wi-Fi"));
+            // Board folders is Download board's second switch, right under it, and starts off too.
+            assertEquals(indexOfKey(rows, Settings.DOWNLOAD_BOARD.key) + 1, indexOfKey(rows, Settings.BOARD_FOLDERS.key));
+            assertFalse(((SwitchPreference) page.findPreference(Settings.BOARD_FOLDERS.key)).isChecked());
         }
     }
 

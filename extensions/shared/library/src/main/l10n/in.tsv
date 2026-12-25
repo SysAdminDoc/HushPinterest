@@ -495,6 +495,10 @@ Every pin loaded from this board is already in Download history.	Semua Pin yang 
 Couldn't start the board download. Try again from its menu.	Tidak dapat memulai unduhan papan. Coba lagi dari menunya.
 board menus	menu papan
 loaded board pins	Pin papan yang dimuat
+# context: Board folders, a switch under Download board on the Pin actions page. With it on, a board's pins go into a folder named after the board, inside the folder downloads go to. The last line is on the progress dialog of a board download, and %s is that folder, such as Download/Recipes.
+Board folders	Folder per papan
+Puts each board's pins in a folder with the board's name, inside your download folder. Needs Download board on.	Menaruh Pin setiap papan di folder dengan nama papannya, di dalam folder unduhanmu. Unduh papan harus aktif.
+The files go to %s.	File disimpan ke %s.
 # context: Long-press download, a button added to the round menu a held pin opens, and its switch on the Pin actions page.
 Long-press download	Unduh dengan tekan lama
 Adds Download to a grid pin's long-press menu. Slide onto it and release. Needs Download pins on.	Menambahkan Unduh ke menu tekan lama pin di kisi. Geser ke sana lalu lepaskan. Unduh Pin harus aktif.

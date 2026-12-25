@@ -564,6 +564,11 @@ public final class PinDownloads {
 
     /** The callback reports the actual native enqueue outcome, not worker submission. */
     static boolean start(Object pin, Context context, Consumer<Result> listener) {
+        return start(pin, context, null, listener);
+    }
+
+    /** Saves in [chosenFolder], or for null in the folder downloads go to when the worker gets to it. */
+    private static boolean start(Object pin, Context context, @Nullable String chosenFolder, Consumer<Result> listener) {
         AtomicBoolean reported = new AtomicBoolean();
         Consumer<Result> after = listener == null ? null : result -> {
             if (reported.compareAndSet(false, true)) listener.accept(result);
@@ -588,7 +593,7 @@ public final class PinDownloads {
                     if (!active()) { report(after, Result.SKIPPED); return; }
                     DownloadManager manager = (DownloadManager) app.getSystemService(Context.DOWNLOAD_SERVICE);
                     if (manager == null) throw new IllegalStateException("Download service unavailable");
-                    String folder = DownloadFolder.current();
+                    String folder = chosenFolder != null ? chosenFolder : DownloadFolder.current();
                     if (chosen.stream) {
                         // Android's Downloads can't fetch a stream, so HushPinterest saves it (#27).
                         if (!InAppDownloads.online(app)) {
@@ -651,15 +656,20 @@ public final class PinDownloads {
      * {@link #start} saves. [listener] hears one result for the pin once each slide has its own.
      */
     static boolean startEvery(Object pin, Context context, Consumer<Result> listener) {
-        if (listener == null || !active()) return start(pin, context, listener);
+        return startEvery(pin, context, null, listener);
+    }
+
+    /** The same into [folder], or for null the folder downloads go to. */
+    static boolean startEvery(Object pin, Context context, @Nullable String folder, Consumer<Result> listener) {
+        if (listener == null || !active()) return start(pin, context, folder, listener);
         List<PinMedia.Resolution> parts = PinMedia.every(pin);
-        if (parts.size() < 2) return start(pin, context, listener);
+        if (parts.size() < 2) return start(pin, context, folder, listener);
         Result[] results = new Result[parts.size()];
         AtomicInteger waiting = new AtomicInteger(parts.size());
         boolean any = false;
         for (int at = 0; at < parts.size(); at++) {
             int slot = at;
-            any |= start(parts.get(at), context, result -> {
+            any |= start(parts.get(at), context, folder, result -> {
                 results[slot] = result;
                 if (waiting.decrementAndGet() == 0) listener.accept(combined(results));
             });

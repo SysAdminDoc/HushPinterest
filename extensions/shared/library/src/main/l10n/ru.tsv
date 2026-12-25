@@ -517,6 +517,10 @@ Every pin loaded from this board is already in Download history.	Все загр
 Couldn't start the board download. Try again from its menu.	Не удалось начать скачивание доски. Попробуйте ещё раз из её меню.
 board menus	меню досок
 loaded board pins	загруженные пины доски
+# context: Board folders, a switch under Download board on the Pin actions page. With it on, a board's pins go into a folder named after the board, inside the folder downloads go to. The last line is on the progress dialog of a board download, and %s is that folder, such as Download/Recipes.
+Board folders	Папки для досок
+Puts each board's pins in a folder with the board's name, inside your download folder. Needs Download board on.	Кладёт пины каждой доски в папку с названием этой доски внутри вашей папки для скачиваний. Нужно включить «Скачать доску».
+The files go to %s.	Файлы сохраняются в папку %s.
 # context: Long-press download, a button added to the round menu a held pin opens, and its switch on the Pin actions page.
 Long-press download	Скачивание долгим нажатием
 Adds Download to a grid pin's long-press menu. Slide onto it and release. Needs Download pins on.	Добавляет «Скачать» в меню долгого нажатия на пин в сетке. Проведите на кнопку и отпустите. Нужно включить скачивание пинов.
