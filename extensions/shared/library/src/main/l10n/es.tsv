@@ -477,11 +477,20 @@ No downloads while roaming	Sin descargas en roaming
 New downloads avoid roaming data. They wait for Wi-Fi or your home mobile network. Queued downloads keep their original rule.	Las descargas nuevas evitan los datos en roaming. Esperan al Wi-Fi o a tu red móvil habitual. Las descargas en cola mantienen su regla original.
 Only the 32 most recent downloads and selection results are listed. Saved files are kept.	Solo se muestran las 32 descargas y resultados de selección más recientes. Se conservan los archivos guardados.
 # context: Download board, a row in a board's own menu and its switch on the Pin actions page.
+# context: A small dialog counts the pins while the rest of the board loads, and Stop loading ends that early.
+# context: In the line about Pinterest's list, %1$d is the pins it gave and %2$d the pins it says the board has.
 Download board	Descargar tablero
-Downloads up to 500 loaded pins, skipping those in Download history. Needs Download pins on. Scroll the board to load more.	Descarga hasta 500 pines cargados y omite los del Historial de descargas. Necesita Descargar pines activado. Desplázate por el tablero para cargar más.
+Loads the whole board, then downloads up to 5,000 pins, skipping those in Download history. Needs Download pins on.	Carga todo el tablero y luego descarga hasta 5000 pines, sin los del Historial de descargas. Necesita Descargar pines activado.
 Skipped because they're already in Download history: %d	Omitidos porque ya están en el Historial de descargas: %d
-Only the pins Pinterest has loaded for this board so far are included, up to %d. To include more, scroll further down the board first.	Solo se incluyen los pines que Pinterest cargó hasta ahora de este tablero, hasta %d. Para incluir más, desplázate primero más abajo en el tablero.
-This board's pins haven't loaded yet. Scroll it and try again.	Los pines de este tablero aún no cargaron. Desplázate y reinténtalo.
+Loading the rest of this board. One pin loaded so far.	Cargando el resto de este tablero. Un pin cargado hasta ahora.
+Loading the rest of this board. %1$d pins loaded so far.	Cargando el resto de este tablero. %1$d pines cargados hasta ahora.
+Stop loading	Detener carga
+The one pin Pinterest lists for this board is included.	Se incluye el único pin que Pinterest muestra en este tablero.
+All %1$d pins Pinterest lists for this board are included.	Se incluyen los %1$d pines que Pinterest muestra en este tablero.
+Pinterest's list for this board ended at %1$d of its %2$d pins. If the board has sections, open each one first to include its pins.	La lista de Pinterest para este tablero terminó en %1$d de sus %2$d pines. Si el tablero tiene subtableros, abre cada uno antes para incluir sus pines.
+Only the first %d pins loaded for this board are included, the most one download takes.	Solo se incluyen los primeros %d pines cargados de este tablero, el máximo de una descarga.
+The whole board didn't load, so only the pins loaded so far are included.	El tablero no se cargó entero, así que solo se incluyen los pines cargados hasta ahora.
+No pins loaded from this board. Open it again and try once more.	No se cargó ningún pin de este tablero. Ábrelo de nuevo y reinténtalo.
 Every pin loaded from this board is already in Download history.	Todos los pines cargados de este tablero ya están en el Historial de descargas.
 Couldn't start the board download. Try again from its menu.	No se pudo iniciar la descarga del tablero. Reinténtalo desde su menú.
 board menus	menús de tableros
@@ -586,7 +595,7 @@ Bookmarks file (HTML)	Archivo de marcadores (HTML)
 Imports into browsers and bookmark apps.	Se importa en navegadores y apps de marcadores.
 JSON file	Archivo JSON
 Keeps every detail, for other tools.	Conserva todos los detalles, para otras herramientas.
-This list has only the pins Pinterest had loaded for the board when it was saved, up to %d, of the kind chosen. Pins further down the board aren't in it.	Esta lista solo tiene los pines del tipo elegido que Pinterest había cargado del tablero al guardarla, hasta %d. Los pines que están más abajo en el tablero no están incluidos.
+This list has the pins of the kind chosen that had loaded for the board when it was saved, up to %d. Pins that hadn't, such as those in a section that wasn't opened, aren't in it.	Esta lista tiene los pines del tipo elegido que se habían cargado del tablero al guardarla, hasta %d. No incluye los que no se habían cargado, como los de un subtablero sin abrir.
 This list has only the pins chosen from those on screen when it was saved.	Esta lista solo tiene los pines elegidos entre los que había en pantalla al guardarla.
 A source link is "missing" when the pin had none, and "omitted" when it couldn't be kept exactly as given, such as a link with tracking details or one to a private network.	Un enlace de origen es "missing" cuando el pin no tenía ninguno, y "omitted" cuando no se pudo guardar tal como venía, como un enlace con datos de seguimiento o uno a una red privada.
 HushPinterest closed with the picker open. Pick and save again.	HushPinterest se cerró con el selector abierto. Elige y guarda de nuevo.

@@ -115,7 +115,7 @@ internal class BoardMenu(
 @Suppress("unused")
 val downloadBoardPatch = patch(
     name = PATCH,
-    description = "Adds Download board to a board's menu. It saves every pin Pinterest has loaded for that board, up to 500, " +
+    description = "Adds Download board to a board's menu. It loads the rest of the board for you, then saves up to 5,000 of its pins " +
         "and skips ones already in Download history, so you can keep a board without picking pins one at a time. " +
         "Needs Download pins on too. Starts off. Turn it on in HushPinterest settings > Pin actions.",
 ) {

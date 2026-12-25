@@ -59,14 +59,20 @@ final class GridDownloads {
         if (origin == null || !origin.isAttachedToWindow()) return null;
         View current = origin;
         for (int depth = 0; current != null && depth < 64; depth++) {
-            for (Class<?> type = current.getClass(); type != null; type = type.getSuperclass()) {
-                if (type.getName().equals("androidx.recyclerview.widget.RecyclerView") && current instanceof ViewGroup)
-                    return (ViewGroup) current;
-            }
+            if (isList(current)) return (ViewGroup) current;
             ViewParent parent = current.getParent();
             current = parent instanceof View ? (View) parent : null;
         }
         return null;
+    }
+
+    /** Whether [view] is one of the lists Pinterest shows its grids in, found by its kept class name. */
+    static boolean isList(View view) {
+        if (!(view instanceof ViewGroup)) return false;
+        for (Class<?> type = view.getClass(); type != null; type = type.getSuperclass()) {
+            if (type.getName().equals("androidx.recyclerview.widget.RecyclerView")) return true;
+        }
+        return false;
     }
 
     /** Native overflow data can omit originView. Match one visible grid by its already bound pin. */

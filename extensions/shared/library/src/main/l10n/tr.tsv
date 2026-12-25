@@ -477,11 +477,20 @@ No downloads while roaming	Dolaşımdayken indirme yapma
 New downloads avoid roaming data. They wait for Wi-Fi or your home mobile network. Queued downloads keep their original rule.	Yeni indirmeler dolaşım verisini kullanmaz. Wi-Fi'ı veya kendi mobil ağını bekler. Sıradaki indirmeler ilk kurallarını korur.
 Only the 32 most recent downloads and selection results are listed. Saved files are kept.	Yalnızca en son 32 indirme ve seçim sonucu listelenir. Kaydedilen dosyalar korunur.
 # context: Download board, a row in a board's own menu and its switch on the Pin actions page.
+# context: A small dialog counts the pins while the rest of the board loads, and Stop loading ends that early.
+# context: In the line about Pinterest's list, %1$d is the pins it gave and %2$d the pins it says the board has.
 Download board	Panoyu indir
-Downloads up to 500 loaded pins, skipping those in Download history. Needs Download pins on. Scroll the board to load more.	İndirme geçmişindekileri atlayarak yüklenen en fazla 500 pini indirir. Pinleri indir açık olmalı. Daha fazlasını yüklemek için panoyu kaydır.
+Loads the whole board, then downloads up to 5,000 pins, skipping those in Download history. Needs Download pins on.	Tüm panoyu yükler, ardından İndirme geçmişindekileri atlayarak en fazla 5.000 Pin indirir. Pinleri indir açık olmalı.
 Skipped because they're already in Download history: %d	İndirme geçmişinde olduğu için atlananlar: %d
-Only the pins Pinterest has loaded for this board so far are included, up to %d. To include more, scroll further down the board first.	Yalnızca Pinterest'in bu pano için şimdiye kadar yüklediği Pinler dahil edilir, en fazla %d. Daha fazlasını eklemek için önce panoda daha aşağı kaydır.
-This board's pins haven't loaded yet. Scroll it and try again.	Bu panonun Pinleri henüz yüklenmedi. Biraz kaydır ve tekrar dene.
+Loading the rest of this board. One pin loaded so far.	Bu panonun geri kalanı yükleniyor. Şimdiye kadar bir Pin yüklendi.
+Loading the rest of this board. %1$d pins loaded so far.	Bu panonun geri kalanı yükleniyor. Şimdiye kadar %1$d Pin yüklendi.
+Stop loading	Yüklemeyi durdur
+The one pin Pinterest lists for this board is included.	Pinterest'in bu panoda gösterdiği tek Pin dahil edildi.
+All %1$d pins Pinterest lists for this board are included.	Pinterest'in bu panoda gösterdiği %1$d Pin'in tümü dahil edildi.
+Pinterest's list for this board ended at %1$d of its %2$d pins. If the board has sections, open each one first to include its pins.	Pinterest'in bu pano için listesi, %2$d Pin'den %1$d tanesinde bitti. Panonun bölümleri varsa Pinlerini eklemek için önce her birini aç.
+Only the first %d pins loaded for this board are included, the most one download takes.	Bu panodan yüklenen yalnızca ilk %d Pin dahil edildi. Tek indirme en fazla bu kadarını alır.
+The whole board didn't load, so only the pins loaded so far are included.	Panonun tamamı yüklenmedi, bu yüzden yalnızca şimdiye kadar yüklenen Pinler dahil edildi.
+No pins loaded from this board. Open it again and try once more.	Bu panodan hiç Pin yüklenmedi. Panoyu yeniden aç ve tekrar dene.
 Every pin loaded from this board is already in Download history.	Bu panodan yüklenen her Pin zaten İndirme geçmişinde.
 Couldn't start the board download. Try again from its menu.	Pano indirmesi başlatılamadı. Menüsünden tekrar dene.
 board menus	pano menüleri
@@ -586,7 +595,7 @@ Bookmarks file (HTML)	Yer imleri dosyası (HTML)
 Imports into browsers and bookmark apps.	Tarayıcılara ve yer imi uygulamalarına aktarılabilir.
 JSON file	JSON dosyası
 Keeps every detail, for other tools.	Tüm ayrıntıları saklar, başka araçlar için.
-This list has only the pins Pinterest had loaded for the board when it was saved, up to %d, of the kind chosen. Pins further down the board aren't in it.	Bu liste yalnızca kaydedildiği sırada Pinterest'in panodan yüklediği, seçilen türdeki en fazla %d Pin'i içerir. Panonun daha aşağısındaki Pinler listede yok.
+This list has the pins of the kind chosen that had loaded for the board when it was saved, up to %d. Pins that hadn't, such as those in a section that wasn't opened, aren't in it.	Bu liste, kaydedildiği sırada pano için yüklenmiş olan, seçilen türdeki en fazla %d Pin'i içerir. Açılmamış bir bölümdekiler gibi yüklenmemiş Pinler listede yok.
 This list has only the pins chosen from those on screen when it was saved.	Bu liste yalnızca kaydedildiği sırada ekrandakiler arasından seçilen Pinleri içerir.
 A source link is "missing" when the pin had none, and "omitted" when it couldn't be kept exactly as given, such as a link with tracking details or one to a private network.	Pin'in kaynak bağlantısı yoksa bağlantı "missing", olduğu gibi saklanamadıysa "omitted" olarak yazılır. Örneğin izleme bilgisi taşıyan ya da özel bir ağa giden bağlantılar saklanmaz.
 HushPinterest closed with the picker open. Pick and save again.	Seçici açıkken HushPinterest kapandı. Seç ve yeniden kaydet.

@@ -492,11 +492,24 @@ No downloads while roaming	Nie pobieraj w roamingu
 New downloads avoid roaming data. They wait for Wi-Fi or your home mobile network. Queued downloads keep their original rule.	Nowe pobierania nie używają danych w roamingu. Czekają na Wi-Fi lub domową sieć komórkową. Pobierania w kolejce zachowują swoją pierwotną regułę.
 Only the 32 most recent downloads and selection results are listed. Saved files are kept.	Widać tylko 32 ostatnie pobierania i wyniki wyboru. Zapisane pliki zostają.
 # context: Download board, a row in a board's own menu and its switch on the Pin actions page.
+# context: A small dialog counts the pins while the rest of the board loads, and Stop loading ends that early.
+# context: In the line about Pinterest's list, %1$d is the pins it gave and %2$d the pins it says the board has.
 Download board	Pobierz tablicę
-Downloads up to 500 loaded pins, skipping those in Download history. Needs Download pins on. Scroll the board to load more.	Pobiera do 500 załadowanych Pinów, pomijając te, które są już w historii pobierania. Wymaga włączenia „Pobieraj Piny”. Przewiń tablicę, aby załadować więcej.
+Loads the whole board, then downloads up to 5,000 pins, skipping those in Download history. Needs Download pins on.	Ładuje całą tablicę, a potem pobiera do 5000 Pinów, pomijając te z historii pobierania. Wymaga włączenia „Pobieraj Piny”.
 Skipped because they're already in Download history: %d	Pominięte, bo są już w historii pobierania: %d
-Only the pins Pinterest has loaded for this board so far are included, up to %d. To include more, scroll further down the board first.	Obejmuje tylko te Piny z tej tablicy, które Pinterest już załadował, maksymalnie %d. Aby objąć więcej, najpierw przewiń tablicę dalej.
-This board's pins haven't loaded yet. Scroll it and try again.	Piny z tej tablicy jeszcze się nie załadowały. Przewiń ją i spróbuj ponownie.
+Loading the rest of this board. One pin loaded so far.	Ładowanie reszty tej tablicy. Załadowano dotąd jeden Pin.
+Loading the rest of this board. %1$d pins loaded so far.	Ładowanie reszty tej tablicy. Załadowano dotąd %1$d Pina.
+Loading the rest of this board. %1$d pins loaded so far.|few	Ładowanie reszty tej tablicy. Załadowano dotąd %1$d Piny.
+Loading the rest of this board. %1$d pins loaded so far.|many	Ładowanie reszty tej tablicy. Załadowano dotąd %1$d Pinów.
+Stop loading	Zatrzymaj ładowanie
+The one pin Pinterest lists for this board is included.	Obejmuje jedyny Pin, który Pinterest pokazuje na tej tablicy.
+All %1$d pins Pinterest lists for this board are included.	Obejmuje %1$d Pina z tej tablicy, czyli wszystkie, które pokazuje Pinterest.
+All %1$d pins Pinterest lists for this board are included.|few	Obejmuje wszystkie %1$d Piny, które Pinterest pokazuje na tej tablicy.
+All %1$d pins Pinterest lists for this board are included.|many	Obejmuje wszystkie %1$d Pinów, które Pinterest pokazuje na tej tablicy.
+Pinterest's list for this board ended at %1$d of its %2$d pins. If the board has sections, open each one first to include its pins.	Lista tej tablicy na Pintereście skończyła się na %1$d z %2$d Pinów. Jeśli tablica ma sekcje, najpierw otwórz każdą z nich, aby objąć jej Piny.
+Only the first %d pins loaded for this board are included, the most one download takes.	Obejmuje tylko pierwsze %d Pinów załadowanych z tej tablicy, czyli najwięcej, ile mieści jedno pobieranie.
+The whole board didn't load, so only the pins loaded so far are included.	Tablica nie załadowała się w całości, więc obejmuje to tylko dotąd załadowane Piny.
+No pins loaded from this board. Open it again and try once more.	Nie załadowano Pinów z tej tablicy. Otwórz ją ponownie i spróbuj jeszcze raz.
 Every pin loaded from this board is already in Download history.	Wszystkie załadowane Piny z tej tablicy są już w historii pobierania.
 Couldn't start the board download. Try again from its menu.	Nie udało się rozpocząć pobierania tablicy. Spróbuj ponownie z jej menu.
 board menus	menu tablic
@@ -601,7 +614,7 @@ Bookmarks file (HTML)	Plik zakładek (HTML)
 Imports into browsers and bookmark apps.	Można go zaimportować do przeglądarek i aplikacji z zakładkami.
 JSON file	Plik JSON
 Keeps every detail, for other tools.	Zachowuje wszystkie szczegóły, dla innych narzędzi.
-This list has only the pins Pinterest had loaded for the board when it was saved, up to %d, of the kind chosen. Pins further down the board aren't in it.	Ta lista zawiera tylko Piny wybranego typu, które Pinterest załadował dla tablicy w chwili zapisu, maksymalnie %d. Nie ma na niej Pinów położonych niżej na tablicy.
+This list has the pins of the kind chosen that had loaded for the board when it was saved, up to %d. Pins that hadn't, such as those in a section that wasn't opened, aren't in it.	Ta lista zawiera Piny wybranego typu, które były załadowane dla tablicy w chwili zapisu, maksymalnie %d. Nie ma na niej Pinów, które się nie załadowały, na przykład z nieotwartej sekcji.
 This list has only the pins chosen from those on screen when it was saved.	Ta lista zawiera tylko Piny wybrane spośród tych, które były na ekranie w chwili zapisu.
 A source link is "missing" when the pin had none, and "omitted" when it couldn't be kept exactly as given, such as a link with tracking details or one to a private network.	Link do źródła ma wartość "missing", gdy Pin go nie miał, a "omitted", gdy nie można go było zachować dokładnie w podanej postaci, na przykład link z danymi śledzenia lub prowadzący do sieci prywatnej.
 HushPinterest closed with the picker open. Pick and save again.	HushPinterest zamknął się przy otwartym selektorze. Wybierz i zapisz ponownie.

@@ -9,6 +9,7 @@ package app.hushpinterest.extension.pinterest.actions;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Context;
+import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
@@ -20,6 +21,7 @@ import java.lang.reflect.Modifier;
 import java.lang.reflect.Proxy;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -34,17 +36,18 @@ import app.hushpinterest.extension.shared.Utils;
 import app.hushpinterest.extension.shared.diagnostics.HookStatus;
 
 /**
- * Download board: a row in a board's own menu that saves the pins Pinterest has already loaded for
- * that board.
+ * Download board: a row in a board's own menu that saves that board's pins.
  *
  * <p>The pins come from the lists {@code FeedFilter} already sees. A list whose pins nearly all
  * name one board is a page of that board, so its pins are kept here under that board's id, in
  * memory only, for a few boards and a bounded number of pins each. A kept pin is only its id, the
  * media resolved from it and its Save list entry (title and checked source link), never
  * Pinterest's model, so a full set of boards doesn't hold every
- * one of those models, and all they reach, in memory. Nothing asks Pinterest for more:
- * a board that wasn't scrolled to its end gives what loaded, and the result says so. Each pin goes
- * through {@link PinDownloads}, the path the grid selection uses, one batch at a time.
+ * one of those models, and all they reach, in memory. {@link BoardLoader} scrolls the board to its
+ * end first, so the pages the person hasn't seen yet load too, and the choices say when only part of
+ * the board did. A section's pins are a list of their own, which Pinterest loads once the section is
+ * opened, and they're kept under the same board. Each pin goes through {@link PinDownloads}, the
+ * path the grid selection uses, one batch at a time.
  */
 public final class BoardDownloads {
     private BoardDownloads() {}
@@ -52,8 +55,14 @@ public final class BoardDownloads {
     /** How many boards keep their loaded pins. The least recently used one goes first. */
     static final int BOARDS = 4;
 
-    /** How many loaded pins one board keeps, in the order Pinterest loaded them. */
-    static final int PINS = 500;
+    /**
+     * How many loaded pins one board keeps, in the order Pinterest loaded them. A kept pin is about
+     * 600 bytes: its id, its media's address and size, and its title and link.
+     */
+    static final int PINS = 5000;
+
+    /** How many loaded pins all the boards keep together, about 6 MB of them. */
+    static final int ALL_PINS = 2 * PINS;
 
     /** A list belongs to a board when at least this share of its pins, in tenths, names it. */
     private static final int SHARE_IN_TENTHS = 9;
@@ -191,11 +200,33 @@ public final class BoardDownloads {
                         kept = true;
                     }
                 }
+                trim(loaded);
             }
             return kept;
         } catch (Throwable failure) {
             HookStatus.threw(FamilyNames.DOWNLOAD_BOARD, "record loaded board pins", failure);
             return false;
+        }
+    }
+
+    /** Lets the least recently used boards go until all of them together fit, but never [newest]. */
+    private static void trim(Map<String, Kept> newest) {
+        int all = 0;
+        for (Map<String, Kept> board : LOADED.values()) all += board.size();
+        Iterator<LinkedHashMap<String, Kept>> oldest = LOADED.values().iterator();
+        while (all > ALL_PINS) {
+            Map<String, Kept> board = oldest.next();
+            if (board == newest) return;
+            all -= board.size();
+            oldest.remove();
+        }
+    }
+
+    /** How many pins are kept for [board]. */
+    static int count(String board) {
+        synchronized (LOADED) {
+            LinkedHashMap<String, Kept> loaded = board == null ? null : LOADED.get(board);
+            return loaded == null ? 0 : loaded.size();
         }
     }
 
@@ -303,18 +334,45 @@ public final class BoardDownloads {
         return null;
     }
 
+    /**
+     * How many pins Pinterest says [board] has, or 0 when that can't be read. The board's screen
+     * keeps Pinterest's model of the board, found by its id and the JSON name its count has, since
+     * the field it's in is renamed in every build.
+     */
+    static int printed(Object screen, String board) {
+        for (Class<?> at = screen == null ? null : screen.getClass(); at != null; at = at.getSuperclass()) {
+            for (Field field : at.getDeclaredFields()) {
+                if (Modifier.isStatic(field.getModifiers()) || field.getType().isPrimitive()) continue;
+                try {
+                    field.setAccessible(true);
+                    Object model = field.get(screen);
+                    if (model == null || model instanceof View || model instanceof Context) continue;
+                    if (!board.equals(PinMedia.field(model, "id"))) continue;
+                    Object count = PinMedia.field(model, "pin_count");
+                    if (count instanceof Integer && (Integer) count > 0) return (Integer) count;
+                } catch (ReflectiveOperationException | RuntimeException unreadable) {
+                    // Not the board, then. Without its count, loading goes by the list's end alone.
+                }
+            }
+        }
+        return 0;
+    }
+
     private static void chosen(Object screen, String board) {
         try {
             if (screen != null) dismissMenu(screen);
         } catch (Throwable failure) {
             HookStatus.threw(FamilyNames.DOWNLOAD_BOARD, "close board menu", failure);
         }
-        start(board);
+        start(board, printed(screen, board));
     }
 
-    /** Offers every pin kept for [board] that Download history doesn't already have, by kind, then queues the choice. */
-    static boolean start(String board) {
-        if (!active()) return false;
+    /**
+     * Loads the rest of [board], which Pinterest says has [printed] pins (0 when that isn't known),
+     * then offers what's kept for it.
+     */
+    static boolean start(String board, int printed) {
+        if (!active() || BoardLoader.running()) return false;
         try {
             Activity activity = Utils.getActivity();
             if (activity == null || activity.isFinishing() || activity.isDestroyed()) return false;
@@ -322,17 +380,31 @@ public final class BoardDownloads {
                 Utils.showToastLong(L10n.t("A pin selection is still being saved."));
                 return false;
             }
+            WeakReference<Activity> host = new WeakReference<>(activity);
+            BoardLoader.End end = BoardLoader.begin(activity, board, printed, how -> choose(host.get(), board, printed, how));
+            return end == null || choose(activity, board, printed, end);
+        } catch (Throwable failure) {
+            failed(failure);
+            return false;
+        }
+    }
+
+    /** Offers every pin kept for [board] that Download history doesn't already have, by kind, then queues the choice. */
+    private static boolean choose(Activity activity, String board, int printed, BoardLoader.End end) {
+        try {
+            if (!active() || activity == null || activity.isFinishing() || activity.isDestroyed()) return false;
             List<Object> pins = loaded(board);
             if (pins.isEmpty()) {
-                Utils.showToastLong(L10n.t("This board's pins haven't loaded yet. Scroll it and try again."));
+                Utils.showToastLong(L10n.t("No pins loaded from this board. Open it again and try once more."));
                 return false;
             }
+            String note = note(end, pins.size(), printed);
             Context app = activity.getApplicationContext();
             WeakReference<Activity> host = new WeakReference<>(activity);
             // Download history is read from disk, so it's read off the main thread.
             boolean scheduled = Utils.runOnBackgroundThread(() -> {
                 Set<String> history = DownloadLedger.downloadedPinIds(app);
-                Utils.runOnMainThread(() -> offer(host.get(), board, pins, history));
+                Utils.runOnMainThread(() -> offer(host.get(), board, pins, history, note));
             });
             if (!scheduled) failed(new IllegalStateException("Worker unavailable"));
             return scheduled;
@@ -342,9 +414,20 @@ public final class BoardDownloads {
         }
     }
 
-    private static String note() {
-        return L10n.f("Only the pins Pinterest has loaded for this board so far are included, up to %d. "
-                + "To include more, scroll further down the board first.", PINS);
+    /** How much of the board the [count] pins kept for it are, of the [printed] Pinterest says it has. */
+    private static String note(BoardLoader.End end, int count, int printed) {
+        switch (end) {
+            case WHOLE:
+                return L10n.quantity(count, "The one pin Pinterest lists for this board is included.",
+                        "All %1$d pins Pinterest lists for this board are included.", count);
+            case ENDED:
+                return L10n.f("Pinterest's list for this board ended at %1$d of its %2$d pins. "
+                        + "If the board has sections, open each one first to include its pins.", count, printed);
+            case FULL:
+                return L10n.f("Only the first %d pins loaded for this board are included, the most one download takes.", PINS);
+            default:
+                return L10n.t("The whole board didn't load, so only the pins loaded so far are included.");
+        }
     }
 
     /** Sorts the [pins] [filter] shows into those Download history has, [known], and the rest, [fresh]. */
@@ -362,7 +445,7 @@ public final class BoardDownloads {
      * of each can't be saved. All is chosen to begin with, which is what the board saved before
      * there was a choice. With nothing new that can be saved, Queue pins starts off and Save list still works.
      */
-    private static void offer(Activity activity, String board, List<Object> pins, Set<String> history) {
+    private static void offer(Activity activity, String board, List<Object> pins, Set<String> history, String note) {
         try {
             if (!active() || activity == null || activity.isFinishing() || activity.isDestroyed()) return;
             List<Object> fresh = new ArrayList<>();
@@ -400,7 +483,7 @@ public final class BoardDownloads {
             details.setPaddingRelative(0, side / 3, 0, 0);
             String skipped = fresh.isEmpty() ? L10n.t("Every pin loaded from this board is already in Download history.")
                     : known == 0 ? null : L10n.f("Skipped because they're already in Download history: %d", known);
-            details.setText((skipped == null ? "" : skipped + "\n\n") + note());
+            details.setText((skipped == null ? "" : skipped + "\n\n") + note);
             header.addView(details);
             ScrollView guidance = new ScrollView(builder.getContext()) {
                 @Override protected void onMeasure(int width, int height) {
@@ -427,7 +510,7 @@ public final class BoardDownloads {
                     })
                     // Off while no new pin of the kind can be saved, and a tap that gets here anyway queues nothing.
                     .setPositiveButton(L10n.t("Queue pins"), (dialog, which) -> {
-                        if (queueable[chosen[0]] > 0) confirm(activity, board, filters[chosen[0]]);
+                        if (queueable[chosen[0]] > 0) confirm(activity, board, filters[chosen[0]], note);
                     })
                     // The list has every loaded pin of the kind, Download history's too: it's a list, not a download.
                     .setNeutralButton(L10n.t("Save list"),
@@ -446,18 +529,19 @@ public final class BoardDownloads {
     }
 
     /** The board's kept pins and Download history are read again, since either can change while the choice is open. */
-    private static void confirm(Activity activity, String board, GridDownloads.Filter filter) {
+    private static void confirm(Activity activity, String board, GridDownloads.Filter filter, String note) {
         Context app = activity.getApplicationContext();
         WeakReference<Activity> host = new WeakReference<>(activity);
         boolean scheduled = Utils.runOnBackgroundThread(() -> {
             Set<String> history = DownloadLedger.downloadedPinIds(app);
             List<Object> pins = loaded(board);
-            Utils.runOnMainThread(() -> queue(host.get(), pins, history, filter));
+            Utils.runOnMainThread(() -> queue(host.get(), pins, history, filter, note));
         });
         if (!scheduled) failed(new IllegalStateException("Worker unavailable"));
     }
 
-    private static void queue(Activity activity, List<Object> pins, Set<String> history, GridDownloads.Filter filter) {
+    private static void queue(Activity activity, List<Object> pins, Set<String> history, GridDownloads.Filter filter,
+            String note) {
         try {
             if (!active()) {
                 Utils.showToastLong(L10n.t("Resume HushPinterest, turn on Download pins and Download board."));
@@ -465,7 +549,7 @@ public final class BoardDownloads {
             }
             if (activity == null || activity.isFinishing() || activity.isDestroyed()) return;
             if (pins.isEmpty()) {
-                Utils.showToastLong(L10n.t("This board's pins haven't loaded yet. Scroll it and try again."));
+                Utils.showToastLong(L10n.t("No pins loaded from this board. Open it again and try once more."));
                 return;
             }
             List<Object> fresh = new ArrayList<>();
@@ -475,7 +559,7 @@ public final class BoardDownloads {
                 Utils.showToastLong(L10n.t("Download history already has each pin chosen from this board."));
                 return;
             }
-            if (GridDownloads.queue(activity, fresh, L10n.t("Download board"), note(), known, false)) {
+            if (GridDownloads.queue(activity, fresh, L10n.t("Download board"), note, known, false)) {
                 HookStatus.counted(FamilyNames.DOWNLOAD_BOARD, "board download started");
             } else {
                 Utils.showToastLong(L10n.t("A pin selection is still being saved."));

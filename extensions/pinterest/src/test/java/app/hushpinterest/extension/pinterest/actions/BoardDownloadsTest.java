@@ -57,7 +57,7 @@ import app.hushpinterest.extension.shared.settings.HushPinterestPause;
 import app.hushpinterest.extension.shared.settings.PauseForTests;
 
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 30, shadows = BoardDownloadsTest.Stubs.class,
+@Config(sdk = 30, shadows = {BoardDownloadsTest.Stubs.class, BoardDownloadsTest.Cells.class},
         instrumentedPackages = "app.hushpinterest.extension.pinterest.actions")
 public class BoardDownloadsTest {
     @Rule public final SettingsContextRule context = new SettingsContextRule();
@@ -108,6 +108,8 @@ public class BoardDownloadsTest {
         ((java.util.concurrent.atomic.AtomicReference<?>) latest.get(null)).set(null);
         BoardDownloads.forget();
         Settings.DOWNLOAD_BOARD.save(false);
+        // A board still loading when a test ends stops at the switch.
+        if (BoardLoader.running()) pass(1_000);
         Settings.DOWNLOAD_PINS.save(false);
         PatchFamilyForTests.capabilities(null);
         PauseForTests.resume();
@@ -162,6 +164,134 @@ public class BoardDownloadsTest {
         for (int board = 2; board <= BoardDownloads.BOARDS + 1; board++) BoardDownloads.record(page(String.valueOf(board), 10_000 * board, 3));
         assertTrue("the least recently used board goes first", BoardDownloads.loaded("1").isEmpty());
         for (int board = 2; board <= BoardDownloads.BOARDS + 1; board++) assertEquals(3, BoardDownloads.loaded(String.valueOf(board)).size());
+
+        // Two full boards are the most kept at once, however few boards that is.
+        BoardDownloads.forget();
+        for (int board = 1; board <= 2; board++) BoardDownloads.record(page(String.valueOf(board), 10_000 * board, BoardDownloads.PINS));
+        BoardDownloads.record(page("3", 90_000, 3));
+        assertEquals(0, BoardDownloads.count("1"));
+        assertEquals(BoardDownloads.PINS, BoardDownloads.count("2"));
+        assertEquals(3, BoardDownloads.count("3"));
+    }
+
+    /** The board loads to the end of its list without a scroll from the person, and the list goes back where it was. */
+    @Test public void theRestOfTheBoardLoadsBeforeTheChoicesOpen() throws Exception {
+        BoardList list = new BoardList(activity, 3);
+        list.scrollBy(0, 150);
+        assertTrue(BoardDownloads.start("77", 0));
+        pass(1_000);
+        AlertDialog progress = ShadowAlertDialog.getLatestAlertDialog();
+        String said = Shadows.shadowOf(progress).getMessage().toString();
+        assertEquals("Loading the rest of this board. " + BoardDownloads.count("77") + " pins loaded so far.", said);
+        assertFalse("one batch at a time", BoardDownloads.start("77", 0));
+
+        for (int seconds = 0; seconds < 60 && BoardLoader.running(); seconds++) pass(1_000);
+        settle();
+        assertFalse(progress.isShowing());
+        AlertDialog choice = ShadowAlertDialog.getLatestAlertDialog();
+        assertEquals("All (75)\nUnsupported: 0", choice.getListView().getAdapter().getItem(0).toString());
+        TextView note = visibleMessage(choice.getWindow().getDecorView());
+        assertEquals("All 75 pins Pinterest lists for this board are included.", note.getText().toString());
+        assertEquals("the list isn't back where the person had it", 150, list.getScrollY());
+
+        // With every pin Pinterest counts already here, the choices open with no progress in between.
+        choice.dismiss();
+        assertTrue(BoardDownloads.start("77", 75));
+        assertFalse(BoardLoader.running());
+        settle();
+        assertNotSame(choice, ShadowAlertDialog.getLatestAlertDialog());
+        assertNotNull(ShadowAlertDialog.getLatestAlertDialog().getListView().getAdapter());
+    }
+
+    /** Stop loading goes on with the pins that are here, and the choices say they're only part of the board. */
+    @Test public void stoppingOffersWhatLoadedAndSaysItIsPartOfTheBoard() throws Exception {
+        BoardList list = new BoardList(activity, 3);
+        assertTrue(BoardDownloads.start("77", 75));
+        pass(1_000);
+        AlertDialog progress = ShadowAlertDialog.getLatestAlertDialog();
+        assertEquals("Stop loading", progress.getButton(AlertDialog.BUTTON_NEGATIVE).getText().toString());
+        int loaded = BoardDownloads.count("77");
+        assertTrue("the board loaded whole before it could be stopped", loaded < 75);
+        progress.getButton(AlertDialog.BUTTON_NEGATIVE).performClick();
+        settle();
+        assertFalse(BoardLoader.running());
+        assertFalse(progress.isShowing());
+        AlertDialog choice = ShadowAlertDialog.getLatestAlertDialog();
+        assertEquals("All (" + loaded + ")\nUnsupported: 0", choice.getListView().getAdapter().getItem(0).toString());
+        assertEquals("The whole board didn't load, so only the pins loaded so far are included.",
+                visibleMessage(choice.getWindow().getDecorView()).getText().toString());
+        assertEquals(0, list.getScrollY());
+    }
+
+    /** Lets [millis] of the main thread's time go by, in frames. */
+    private static void pass(long millis) {
+        for (long at = 0; at < millis; at += 20) Shadows.shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(20));
+    }
+
+    /** A cell's pin, which the patch reads from Pinterest's cell. */
+    @Implements(value = PinDownloads.class, isInAndroidSdk = false)
+    public static class Cells {
+        @Implementation protected static Object cellPin(View cell) { return cell.getTag(); }
+    }
+
+    /**
+     * Pinterest's list of board 77, 25 pins a page: a scroll to its end asks for the next page, which
+     * comes a moment later, through the feed hook first, until there's none left.
+     */
+    private static final class BoardList extends androidx.recyclerview.widget.RecyclerView {
+        private static final int ROW = 100, PAGE = 25;
+        private int more;
+        private boolean asked;
+
+        BoardList(Activity activity, int pages) {
+            super(activity);
+            setId(View.generateViewId());
+            setOrientation(VERTICAL);
+            more = pages;
+            activity.setContentView(this);
+            page();
+            Shadows.shadowOf(Looper.getMainLooper()).idle();
+        }
+
+        private void page() {
+            asked = false;
+            more--;
+            List<Object> pins = BoardDownloadsTest.page("77", 1000 + getChildCount(), PAGE);
+            assertTrue(BoardDownloads.record(pins));
+            for (Object pin : pins) {
+                View cell = new View(getContext());
+                cell.setTag(pin);
+                addView(cell, new LayoutParams(LayoutParams.MATCH_PARENT, ROW));
+            }
+        }
+
+        /** Robolectric's window says it's gone while its activity shows. */
+        @Override public int getWindowVisibility() { return VISIBLE; }
+
+        private int end() { return Math.max(0, getChildCount() * ROW - getHeight()); }
+
+        @Override public boolean canScrollVertically(int direction) {
+            return direction > 0 ? getScrollY() < end() : getScrollY() > 0;
+        }
+
+        @Override public void scrollBy(int x, int y) {
+            scrollTo(0, Math.max(0, Math.min(end(), getScrollY() + y)));
+            if (getScrollY() < end() || more == 0 || asked) return;
+            asked = true;
+            postDelayed(this::page, 400);
+        }
+
+        @Override protected android.os.Parcelable onSaveInstanceState() {
+            super.onSaveInstanceState();
+            android.os.Bundle place = new android.os.Bundle();
+            place.putInt("place", getScrollY());
+            return place;
+        }
+
+        @Override protected void onRestoreInstanceState(android.os.Parcelable state) {
+            super.onRestoreInstanceState(null);
+            scrollTo(0, ((android.os.Bundle) state).getInt("place"));
+        }
     }
 
     /** A kept pin is its id and resolved media, never Pinterest's model, and a board batch still saves from it. */
@@ -176,7 +306,7 @@ public class BoardDownloadsTest {
             assertEquals("https://i.pinimg.com/originals/" + (100 + i) + ".jpg", PinMedia.source(kept.get(i)).url);
         }
 
-        assertTrue(BoardDownloads.start("77"));
+        assertTrue(BoardDownloads.start("77", 0));
         settle();
         // The board asks which kind to queue, every pin to begin with.
         AlertDialog choice = ShadowAlertDialog.getLatestAlertDialog();
@@ -207,7 +337,7 @@ public class BoardDownloadsTest {
     /** What the board chooser offers, from the media each kept pin was resolved to. */
     private AlertDialog openChooser(List<Object> pins) throws Exception {
         assertTrue(BoardDownloads.record(pins));
-        assertTrue(BoardDownloads.start("77"));
+        assertTrue(BoardDownloads.start("77", 0));
         settle();
         return ShadowAlertDialog.getLatestAlertDialog();
     }
@@ -342,7 +472,7 @@ public class BoardDownloadsTest {
         TextView explanation = visibleMessage(decor);
         assertNotNull(explanation);
         assertTrue(explanation.getText().toString().contains("Every pin loaded from this board is already in Download history."));
-        assertTrue(explanation.getText().toString().contains("To include more, scroll further down the board first."));
+        assertTrue(explanation.getText().toString().contains("The whole board didn't load, so only the pins loaded so far are included."));
         assertFalse(choice.getButton(AlertDialog.BUTTON_POSITIVE).isEnabled());
         assertTrue(choice.getButton(AlertDialog.BUTTON_NEUTRAL).isEnabled());
         kinds.performItemClick(kinds.getAdapter().getView(2, null, kinds), 2, kinds.getItemIdAtPosition(2));
@@ -379,7 +509,7 @@ public class BoardDownloadsTest {
         TextView explanation = visibleMessage(decor);
         assertNotNull(explanation);
         assertTrue(explanation.getText().toString().contains("Every pin loaded from this board is already in Download history."));
-        assertTrue(explanation.getText().toString().endsWith("To include more, scroll further down the board first."));
+        assertTrue(explanation.getText().toString().endsWith("The whole board didn't load, so only the pins loaded so far are included."));
         View ancestor = explanation;
         while (ancestor.getParent() instanceof View && !(ancestor instanceof ScrollView)) ancestor = (View) ancestor.getParent();
         assertTrue("the full explanation has no scrolling viewport", ancestor instanceof ScrollView);
@@ -561,7 +691,7 @@ public class BoardDownloadsTest {
         Shadows.shadowOf(Looper.getMainLooper()).idle();
         assertEquals(Arrays.asList(1), chosen);
         assertEquals(1, screen.dismissed);
-        assertEquals("This board's pins haven't loaded yet. Scroll it and try again.",
+        assertEquals("No pins loaded from this board. Open it again and try once more.",
                 ShadowToast.getTextOfLatestToast());
     }
 

@@ -500,11 +500,26 @@ No downloads while roaming	عدم التنزيل أثناء التجوال
 New downloads avoid roaming data. They wait for Wi-Fi or your home mobile network. Queued downloads keep their original rule.	تتجنب التنزيلات الجديدة بيانات التجوال. وتنتظر شبكة Wi-Fi أو شبكة الجوّال المحلية. تحتفظ التنزيلات في قائمة الانتظار بقاعدتها الأصلية.
 Only the 32 most recent downloads and selection results are listed. Saved files are kept.	لا تظهر إلا أحدث 32 من التنزيلات ونتائج التحديد. يتم الاحتفاظ بالملفات المحفوظة.
 # context: Download board, a row in a board's own menu and its switch on the Pin actions page.
+# context: A small dialog counts the pins while the rest of the board loads, and Stop loading ends that early.
+# context: In the line about Pinterest's list, %1$d is the pins it gave and %2$d the pins it says the board has.
 Download board	تنزيل اللوحة
-Downloads up to 500 loaded pins, skipping those in Download history. Needs Download pins on. Scroll the board to load more.	ينزّل ما يصل إلى 500 منشور محمَّل، مع تخطي الموجود في "سجلّ التنزيل". يتطلب تفعيل "تنزيل المنشورات". مرّر اللوحة لتحميل المزيد.
+Loads the whole board, then downloads up to 5,000 pins, skipping those in Download history. Needs Download pins on.	يحمّل اللوحة كاملة ثم ينزّل ما يصل إلى 5000 منشور، مع تخطي الموجود في "سجلّ التنزيل". يتطلب تفعيل "تنزيل المنشورات".
 Skipped because they're already in Download history: %d	تم تخطيها لأنها موجودة بالفعل في "سجلّ التنزيل": %d
-Only the pins Pinterest has loaded for this board so far are included, up to %d. To include more, scroll further down the board first.	لا يشمل ذلك إلا المنشورات التي حمّلها Pinterest لهذه اللوحة حتى الآن، بحد أقصى %d. لتضمين المزيد، مرّر اللوحة إلى أسفل أولًا.
-This board's pins haven't loaded yet. Scroll it and try again.	لم يتم تحميل منشورات هذه اللوحة بعد. مرّرها وحاول مرة أخرى.
+Loading the rest of this board. One pin loaded so far.	جارٍ تحميل بقية هذه اللوحة. تم تحميل منشور واحد حتى الآن.
+Loading the rest of this board. %1$d pins loaded so far.	جارٍ تحميل بقية هذه اللوحة. عدد المنشورات المحمَّلة حتى الآن: %1$d.
+Loading the rest of this board. %1$d pins loaded so far.|two	جارٍ تحميل بقية هذه اللوحة. تم تحميل منشورين (%1$d) حتى الآن.
+Loading the rest of this board. %1$d pins loaded so far.|few	جارٍ تحميل بقية هذه اللوحة. تم تحميل %1$d منشورات حتى الآن.
+Loading the rest of this board. %1$d pins loaded so far.|many	جارٍ تحميل بقية هذه اللوحة. تم تحميل %1$d منشورًا حتى الآن.
+Stop loading	إيقاف التحميل
+The one pin Pinterest lists for this board is included.	تم تضمين المنشور الوحيد الذي يعرضه Pinterest في هذه اللوحة.
+All %1$d pins Pinterest lists for this board are included.	تم تضمين كل المنشورات التي يعرضها Pinterest في هذه اللوحة، وعددها %1$d.
+All %1$d pins Pinterest lists for this board are included.|two	تم تضمين المنشورين اللذين يعرضهما Pinterest في هذه اللوحة (%1$d).
+All %1$d pins Pinterest lists for this board are included.|few	تم تضمين كل المنشورات التي يعرضها Pinterest في هذه اللوحة، وعددها %1$d.
+All %1$d pins Pinterest lists for this board are included.|many	تم تضمين كل المنشورات التي يعرضها Pinterest في هذه اللوحة، وعددها %1$d.
+Pinterest's list for this board ended at %1$d of its %2$d pins. If the board has sections, open each one first to include its pins.	انتهت قائمة Pinterest لهذه اللوحة عند %1$d من أصل %2$d من المنشورات. إذا كانت اللوحة تحتوي على أقسام، فافتح كل قسم أولًا لتضمين منشوراته.
+Only the first %d pins loaded for this board are included, the most one download takes.	لا يشمل ذلك إلا أول %d من المنشورات المحمَّلة لهذه اللوحة، وهو الحد الأقصى لعملية تنزيل واحدة.
+The whole board didn't load, so only the pins loaded so far are included.	لم يكتمل تحميل اللوحة، لذلك لا يشمل ذلك إلا المنشورات المحمَّلة حتى الآن.
+No pins loaded from this board. Open it again and try once more.	لم يتم تحميل أي منشور من هذه اللوحة. افتحها من جديد وحاول مرة أخرى.
 Every pin loaded from this board is already in Download history.	كل المنشورات المحمَّلة من هذه اللوحة موجودة بالفعل في "سجلّ التنزيل".
 Couldn't start the board download. Try again from its menu.	تعذّر بدء تنزيل اللوحة. حاول مرة أخرى من قائمتها.
 board menus	قوائم اللوحات
@@ -609,7 +624,7 @@ Bookmarks file (HTML)	ملف إشارات مرجعية (HTML)
 Imports into browsers and bookmark apps.	يمكن استيراده في المتصفحات وتطبيقات الإشارات المرجعية.
 JSON file	ملف JSON
 Keeps every detail, for other tools.	يحتفظ بكل التفاصيل، لاستخدامه في أدوات أخرى.
-This list has only the pins Pinterest had loaded for the board when it was saved, up to %d, of the kind chosen. Pins further down the board aren't in it.	لا تحتوي هذه القائمة إلا على المنشورات التي كان Pinterest قد حمّلها للوحة عند حفظ القائمة، بحد أقصى %d، ومن النوع المختار. لا تشمل المنشورات الموجودة أسفل ذلك في اللوحة.
+This list has the pins of the kind chosen that had loaded for the board when it was saved, up to %d. Pins that hadn't, such as those in a section that wasn't opened, aren't in it.	تحتوي هذه القائمة على المنشورات من النوع المختار التي كانت محمَّلة للوحة عند حفظ القائمة، بحد أقصى %d. لا تشمل المنشورات التي لم تُحمَّل، مثل منشورات قسم لم يُفتح.
 This list has only the pins chosen from those on screen when it was saved.	لا تحتوي هذه القائمة إلا على المنشورات المختارة من تلك الظاهرة على الشاشة عند حفظها.
 A source link is "missing" when the pin had none, and "omitted" when it couldn't be kept exactly as given, such as a link with tracking details or one to a private network.	يكون رابط المصدر "missing" إذا لم يكن للمنشور رابط، و"omitted" إذا لم يمكن الاحتفاظ به كما هو تمامًا، مثل رابط به تفاصيل تتبع أو رابط إلى شبكة خاصة.
 HushPinterest closed with the picker open. Pick and save again.	تم إغلاق HushPinterest أثناء فتح أداة الاختيار. اختر واحفظ مرة أخرى.

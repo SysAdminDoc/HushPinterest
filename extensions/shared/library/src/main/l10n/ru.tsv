@@ -493,11 +493,26 @@ No downloads while roaming	Не скачивать в роуминге
 New downloads avoid roaming data. They wait for Wi-Fi or your home mobile network. Queued downloads keep their original rule.	Новые скачивания не используют роуминг. Они ждут Wi-Fi или домашнюю мобильную сеть. Скачивания в очереди сохраняют прежнее правило.
 Only the 32 most recent downloads and selection results are listed. Saved files are kept.	Показаны только 32 последних скачивания и результата выбора. Сохранённые файлы остаются.
 # context: Download board, a row in a board's own menu and its switch on the Pin actions page.
+# context: A small dialog counts the pins while the rest of the board loads, and Stop loading ends that early.
+# context: In the line about Pinterest's list, %1$d is the pins it gave and %2$d the pins it says the board has.
 Download board	Скачать доску
-Downloads up to 500 loaded pins, skipping those in Download history. Needs Download pins on. Scroll the board to load more.	Скачивает до 500 загруженных пинов, пропуская те, что уже есть в истории скачиваний. Нужно включить скачивание пинов. Прокрутите доску, чтобы загрузить больше.
+Loads the whole board, then downloads up to 5,000 pins, skipping those in Download history. Needs Download pins on.	Загружает всю доску, затем скачивает до 5000 пинов, пропуская те, что уже есть в истории скачиваний. Нужно включить скачивание пинов.
 Skipped because they're already in Download history: %d	Пропущено, так как уже есть в истории скачиваний: %d
-Only the pins Pinterest has loaded for this board so far are included, up to %d. To include more, scroll further down the board first.	Входят только пины, которые Pinterest уже загрузил для этой доски, не больше %d. Чтобы добавить больше, сначала прокрутите доску дальше.
-This board's pins haven't loaded yet. Scroll it and try again.	Пины этой доски ещё не загрузились. Прокрутите её и попробуйте ещё раз.
+Loading the rest of this board. One pin loaded so far.	Загружается остаток этой доски. Пока загружен один пин.
+Loading the rest of this board. %1$d pins loaded so far.	Загружается остаток этой доски. Пока загружено %1$d пина.
+Loading the rest of this board. %1$d pins loaded so far.|one	Загружается остаток этой доски. Пока загружен %1$d пин.
+Loading the rest of this board. %1$d pins loaded so far.|few	Загружается остаток этой доски. Пока загружено %1$d пина.
+Loading the rest of this board. %1$d pins loaded so far.|many	Загружается остаток этой доски. Пока загружено %1$d пинов.
+Stop loading	Остановить загрузку
+The one pin Pinterest lists for this board is included.	Включён единственный пин, который Pinterest показывает на этой доске.
+All %1$d pins Pinterest lists for this board are included.	Включены все пины, которые Pinterest показывает на этой доске: %1$d.
+All %1$d pins Pinterest lists for this board are included.|one	Включены все пины, которые Pinterest показывает на этой доске: %1$d.
+All %1$d pins Pinterest lists for this board are included.|few	Включены все пины, которые Pinterest показывает на этой доске: %1$d.
+All %1$d pins Pinterest lists for this board are included.|many	Включены все пины, которые Pinterest показывает на этой доске: %1$d.
+Pinterest's list for this board ended at %1$d of its %2$d pins. If the board has sections, open each one first to include its pins.	Список Pinterest для этой доски закончился: загружено пинов %1$d из %2$d. Если на доске есть разделы, сначала откройте каждый, чтобы включить его пины.
+Only the first %d pins loaded for this board are included, the most one download takes.	Включены только первые загруженные пины этой доски, %d. Больше за одно скачивание не поместится.
+The whole board didn't load, so only the pins loaded so far are included.	Доска загрузилась не полностью, поэтому включены только уже загруженные пины.
+No pins loaded from this board. Open it again and try once more.	Пины этой доски не загрузились. Откройте её снова и повторите попытку.
 Every pin loaded from this board is already in Download history.	Все загруженные пины этой доски уже есть в истории скачиваний.
 Couldn't start the board download. Try again from its menu.	Не удалось начать скачивание доски. Попробуйте ещё раз из её меню.
 board menus	меню досок
@@ -602,7 +617,7 @@ Bookmarks file (HTML)	Файл закладок (HTML)
 Imports into browsers and bookmark apps.	Импортируется в браузеры и приложения для закладок.
 JSON file	Файл JSON
 Keeps every detail, for other tools.	Сохраняет все подробности для других программ.
-This list has only the pins Pinterest had loaded for the board when it was saved, up to %d, of the kind chosen. Pins further down the board aren't in it.	В этом списке только пины, которые Pinterest загрузил для доски на момент сохранения, не больше %d, выбранного типа. Пинов ниже по доске в нём нет.
+This list has the pins of the kind chosen that had loaded for the board when it was saved, up to %d. Pins that hadn't, such as those in a section that wasn't opened, aren't in it.	В этом списке пины выбранного типа, которые загрузились для доски на момент сохранения, не больше %d. Незагруженных пинов, например из неоткрытого раздела, в нём нет.
 This list has only the pins chosen from those on screen when it was saved.	В этом списке только пины, выбранные из тех, что были на экране при сохранении.
 A source link is "missing" when the pin had none, and "omitted" when it couldn't be kept exactly as given, such as a link with tracking details or one to a private network.	Ссылка на источник «missing», если у пина её не было, и «omitted», если её не удалось сохранить точно в исходном виде, например ссылку с данными отслеживания или ссылку на частную сеть.
 HushPinterest closed with the picker open. Pick and save again.	HushPinterest закрылся при выборе файла. Выберите и сохраните снова.

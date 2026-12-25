@@ -477,11 +477,20 @@ No downloads while roaming	Jangan mengunduh saat roaming
 New downloads avoid roaming data. They wait for Wi-Fi or your home mobile network. Queued downloads keep their original rule.	Unduhan baru menghindari data roaming. Unduhan menunggu Wi-Fi atau jaringan seluler asal Anda. Unduhan dalam antrean tetap memakai aturan awalnya.
 Only the 32 most recent downloads and selection results are listed. Saved files are kept.	Hanya 32 unduhan dan hasil pilihan terbaru yang ditampilkan. File yang tersimpan tetap disimpan.
 # context: Download board, a row in a board's own menu and its switch on the Pin actions page.
+# context: A small dialog counts the pins while the rest of the board loads, and Stop loading ends that early.
+# context: In the line about Pinterest's list, %1$d is the pins it gave and %2$d the pins it says the board has.
 Download board	Unduh papan
-Downloads up to 500 loaded pins, skipping those in Download history. Needs Download pins on. Scroll the board to load more.	Mengunduh hingga 500 pin yang dimuat, melewati yang ada di Riwayat unduhan. Unduh Pin harus aktif. Gulir papan untuk memuat lebih banyak.
+Loads the whole board, then downloads up to 5,000 pins, skipping those in Download history. Needs Download pins on.	Memuat seluruh papan, lalu mengunduh hingga 5.000 Pin, melewati yang ada di Riwayat unduhan. Unduh Pin harus aktif.
 Skipped because they're already in Download history: %d	Dilewati karena sudah ada di Riwayat unduhan: %d
-Only the pins Pinterest has loaded for this board so far are included, up to %d. To include more, scroll further down the board first.	Hanya Pin yang sejauh ini sudah dimuat Pinterest untuk papan ini yang disertakan, maksimal %d. Untuk menyertakan lebih banyak, gulir papan lebih jauh ke bawah dulu.
-This board's pins haven't loaded yet. Scroll it and try again.	Pin dari papan ini belum dimuat. Gulir papan, lalu coba lagi.
+Loading the rest of this board. One pin loaded so far.	Memuat sisa papan ini. Satu Pin dimuat sejauh ini.
+Loading the rest of this board. %1$d pins loaded so far.	Memuat sisa papan ini. %1$d Pin dimuat sejauh ini.
+Stop loading	Hentikan pemuatan
+The one pin Pinterest lists for this board is included.	Satu-satunya Pin yang ditampilkan Pinterest untuk papan ini disertakan.
+All %1$d pins Pinterest lists for this board are included.	Semua %1$d Pin yang ditampilkan Pinterest untuk papan ini disertakan.
+Pinterest's list for this board ended at %1$d of its %2$d pins. If the board has sections, open each one first to include its pins.	Daftar Pinterest untuk papan ini berakhir di %1$d dari %2$d Pin. Jika papan ini punya bagian, buka setiap bagian dulu agar Pin-nya disertakan.
+Only the first %d pins loaded for this board are included, the most one download takes.	Hanya %d Pin pertama yang dimuat untuk papan ini yang disertakan, jumlah maksimal untuk satu unduhan.
+The whole board didn't load, so only the pins loaded so far are included.	Papan tidak dimuat seluruhnya, jadi hanya Pin yang sudah dimuat sejauh ini yang disertakan.
+No pins loaded from this board. Open it again and try once more.	Tidak ada Pin yang dimuat dari papan ini. Buka lagi, lalu coba sekali lagi.
 Every pin loaded from this board is already in Download history.	Semua Pin yang dimuat dari papan ini sudah ada di Riwayat unduhan.
 Couldn't start the board download. Try again from its menu.	Tidak dapat memulai unduhan papan. Coba lagi dari menunya.
 board menus	menu papan
@@ -586,7 +595,7 @@ Bookmarks file (HTML)	File bookmark (HTML)
 Imports into browsers and bookmark apps.	Bisa diimpor ke browser dan aplikasi bookmark.
 JSON file	File JSON
 Keeps every detail, for other tools.	Menyimpan semua detail, untuk alat lain.
-This list has only the pins Pinterest had loaded for the board when it was saved, up to %d, of the kind chosen. Pins further down the board aren't in it.	Daftar ini hanya berisi Pin dari jenis yang dipilih yang sudah dimuat Pinterest untuk papan saat daftar disimpan, maksimal %d. Pin yang lebih bawah di papan tidak ada di dalamnya.
+This list has the pins of the kind chosen that had loaded for the board when it was saved, up to %d. Pins that hadn't, such as those in a section that wasn't opened, aren't in it.	Daftar ini berisi Pin dari jenis yang dipilih yang sudah dimuat untuk papan saat daftar disimpan, maksimal %d. Pin yang belum dimuat, seperti Pin di bagian yang tidak dibuka, tidak ada di dalamnya.
 This list has only the pins chosen from those on screen when it was saved.	Daftar ini hanya berisi Pin yang dipilih dari Pin di layar saat daftar disimpan.
 A source link is "missing" when the pin had none, and "omitted" when it couldn't be kept exactly as given, such as a link with tracking details or one to a private network.	Tautan sumber bernilai "missing" jika Pin tidak punya tautan, dan "omitted" jika tautan tidak bisa disimpan persis seperti aslinya, misalnya tautan dengan data pelacakan atau tautan ke jaringan pribadi.
 HushPinterest closed with the picker open. Pick and save again.	HushPinterest tertutup saat pemilih terbuka. Pilih lalu simpan lagi.

@@ -84,8 +84,8 @@ final class PinActionsPage {
                 }
             }
             patchToggle(actions, context, build, PatchFamily.DOWNLOAD_BOARD, Settings.DOWNLOAD_BOARD,
-                    L10n.t("Download board"), L10n.t("Downloads up to 500 loaded pins, skipping those in Download history. "
-                        + "Needs Download pins on. Scroll the board to load more."), SettingsIcons.DOWNLOADS);
+                    L10n.t("Download board"), L10n.t("Loads the whole board, then downloads up to 5,000 pins, skipping "
+                        + "those in Download history. Needs Download pins on."), SettingsIcons.DOWNLOADS);
             patchToggle(actions, context, build, PatchFamily.LONG_PRESS_DOWNLOAD, Settings.LONG_PRESS_DOWNLOAD,
                     L10n.t("Long-press download"), L10n.t("Adds Download to a grid pin's long-press menu. Slide onto it "
                         + "and release. Needs Download pins on."),

@@ -496,11 +496,26 @@ No downloads while roaming	Не завантажувати в роумінгу
 New downloads avoid roaming data. They wait for Wi-Fi or your home mobile network. Queued downloads keep their original rule.	Нові завантаження не використовують трафік у роумінгу. Вони чекають на Wi-Fi або вашу домашню мобільну мережу. Для завантажень, які вже в черзі, діє попереднє правило.
 Only the 32 most recent downloads and selection results are listed. Saved files are kept.	Тут лише 32 останні завантаження та результати вибору. Збережені файли лишаються.
 # context: Download board, a row in a board's own menu and its switch on the Pin actions page.
+# context: A small dialog counts the pins while the rest of the board loads, and Stop loading ends that early.
+# context: In the line about Pinterest's list, %1$d is the pins it gave and %2$d the pins it says the board has.
 Download board	Завантажити дошку
-Downloads up to 500 loaded pins, skipping those in Download history. Needs Download pins on. Scroll the board to load more.	Завантажує до 500 уже показаних пінів, пропускаючи ті, що є в історії завантажень. Потрібно ввімкнути «Завантажувати піни». Щоб завантажилося більше пінів, прокрутіть дошку.
+Loads the whole board, then downloads up to 5,000 pins, skipping those in Download history. Needs Download pins on.	Довантажує всю дошку, а тоді зберігає до 5000 пінів, крім тих, що вже є в історії завантажень. Потрібно ввімкнути «Завантажувати піни».
 Skipped because they're already in Download history: %d	Пропущено, бо вже є в історії завантажень: %d
-Only the pins Pinterest has loaded for this board so far are included, up to %d. To include more, scroll further down the board first.	Сюди входять лише піни цієї дошки, які Pinterest уже завантажив, щонайбільше %d. Щоб додати більше, спочатку прокрутіть дошку далі.
-This board's pins haven't loaded yet. Scroll it and try again.	Піни цієї дошки ще не завантажилися. Прокрутіть її та спробуйте ще раз.
+Loading the rest of this board. One pin loaded so far.	Завантажується решта цієї дошки. Поки завантажено один пін.
+Loading the rest of this board. %1$d pins loaded so far.	Завантажується решта цієї дошки. Поки завантажено %1$d піна.
+Loading the rest of this board. %1$d pins loaded so far.|one	Завантажується решта цієї дошки. Поки завантажено %1$d пін.
+Loading the rest of this board. %1$d pins loaded so far.|few	Завантажується решта цієї дошки. Поки завантажено %1$d піни.
+Loading the rest of this board. %1$d pins loaded so far.|many	Завантажується решта цієї дошки. Поки завантажено %1$d пінів.
+Stop loading	Зупинити
+The one pin Pinterest lists for this board is included.	Додано єдиний пін, який Pinterest показує на цій дошці.
+All %1$d pins Pinterest lists for this board are included.	Додано всі піни, які Pinterest показує на цій дошці: %1$d.
+All %1$d pins Pinterest lists for this board are included.|one	Додано всі піни, які Pinterest показує на цій дошці: %1$d.
+All %1$d pins Pinterest lists for this board are included.|few	Додано всі піни, які Pinterest показує на цій дошці: %1$d.
+All %1$d pins Pinterest lists for this board are included.|many	Додано всі піни, які Pinterest показує на цій дошці: %1$d.
+Pinterest's list for this board ended at %1$d of its %2$d pins. If the board has sections, open each one first to include its pins.	Список Pinterest для цієї дошки закінчився: завантажено пінів %1$d із %2$d. Якщо на дошці є розділи, спершу відкрийте кожен, щоб додати його піни.
+Only the first %d pins loaded for this board are included, the most one download takes.	Додано лише перші завантажені піни цієї дошки, %d. Більше за один раз не завантажити.
+The whole board didn't load, so only the pins loaded so far are included.	Дошка завантажилася не повністю, тому додано лише вже завантажені піни.
+No pins loaded from this board. Open it again and try once more.	Піни цієї дошки не завантажилися. Відкрийте її знову й повторіть спробу.
 Every pin loaded from this board is already in Download history.	Усі завантажені піни цієї дошки вже є в історії завантажень.
 Couldn't start the board download. Try again from its menu.	Не вдалося почати завантаження дошки. Спробуйте ще раз із її меню.
 board menus	меню дошок
@@ -605,7 +620,7 @@ Bookmarks file (HTML)	Файл закладок (HTML)
 Imports into browsers and bookmark apps.	Імпортується в браузери та додатки для закладок.
 JSON file	Файл JSON
 Keeps every detail, for other tools.	Зберігає всі відомості, для інших інструментів.
-This list has only the pins Pinterest had loaded for the board when it was saved, up to %d, of the kind chosen. Pins further down the board aren't in it.	У цьому списку лише ті піни вибраного типу, які Pinterest завантажив для дошки на момент збереження, щонайбільше %d. Пінів, розташованих на дошці нижче, у ньому немає.
+This list has the pins of the kind chosen that had loaded for the board when it was saved, up to %d. Pins that hadn't, such as those in a section that wasn't opened, aren't in it.	У цьому списку піни вибраного типу, які завантажилися для дошки на момент збереження, щонайбільше %d. Незавантажених пінів, наприклад із невідкритого розділу, у ньому немає.
 This list has only the pins chosen from those on screen when it was saved.	У цьому списку лише піни, вибрані серед тих, що були на екрані під час збереження.
 A source link is "missing" when the pin had none, and "omitted" when it couldn't be kept exactly as given, such as a link with tracking details or one to a private network.	Посилання на джерело має позначку "missing", якщо в піна його не було, і "omitted", якщо його не можна було зберегти точно таким, як є, наприклад посилання з даними відстеження або на приватну мережу.
 HushPinterest closed with the picker open. Pick and save again.	HushPinterest закрився під час вибору файлу. Виберіть і збережіть ще раз.
