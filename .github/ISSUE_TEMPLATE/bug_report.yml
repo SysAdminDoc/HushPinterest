@@ -102,6 +102,7 @@ body:
         - Hide pin author
         - Hide pin title and description
         - Hide pop-up banners
+        - Hide recent apps preview
         - Hide related pins
         - Hide save toasts
         - Hide search history
