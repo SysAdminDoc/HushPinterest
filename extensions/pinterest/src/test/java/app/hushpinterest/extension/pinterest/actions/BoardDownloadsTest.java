@@ -54,6 +54,7 @@ import app.hushpinterest.extension.pinterest.settings.PatchFamilyForTests;
 import app.hushpinterest.extension.pinterest.settings.Settings;
 import app.hushpinterest.extension.shared.SettingsContextRule;
 import app.hushpinterest.extension.shared.Utils;
+import app.hushpinterest.extension.shared.diagnostics.HookStatus;
 import app.hushpinterest.extension.shared.settings.HushPinterestPause;
 import app.hushpinterest.extension.shared.settings.PauseForTests;
 
@@ -222,6 +223,32 @@ public class BoardDownloadsTest {
         assertEquals("The whole board didn't load, so only the pins loaded so far are included.",
                 visibleMessage(choice.getWindow().getDecorView()).getText().toString());
         assertEquals(0, list.getScrollY());
+    }
+
+    /**
+     * Pinterest can go on bringing a board's pages, a page a second, while its grid sits at the end
+     * with none of them in view. Loading goes on while they come, past the wait for a list that no
+     * longer moves, and the end it reaches is counted.
+     */
+    @Test public void pagesThatComeWithoutShowingKeepTheBoardLoading() throws Exception {
+        HookStatus.clear();
+        new BoardList(activity, 1);
+        android.os.Handler main = new android.os.Handler(Looper.getMainLooper());
+        int[] pages = {0};
+        main.postDelayed(new Runnable() {
+            @Override public void run() {
+                BoardDownloads.record(page("77", 5000 + 25 * pages[0], 25));
+                if (++pages[0] < 12) main.postDelayed(this, 1_000);
+            }
+        }, 1_000);
+        assertTrue(BoardDownloads.start("77", 325));
+        for (int seconds = 0; seconds < 30 && BoardLoader.running(); seconds++) pass(1_000);
+        settle();
+        assertEquals(12, pages[0]);
+        AlertDialog choice = ShadowAlertDialog.getLatestAlertDialog();
+        assertEquals("All 325 pins Pinterest lists for this board are included.",
+                visibleMessage(choice.getWindow().getDecorView()).getText().toString());
+        assertTrue(HookStatus.report().toString(), HookStatus.report().toString().contains("board load ended: every pin Pinterest counts 1"));
     }
 
     /** Lets [millis] of the main thread's time go by, in frames. */

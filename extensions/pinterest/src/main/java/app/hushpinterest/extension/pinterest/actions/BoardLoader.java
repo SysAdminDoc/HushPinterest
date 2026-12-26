@@ -24,6 +24,7 @@ import java.util.List;
 import app.hushpinterest.extension.pinterest.settings.FamilyNames;
 import app.hushpinterest.extension.pinterest.settings.HushDialogs;
 import app.hushpinterest.extension.shared.L10n;
+import app.hushpinterest.extension.shared.Logger;
 import app.hushpinterest.extension.shared.diagnostics.HookStatus;
 
 /**
@@ -118,10 +119,17 @@ final class BoardLoader implements Runnable {
      * scroll, or null when it goes on and [done] will be told.
      */
     static End begin(Activity activity, String board, int printed, Done done) {
-        End already = reached(printed, BoardDownloads.count(board));
-        if (already != null) return already;
+        int kept = BoardDownloads.count(board);
+        End already = reached(printed, kept);
+        if (already != null) {
+            trace(already == End.FULL ? "board limit" : "already loaded", kept, printed, 0, false);
+            return already;
+        }
         ViewGroup list = list(activity, board);
-        if (list == null) return End.PART;
+        if (list == null) {
+            trace("no list", kept, printed, 0, false);
+            return End.PART;
+        }
         BoardLoader loader = new BoardLoader(activity, board, printed, list, done);
         list.saveHierarchyState(loader.place);
         current = loader;
@@ -140,6 +148,7 @@ final class BoardLoader implements Runnable {
             step();
         } catch (Throwable failure) {
             HookStatus.threw(FamilyNames.DOWNLOAD_BOARD, "load the rest of a board", failure);
+            trace("failed");
             finish(End.PART);
         }
     }
@@ -147,11 +156,13 @@ final class BoardLoader implements Runnable {
     private void step() {
         Activity host = activity.get();
         if (host == null || host.isFinishing() || host.isDestroyed() || !list.isAttachedToWindow() || !BoardDownloads.active()) {
+            trace(BoardDownloads.active() ? "screen closed" : "switched off");
             close();
             return;
         }
         long now = SystemClock.uptimeMillis();
         if (now - began >= CEILING) {
+            trace("timed out");
             finish(End.PART);
             return;
         }
@@ -165,6 +176,7 @@ final class BoardLoader implements Runnable {
         }
         ticked = now;
         if (!list.isShown()) {
+            trace("screen closed");
             close();
             return;
         }
@@ -172,15 +184,43 @@ final class BoardLoader implements Runnable {
         List<Object> visible = GridDownloads.snapshot(list);
         BoardDownloads.record(visible);
         if (visible.isEmpty() || names(visible, board)) ours = now;
+        int before = kept;
         kept = BoardDownloads.count(board);
+        if (kept > before) {
+            // A page of the board came in, whatever the grid shows meanwhile: Pinterest can go on
+            // bringing pages while its grid sits at the end with its loading dots and no new pin in view.
+            ours = now;
+            if (still != 0) still = now;
+        }
         End end = reached(printed, kept);
-        if (end == null && (now - ours >= OTHERS || ended(now))) end = printed > kept ? End.ENDED : End.WHOLE;
+        String why = end == null ? null : end == End.FULL ? "board limit" : "every pin Pinterest counts";
+        if (end == null && now - ours >= OTHERS) why = "only other boards' pins";
+        else if (end == null && ended(now)) why = "list ended";
+        if (end == null && why != null) end = printed > kept ? End.ENDED : End.WHOLE;
         if (end != null) {
+            trace(why);
             finish(end);
             return;
         }
         show(host, now);
         handler.postDelayed(this, STEP);
+    }
+
+    /** Counts why loading ended, and with Debug logging on, says how far it got. */
+    private void trace(String why) {
+        trace(why, kept, printed, SystemClock.uptimeMillis() - ours, moved);
+    }
+
+    /**
+     * Counts one board load's end by [why], and with Debug logging on says so with the [kept] pins of
+     * the [printed] ones Pinterest counts, how long ago, [since], the list last showed one of the
+     * board's pins or brought a page of it, and whether the list [moved] at all.
+     */
+    private static void trace(String why, int kept, int printed, long since, boolean moved) {
+        HookStatus.counted(FamilyNames.DOWNLOAD_BOARD, "board load ended: " + why);
+        Logger.printDebug(() -> "Download board: loading ended (" + why + "), kept " + kept + " of "
+                + (printed > 0 ? String.valueOf(printed) : "an unknown count") + ", " + since
+                + " ms since a board pin, list moved " + moved);
     }
 
     /** Scrolls on, and answers whether the list has come to its end and stayed there. */
@@ -227,10 +267,10 @@ final class BoardLoader implements Runnable {
             dialog = HushDialogs.builder(host)
                     .setTitle(L10n.t("Download board"))
                     .setMessage(progress())
-                    .setNegativeButton(L10n.t("Stop loading"), (shown, which) -> finish(End.PART)).create();
+                    .setNegativeButton(L10n.t("Stop loading"), (shown, which) -> stop()).create();
             // Back stops loading too. A stray tap beside the dialog doesn't.
             dialog.setCanceledOnTouchOutside(false);
-            dialog.setOnCancelListener(shown -> finish(End.PART));
+            dialog.setOnCancelListener(shown -> stop());
             // The screen going dark would hold the board up.
             dialog.getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
             dialog.show();
@@ -244,6 +284,13 @@ final class BoardLoader implements Runnable {
         said = kept;
         return L10n.quantity(kept, "Loading the rest of this board. One pin loaded so far.",
                 "Loading the rest of this board. %1$d pins loaded so far.", kept);
+    }
+
+    /** The person stopped loading. */
+    private void stop() {
+        if (current != this) return;
+        trace("stopped");
+        finish(End.PART);
     }
 
     private void finish(End end) {
