@@ -87,7 +87,7 @@ public class BoardDownloadsTest {
         @Implementation protected static List<?> menuItems(Object menu) { return ((Group) menu).items; }
         @Implementation protected static Object menuHandler(Object menu) { return ((Group) menu).handler; }
         @Implementation protected static Object menuCopy(Object menu, List<?> items, Object handler) { return new Group(items, handler); }
-        @Implementation protected static Object menuRow(int title, int index, String text) { return Arrays.asList(title, index, text); }
+        @Implementation protected static Object menuRow(Object like, int title, int index, String text) { return Arrays.asList(title, index, text); }
         @Implementation protected static int title() { return 7; }
         @Implementation protected static String boardId(Object screen) { return "4242"; }
         @Implementation protected static void dismissMenu(Object screen) { ((Screen) screen).dismissed++; }
