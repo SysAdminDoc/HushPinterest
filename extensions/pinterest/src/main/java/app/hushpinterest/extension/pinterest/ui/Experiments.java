@@ -62,6 +62,11 @@ public final class Experiments {
     /** A group no check looks for: Pinterest's answer for an account outside an experiment. */
     static final String CONTROL = "control";
     /**
+     * The long-press list's other group: Pinterest checks it exactly, for a list a lift doesn't
+     * close, and the check that shows the list still sees it start with "enabled".
+     */
+    static final String PERSISTING = "enabled_persisting";
+    /**
      * A group Pinterest has for nothing, for an experiment that does something in "control" too.
      * One word: Pinterest reads the number after a group's last underscore, and anything else there
      * throws.
@@ -132,7 +137,11 @@ public final class Experiments {
             boolean list = LongPressMenuSetting.LIST.equals(menu);
             if (!list && !LongPressMenuSetting.ROUND.equals(menu)) return null;
             HookStatus.counted(FamilyNames.LONG_PRESS_DOWNLOAD, "experiment answered");
-            return list ? ENABLED : CONTROL;
+            if (!list) return CONTROL;
+            // Pinterest's own staying variant of the list: a lift on no row leaves it open, and a tap
+            // outside closes it, which is what Keep the long-press menu open does for the round menu.
+            return installed(PatchFamily.Capability.LONG_PRESS_STAYS) && Settings.LONG_PRESS_STAYS.get()
+                    ? PERSISTING : ENABLED;
         } catch (Throwable failure) {
             HookStatus.threw(FamilyNames.LONG_PRESS_DOWNLOAD, "experiment answer", failure);
             return null;

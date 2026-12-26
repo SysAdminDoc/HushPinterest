@@ -50,6 +50,7 @@ public class ExperimentsTest {
         Settings.TRANSPARENT_GESTURE_BAR.resetToDefault();
         Settings.LONG_PRESS_HIDE_SEE_MORE.resetToDefault();
         LongPressMenuSetting.PICKED.resetToDefault();
+        Settings.LONG_PRESS_STAYS.resetToDefault();
         Settings.BOARD_SEARCH.resetToDefault();
         Settings.HIDE_AI_TIPS.resetToDefault();
         Settings.SEARCH_BAR_TOP.resetToDefault();
@@ -140,6 +141,22 @@ public class ExperimentsTest {
         assertNull(Experiments.group("android_see_more_see_less_long_press"));
         PauseForTests.pause(HushPinterestPause.Reason.SWITCH);
         assertNull("paused, Pinterest's own answer", Experiments.group(experiment));
+    }
+
+    /** Keep the long-press menu open picks Pinterest's list that a lift doesn't close, and only for the list. */
+    @Test public void keepOpenAsksForTheListThatStaysOpen() {
+        String experiment = "android_longpress_menu_v2";
+        PatchFamilyForTests.capabilities(EnumSet.of(PatchFamily.Capability.LONG_PRESS_LIST,
+                PatchFamily.Capability.LONG_PRESS_STAYS));
+        LongPressMenuSetting.PICKED.save(LongPressMenuSetting.LIST);
+        assertEquals("switch off", "enabled", Experiments.group(experiment));
+        Settings.LONG_PRESS_STAYS.save(true);
+        assertEquals("enabled_persisting", Experiments.group(experiment));
+        LongPressMenuSetting.PICKED.save(LongPressMenuSetting.ROUND);
+        assertEquals("the round menu stays its own", "control", Experiments.group(experiment));
+        LongPressMenuSetting.PICKED.save(LongPressMenuSetting.LIST);
+        PatchFamilyForTests.capabilities(EnumSet.of(PatchFamily.Capability.LONG_PRESS_LIST));
+        assertEquals("a build without the switch's row", "enabled", Experiments.group(experiment));
     }
 
     /** A build without the long-press hooks leaves both experiments to Pinterest, whatever a settings file left on. */

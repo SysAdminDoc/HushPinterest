@@ -76,8 +76,9 @@ import app.hushpinterest.extension.shared.diagnostics.HookStatus;
  *
  * <p>Keep the long-press menu open (#48) changes what the lift that opened the round menu does when it
  * lands on no button: Pinterest closes the menu, and with the switch on it stays open for a tap.
- * {@link #menuTouch} runs ahead of the menu's own touch handling for that. The newer list closes
- * the Compose way and doesn't have it.
+ * {@link #menuTouch} runs ahead of the menu's own touch handling for that. The newer list has its
+ * own version in Pinterest, a group of the list's experiment, which {@code Experiments} answers
+ * when the list is picked and the switch is on.
  */
 public final class LongPressDownload {
     private LongPressDownload() {}

@@ -331,6 +331,8 @@ class LongPressDownloadFixtureTest {
             assertTrue(build.name, "${menu.icon}->TRASH_CAN:${menu.icon}" in stub("composeDeleteIconAndLabel"))
             val kinds = found.kinds.type
             assertEquals(build.name, listOf(kinds, "$kinds->REPIN:$kinds", "$kinds->SEND:$kinds", "$kinds->VISUAL_SEARCH:$kinds"), stub("composeKind"))
+            // Keep the long-press menu open answers this group for the list; the dispatcher checks it.
+            assertTrue("${build.name} list a lift leaves open", "enabled_persisting" in found.dispatcher.strings())
             println("${build.name}: newer menu ${found.face.type} ${found.kinds.type} list ${found.dispatcher.definingClass}->${found.dispatcher.name}@${found.listAt} " +
                 "tap ${found.effect.definingClass}@${found.clickAt} done ${found.done}")
         }
