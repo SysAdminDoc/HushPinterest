@@ -116,6 +116,15 @@ public final class BoardDownloads {
     /** Rewritten to post Pinterest's own event that closes an open menu sheet. */
     private static void dismissMenu(Object screen) {}
 
+    /** Rewritten to post the same event on the board page's own event bus. */
+    private static void dismissPage(Object bus) {}
+
+    /** The board the board page's menu is being built for, read from the event that opens it, or null. Main thread only. */
+    private static String opening;
+
+    /** How many pins Pinterest says that board has, or 0. */
+    private static int openingPins;
+
     /** The menu row: its own switch, and Download pins on too, since every pin goes through it. */
     static boolean active() {
         return PinDownloads.active() && PatchFamily.Capability.BOARD_MENU.installed() && Settings.DOWNLOAD_BOARD.get();
@@ -143,29 +152,92 @@ public final class BoardDownloads {
         try {
             String board = boardId(screen);
             if (!PinMedia.isNumericId(board)) return menu;
-            List<?> items = menuItems(menu);
-            Object handler = menuHandler(menu);
-            int title = title();
-            if (items == null || items.isEmpty() || handler == null || title == 0) return menu;
-            List<Object> rows = new ArrayList<>(items);
-            Map<Integer, Runnable> ours = new HashMap<>();
             WeakReference<Object> owner = new WeakReference<>(screen);
-            boolean saving = download && row(rows, ours, title, L10n.t("Download board"), () -> chosen(owner.get(), board));
             Object list = shuffle ? BoardShuffle.list(screen, board) : null;
-            WeakReference<Object> pins = new WeakReference<>(list);
-            boolean mixing = list != null
-                    && row(rows, ours, title, BoardShuffle.label(list), () -> shuffle(owner.get(), pins.get(), board));
-            Object routed = ours.isEmpty() ? null : route(handler, ours);
-            if (routed == null) return menu;
-            Object copy = menuCopy(menu, rows, routed);
-            if (copy == null) return menu;
-            if (saving) HookStatus.counted(FamilyNames.DOWNLOAD_BOARD, "download row added to board menu");
-            if (mixing) HookStatus.counted(FamilyNames.DOWNLOAD_BOARD, "shuffle row added to board menu");
-            return copy;
+            return add(menu, board, download ? () -> chosen(owner.get(), board) : null, list, () -> close(owner.get()),
+                    "board menu");
         } catch (Throwable failure) {
             HookStatus.threw(FamilyNames.DOWNLOAD_BOARD, "add board menu row", failure);
             return menu;
         }
+    }
+
+    /**
+     * Injected where the board page reads the board its menu is for, right before it builds that
+     * menu: the page your own boards open on from your profile, whose menu has Edit board and Merge
+     * boards and no presenter of its own. Keeps the board's id and pin count for {@link #pageMenu}.
+     */
+    public static void pageBoard(Object board) {
+        opening = null;
+        openingPins = 0;
+        if (board == null || !active() && !BoardShuffle.active()) return;
+        try {
+            Object id = PinMedia.field(board, "id");
+            if (!(id instanceof String) || !PinMedia.isNumericId((String) id)) return;
+            Object count = PinMedia.field(board, "pin_count");
+            openingPins = count instanceof Integer && (Integer) count > 0 ? (Integer) count : 0;
+            opening = (String) id;
+            titled(opening, PinMedia.field(board, "name"));
+        } catch (Throwable failure) {
+            HookStatus.threw(FamilyNames.DOWNLOAD_BOARD, "read the board page's board", failure);
+        }
+    }
+
+    /**
+     * Injected right after the board page builds its menu. Adds the rows {@link #menu} adds, for the
+     * board {@link #pageBoard} just read; a row's tap closes the menu through the page's event [bus].
+     * Shuffle finds the board's list through the board's grid on screen, since the page keeps it
+     * out of reach.
+     */
+    public static Object pageMenu(Object menu, Object bus) {
+        HookStatus.invoked(FamilyNames.DOWNLOAD_BOARD);
+        String board = opening;
+        int printed = openingPins;
+        opening = null;
+        boolean download = active();
+        boolean shuffle = BoardShuffle.active();
+        if (menu == null || board == null || !download && !shuffle) return menu;
+        try {
+            WeakReference<Object> events = new WeakReference<>(bus);
+            Runnable close = () -> closePage(events.get());
+            Object list = shuffle ? BoardShuffle.shown(board) : null;
+            Runnable save = () -> {
+                close.run();
+                start(board, printed);
+            };
+            return add(menu, board, download ? save : null, list, close, "board page menu");
+        } catch (Throwable failure) {
+            HookStatus.threw(FamilyNames.DOWNLOAD_BOARD, "add board page menu row", failure);
+            return menu;
+        }
+    }
+
+    /**
+     * A copy of [menu] with rows of ours at the end, Download board running [save] when there's one
+     * and Shuffle for [list] when there's one, each at an index no row of Pinterest's uses. The
+     * copy's handler takes those indexes itself and passes every other one to Pinterest's handler
+     * unchanged. [menu] itself when nothing could be added. [where] names the menu in the counts.
+     */
+    private static Object add(Object menu, String board, Runnable save, Object list, Runnable close, String where) {
+        List<?> items = menuItems(menu);
+        Object handler = menuHandler(menu);
+        int title = title();
+        if (items == null || items.isEmpty() || handler == null || title == 0) return menu;
+        List<Object> rows = new ArrayList<>(items);
+        Map<Integer, Runnable> ours = new HashMap<>();
+        boolean saving = save != null && row(rows, ours, title, L10n.t("Download board"), save);
+        WeakReference<Object> pins = new WeakReference<>(list);
+        boolean mixing = list != null && row(rows, ours, title, BoardShuffle.label(list), () -> {
+            close.run();
+            BoardShuffle.chosen(pins.get(), board);
+        });
+        Object routed = ours.isEmpty() ? null : route(handler, ours);
+        if (routed == null) return menu;
+        Object copy = menuCopy(menu, rows, routed);
+        if (copy == null) return menu;
+        if (saving) HookStatus.counted(FamilyNames.DOWNLOAD_BOARD, "download row added to " + where);
+        if (mixing) HookStatus.counted(FamilyNames.DOWNLOAD_BOARD, "shuffle row added to " + where);
+        return copy;
     }
 
     /** Adds a row reading [text] at the menu's next index, whose tap runs [action]. False when it can't be built. */
@@ -419,9 +491,13 @@ public final class BoardDownloads {
         }
     }
 
-    private static void shuffle(Object screen, Object list, String board) {
-        close(screen);
-        BoardShuffle.chosen(list, board);
+    /** Closes the board page's menu sheet through its event [bus]. */
+    private static void closePage(Object bus) {
+        try {
+            if (bus != null) dismissPage(bus);
+        } catch (Throwable failure) {
+            HookStatus.threw(FamilyNames.DOWNLOAD_BOARD, "close board page menu", failure);
+        }
     }
 
     private static void chosen(Object screen, String board) {

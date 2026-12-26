@@ -6,17 +6,22 @@
  */
 package app.hushpinterest.extension.pinterest.actions;
 
+import android.app.Activity;
 import android.content.Context;
 import android.view.View;
+import android.view.ViewGroup;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
+import java.util.Set;
 import java.util.WeakHashMap;
 
 import app.hushpinterest.extension.pinterest.settings.FamilyNames;
@@ -89,6 +94,95 @@ public final class BoardShuffle {
             }
         }
         return best;
+    }
+
+    /** How many steps from the board's grid the search for its list goes. */
+    private static final int STEPS = 4;
+    /** How many objects that search looks at, and how many items of one collection. */
+    private static final int LOOKED_AT = 400, ITEMS = 16;
+
+    /**
+     * The list [board]'s pins are shown from, for a menu whose screen doesn't keep it: of the paged
+     * lists the board's grid on screen reaches in a few steps, through its adapter and what that
+     * holds, the one with the most of the board's pins. Null when there's no grid or no such list.
+     */
+    static Object shown(String board) {
+        Activity activity = Utils.getActivity();
+        if (activity == null || activity.isFinishing() || activity.isDestroyed()) return null;
+        ViewGroup grid = BoardLoader.list(activity, board);
+        return grid == null ? null : near(grid, board);
+    }
+
+    /** [list] for what [grid] holds, nearest first, up to [STEPS] away. */
+    static Object near(Object grid, String board) {
+        Object best = null;
+        int most = 0;
+        Set<Object> seen = Collections.newSetFromMap(new IdentityHashMap<>());
+        seen.add(grid);
+        List<Object> step = Collections.singletonList(grid);
+        for (int steps = 0; steps <= STEPS && !step.isEmpty(); steps++) {
+            List<Object> next = new ArrayList<>();
+            for (Object at : step) {
+                List<?> rows = at == grid ? null : rows(at);
+                if (rows != null) {
+                    int pins = spots(rows, board).size();
+                    if (pins > most) {
+                        most = pins;
+                        best = at;
+                    }
+                    continue;
+                }
+                for (Object value : held(at)) if (seen.size() < LOOKED_AT && seen.add(value)) next.add(value);
+            }
+            step = next;
+        }
+        return best;
+    }
+
+    /** What the search goes on into from [owner]: a collection's first items, or its fields' objects of the app's own. */
+    private static List<Object> held(Object owner) {
+        List<Object> out = new ArrayList<>();
+        try {
+            if (owner instanceof Collection<?> && platform(owner.getClass())) {
+                int items = 0;
+                for (Object item : (Collection<?>) owner) {
+                    if (items++ >= ITEMS) break;
+                    if (searched(item)) out.add(item);
+                }
+                return out;
+            }
+        } catch (RuntimeException changing) {
+            // A collection changing while it's read is passed over.
+            return out;
+        }
+        for (Class<?> at = owner.getClass(); at != null && !platform(at); at = at.getSuperclass()) {
+            for (Field field : at.getDeclaredFields()) {
+                if (Modifier.isStatic(field.getModifiers()) || field.getType().isPrimitive()) continue;
+                try {
+                    field.setAccessible(true);
+                    Object value = field.get(owner);
+                    if (searched(value)) out.add(value);
+                } catch (ReflectiveOperationException | RuntimeException unreadable) {
+                    // Nothing to follow there, then.
+                }
+            }
+        }
+        return out;
+    }
+
+    /** Whether the search looks at [value]: an object of the app's own or a plain collection, never a view or a value. */
+    private static boolean searched(Object value) {
+        if (value == null || value instanceof View || value instanceof Context || value instanceof CharSequence
+                || value instanceof Number || value instanceof Boolean || value instanceof Enum || value instanceof Class
+                || value.getClass().isArray()) return false;
+        return value instanceof Collection<?> || !platform(value.getClass());
+    }
+
+    /** Whether [type] is the platform's or a language runtime's, which the search doesn't open. */
+    private static boolean platform(Class<?> type) {
+        String name = type.getName();
+        return name.startsWith("java.") || name.startsWith("javax.") || name.startsWith("android.")
+                || name.startsWith("dalvik.") || name.startsWith("kotlin.") || name.startsWith("kotlinx.");
     }
 
     /** What the row reads for [list]: Shuffle, or Original order while it's shuffled. */

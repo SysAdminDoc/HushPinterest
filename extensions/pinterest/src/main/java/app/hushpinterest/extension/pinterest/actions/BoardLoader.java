@@ -275,7 +275,7 @@ final class BoardLoader implements Runnable {
      * opens on its sections, the biggest one that scrolls up and down and shows no pin at all. Null
      * when there's neither. A list of other boards' pins is never it.
      */
-    private static ViewGroup list(Activity activity, String board) {
+    static ViewGroup list(Activity activity, String board) {
         ArrayDeque<View> pending = new ArrayDeque<>();
         pending.add(activity.getWindow().getDecorView());
         ViewGroup plain = null;

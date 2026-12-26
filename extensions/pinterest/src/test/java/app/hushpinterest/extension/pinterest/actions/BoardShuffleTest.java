@@ -7,12 +7,15 @@
 package app.hushpinterest.extension.pinterest.actions;
 
 import static org.junit.Assert.*;
+import android.app.Activity;
 import android.os.Looper;
+import android.view.View;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Rule;
 import org.junit.Test;
 import org.junit.runner.RunWith;
+import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.Shadows;
 import org.robolectric.annotation.Config;
@@ -30,11 +33,12 @@ import app.hushpinterest.extension.pinterest.settings.PatchFamily;
 import app.hushpinterest.extension.pinterest.settings.PatchFamilyForTests;
 import app.hushpinterest.extension.pinterest.settings.Settings;
 import app.hushpinterest.extension.shared.SettingsContextRule;
+import app.hushpinterest.extension.shared.Utils;
 import app.hushpinterest.extension.shared.settings.HushPinterestPause;
 import app.hushpinterest.extension.shared.settings.PauseForTests;
 
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 30, shadows = {BoardShuffleTest.Menus.class, BoardShuffleTest.Lists.class},
+@Config(sdk = 30, shadows = {BoardShuffleTest.Menus.class, BoardShuffleTest.Lists.class, BoardDownloadsTest.Cells.class},
         instrumentedPackages = "app.hushpinterest.extension.pinterest.actions")
 public class BoardShuffleTest {
     @Rule public final SettingsContextRule context = new SettingsContextRule();
@@ -64,6 +68,40 @@ public class BoardShuffleTest {
         @Implementation protected static int title() { return 7; }
         @Implementation protected static String boardId(Object screen) { return "4242"; }
         @Implementation protected static void dismissMenu(Object screen) { ((Board) screen).dismissed++; }
+        @Implementation protected static void dismissPage(Object bus) { ((Bus) bus).dismissed++; }
+    }
+
+    /** The board page's event bus, counting the sheets it was asked to close. */
+    static final class Bus {
+        int dismissed;
+    }
+
+    /** Whatever Pinterest's grid adapter holds the board's lists in. */
+    static final class Source {
+        final Board board;
+
+        Source(Board board) {
+            this.board = board;
+        }
+    }
+
+    /** The board page's grid on screen: a cell per pin, and an adapter that reaches the board's lists. */
+    private static final class PageGrid extends androidx.recyclerview.widget.RecyclerView {
+        private final Object adapter;
+
+        PageGrid(Activity activity, Board board) {
+            super(activity);
+            adapter = new Source(board);
+            setOrientation(VERTICAL);
+            activity.setContentView(this);
+            for (Object row : board.pins.rows) {
+                if (PinMedia.id(row) == null) continue;
+                View cell = new View(activity);
+                cell.setTag(row);
+                addView(cell, new LayoutParams(LayoutParams.MATCH_PARENT, 100));
+            }
+            Shadows.shadowOf(Looper.getMainLooper()).idle();
+        }
     }
 
     /** What the patch writes into Shuffle's stubs: Pinterest's list, its queue and its move. */
@@ -185,6 +223,48 @@ public class BoardShuffleTest {
         // A board with no pins loaded yet doesn't get the row either.
         assertSame(menu, BoardDownloads.menu(menu, new Board()));
         assertEquals("only the tap that waited closed the sheet", 1, board.dismissed);
+    }
+
+    /**
+     * The board page's own menu has no presenter: its board comes from the event that opens it, a
+     * tap closes it through the page's event bus, and Shuffle reaches the board's list through the
+     * grid on screen.
+     */
+    @Test public void theBoardPageMenuGetsBothRowsForTheBoardItWasOpenedFor() throws Exception {
+        Activity activity = Robolectric.buildActivity(Activity.class).setup().visible().get();
+        Utils.setActivity(activity);
+        try {
+            Board board = board(6);
+            new PageGrid(activity, board);
+            Bus bus = new Bus();
+            Settings.DOWNLOAD_PINS.save(true);
+            Settings.DOWNLOAD_BOARD.save(true);
+            PatchFamilyForTests.capabilities(EnumSet.of(PatchFamily.Capability.PIN_DOWNLOADS,
+                    PatchFamily.Capability.BOARD_MENU, PatchFamily.Capability.BOARD_SHUFFLE));
+            List<Object> before = new ArrayList<>(board.pins.rows);
+
+            BoardDownloads.pageBoard(Map.of("id", "4242", "name", "Recipes", "pin_count", 6));
+            BoardDownloadsTest.Group copy = (BoardDownloadsTest.Group) BoardDownloads.pageMenu(pinterests(), bus);
+            assertEquals(Arrays.asList("edit", "share", Arrays.asList(7, 2, "Download board"), Arrays.asList(7, 3, "Shuffle")),
+                    copy.items);
+            invoke(copy.handler, 3);
+            Shadows.shadowOf(Looper.getMainLooper()).idle();
+            assertEquals("the page's own bus closed the menu", 1, bus.dismissed);
+            assertEquals("Shuffled the pins loaded so far.", ShadowToast.getTextOfLatestToast());
+            assertNotEquals(before, board.pins.rows);
+            assertEquals("the sections list isn't touched", Arrays.asList("Breakfast", "Dinner"), board.sections.rows);
+
+            // A menu no board was read for stays Pinterest's, and so does one with both switches off.
+            BoardDownloadsTest.Group menu = pinterests();
+            assertSame(menu, BoardDownloads.pageMenu(menu, bus));
+            Settings.DOWNLOAD_BOARD.save(false);
+            Settings.SHUFFLE_BOARDS.save(false);
+            BoardDownloads.pageBoard(Map.of("id", "4242"));
+            assertSame(menu, BoardDownloads.pageMenu(menu, bus));
+            assertEquals(1, bus.dismissed);
+        } finally {
+            Utils.setActivity(null);
+        }
     }
 
     private static BoardDownloadsTest.Group pinterests() throws Exception {
