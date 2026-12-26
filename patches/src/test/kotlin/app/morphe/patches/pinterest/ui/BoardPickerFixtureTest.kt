@@ -50,6 +50,7 @@ class BoardPickerFixtureTest {
             val height = context.asCurrent { boardPickerHeight("test") }
             val addBefore = original(classes, add.method)
             val heightBefore = original(classes, height)
+            val createdBefore = original(classes, context.asCurrent { boardPickerViewCreated("test") })
             hideSuggestedBoardsPatch.execute(context)
             expandBoardListPatch.execute(context)
             for (name in listOf("hideSuggestedBoards", "suggestedBoards", "expandBoardList", "boardListHeight", "boardSavePause")) {
@@ -84,6 +85,16 @@ class BoardPickerFixtureTest {
             assertEquals(build.name, 1, ask.registerCount)
             assertEquals(build.name, Opcode.MOVE_RESULT, body[at - 1].opcode)
             assertEquals("${build.name}: the answer goes back where the percentage was", percent, (body[at - 1] as OneRegisterInstruction).registerA)
+
+            // The sheet's view goes over first thing in its onViewCreated, for Fit your boards, and nothing else moves.
+            val created = patched(context, createdBefore)
+            assertEquals(build.name, createdBefore.instructions().map { it.opcode }, created.drop(1).map { it.opcode })
+            val handed = created.first()
+            assertEquals(build.name, Opcode.INVOKE_STATIC_RANGE, handed.opcode)
+            assertEquals(build.name, SAVE_SHEET_VIEW_HOOK, (handed as ReferenceInstruction).reference.toString())
+            assertEquals("${build.name}: the view onViewCreated gets", createdBefore.implementation!!.registerCount - 2,
+                (handed as RegisterRangeInstruction).startRegister)
+            assertEquals(build.name, 1, handed.registerCount)
         }
     }
 
