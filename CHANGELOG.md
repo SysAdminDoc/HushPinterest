@@ -9,6 +9,7 @@ Every HushPinterest release, newest first.
 * New `Hide recent apps preview` patch adds a switch under Privacy that keeps Pinterest's picture off Android's recent apps screen, so your boards and searches don't show there. Screenshots still work. It needs Android 13 or newer and starts off.
 * `GmsCore support` has a new option when you patch, `MicroG version`. Pick MicroG 8 if that's the microG-RE on your phone. MicroG 7 stays the default, and the settings page tells you when the phone only has the other one.
 * `Muted words` takes websites too. Add one like example.com and pins that link to it or its subdomains are hidden, or blurred with `Blur muted pins` on.
+* With `Blur muted pins` on, a muted account's pins stay blurred on Home and in Search after you've opened that account's page. Visiting the page used to take the blur off any of their pins still showing elsewhere.
 * The `Pinterest's own settings` page now lists Autoplay videos on Wi-Fi next to the cellular one, with where to find it.
 * New `Keep a backup file` switch under Pause, backup and diagnostics. Pick a file once and your settings are saved to it again a few seconds after each change, ready to import after a reinstall. It starts off. Exported settings files now carry the HushPinterest and Pinterest versions in their names.
 * New `Board search box` switch under Interface adds Pinterest's own search box to the list Save to sheet, so you can find a board by typing its name. Pinterest shows it once you have more than 10 boards. It starts off.

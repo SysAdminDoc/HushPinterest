@@ -281,7 +281,8 @@ public final class FeedFilter {
                 // A Blur switch (AI, muted or blocked pins) keeps a pin its filter takes out, marked for
                 // its grid cell to blur, and counts it as blurred. Another filter that takes the same pin
                 // out for good wins, so an AI-labeled video still goes with Hide video pins on. A pin kept
-                // for any other reason loses an earlier mark.
+                // for any other reason loses an earlier mark, but one on its person's own page is only
+                // clear there.
                 if (cells && family != null && removed.size() == counted + 1 && BlurredPins.blurs(family)) {
                     String gone = forGood.family(item);
                     if (gone != null) {
@@ -292,7 +293,8 @@ public final class FeedFilter {
                         family = null;
                     }
                 } else if (cells && family == null) {
-                    BlurredPins.unmark(item);
+                    if (ownPage) BlurredPins.showClear(item);
+                    else BlurredPins.unmark(item);
                 }
                 if (family != null) {
                     if (kept == null) kept = new ArrayList<>(items.subList(0, i));
