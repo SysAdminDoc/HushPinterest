@@ -329,6 +329,14 @@ public final class BoardDownloads {
         }
     }
 
+    /** Whether the pin [id] is kept for [board]. */
+    static boolean holds(String board, String id) {
+        synchronized (LOADED) {
+            LinkedHashMap<String, Kept> loaded = board == null || id == null ? null : LOADED.get(board);
+            return loaded != null && loaded.containsKey(id);
+        }
+    }
+
     /** The pins kept for [board], oldest first, as their resolved media. */
     static List<Object> loaded(String board) {
         List<Object> pins = new ArrayList<>();
