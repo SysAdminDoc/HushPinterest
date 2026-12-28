@@ -30,6 +30,7 @@ Every HushPinterest release, newest first.
 * The pin filters read Pinterest's pin details more carefully, so an unrelated label in Pinterest's code can't hide a detail from them. Checking whether you're on Wi-Fi no longer crashes on a phone that has no network service to ask.
 * The bundle is built with Morphe patcher 2.9.1, so it needs Morphe Manager 2.12.0 or newer (morphe-desktop 2.8.0 for desktop patching).
 * Downloading an opened pin no longer saves a small 236 pixel copy. `Download pins` keeps the biggest size it has seen for that picture, in the feed or on the pin's page, and falls back to the 736 pixel one when Pinterest has no original. The diagnostics report counts how often that happens. (#71)
+* A downloaded video is the best file Pinterest offers again. On 14.47.0 every quality step of a video reports the same size, and `Download pins` took the first one, which is the smallest. It goes by the step's number now, so the video you save matches what plays in the app. (#77)
 * `Board list height`'s `Fit your boards` now shrinks back to the measured rows when every board fits and the search box is empty, closing the gap above `Create board`. The grid Save to sheet ends right under your last board too. (#67)
 * `Show image size` now marks the original upload as `Original` and adds an `Original` choice under `Image size shows` that checks the original file Download pin would save. (#67)
 * New `Opening board` choice under `Opening tab` (Interface) lets a start on Home tap a named board tab automatically instead of staying on All. (#67)
