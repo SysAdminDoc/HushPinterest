@@ -742,10 +742,10 @@
           "description": "The microG-RE on your phone. The patched app only talks to the one you pick here.",
           "required": true,
           "type": "kotlin.String",
-          "default": "app.revanced",
+          "default": "app.morphe",
           "values": {
-            "MicroG 7": "app.revanced",
-            "MicroG 8": "app.morphe"
+            "MicroG 8": "app.morphe",
+            "MicroG 7": "app.revanced"
           }
         }
       ]

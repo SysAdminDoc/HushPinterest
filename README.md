@@ -50,7 +50,7 @@ Sign in with your email and a Pinterest password. Google's sign-in button checks
 
 If you joined through Google or Facebook, or don't know your Pinterest password, tap **Forgot your password?** on Pinterest's login page, enter the email on your account and set a password from the reset link. It's separate from your Google password, and you don't need to unlink Google. [Pinterest's password help](https://help.pinterest.com/en/article/reset-your-password) has the steps.
 
-With [microG-RE](https://github.com/MorpheApp/MicroG-RE) on your phone, Google sign-in can go through it instead. Patch with GmsCore support (it brings Spoof signature for Google sign-in along) and add your Google account in microG-RE's settings. MicroG 8 has a new package name and installs beside MicroG 7, and a patched build only talks to one of them, so pick yours in the patch's MicroG version option. It's set to MicroG 7. Leave GmsCore support out if you use Google Play services, because it moves Google sign-in and push notifications over to microG-RE.
+With [microG-RE](https://github.com/MorpheApp/MicroG-RE) on your phone, Google sign-in can go through it instead. Patch with GmsCore support (it brings Spoof signature for Google sign-in along) and add your Google account in microG-RE's settings. MicroG 8 has a new package name and installs beside MicroG 7, and a patched build only talks to one of them, so pick yours in the patch's MicroG version option. It's set to MicroG 8, the current one. Leave GmsCore support out if you use Google Play services, because it moves Google sign-in and push notifications over to microG-RE.
 
 Spoof signature for Google sign-in on its own is for the XSpoofSignatures LSPosed module. Stock Google Play services never reads what it adds.
 
