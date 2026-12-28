@@ -250,6 +250,8 @@ Hide Notifications button	Ukrywaj przycisk „Powiadomienia”
 Hide Search button	Ukrywaj przycisk „Szukaj”
 # context: an Interface switch from the Hide navigation buttons patch. It adds a tab named Messages at the end of Pinterest's bottom bar
 Messages tab	Karta „Wiadomości”
+# context: an Interface switch from the Hide navigation buttons patch, right under Messages tab. It removes the text labels under the icons of Pinterest's bottom bar
+Hide bottom bar names	Ukrywaj nazwy na dolnym pasku
 Hide header buttons	Ukrywaj przyciski na górnym pasku
 # context: an Interface switch right under Hide header buttons. It takes the Creator Hub button and the board suggestions card off your own profile. Use the Creator Hub name Pinterest shows in your language.
 Hide Creator Hub and board suggestions	Ukrywaj „Centrum twórców” i propozycje tablic
@@ -425,6 +427,8 @@ Hides Notifications in the bottom bar, and Notifications or Inbox at the top of 
 Hides Search in the bottom bar. The change shows the next time the bar updates.	Ukrywa „Szukaj” na dolnym pasku. Zmianę zobaczysz po następnym odświeżeniu paska.
 # context: the summary of the Messages tab switch. Messages is the tab's name, use the word Pinterest uses for it in your language
 Adds Messages to the end of the bottom bar. It opens Pinterest's own list of conversations, with a red dot on it when you have unread messages. The change shows the next time the bar updates.	Dodaje „Wiadomości” na końcu dolnego paska. Karta otwiera listę rozmów z samego Pinteresta, a czerwona kropka oznacza nieprzeczytane wiadomości. Zmianę zobaczysz po następnym odświeżeniu paska.
+# context: the summary of the Hide bottom bar names switch. The names are the text labels under the bottom bar's icons; without them the bar is shorter
+Takes the names out from under the icons in the bottom bar, so the bar is icons only and shorter again. Restart Pinterest to see the change.	Usuwa nazwy spod ikon na dolnym pasku, więc pasek znowu ma same ikony i jest niższy. Uruchom ponownie Pinterest, aby zobaczyć zmianę.
 Hides the small icon buttons at the end of the top bar. Back, text buttons and account controls stay. The change shows the next time the bar updates.	Ukrywa małe przyciski z ikonami na końcu górnego paska. „Wstecz”, przyciski tekstowe i elementy konta zostają. Zmianę zobaczysz po następnym odświeżeniu paska.
 # context: the summary under Hide Creator Hub and board suggestions. The quoted title is the card's own title, so use the one Pinterest shows in your language.
 Takes the Creator Hub button and the "Keep track of what inspires you" board suggestions off your profile. Creator Hub is still in Pinterest's settings. The change shows the next time your profile loads.	Usuwa z Twojego profilu przycisk „Centrum twórców” i propozycje tablic „Śledź to, co Cię inspiruje”. „Centrum twórców” nadal jest w ustawieniach Pinteresta. Zmianę zobaczysz przy następnym załadowaniu profilu.

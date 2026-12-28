@@ -42,6 +42,7 @@ Every HushPinterest release, newest first.
 * `Black Save to sheet` now paints the `Create board` row pinned at the bottom of the list Save to sheet pure black. (#67)
 * `Plain arrows` under Interface now styles the arrow buttons in full-screen View mode too. (#67)
 * New `Load pins ahead` switch and `Pins loaded ahead` choice (2, 3 or 5 pins on each side) under Interface keep more neighboring pins ready while swiping through open pins. (#67)
+* New `Hide bottom bar names` switch under Interface takes the names out from under the bottom bar's icons. The bar goes back to icons only and the height it had before Pinterest 14.47.0, so there's less dark space behind it. It starts off and needs a restart. (#67)
 * New `Hide holiday animation` switch under Interface skips the seasonal animation Pinterest plays when it opens and keeps Pinterest's own logo. `Custom splash logo` already skipped it, but only if you changed the logo too. (#75)
 * `Import settings` no longer lists `Custom splash logo` and `Custom font` as missing from your build when they're in it.
 * `Download board` now loads the whole board for you, so you don't have to scroll to the end first. It shows how many pins it's found, you can stop it early and take what's there, and it saves up to 5,000 pins instead of 500. Pins inside a section are included once you've opened that section. (#74)
