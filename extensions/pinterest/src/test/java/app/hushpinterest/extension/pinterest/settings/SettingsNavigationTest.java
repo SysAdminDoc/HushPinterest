@@ -276,6 +276,10 @@ public class SettingsNavigationTest {
         assertTrue(text, text.contains("Pinterest can see the switches with a red !, so leave those off if you're worried."));
         assertFalse("the card still holds the whole note", text.contains("So far we haven't seen"));
         assertFalse("the notice claims bans nobody reported", text.toLowerCase(java.util.Locale.US).contains("can get banned"));
+        // Title and line read at a row's sizes (17sp and 14sp, as in HushGram's card), not smaller.
+        float sp = notice.getResources().getDisplayMetrics().scaledDensity;
+        assertEquals(17 * sp, textView(notice, "About your account").getTextSize(), 0.01f);
+        assertEquals(14 * sp, textView(notice, "Pinterest can see the switches").getTextSize(), 0.01f);
 
         TextView seeThem = dialog.getView().findViewWithTag(SettingsDialog.RISK_SEE_THEM);
         assertEquals(View.VISIBLE, seeThem.getVisibility());
@@ -384,6 +388,19 @@ public class SettingsNavigationTest {
             for (int i = 0; i < group.getChildCount(); i++) text.append(allText(group.getChildAt(i)));
         }
         return text.toString();
+    }
+
+    /** The first TextView under [view] whose text starts with [start]. */
+    private static TextView textView(View view, String start) {
+        if (view instanceof TextView && ((TextView) view).getText().toString().startsWith(start)) return (TextView) view;
+        if (view instanceof android.view.ViewGroup) {
+            android.view.ViewGroup group = (android.view.ViewGroup) view;
+            for (int i = 0; i < group.getChildCount(); i++) {
+                TextView found = textView(group.getChildAt(i), start);
+                if (found != null) return found;
+            }
+        }
+        return null;
     }
 
     /** The bound row on screen for [key]. */
