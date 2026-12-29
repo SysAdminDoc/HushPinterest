@@ -948,32 +948,39 @@ public class SettingsNavigationTest {
     }
 
     /**
-     * Rows line up down their card: an icon sits halfway down its row, one line of text or five,
-     * and the name is in the one regular weight every row's name has.
+     * Rows line up down their card: a main page glyph sits halfway down its row, and every name is
+     * in the one regular weight. A category's rows start with their names, with no icon at all.
      */
     @Test @GraphicsMode(GraphicsMode.Mode.NATIVE)
     public void everyIconSitsHalfwayDownItsRowBesideARegularName() {
-        int tall = 0;
         for (String route : new String[] {"", "Interface", "Pause, backup and diagnostics"}) {
             page.navigation.navigate(route);
             int icons = 0;
+            int names = 0;
             for (int i = 0; i < list().getCount(); i++) {
                 Preference item = (Preference) list().getItemAtPosition(i);
                 View row = drawn(i);
                 View icon = row.findViewById(android.R.id.icon);
                 android.widget.TextView name = row.findViewById(android.R.id.title);
-                if (item.getIcon() == null || icon == null || name == null) continue;
-                icons++;
+                if (name == null || item instanceof SettingsNavigation.GroupLabel) continue;
                 String which = route + ": " + item.getTitle();
+                assertEquals(which + "'s name isn't regular", 400, name.getTypeface().getWeight());
+                names++;
+                boolean shown = icon != null && icon.getVisibility() == View.VISIBLE
+                        && ((View) icon.getParent()).getVisibility() == View.VISIBLE;
+                if (!route.isEmpty()) {
+                    assertFalse(which + " starts with an icon", shown);
+                    continue;
+                }
+                if (item.getIcon() == null || !shown) continue;
+                icons++;
                 assertEquals(which + "'s icon isn't halfway down",
                         (row.getHeight() + row.getPaddingTop() - row.getPaddingBottom()) / 2f,
                         topIn(icon, row) + icon.getHeight() / 2f, 3f);
-                assertEquals(which + "'s name isn't regular", 400, name.getTypeface().getWeight());
-                if (row.getHeight() > 2 * 80) tall++;
             }
-            assertTrue(route + " has " + icons + " icons", icons >= 5);
+            assertTrue(route + " has " + names + " names", names >= 3);
+            if (route.isEmpty()) assertTrue("the main page has " + icons + " glyphs", icons >= 5);
         }
-        assertTrue("no row takes more than two lines, so this proves nothing", tall > 0);
     }
 
     /** A group's name takes a line and a little room, not a whole row's height. */

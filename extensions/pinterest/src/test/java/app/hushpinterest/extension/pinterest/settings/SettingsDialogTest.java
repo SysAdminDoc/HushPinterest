@@ -184,44 +184,6 @@ public class SettingsDialogTest {
         assertEquals(Layout.HYPHENATION_FREQUENCY_NORMAL, title.getHyphenationFrequency());
     }
 
-    /** A 360 dp phone at twice the text size: the icon left "screenshot" too narrow a column to stay whole. */
-    @Test @Config(qualifiers = "w360dp-h780dp-480dpi") @GraphicsMode(GraphicsMode.Mode.NATIVE)
-    public void theLargestTextTakesAPlainIconsRoomForTheTitle() {
-        View[] plain = new View[2];
-        View[] marked = new View[2];
-        for (int at = 0; at < 2; at++) {
-            RuntimeEnvironment.setFontScale(at + 1f);
-            try (ActivityController<Activity> host = Robolectric.buildActivity(Activity.class).setup()) {
-                plain[at] = switchRow(host.get(), "hushpinterest_some_switch");
-                // The account notice sends people looking for the red !, so it keeps its place.
-                marked[at] = switchRow(host.get(), Settings.DISABLE_ANALYTICS.key);
-            }
-        }
-        assertTrue("the usual text size lost its icon", iconShows(plain[0]));
-        assertFalse("the icon still takes the title's room", iconShows(plain[1]));
-        assertTrue(iconShows(marked[0]));
-        assertTrue("the red ! is gone", iconShows(marked[1]));
-        assertTrue("the title got no wider", plain[1].findViewById(android.R.id.title).getWidth()
-                > marked[1].findViewById(android.R.id.title).getWidth());
-    }
-
-    private static View switchRow(Activity host, String key) {
-        SwitchPreference row = new SwitchPreference(host);
-        row.setKey(key);
-        row.setPersistent(false);
-        row.setTitle("No screenshot share menu");
-        row.setIcon(SettingsIcons.icon(host, SettingsIcons.MENU, ScreenColors.DEFAULT.heading));
-        View view = row.getView(null, new FrameLayout(host));
-        ScreenColors.DEFAULT.paintRow(view, row);
-        layOut(view);
-        return view;
-    }
-
-    private static boolean iconShows(View row) {
-        View icon = row.findViewById(android.R.id.icon);
-        return icon.getVisibility() == View.VISIBLE && ((View) icon.getParent()).getVisibility() == View.VISIBLE;
-    }
-
     /** A dialog's title broke "HushPinterest" after any letter at large text. */
     @Test
     public void largeTextSplitsADialogsTitleWithAHyphen() {

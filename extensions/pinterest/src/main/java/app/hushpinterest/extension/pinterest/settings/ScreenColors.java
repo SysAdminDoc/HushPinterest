@@ -201,29 +201,16 @@ final class ScreenColors {
         return screen.fontScale >= LARGE_TEXT || screen.screenWidthDp < NARROW_SCREEN_DP;
     }
 
-    /** With less than this much of the screen's width per unit of text size, a row's words need its icon's room too. */
-    private static final int ICON_SCREEN_DP = 200;
-
-    /**
-     * Whether a row that has [icon] shows it. The icon is decoration, and at the largest text it
-     * left a switch's name a column a few letters wide. A main page row's glyph stays, since
-     * nothing else shares its row, and so does the red ! the account notice speaks of.
-     */
-    private static boolean showsIcon(Preference preference, View icon, boolean glyphed) {
-        Configuration screen = icon.getResources().getConfiguration();
-        return glyphed || PinterestSees.marked(preference) || screen.screenWidthDp >= ICON_SCREEN_DP * screen.fontScale;
-    }
-
     /** The main page's glyphs, drawn in the summary grey with no tile behind them, and the room after one. */
     static final int GLYPH_DP = 22;
     static final int GLYPH_GAP_DP = 16;
 
     /**
-     * Whether [preference]'s row starts with a glyph: the main page's rows do, the ones the grid
-     * view draws as colored tiles.
+     * Whether [preference]'s row starts with a glyph: the main page's own rows do, and the ones the
+     * grid view draws as colored tiles. A category's rows start with their names (2026-12-28).
      */
     static boolean leadsWithGlyph(Preference preference) {
-        return CategoryTiles.color(preference) != 0;
+        return onMainPage(preference);
     }
 
     /**
@@ -291,34 +278,32 @@ final class ScreenColors {
         }
         paintChevron(row, preference);
         ImageView icon = row.findViewById(android.R.id.icon);
-        if (icon != null && preference.getIcon() != null) {
+        View iconFrame = icon != null && icon.getParent() instanceof ViewGroup && icon.getParent() != row
+                ? (View) icon.getParent() : null;
+        if (icon != null && preference.getIcon() != null && leadsWithGlyph(preference)) {
             // The main page's rows lead with their glyph alone, in the summary's grey: the colored
             // tiles they wore made a column of badges down the page. The grid view keeps its tiles.
-            // Every other row keeps its line icon.
-            boolean glyphed = leadsWithGlyph(preference);
-            int glyphSize = glyphed ? GLYPH_DP : 24;
-            int gap = glyphed ? GLYPH_GAP_DP : ICON_GAP_DP;
             ViewGroup.LayoutParams imageSize = icon.getLayoutParams();
-            imageSize.width = dp(row, glyphSize);
-            imageSize.height = dp(row, glyphSize);
+            imageSize.width = dp(row, GLYPH_DP);
+            imageSize.height = dp(row, GLYPH_DP);
             icon.setLayoutParams(imageSize);
             // From 2x text Samsung lays a switch row out from tw_preference_switch_large, which puts
             // the gap on the icon itself and nests its frame in a separate line. Replace both native
             // shapes' padding and margins so the glyph keeps the same box and the text the same edge.
             icon.setPadding(0, 0, 0, 0);
-            icon.setScaleType(glyphed ? ImageView.ScaleType.FIT_CENTER : ImageView.ScaleType.CENTER_INSIDE);
-            icon.setImageTintList(dimmedWhenDisabled(glyphed ? this.summary : heading));
+            icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            icon.setImageTintList(dimmedWhenDisabled(this.summary));
             icon.setBackground(null);
             icon.setImageAlpha(0xFF);
             icon.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-            if (icon.getParent() instanceof ViewGroup) {
-                ViewGroup frame = (ViewGroup) icon.getParent();
-                frame.setPaddingRelative(0, 0, dp(row, gap), 0);
+            if (iconFrame instanceof ViewGroup) {
+                ViewGroup frame = (ViewGroup) iconFrame;
+                frame.setPaddingRelative(0, 0, dp(row, GLYPH_GAP_DP), 0);
                 frame.setMinimumWidth(0);
-                frame.setVisibility(showsIcon(preference, icon, glyphed) ? View.VISIBLE : View.GONE);
+                frame.setVisibility(View.VISIBLE);
                 ViewGroup.LayoutParams size = frame.getLayoutParams();
-                size.width = dp(row, glyphSize + gap);
-                size.height = dp(row, glyphSize);
+                size.width = dp(row, GLYPH_DP + GLYPH_GAP_DP);
+                size.height = dp(row, GLYPH_DP);
                 // Halfway down the row, whether its text takes one line or five.
                 if (size instanceof LinearLayout.LayoutParams) {
                     ((LinearLayout.LayoutParams) size).gravity = Gravity.CENTER_VERTICAL;
@@ -333,6 +318,12 @@ final class ScreenColors {
                     startMargin(line, 0);
                 }
             }
+        } else if (iconFrame != null && iconFrame.getId() == android.R.id.icon_frame) {
+            // A category's rows start with their names (2026-12-28). Gone, not invisible, so the
+            // text takes the room; Preference shows the frame again when it binds a row with an icon.
+            iconFrame.setVisibility(View.GONE);
+        } else if (icon != null) {
+            icon.setVisibility(View.GONE);
         }
         paintSurface(row, preference, true, true);
     }
@@ -483,8 +474,6 @@ final class ScreenColors {
     /** How far a card keeps from either side of the screen, and the room above and below it. */
     static final int CARD_SIDE_DP = 16;
     static final int CARD_GAP_DP = 6;
-    /** The room between a row's icon and its text. */
-    static final int ICON_GAP_DP = 14;
     /** A switch: a 52 by 32 pill with a round 24 dp knob 4 dp in from its ends. */
     static final int TRACK_WIDTH_DP = 52;
     static final int TRACK_HEIGHT_DP = 32;

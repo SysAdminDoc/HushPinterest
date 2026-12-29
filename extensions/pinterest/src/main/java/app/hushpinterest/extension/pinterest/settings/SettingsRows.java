@@ -163,8 +163,9 @@ final class SettingsRows {
             if (drawn != null) drawn.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
             boolean behind = DescriptionInfo.behindInfo(this);
             if (behind) DescriptionInfo.bind(view, this, ScreenColors.DEFAULT);
-            // A switch that changes what the app tells Pinterest wears a red ! and says so in red.
-            // With the description behind the ?, it keeps only its red line in sight.
+            else DescriptionInfo.clear(view);
+            // A switch that changes what the app tells Pinterest ends in a red line led by a red !.
+            // With the description behind the ?, it keeps only that line in sight.
             PinterestSees.paint(view, this, ScreenColors.DEFAULT, behind && isEnabled()
                     && !DescriptionInfo.descriptionsShown(view.getContext()));
             view.setAccessibilityDelegate(behind ? new DescribedSemantics(this) : new RowSemantics(this, Switch.class));
@@ -178,6 +179,7 @@ final class SettingsRows {
     static void bindChoice(View view, Preference row) {
         boolean pictured = DescriptionInfo.behindInfo(row);
         if (pictured) DescriptionInfo.bind(view, row, ScreenColors.DEFAULT);
+        else DescriptionInfo.clear(view);
         view.setAccessibilityDelegate(pictured ? new DescribedSemantics(row, Button.class)
                 : new RowSemantics(row, Button.class));
     }

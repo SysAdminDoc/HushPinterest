@@ -665,7 +665,7 @@ public class ScreenColorsTest {
      * end padding on the icon itself and leaves out the -4dp start margin preference_material gives
      * the icon's frame, which it nests in a line of its own. On an S25 the padding squeezed the
      * glyph to a third of its box and the text started 11px right of its neighbors'. Painted, both
-     * shapes draw a full 24dp glyph 14dp before the text and start their text at the same place.
+     * shapes draw a full main page glyph its gap before the text and start their text at the same place.
      */
     @Test
     public void samsungsLargeTextSwitchRowKeepsItsIconAndTextEdge() {
@@ -725,8 +725,8 @@ public class ScreenColorsTest {
             String which = samsungLarge ? "the large-text row" : "the standard row";
             assertEquals(which + "'s icon padding", 0, icon.getPaddingStart());
             assertEquals(which + "'s icon padding", 0, icon.getPaddingEnd());
-            assertEquals(which + "'s glyph box", 24 * dp, icon.getWidth());
-            assertEquals(which + "'s glyph box", 24 * dp, icon.getHeight());
+            assertEquals(which + "'s glyph box", ScreenColors.GLYPH_DP * dp, icon.getWidth());
+            assertEquals(which + "'s glyph box", ScreenColors.GLYPH_DP * dp, icon.getHeight());
             assertNull(which + " draws its line icon with no badge behind it", icon.getBackground());
             assertTrue(which + " moves its icon past the edge of the line that clips it", frame.getLeft() >= 0);
             int iconTop = 0;
@@ -739,7 +739,7 @@ public class ScreenColorsTest {
             for (View at = title; at != row; at = (View) at.getParent()) x += at.getLeft();
             int iconLeft = 0;
             for (View at = icon; at != row; at = (View) at.getParent()) iconLeft += at.getLeft();
-            assertEquals(which + "'s gap after the icon", 14 * dp, x - iconLeft - icon.getWidth());
+            assertEquals(which + "'s gap after the icon", ScreenColors.GLYPH_GAP_DP * dp, x - iconLeft - icon.getWidth());
             textStart[shape] = x;
         }
         assertEquals("the large-text row's text starts somewhere else", textStart[0], textStart[1]);

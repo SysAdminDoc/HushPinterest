@@ -72,9 +72,9 @@ final class DescriptionInfo {
     static void bind(View view, Preference row, ScreenColors colors) {
         TextView title = view.findViewById(android.R.id.title);
         if (title == null || TextUtils.isEmpty(row.getTitle())) return;
-        // As tall as the title's letters, so it grows with the text size.
-        int size = Math.max(dp(title, 16), Math.round(title.getTextSize()));
-        Mark mark = new Mark(colors, size);
+        // A little under the title's letters, so a larger font size grows it along with them.
+        int size = Math.max(dp(title, 16), Math.round(title.getTextSize() * 0.9f));
+        Mark mark = new Mark(colors.hint, size);
         mark.setBounds(0, 0, size, size);
         title.setCompoundDrawablesRelative(null, null, mark, null);
         title.setCompoundDrawablePadding(dp(title, 6));
@@ -113,6 +113,18 @@ final class DescriptionInfo {
     }
 
     /**
+     * Takes the ? off a recycled [view] bound for a row without one, with the touch and the height
+     * that came with it. The list hands a row's view to the next row of the same shape.
+     */
+    static void clear(View view) {
+        TextView title = view.findViewById(android.R.id.title);
+        if (title == null || !(title.getCompoundDrawablesRelative()[2] instanceof Mark)) return;
+        title.setCompoundDrawablesRelative(null, null, null, null);
+        title.setOnTouchListener(null);
+        title.setMinHeight(0);
+    }
+
+    /**
      * A disabled view never hears its touch listener, and a greyed-out row disables its title with
      * it, so its ? opened nothing. The title alone takes touches again in the greyed color it has,
      * and a touch off the ? still does nothing.
@@ -140,36 +152,36 @@ final class DescriptionInfo {
         return Math.round(value * view.getResources().getDisplayMetrics().density);
     }
 
-    /** A "?" on a soft disc in the heading color. */
+    /**
+     * A plain "?" in the hint gray (the 2026-12-28 review): no disc behind it, so a page of switches
+     * doesn't grow a second column of badges beside them.
+     */
     static final class Mark extends Drawable {
-        private final Paint disc = new Paint(Paint.ANTI_ALIAS_FLAG);
+        /** The color the "?" is drawn in. */
+        final int color;
         private final Paint glyph = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final int size;
 
-        Mark(ScreenColors colors, int size) {
+        Mark(int color, int size) {
+            this.color = color;
             this.size = size;
-            disc.setColor((colors.heading & 0x00FFFFFF) | 0x33000000);
-            glyph.setColor(colors.heading);
+            glyph.setColor(color);
             glyph.setTextAlign(Paint.Align.CENTER);
-            glyph.setTypeface(Typeface.create("sans-serif", Typeface.BOLD));
+            glyph.setTextSize(size * 0.95f);
+            glyph.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
         }
 
         @Override
         public void draw(Canvas canvas) {
             Rect bounds = getBounds();
-            float diameter = Math.min(bounds.width(), bounds.height()) * 0.92f;
-            float x = bounds.exactCenterX();
-            float y = bounds.exactCenterY();
-            canvas.drawCircle(x, y, diameter / 2, disc);
-            glyph.setTextSize(diameter * 0.66f);
             Paint.FontMetrics metrics = glyph.getFontMetrics();
-            canvas.drawText("?", x, y - (metrics.ascent + metrics.descent) / 2, glyph);
+            canvas.drawText("?", bounds.exactCenterX(), bounds.exactCenterY() - (metrics.ascent + metrics.descent) / 2, glyph);
         }
 
         @Override public int getIntrinsicWidth() { return size; }
         @Override public int getIntrinsicHeight() { return size; }
-        @Override public void setAlpha(int alpha) { disc.setAlpha(alpha); glyph.setAlpha(alpha); }
-        @Override public void setColorFilter(@Nullable ColorFilter filter) { disc.setColorFilter(filter); glyph.setColorFilter(filter); }
+        @Override public void setAlpha(int alpha) { glyph.setAlpha(alpha); }
+        @Override public void setColorFilter(@Nullable ColorFilter filter) { glyph.setColorFilter(filter); }
         @Override public int getOpacity() { return PixelFormat.TRANSLUCENT; }
     }
 }
