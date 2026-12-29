@@ -350,7 +350,7 @@ final class SettingsNavigation extends BaseAdapter {
         return section == null ? "HushPinterest" : section.category.getTitle();
     }
 
-    /** Tells the dialog which page shows: the main page has the header and the notice. */
+    /** Tells the dialog which page shows: the main page has its name and the notice, a category its own name. */
     private void showPage() {
         host.showPage(title(), selected() == null, query);
         host.showViewToggle(listMode);
@@ -488,12 +488,19 @@ final class SettingsNavigation extends BaseAdapter {
         else showAt(0, 0);
     }
 
+    /**
+     * Back ends a search and folds its field, back to where the page was; an open field with
+     * nothing typed folds; then a category page goes back to the main page; with none of these the
+     * screen closes. So one Back ends a search and the next leaves the page.
+     */
     boolean back() {
         if (!query.isEmpty()) {
             search("");
             showPage();
+            host.foldSearch();
             return true;
         }
+        if (host.foldSearch()) return true;
         if (route.isEmpty()) return false;
         Section section = selected();
         pageStatusHeight = 0;
@@ -739,13 +746,10 @@ final class SettingsNavigation extends BaseAdapter {
         return rows;
     }
 
-    /** A chip per category, for the strip under a category page's search. */
+    /** A tab per category, for the strip at the top of a category page. */
     private List<CategoryStrip.Chip> chips() {
         List<CategoryStrip.Chip> chips = new ArrayList<>();
-        for (Section section : sections) {
-            chips.add(new CategoryStrip.Chip(section.id, section.category.getTitle(),
-                    CategoryTiles.glyphOf(section.id)));
-        }
+        for (Section section : sections) chips.add(new CategoryStrip.Chip(section.id, section.category.getTitle()));
         return chips;
     }
 
@@ -843,13 +847,14 @@ final class SettingsNavigation extends BaseAdapter {
         row.setTag(item);
         if (item == refocus) {
             // The column measures the list's first row with no height limit, and that row is never
-            // put in the window, so the focus goes to the row that is: a page's name is its first row.
+            // put in the window, so the focus goes to the row that is. A page opens on its name,
+            // which sits in the bar beside Back.
             row.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
                 @Override public void onViewAttachedToWindow(View attached) {
                     attached.removeOnAttachStateChangeListener(this);
                     if (refocus != item) return;
                     refocus = null;
-                    View focus = item instanceof Hero ? attached.findViewWithTag(PageHero.NAME)
+                    View focus = item instanceof Hero ? host.barName()
                             : item == grid ? CategoryGrid.tileOf(attached, focusTile) : attached;
                     View target = focus == null ? attached : focus;
                     // Posted, it runs after this layout has finished placing the row.
@@ -1018,7 +1023,7 @@ final class SettingsNavigation extends BaseAdapter {
         }
     }
 
-    /** The top of a category's page: its tile and its name ({@link PageHero}). */
+    /** The top of a category's page, named for it: a little room under the tabs ({@link PageHero}). */
     static final class Hero extends Preference {
         final String id;
 
@@ -1031,12 +1036,12 @@ final class SettingsNavigation extends BaseAdapter {
 
         @Override
         protected View onCreateView(ViewGroup parent) {
-            return PageHero.build(getContext(), getTitle(), CategoryTiles.colorOf(id), CategoryTiles.glyphOf(id));
+            return PageHero.build(getContext());
         }
 
         @Override
         protected void onBindView(View view) {
-            // PageHero built it with its name; it has none of a row's parts to fill in.
+            // It has none of a row's parts to fill in.
         }
     }
 

@@ -1197,8 +1197,6 @@ Media and storage	Media dan penyimpanan
 Look	Tampilan
 # context: the name over the last group of categories on the settings main page: notifications, updates, Pause and backup, and About
 App	Aplikasi
-# context: the line under HushPinterest's name at the top of the settings main page; %1$s is HushPinterest's version, %2$s Pinterest's
-Version %1$s for Pinterest %2$s	Versi %1$s untuk Pinterest %2$s
 # context: the title of the notice at the top of the settings main page about what Pinterest can see and the risk to the account
 About your account	Tentang akun Anda
 # context: the text of the About your account notice. The red ! is the mark beside some switches

@@ -104,7 +104,10 @@ public class SettingsDialogTest {
     public void theLargestTextOnANarrowScreenKeepsTheNameAndTheHintWhole() {
         RuntimeEnvironment.setFontScale(2f);
         try (ActivityController<Activity> narrow = Robolectric.buildActivity(Activity.class).setup()) {
-            View screen = show(narrow.get()).getView();
+            SettingsDialog dialog = show(narrow.get());
+            // The field is folded until the bar's search button opens it.
+            dialog.openSearch();
+            View screen = dialog.getView();
             layOut(screen);
             ShadowLooper.idleMainLooper();
             layOut(screen);
@@ -219,28 +222,26 @@ public class SettingsDialogTest {
         return icon.getVisibility() == View.VISIBLE && ((View) icon.getParent()).getVisibility() == View.VISIBLE;
     }
 
-    /** A page's name and a dialog's broke "diagnostics" and "HushPinterest" after any letter at large text. */
+    /** A dialog's title broke "HushPinterest" after any letter at large text. */
     @Test
-    public void largeTextSplitsAPagesNameAndADialogsTitleWithAHyphen() {
+    public void largeTextSplitsADialogsTitleWithAHyphen() {
         for (float scale : new float[]{1f, 2f}) {
             RuntimeEnvironment.setFontScale(scale);
             try (ActivityController<Activity> host = Robolectric.buildActivity(Activity.class).setup()) {
-                TextView name = PageHero.build(host.get(), "Pause, backup and diagnostics", 0, SettingsIcons.MENU).findViewWithTag(PageHero.NAME);
                 TextView title = new TextView(host.get());
                 ScreenColors.title(title);
-                assertEquals("page name at " + scale, scale > 1, name.getHyphenationFrequency() == Layout.HYPHENATION_FREQUENCY_NORMAL);
                 assertEquals("dialog title at " + scale, scale > 1, title.getHyphenationFrequency() == Layout.HYPHENATION_FREQUENCY_NORMAL);
             }
         }
     }
 
-    /** The open page's chip, wider than the screen at large text, was cut at both ends. */
+    /** The open page's tab, wider than the screen at large text, was cut at both ends. */
     @Test @GraphicsMode(GraphicsMode.Mode.NATIVE)
     public void aChipWiderThanTheScreenShowsItsBeginning() {
         List<CategoryStrip.Chip> chips = new ArrayList<>();
-        chips.add(new CategoryStrip.Chip("Updates", "Updates", SettingsIcons.MENU));
-        chips.add(new CategoryStrip.Chip("Pause", "Pause, backup and diagnostics", SettingsIcons.MENU));
-        chips.add(new CategoryStrip.Chip("About", "About", SettingsIcons.MENU));
+        chips.add(new CategoryStrip.Chip("Updates", "Updates"));
+        chips.add(new CategoryStrip.Chip("Pause", "Pause, backup and diagnostics"));
+        chips.add(new CategoryStrip.Chip("About", "About"));
         for (int direction : new int[]{View.LAYOUT_DIRECTION_LTR, View.LAYOUT_DIRECTION_RTL}) {
             for (int width : new int[]{200, 2000}) {
                 CategoryStrip strip = new CategoryStrip(controller.get(), ScreenColors.DEFAULT);
