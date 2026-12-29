@@ -97,6 +97,8 @@ public final class SettingsDialog extends DialogFragment {
     static final int RESTART_GREEN = 0xFF2E7D32;
     /** The lighter tile under the restart glyph, and the bar's ripple. */
     static final int RESTART_TINT = 0x40FFFFFF;
+    /** The green button's corners, rounder than the 12 dp cards it floats over. */
+    static final int RESTART_RADIUS_DP = 14;
     private static final String MOUNT_FAILED_STATE = "hushpinterest_mount_failed";
     private static final String REPLACE_CHILD_STATE = "hushpinterest_replace_failed_child";
     /** The argument naming the page the screen opens on: a route of {@link SettingsNavigation}. */
@@ -553,7 +555,7 @@ public final class SettingsDialog extends DialogFragment {
         bar.setCompoundDrawablesRelative(tile, null, chevron, null);
         GradientDrawable surface = new GradientDrawable();
         surface.setColor(RESTART_GREEN);
-        surface.setCornerRadius(dp(ScreenColors.CARD_RADIUS_DP));
+        surface.setCornerRadius(dp(RESTART_RADIUS_DP));
         bar.setBackground(new RippleDrawable(android.content.res.ColorStateList.valueOf(RESTART_TINT), surface, surface));
         bar.setElevation(dp(6));
         bar.setFocusable(true);
@@ -768,7 +770,7 @@ public final class SettingsDialog extends DialogFragment {
         search.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO);
         search.setBackground(null);
         search.setTextColor(palette.title);
-        search.setHintTextColor(palette.summary);
+        search.setHintTextColor(palette.hint);
         ScreenColors.searchField(search);
         search.setPaddingRelative(dp(12), dp(10), 0, dp(10));
         search.setMinimumHeight(dp(48));

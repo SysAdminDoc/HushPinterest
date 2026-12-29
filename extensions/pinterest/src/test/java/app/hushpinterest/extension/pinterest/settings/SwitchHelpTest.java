@@ -223,7 +223,7 @@ public class SwitchHelpTest {
         boolean before = Settings.HIDE_ADS.savedValue();
         row.setEnabled(false);
         TextView title = bound(row).findViewById(android.R.id.title);
-        assertEquals(ScreenColors.dimmedWhenDisabled(ScreenColors.DEFAULT.title)
+        assertEquals(ScreenColors.titleWhenDisabled(ScreenColors.DEFAULT.title)
                 .getColorForState(new int[0], 0), title.getCurrentTextColor());
         Dialog settings = ShadowDialog.getLatestDialog();
         assertFalse("a touch on the name was taken", press(title, dp(8)));
