@@ -25,6 +25,7 @@ import android.preference.PreferenceCategory;
 import android.preference.PreferenceScreen;
 import android.preference.SwitchPreference;
 import android.preference.TwoStatePreference;
+import android.text.TextUtils;
 import android.view.View;
 import android.view.accessibility.AccessibilityEvent;
 import android.view.accessibility.AccessibilityNodeInfo;
@@ -128,6 +129,12 @@ final class SettingsRows {
         /** Set on a row that opens in place under itself, whose chevron points down, or up while it's {@link #unfolded}. */
         boolean unfolds;
         boolean unfolded;
+        /**
+         * What the row does, kept behind its "?" while it's the whole line, so the row reads as its
+         * name alone (the main page's bottom rows, 2026-12-28). A different line put there later,
+         * like a result, shows under the name as usual.
+         */
+        @Nullable CharSequence explained;
 
         Row(Context context) {
             super(context);
@@ -143,7 +150,11 @@ final class SettingsRows {
             super.onBindView(view);
             showAllText(view);
             ScreenColors.row(view, this);
-            view.setAccessibilityDelegate(isSelectable() ? new RowSemantics(this, Button.class) : null);
+            boolean behind = explained != null && TextUtils.equals(explained, getSummary());
+            if (behind) DescriptionInfo.bindExplained(view, this, ScreenColors.DEFAULT);
+            else DescriptionInfo.clear(view);
+            view.setAccessibilityDelegate(!isSelectable() ? null
+                    : behind ? new DescribedSemantics(this, Button.class) : new RowSemantics(this, Button.class));
         }
     }
 
@@ -276,12 +287,21 @@ final class SettingsRows {
             super(page, context, action, title, summary);
         }
 
+        /**
+         * What Export or Import does goes behind the row's "?" while it's the whole line, so the
+         * main page's bottom rows are their names alone (the 2026-12-28 review). A run's result put
+         * there shows the line again.
+         */
         @Override
         protected void onBindView(View view) {
             super.onBindView(view);
             showAllText(view);
             ScreenColors.row(view, this);
-            view.setAccessibilityDelegate(new RowSemantics(this, Button.class));
+            boolean behind = isEnabled() && TextUtils.equals(restingSummary(), getSummary());
+            if (behind) DescriptionInfo.bindExplained(view, this, ScreenColors.DEFAULT);
+            else DescriptionInfo.clear(view);
+            view.setAccessibilityDelegate(behind ? new DescribedSemantics(this, Button.class)
+                    : new RowSemantics(this, Button.class));
         }
     }
 

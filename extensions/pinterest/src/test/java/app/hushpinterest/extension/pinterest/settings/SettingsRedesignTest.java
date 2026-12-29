@@ -4,7 +4,8 @@
  * Checks the rows of HushGram's 2026-12-28 settings redesign
  * (https://github.com/SysAdminDoc/HushGram, GPL-3.0, SettingsRedesignTest.java), by way of
  * HushThreads (https://github.com/SysAdminDoc/HushThreads): a category's rows start with their
- * names, the ? is a plain mark in the hint grey, and a switch sits on its name's line.
+ * names, the ? is a plain mark in the hint grey, a switch sits on its name's line, the main page's
+ * bottom rows are their names alone and a lone line is a note on the page.
  */
 package app.hushpinterest.extension.pinterest.settings;
 
@@ -96,6 +97,67 @@ public class SettingsRedesignTest {
         View text = (View) line.getParent();
         int clear = left(markedToggle, marked) - (left(text, marked) + text.getWidth());
         assertTrue("the text comes within " + clear + " px of the switch", clear >= dp(8));
+    }
+
+    /**
+     * Report a problem, Export settings and Import settings at the bottom of the main page are
+     * their names alone, with what each does behind its ?. A line put there later shows.
+     */
+    @Test public void theRowsUnderTheCategoriesKeepWhatTheyreForBehindTheirMark() {
+        for (String key : new String[] {SettingsNavigation.REPORT, "action_export_settings", "action_import_settings"}) {
+            int at = position(key);
+            assertTrue(key + " isn't on the main page", at >= 0);
+            View view = shown(at);
+            assertEquals(key + ": a line under the name", View.GONE, view.findViewById(android.R.id.summary).getVisibility());
+            TextView title = view.findViewById(android.R.id.title);
+            assertTrue(key + ": what it's for isn't behind a ?",
+                    title.getCompoundDrawablesRelative()[2] instanceof DescriptionInfo.Mark);
+        }
+        Preference report = (Preference) list().getItemAtPosition(position(SettingsNavigation.REPORT));
+        report.setSummary("Opened in your browser");
+        View result = shown(position(SettingsNavigation.REPORT));
+        assertEquals("a later line doesn't show", View.VISIBLE, result.findViewById(android.R.id.summary).getVisibility());
+        assertNull("the later line has a ?", ((TextView) result.findViewById(android.R.id.title)).getCompoundDrawablesRelative()[2]);
+    }
+
+    /** A plain line a card would hold alone is a grey note on the page; a row a tap opens keeps its card. */
+    @Test public void aLoneLineIsANoteOnThePageNotACard() {
+        Activity context = controller.get();
+        android.preference.PreferenceScreen screen = page.getPreferenceManager().createPreferenceScreen(context);
+        android.preference.PreferenceCategory group = new android.preference.PreferenceCategory(context);
+        screen.addPreference(group);
+        Preference line = SettingsRows.info(context, "Board folders isn't in this build", "Patch it in to use it.");
+        group.addPreference(line);
+        assertTrue(ScreenColors.note(line, true, true));
+        assertFalse("a line that shares its card", ScreenColors.note(line, true, false));
+        View note = line.getView(null, new android.widget.FrameLayout(context));
+        ScreenColors.DEFAULT.paintNote(note);
+        assertNull("a card round it", note.getBackground());
+        assertEquals("its name isn't in the labels' grey", Integer.toHexString(ScreenColors.DEFAULT.summary),
+                Integer.toHexString(((TextView) note.findViewById(android.R.id.title)).getCurrentTextColor()));
+        line.setSelectable(true);
+        assertFalse("a row a tap opens lost its card", ScreenColors.note(line, true, true));
+    }
+
+    private ListView list() {
+        return dialog.getView().findViewById(android.R.id.list);
+    }
+
+    /** Where the row with [key] is in the dialog's list, or -1. */
+    private int position(String key) {
+        for (int i = 0; i < list().getCount(); i++) {
+            if (key.equals(((Preference) list().getItemAtPosition(i)).getKey())) return i;
+        }
+        return -1;
+    }
+
+    /** The dialog's list row at [position], as it draws it. */
+    private View shown(int position) {
+        View view = list().getAdapter().getView(position, null, list());
+        view.measure(View.MeasureSpec.makeMeasureSpec(780, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+        view.layout(0, 0, 780, view.getMeasuredHeight());
+        return view;
     }
 
     private static int left(View view, View row) {

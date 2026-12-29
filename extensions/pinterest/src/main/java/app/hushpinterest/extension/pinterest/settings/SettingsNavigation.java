@@ -182,6 +182,8 @@ final class SettingsNavigation extends BaseAdapter {
                 L10n.t("Opens a GitHub report with your versions and settings filled in. Add what happened."),
                 SettingsIcons.BUG, CategoryTiles.ORANGE);
         report.setKey(REPORT);
+        // What it does goes behind its "?", so the main page's bottom rows read as their names.
+        ((SettingsRows.Row) report).explained = report.getSummary();
         report.setOnPreferenceClickListener(row -> { ReportProblemForm.open(row.getContext(), screen); return true; });
         listToggle = (SettingsRows.Row) link(context, L10n.t("Show all settings as a list"), null,
                 SettingsIcons.MENU, CategoryTiles.GREY);
@@ -871,7 +873,9 @@ final class SettingsNavigation extends BaseAdapter {
             Object group = group(item);
             boolean first = position == 0 || group(getItem(position - 1)) != group;
             boolean last = position + 1 == getCount() || group(getItem(position + 1)) != group;
-            palette().paintSurface(row, item, first, last, ScreenColors.onMainPage(item));
+            // A plain line its card would hold alone is a note on the page instead.
+            if (ScreenColors.note(item, first, last)) palette().paintNote(row);
+            else palette().paintSurface(row, item, first, last, ScreenColors.onMainPage(item));
         }
         if (item == suspended) bindSuspended(row);
         if (item == screen.getPreference(0)) {

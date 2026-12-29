@@ -430,6 +430,32 @@ final class ScreenColors {
         row.setMinimumHeight(0);
     }
 
+    /**
+     * A plain line a card would hold alone on a category's page, like a note that a part of a patch
+     * isn't in this build, is a note on the page instead of a box of its own (the 2026-12-28 review:
+     * too many boxes). A row a tap does something with, a switch or a row of its own kind keeps its
+     * card. Only the list knows which rows share a card, so it asks.
+     */
+    static boolean note(Preference preference, boolean first, boolean last) {
+        return first && last && !preference.isSelectable()
+                && preference.getClass() == SettingsRows.Row.class
+                && preference.getParent() instanceof PreferenceCategory
+                && CategoryTiles.color(preference) == 0;
+    }
+
+    /** No card: the title in a group label's grey type, the line under it in the summary grey. */
+    void paintNote(View row) {
+        row.setBackground(null);
+        row.setForeground(null);
+        row.setPaddingRelative(dp(row, LABEL_SIDE_DP), dp(row, LABEL_ABOVE_DP), dp(row, LABEL_SIDE_DP),
+                dp(row, LABEL_BELOW_DP));
+        row.setMinimumHeight(0);
+        TextView title = row.findViewById(android.R.id.title);
+        if (title != null) paintLabelText(title);
+        TextView line = row.findViewById(android.R.id.summary);
+        if (line != null) line.setTextColor(summary);
+    }
+
     private void paintLabelText(TextView title) {
         title.setTextColor(summary);
         title.setTextSize(TypedValue.COMPLEX_UNIT_SP, LABEL_SP);

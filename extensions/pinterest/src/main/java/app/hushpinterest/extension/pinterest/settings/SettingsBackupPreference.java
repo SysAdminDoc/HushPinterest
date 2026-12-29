@@ -1061,6 +1061,11 @@ public class SettingsBackupPreference extends Preference implements ImmediateAct
         if (busyLine != null) setSummary(busyLine);
     }
 
+    /** The line the row shows while nothing is running: what it does. */
+    CharSequence restingSummary() {
+        return restingSummary;
+    }
+
     private void showResting() {
         busyLine = null;
         if (rowAction != UNDO) {

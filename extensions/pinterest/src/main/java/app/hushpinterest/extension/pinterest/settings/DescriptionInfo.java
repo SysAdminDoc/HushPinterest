@@ -70,6 +70,19 @@ final class DescriptionInfo {
      * out, where the description says what to turn on first.
      */
     static void bind(View view, Preference row, ScreenColors colors) {
+        mark(view, row, colors, row instanceof TwoStatePreference);
+    }
+
+    /**
+     * Puts the ? on a row whose whole line says what it does, like Report a problem or Export
+     * settings, and folds that line behind it too, so the row reads as its name alone (the
+     * 2026-12-28 review). A screen reader keeps the line, as it does a switch's.
+     */
+    static void bindExplained(View view, Preference row, ScreenColors colors) {
+        mark(view, row, colors, true);
+    }
+
+    private static void mark(View view, Preference row, ScreenColors colors, boolean folds) {
         TextView title = view.findViewById(android.R.id.title);
         if (title == null || TextUtils.isEmpty(row.getTitle())) return;
         // A little under the title's letters, so a larger font size grows it along with them.
@@ -79,7 +92,7 @@ final class DescriptionInfo {
         title.setCompoundDrawablesRelative(null, null, mark, null);
         title.setCompoundDrawablePadding(dp(title, 6));
         TextView summary = view.findViewById(android.R.id.summary);
-        if (summary != null && row instanceof TwoStatePreference && row.isEnabled()
+        if (summary != null && folds && row.isEnabled()
                 && !descriptionsShown(view.getContext())) {
             summary.setVisibility(View.GONE);
         }
