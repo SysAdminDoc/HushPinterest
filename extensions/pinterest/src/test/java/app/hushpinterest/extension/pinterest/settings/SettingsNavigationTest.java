@@ -518,6 +518,25 @@ public class SettingsNavigationTest {
         assertNothingChanged(before);
     }
 
+    /** A category page's tabs run in the order the main page's group cards list the categories. */
+    @Test public void theTabsFollowTheMainPagesGroupOrder() {
+        List<String> mainPage = new ArrayList<>();
+        for (int i = 0; i < list().getCount(); i++) {
+            String key = ((Preference) list().getItemAtPosition(i)).getKey();
+            if (key != null && key.startsWith("section_")) mainPage.add(key.substring("section_".length()));
+        }
+        assertEquals("categories on the main page", PAGES.length, mainPage.size());
+        page.navigation.navigate(mainPage.get(mainPage.size() - 1));
+        ShadowLooper.idleMainLooper();
+        android.view.ViewGroup tabs = (android.view.ViewGroup) ((CategoryStrip) dialog.getView()
+                .findViewWithTag(CategoryStrip.TAG)).getChildAt(0);
+        List<String> tabOrder = new ArrayList<>();
+        for (int i = 0; i < tabs.getChildCount(); i++) {
+            tabOrder.add(String.valueOf(tabs.getChildAt(i).getTag()).substring(CategoryStrip.CHIP.length()));
+        }
+        assertEquals(mainPage, tabOrder);
+    }
+
     /**
      * A link at the foot of the categories opens its page at its top, named in the bar beside Back
      * with no header row on the page. Back comes back to the link where the main page was.
