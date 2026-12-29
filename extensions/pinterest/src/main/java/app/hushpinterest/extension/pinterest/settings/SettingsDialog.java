@@ -30,6 +30,7 @@ import android.graphics.drawable.InsetDrawable;
 import android.graphics.drawable.RippleDrawable;
 import android.os.Build;
 import android.os.Bundle;
+import android.preference.Preference;
 import android.text.Editable;
 import android.text.InputType;
 import android.text.Layout;
@@ -90,6 +91,7 @@ public final class SettingsDialog extends DialogFragment {
     static final String VIEW_TOGGLE = "hushpinterest_view_toggle";
     static final String RISK_NOTICE = "hushpinterest_risk_notice";
     static final String RISK_GOT_IT = "hushpinterest_risk_got_it";
+    static final String RISK_SEE_THEM = "hushpinterest_risk_see_them";
     static final String UNDO_BAR = "hushpinterest_undo_bar";
     static final String UNDO_ACTION = "hushpinterest_undo_action";
     static final int UNDO_SHOWN_MS = 8000;
@@ -125,6 +127,8 @@ public final class SettingsDialog extends DialogFragment {
     private HeaderColumn column;
     /** The card at the top of the main page that says what Pinterest can see, until Got it. */
     private View riskNotice;
+    /** The card's See them, while the build has a switch with a red ! for it to list. */
+    private TextView seeThem;
     /** Whether the main page is showing, which alone has HushPinterest's name and the notice. */
     private boolean onHome = true;
     /** A category page's tabs, at the top of its page. */
@@ -434,9 +438,10 @@ public final class SettingsDialog extends DialogFragment {
     }
 
     /**
-     * About your account, at the top of the main page until Got it: Pinterest doesn't allow a
-     * changed app, nobody has reported a ban for these patches so far, and the switches with a red !
-     * are the ones Pinterest can see. Got it takes it off for good.
+     * About your account, at the top of the main page until Got it: one line on what the red !
+     * means (the 2026-12-28 redesign, so the settings start higher on the page), See them, which
+     * lists those switches, and Got it, which takes the card off for good. The whole note is under
+     * About.
      */
     private View buildRiskNotice(LinearLayout root, ScreenColors palette) {
         Context context = getContext();
@@ -466,43 +471,25 @@ public final class SettingsDialog extends DialogFragment {
         title.setAccessibilityHeading(true);
         texts.addView(title);
         TextView text = new TextView(context);
-        text.setText(riskText());
+        text.setText(shortRiskText());
         text.setTextColor(palette.summary);
         text.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
         texts.addView(text, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT));
-        TextView gotIt = new TextView(context);
-        gotIt.setTag(RISK_GOT_IT);
-        gotIt.setText(L10n.t(context, "Got it"));
-        // The heading blue reads well past 4.5:1 on the card.
-        gotIt.setTextColor(palette.heading);
-        gotIt.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
-        gotIt.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
-        gotIt.setGravity(Gravity.CENTER);
-        gotIt.setMinWidth(dp(64));
-        gotIt.setMinimumWidth(dp(64));
-        gotIt.setMinHeight(dp(48));
-        gotIt.setMinimumHeight(dp(48));
-        gotIt.setPaddingRelative(dp(12), 0, dp(12), 0);
-        gotIt.setFocusable(true);
-        gotIt.setClickable(true);
-        GradientDrawable focus = new GradientDrawable();
-        focus.setColor(android.graphics.Color.TRANSPARENT);
-        focus.setCornerRadius(dp(12));
-        focus.setStroke(dp(2), palette.interactionOutline(android.graphics.Color.TRANSPARENT));
-        gotIt.setBackground(new RippleDrawable(ScreenColors.interactionRipple(palette.heading), focus, null));
-        gotIt.setAccessibilityDelegate(new View.AccessibilityDelegate() {
-            @Override
-            public void onInitializeAccessibilityNodeInfo(View host, AccessibilityNodeInfo info) {
-                super.onInitializeAccessibilityNodeInfo(host, info);
-                info.setClassName(Button.class.getName());
-            }
-        });
+        // Side by side at the card's end; stacked when large text leaves no room for both.
+        LinearLayout actions = new LinearLayout(context);
+        boolean largeText = getResources().getConfiguration().fontScale >= 1.5f;
+        actions.setOrientation(largeText ? LinearLayout.VERTICAL : LinearLayout.HORIZONTAL);
+        actions.setGravity(Gravity.END);
+        seeThem = noticeAction(palette, RISK_SEE_THEM, L10n.t(context, "See them"));
+        seeThem.setOnClickListener(tapped -> seeMarkedSwitches());
+        seeThem.setVisibility(marksInBuild() ? View.VISIBLE : View.GONE);
+        actions.addView(seeThem);
+        TextView gotIt = noticeAction(palette, RISK_GOT_IT, L10n.t(context, "Got it"));
         gotIt.setOnClickListener(tapped -> dismissRiskNotice());
-        LinearLayout.LayoutParams gotItSpace = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT);
-        gotItSpace.gravity = Gravity.END;
-        texts.addView(gotIt, gotItSpace);
+        actions.addView(gotIt);
+        texts.addView(actions, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT));
         LinearLayout.LayoutParams place = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT);
         place.setMargins(dp(ScreenColors.CARD_SIDE_DP), dp(4), dp(ScreenColors.CARD_SIDE_DP), dp(6));
@@ -511,7 +498,69 @@ public final class SettingsDialog extends DialogFragment {
         return card;
     }
 
-    /** The notice's words. Nobody has reported a Pinterest ban for these patches, so it says so. */
+    /** One of the notice's text buttons, read as a button by a screen reader. */
+    private TextView noticeAction(ScreenColors palette, String tag, String label) {
+        TextView action = new TextView(getContext());
+        action.setTag(tag);
+        action.setText(label);
+        // The heading blue reads well past 4.5:1 on the card.
+        action.setTextColor(palette.heading);
+        action.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
+        action.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        action.setGravity(Gravity.CENTER);
+        action.setMinWidth(dp(64));
+        action.setMinimumWidth(dp(64));
+        action.setMinHeight(dp(48));
+        action.setMinimumHeight(dp(48));
+        action.setPaddingRelative(dp(12), 0, dp(12), 0);
+        action.setFocusable(true);
+        action.setClickable(true);
+        GradientDrawable focus = new GradientDrawable();
+        focus.setColor(android.graphics.Color.TRANSPARENT);
+        focus.setCornerRadius(dp(12));
+        focus.setStroke(dp(2), palette.interactionOutline(android.graphics.Color.TRANSPARENT));
+        action.setBackground(new RippleDrawable(ScreenColors.interactionRipple(palette.heading), focus, null));
+        action.setAccessibilityDelegate(new View.AccessibilityDelegate() {
+            @Override
+            public void onInitializeAccessibilityNodeInfo(View host, AccessibilityNodeInfo info) {
+                super.onInitializeAccessibilityNodeInfo(host, info);
+                info.setClassName(Button.class.getName());
+            }
+        });
+        return action;
+    }
+
+    /** The notice's one line under its title: what the red ! means. */
+    static String shortRiskText() {
+        return L10n.t("Pinterest can see the switches with a red !, so leave those off if you're worried.");
+    }
+
+    /**
+     * See them: the list Switches Pinterest can see opens, every switch with the red ! ticked while
+     * it's on, with Turn them all off.
+     */
+    private void seeMarkedSwitches() {
+        PinterestSeesPreference list = markedList();
+        if (list != null) list.show();
+    }
+
+    /** Whether the build has a switch with a red ! for See them to list. */
+    private boolean marksInBuild() {
+        return markedList() != null;
+    }
+
+    /** The Privacy page's Switches Pinterest can see row, or null when the build has none. */
+    @Nullable
+    private PinterestSeesPreference markedList() {
+        HushPinterestPreferenceFragment page = page();
+        Preference row = page == null ? null : page.findPreference(PinterestSeesPreference.KEY);
+        return row instanceof PinterestSeesPreference ? (PinterestSeesPreference) row : null;
+    }
+
+    /**
+     * The whole note, in the dialog About your account under About opens. Nobody has reported a
+     * Pinterest ban for these patches, so it says so.
+     */
     static String riskText() {
         return L10n.t("Pinterest doesn't allow changed versions of its app. So far we haven't seen any reports of "
                 + "Pinterest accounts being banned for using these patches. Switches with a red ! change what the app "
@@ -1186,6 +1235,8 @@ public final class SettingsDialog extends DialogFragment {
         onHome = home;
         int notice = home && riskNoticeDue() ? View.VISIBLE : View.GONE;
         if (riskNotice.getVisibility() != notice) riskNotice.setVisibility(notice);
+        int see = notice == View.VISIBLE && marksInBuild() ? View.VISIBLE : View.GONE;
+        if (seeThem.getVisibility() != see) seeThem.setVisibility(see);
         showBarTitle();
     }
 

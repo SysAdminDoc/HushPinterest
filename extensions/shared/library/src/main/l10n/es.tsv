@@ -1301,3 +1301,7 @@ All, as Pinterest opens Home. Type a board's name to open Home on its tab when y
 %s. Home opens on this board's tab when you start Pinterest from its icon and the opening tab is Home. Clear the name for All.	%s. Inicio se abre en la pestaña de este tablero cuando inicias Pinterest desde su icono y la pestaña al abrir es Inicio. Borra el nombre para volver a Todo.
 Type the board's name the way its tab at the top of Home shows it. Leave it empty for All.	Escribe el nombre del tablero tal como lo muestra su pestaña en la parte superior de Inicio. Déjalo vacío para Todo.
 Couldn't open the name box. Try again.	No se pudo abrir el cuadro del nombre. Inténtalo de nuevo.
+# context: the one line on the About your account card at the top of the settings main page
+Pinterest can see the switches with a red !, so leave those off if you're worried.	Pinterest puede ver los interruptores con un ! rojo, así que déjalos desactivados si te preocupa.
+# context: a button on the About your account card beside Got it; it lists the switches with a red !
+See them	Verlos

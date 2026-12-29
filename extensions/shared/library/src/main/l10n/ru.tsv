@@ -1373,3 +1373,7 @@ All, as Pinterest opens Home. Type a board's name to open Home on its tab when y
 %s. Home opens on this board's tab when you start Pinterest from its icon and the opening tab is Home. Clear the name for All.	%s. Главная открывается на вкладке этой доски, когда вы запускаете Pinterest со значка, а вкладкой при запуске выбрана главная. Сотрите название, чтобы вернуть «Все».
 Type the board's name the way its tab at the top of Home shows it. Leave it empty for All.	Введите название доски так, как его показывает вкладка вверху главной. Оставьте поле пустым для «Все».
 Couldn't open the name box. Try again.	Не удалось открыть поле для названия. Попробуйте ещё раз.
+# context: the one line on the About your account card at the top of the settings main page
+Pinterest can see the switches with a red !, so leave those off if you're worried.	Pinterest видит переключатели с красным !, поэтому оставьте их выключенными, если беспокоитесь.
+# context: a button on the About your account card beside Got it; it lists the switches with a red !
+See them	Показать

@@ -1358,3 +1358,7 @@ All, as Pinterest opens Home. Type a board's name to open Home on its tab when y
 %s. Home opens on this board's tab when you start Pinterest from its icon and the opening tab is Home. Clear the name for All.	%s. Strona główna otwiera się na karcie tej tablicy po uruchomieniu Pinteresta z ikony, gdy kartą startową jest „Strona główna”. Aby wrócić do „Wszystko”, wyczyść nazwę.
 Type the board's name the way its tab at the top of Home shows it. Leave it empty for All.	Wpisz nazwę tablicy tak, jak pokazuje ją karta na górze strony głównej. Dla „Wszystko” zostaw puste pole.
 Couldn't open the name box. Try again.	Nie udało się otworzyć pola na nazwę. Spróbuj ponownie.
+# context: the one line on the About your account card at the top of the settings main page
+Pinterest can see the switches with a red !, so leave those off if you're worried.	Pinterest widzi przełączniki z czerwonym !, więc zostaw je wyłączone, jeśli się martwisz.
+# context: a button on the About your account card beside Got it; it lists the switches with a red !
+See them	Pokaż je

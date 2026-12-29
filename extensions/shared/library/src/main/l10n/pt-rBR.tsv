@@ -1298,3 +1298,7 @@ All, as Pinterest opens Home. Type a board's name to open Home on its tab when y
 %s. Home opens on this board's tab when you start Pinterest from its icon and the opening tab is Home. Clear the name for All.	%s. O Início abre na aba desta pasta quando você abre o Pinterest pelo ícone e a aba ao abrir é o Início. Apague o nome para voltar a Tudo.
 Type the board's name the way its tab at the top of Home shows it. Leave it empty for All.	Digite o nome da pasta do jeito que a aba dela aparece no topo do Início. Deixe vazio para Tudo.
 Couldn't open the name box. Try again.	Não foi possível abrir a caixa do nome. Tente de novo.
+# context: the one line on the About your account card at the top of the settings main page
+Pinterest can see the switches with a red !, so leave those off if you're worried.	O Pinterest consegue ver as chaves com um ! vermelho, então deixe-as desligadas se estiver preocupado.
+# context: a button on the About your account card beside Got it; it lists the switches with a red !
+See them	Ver quais

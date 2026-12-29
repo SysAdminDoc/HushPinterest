@@ -1301,3 +1301,7 @@ All, as Pinterest opens Home. Type a board's name to open Home on its tab when y
 %s. Home opens on this board's tab when you start Pinterest from its icon and the opening tab is Home. Clear the name for All.	%s. Pinterest'i simgesinden başlattığında ve açılış sekmesi Ana sayfa olduğunda Ana sayfa bu panonun sekmesinde açılır. Tümü için adı sil.
 Type the board's name the way its tab at the top of Home shows it. Leave it empty for All.	Pano adını, Ana sayfanın üstündeki sekmesinde göründüğü gibi yaz. Tümü için boş bırak.
 Couldn't open the name box. Try again.	Ad kutusu açılamadı. Tekrar dene.
+# context: the one line on the About your account card at the top of the settings main page
+Pinterest can see the switches with a red !, so leave those off if you're worried.	Pinterest kırmızı ! işaretli anahtarları görebilir, endişeleniyorsan onları kapalı bırak.
+# context: a button on the About your account card beside Got it; it lists the switches with a red !
+See them	Göster

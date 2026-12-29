@@ -263,8 +263,9 @@ public class SettingsNavigationTest {
     }
 
     /**
-     * About your account sits under the header on the main page only, says what's been seen
-     * happen to accounts so far, and has a Got it that takes it away for good.
+     * About your account sits at the top of the main page only, says in one line what the red !
+     * means, and has a Got it that takes it away for good. See them lists the red ! switches, and
+     * the whole note, with what's been seen happen to accounts so far, is under About.
      */
     @Test public void theRiskNoticeStaysOnTheMainPageUntilGotIt() {
         View notice = dialog.getView().findViewWithTag(SettingsDialog.RISK_NOTICE);
@@ -272,8 +273,31 @@ public class SettingsNavigationTest {
         assertEquals(View.VISIBLE, notice.getVisibility());
         String text = allText(notice);
         assertTrue(text, text.contains("About your account"));
-        assertTrue(text, text.contains("So far we haven't seen any reports of Pinterest accounts being banned"));
+        assertTrue(text, text.contains("Pinterest can see the switches with a red !, so leave those off if you're worried."));
+        assertFalse("the card still holds the whole note", text.contains("So far we haven't seen"));
         assertFalse("the notice claims bans nobody reported", text.toLowerCase(java.util.Locale.US).contains("can get banned"));
+
+        TextView seeThem = dialog.getView().findViewWithTag(SettingsDialog.RISK_SEE_THEM);
+        assertEquals(View.VISIBLE, seeThem.getVisibility());
+        assertEquals(android.widget.Button.class.getName(), String.valueOf(seeThem.createAccessibilityNodeInfo().getClassName()));
+        assertTrue(seeThem.performClick());
+        ShadowLooper.idleMainLooper();
+        android.app.AlertDialog marked = (android.app.AlertDialog) org.robolectric.shadows.ShadowDialog.getLatestDialog();
+        assertNotNull("See them opened nothing", marked);
+        assertTrue(marked.isShowing());
+        assertTrue("See them didn't list the red ! switches", marked.getListView().getCount() > 0);
+        marked.dismiss();
+        ShadowLooper.idleMainLooper();
+
+        page.navigation.navigate("About");
+        tap(HushPinterestPreferenceFragment.ABOUT_ACCOUNT);
+        ShadowLooper.idleMainLooper();
+        android.app.AlertDialog note = (android.app.AlertDialog) org.robolectric.shadows.ShadowDialog.getLatestDialog();
+        assertTrue(note.isShowing());
+        TextView message = note.findViewById(android.R.id.message);
+        assertEquals(SettingsDialog.riskText(), message.getText().toString());
+        assertTrue(message.getText().toString().contains("So far we haven't seen any reports of Pinterest accounts being banned"));
+        note.dismiss();
         page.navigation.navigate("Privacy");
         assertEquals("the notice showed on a category page", View.GONE, notice.getVisibility());
         page.navigation.navigate("");
@@ -2167,6 +2191,9 @@ public class SettingsNavigationTest {
         recreate();
         HeaderColumn column = SettingsL10nTest.columnOf(dialog);
         EditText search = findSearch(dialog.getView());
+        // A top taller than the results the screen shows under it, as the notice is in a long
+        // language or at a large text size, so the first switch starts below the screen.
+        dialog.getView().findViewWithTag(SettingsDialog.RISK_NOTICE).setMinimumHeight(Math.round(360 * 2.75f));
         touchMode(true);
         search.requestFocus();
         touchMode(false);
