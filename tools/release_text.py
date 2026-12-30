@@ -1,15 +1,27 @@
 """Release text for HushPinterest: the CHANGELOG cut, the GitHub release notes and the index.
 
-  py -3 scripts/release/release_text.py check (--unreleased | --version 0.0.7)
-  py -3 scripts/release/release_text.py cut --version 0.0.7 [--date 2026-10-11]
-  py -3 scripts/release/release_text.py notes --version 0.0.7 --intro FILE --tail FILE --out FILE
-  py -3 scripts/release/release_text.py index --version 0.0.7 --created 2026-10-11T03:34:54
-        --summary FILE --runtime N --patch N [--bundle FILE]
-  py -3 scripts/release/release_text.py signed --version 0.0.7 [--bundle FILE]
+  py -3 tools/release_text.py check (--unreleased | --version 0.0.7)
+  py -3 tools/release_text.py cut --version 0.0.7 [--date 2026-10-11]
+  py -3 tools/release_text.py guide
+  py -3 tools/release_text.py notes --version 0.0.7 --intro FILE --tail FILE --out FILE
+  py -3 tools/release_text.py github-notes --version 0.0.7 --intro FILE --out FILE [--tail FILE]
+  py -3 tools/release_text.py index --version 0.0.7 --created 2026-10-11T03:34:54
+        (--summary | --bundle-summary) FILE --runtime N --patch N [--bundle FILE]
+        [--readme-summary FILE] [--device-line TEXT]
+  py -3 tools/release_text.py signed --version 0.0.7 [--bundle FILE]
 
 Every command checks its inputs first and changes nothing when a check fails. --root points any
-of them at another checkout, which is how the unit tests run them. scripts/release/release.ps1
-runs them in stage order.
+of them at another checkout, which is how the unit tests run them. The shared Hush release driver
+runs cut, guide, github-notes and index; scripts/release/release.ps1 runs the older names until
+its first release goes out that way.
+
+guide runs in the cut after the version moved: it sets the README's version badge text to the
+version in gradle.properties and refuses a README that still splits the published release's
+Pinterest build from the next release's. github-notes is notes for a driver that passes only the
+intro: the tail is every ## section of the summary.md beside the intro other than ## README and
+## Manager (the install steps and the reported issues). index takes the driver's --bundle-summary
+as its --summary. The README's release line is built from the facts, so --readme-summary goes
+unused, and --device-line, the walk's sentence, follows the test counts.
 
 A release section of the CHANGELOG may only hold plain bullets and "* **Tooling:** " bullets,
 one line each. HushPinterest patches one app, so a bullet with no label is a change to Pinterest and
@@ -36,7 +48,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import NoReturn
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[1]
 APP = "Pinterest"
 SCOPES = (APP, "Tooling")
 VERSION = re.compile(r"^\d+\.\d+\.\d+$")
@@ -343,11 +355,50 @@ def cut(args) -> None:
 
 
 def notes(args) -> None:
-    root = Path(args.root)
     check_version(args.version)
-    bullets = released_section(root, args.version)
-    intro = read(Path(args.intro))[0].strip()
-    tail = read(Path(args.tail))[0].strip()
+    write_notes(Path(args.root), args.version, read(Path(args.intro))[0], read(Path(args.tail))[0], Path(args.out))
+
+
+def summary_tail(summary: Path) -> str:
+    """The ## sections of the driver's summary.md other than ## README and ## Manager, in order."""
+    if not summary.is_file():
+        fail(f"There's no {summary} beside the intro, and the notes' install steps come from its ## sections. Pass --tail.")
+    text = read(summary)[0].replace("\r\n", "\n")
+    sections = re.split(r"(?m)^(?=## )", text)[1:]
+    return "\n\n".join(s.strip() for s in sections if not re.match(r"## (README|Manager)[ \t]*$", s.split("\n", 1)[0]))
+
+
+def github_notes(args) -> None:
+    """notes for the shared release driver, which hands over the intro alone."""
+    check_version(args.version)
+    intro = Path(args.intro)
+    tail = read(Path(args.tail))[0] if args.tail else summary_tail(intro.parent / "summary.md")
+    write_notes(Path(args.root), args.version, read(intro)[0], tail, Path(args.out))
+
+
+def guide(args) -> None:
+    """The README's version badge text, once the cut moved gradle.properties and the badge image."""
+    root = Path(args.root)
+    match = re.search(r"^version\s*=\s*(\d+\.\d+\.\d+)[ \t]*$", read(root / "gradle.properties")[0], re.MULTILINE)
+    if not match:
+        fail("gradle.properties has no version line.")
+    version = match.group(1)
+    path = root / "README.md"
+    readme, newline = read(path)
+    # Between releases the README can send people on the published release to its build and name
+    # the next release's beside it. Cut with that split still in, the release would point people
+    # at the old build, the one it refuses.
+    if re.search(r"\bnext release\b", readme, re.IGNORECASE):
+        fail(f"README.md still splits the published release's Pinterest build from the next release's. Rewrite its "
+             f"badges, install step, Help and Supported Pinterest builds for the one build v{version} patches first.")
+    write(path, swap(readme, r'alt="Version \d+\.\d+\.\d+"', f'alt="Version {version}"', "README version badge"), newline)
+    print(f"[release] the README's version badge reads {version}")
+
+
+def write_notes(root: Path, version: str, intro: str, tail: str, out: Path) -> None:
+    bullets = released_section(root, version)
+    intro = intro.strip()
+    tail = tail.strip()
     if not intro or not tail:
         fail("The intro and the tail are the paragraphs written for this release around its CHANGELOG "
              "bullets. Neither can be empty.")
@@ -365,8 +416,8 @@ def notes(args) -> None:
     missing = [b.text[:60] for b in shown if "- " + absolute_links(b.text) not in lines]
     if missing:
         fail("These CHANGELOG bullets didn't make it into the notes: " + "; ".join(missing))
-    write(Path(args.out), body)
-    print(f"[release] notes for {args.version}: {len(whats_new)} bullets under What's new, "
+    write(out, body)
+    print(f"[release] notes for {version}: {len(whats_new)} bullets under What's new, "
           f"{len(bullets) - len(whats_new)} Tooling left in the CHANGELOG")
 
 
@@ -445,7 +496,8 @@ def index(args) -> None:
     description = (
         f"HushPinterest v{args.version}: {count} patches for Pinterest {target}, which needs Android {android} "
         f"or newer. {summary} Validation: {args.runtime} runtime tests passed. All {args.patch} patch tests "
-        f"passed. All {count} patches applied without forcing to Pinterest {target}. Needs Morphe Manager "
+        f"passed. All {count} patches applied without forcing to Pinterest {target}. "
+        + (args.device_line.strip() + " " if args.device_line.strip() else "") + "Needs Morphe Manager "
         f"{floor} or newer. The .mpp is a patch bundle, not a Pinterest APK. Uninstall the stock app first, "
         "then sign in with your email and a Pinterest password."
     )
@@ -508,13 +560,25 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--version", required=True)
     p.add_argument("--date")
     p.set_defaults(run=cut)
+    p = sub.add_parser("guide", help="set the README's version badge text to gradle.properties' version")
+    p.set_defaults(run=guide)
     p = sub.add_parser("notes", help="write the GitHub release notes from the released section")
     for name in ("--version", "--intro", "--tail", "--out"):
         p.add_argument(name, required=True)
     p.set_defaults(run=notes)
-    p = sub.add_parser("index", help="point patches-bundle.json, the README and the bug form at the release")
-    for name in ("--version", "--created", "--summary"):
+    p = sub.add_parser("github-notes", help="notes with the tail read from the summary.md beside the intro")
+    for name in ("--version", "--intro", "--out"):
         p.add_argument(name, required=True)
+    p.add_argument("--tail", help="the tail itself, instead of summary.md's ## sections")
+    p.set_defaults(run=github_notes)
+    p = sub.add_parser("index", help="point patches-bundle.json, the README and the bug form at the release")
+    for name in ("--version", "--created"):
+        p.add_argument(name, required=True)
+    group = p.add_mutually_exclusive_group(required=True)
+    group.add_argument("--summary", dest="summary")
+    group.add_argument("--bundle-summary", dest="summary")
+    p.add_argument("--readme-summary", help="unused: the README's release line is built from the facts")
+    p.add_argument("--device-line", default="", help="the walk's sentence, after the test counts")
     p.add_argument("--runtime", type=int, required=True)
     p.add_argument("--patch", type=int, required=True)
     p.add_argument("--bundle", help="the .mpp being released, whose signer the index names")

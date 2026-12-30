@@ -1,6 +1,6 @@
 """Unit tests for release_text.py, each on a small checkout of its own in a temporary folder.
 
-  py -3 -m unittest discover -s scripts/release -p "test_*.py"
+  py -3 -m unittest discover -s tools -p "test_*.py"
 """
 
 import contextlib
@@ -222,7 +222,36 @@ class ReleaseTextTest(unittest.TestCase):
         self.assertIn("## What's new heading", self.notes(tail="## What's new\n\n- a hand-picked subset")[1])
         self.assertIn("em or en dash", self.notes(tail="Patch again \u2013 then install.")[1])
 
+    def test_github_notes_take_the_tail_from_the_summary_sections_but_readme_and_manager(self):
+        # The shared release driver passes the intro alone and keeps the whole summary beside it.
+        self.cut()
+        self.file("summary.md", "HushPinterest 0.0.7 has 3 patches.\n\n## Manager\n\nFor Manager only.\n\n"
+                                "## Install\n\n1. Patch again.\n\n## README\n\nFor the README only.\n\n"
+                                "## Reported issues\n\n- #5: fixed.\n")
+        out = self.root / "notes.md"
+        code, err = self.run_tool("github-notes", "--version", "0.0.7", "--intro",
+                                  self.file("intro.txt", "HushPinterest 0.0.7 has 3 patches."), "--out", str(out))
+        self.assertEqual(code, 0, err)
+        self.assertEqual(out.read_text(encoding="utf-8"), (
+            "HushPinterest 0.0.7 has 3 patches.\n\n## What's new\n\n"
+            "- Hide ads now covers the shopping row.\n- Download board saves more pins.\n\n"
+            "## Install\n\n1. Patch again.\n\n## Reported issues\n\n- #5: fixed.\n"))
+
     # --- index -----------------------------------------------------------------------------------
+
+    def test_index_takes_the_drivers_bundle_summary_and_puts_the_walk_after_the_test_counts(self):
+        self.cut()
+        code, err = self.run_tool("index", "--version", "0.0.7", "--created", "2026-10-11T04:00:00",
+                                  "--readme-summary", self.file("readme.txt", "Unused."),
+                                  "--bundle-summary", self.file("bundle.txt", "Hide ads covers the shopping row."),
+                                  "--device-line", "This bundle ran through a whole-app walk of Pinterest on a phone with no crash.",
+                                  "--runtime", "705", "--patch", "186")
+        self.assertEqual(code, 0, err)
+        description = json.loads(self.text("patches-bundle.json"))["description"]
+        self.assertIn(" Hide ads covers the shopping row. Validation: 705 runtime tests passed.", description)
+        self.assertIn("without forcing to Pinterest 14.39.0. This bundle ran through a whole-app walk of Pinterest on a "
+                      "phone with no crash. Needs Morphe Manager 1.34.0 or newer.", description)
+        self.assertNotIn("Unused.", description)
 
     def index(self, summary="New this time: Hide ads covers the shopping row.", runtime=705, patch=186):
         return self.run_tool("index", "--version", "0.0.7", "--created", "2026-10-11T04:00:00",
