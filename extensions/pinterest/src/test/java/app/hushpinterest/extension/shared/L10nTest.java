@@ -56,7 +56,7 @@ public class L10nTest {
 
     @Test
     public void everyLanguageTheBundleCarriesHasATableWithTheKey() {
-        assertEquals(Arrays.asList("ar", "de", "es", "in", "pl", "pt-rbr", "ru", "tr", "uk"), Arrays.asList(L10nTranslations.LANGUAGES));
+        assertEquals(Arrays.asList("ar", "de", "es", "in", "pl", "pt-rbr", "ru", "tr", "uk", "zh-rcn"), Arrays.asList(L10nTranslations.LANGUAGES));
         for (String language : L10nTranslations.LANGUAGES) {
             Map<String, String> table = L10nTranslations.of(language);
             assertNotNull(language, table);
@@ -82,6 +82,22 @@ public class L10nTest {
         // to it reads English rather than a neighbour's spelling it never asked for.
         assertEquals(table("pt-rbr").get(KEY), L10n.t(in(new Locale("pt", "BR")), KEY));
         assertEquals(KEY, L10n.t(in(new Locale("pt", "PT")), KEY));
+    }
+
+    @Test
+    public void simplifiedChineseFollowsTheScriptBeforeTheRegion() {
+        String simplified = table("zh-rcn").get(KEY);
+        assertEquals("简体中文", L10n.nameOf(AppLanguage.ZH));
+        for (String tag : Arrays.asList("zh-CN", "zh-SG", "zh-Hans", "zh-Hans-TW")) {
+            Context chinese = in(Locale.forLanguageTag(tag));
+            assertEquals(tag, simplified, L10n.t(chinese, KEY));
+            assertEquals(tag, "other", L10n.pluralCategory(chinese, 1));
+        }
+        for (String tag : Arrays.asList("zh-TW", "zh-HK", "zh-MO", "zh-Hant", "zh-Hant-CN")) {
+            assertEquals(tag, KEY, L10n.t(in(Locale.forLanguageTag(tag)), KEY));
+        }
+        assertEquals(simplified, L10n.t(in(Locale.TAIWAN, Locale.CHINA), KEY));
+        assertEquals(KEY, L10n.t(in(Locale.US, Locale.CHINA), KEY));
     }
 
     @Test
@@ -159,7 +175,7 @@ public class L10nTest {
     public void englishAndEveryLanguageWithNoTableReadTheEnglish() {
         assertEquals(KEY, L10n.t(in(Locale.US), KEY));
         assertEquals(KEY, L10n.t(in(Locale.FRANCE), KEY));
-        assertEquals(KEY, L10n.t(in(Locale.JAPAN, Locale.CHINA), KEY));
+        assertEquals(KEY, L10n.t(in(Locale.JAPAN, Locale.TAIWAN), KEY));
         // A string nobody translated is its own English, never an empty label.
         assertEquals("Not a key of any table", L10n.t(in(Locale.GERMANY), "Not a key of any table"));
         assertEquals("", L10n.t(in(Locale.GERMANY), ""));
@@ -488,6 +504,8 @@ public class L10nTest {
         switch (tag) {
             case "pt-rbr":
                 return new Locale("pt", "BR");
+            case "zh-rcn":
+                return Locale.CHINA;
             case "in":
                 return new Locale("in", "ID");
             default:

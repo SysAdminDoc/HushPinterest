@@ -353,6 +353,8 @@ public final class L10n {
 
     /** What [language] calls itself, so its readers find it whatever language the list is in. */
     public static String nameOf(AppLanguage language) {
+        // Name the script, not the country. Android can label zh-Hans "Chinese (Simplified Chinese)".
+        if (language == AppLanguage.ZH) return "简体中文";
         Locale locale = localeOf(language);
         String name = locale.getDisplayName(locale);
         if (name.isEmpty()) return language.name();
@@ -376,6 +378,12 @@ public final class L10n {
             // A second region of a language already listed still counts: with Portugal's
             // Portuguese first and Brazil's second, the Brazilian table is the one that answers.
             String country = locale.getCountry();
+            // The Chinese table is Simplified. An explicit script wins over the region.
+            if ("zh".equals(language)) {
+                String script = locale.getScript();
+                if (!script.isEmpty()) country = "Hans".equals(script) ? "CN" : "";
+                else if ("SG".equals(country)) country = "CN";
+            }
             if (country != null && !country.isEmpty()) {
                 String regional = language + "-r" + country.toLowerCase(Locale.ROOT);
                 if (!tags.contains(regional)) tags.add(regional);

@@ -196,7 +196,7 @@ public class SettingsL10nTest {
     @Test
     public void inEveryShippedLanguageNothingOnTheScreenStaysEnglish() throws Exception {
         String[][] languages = {{"de", "de"}, {"es", "es"}, {"in-rID", "in"}, {"pt-rBR", "pt-rbr"}, {"ru", "ru"},
-                {"tr", "tr"}, {"uk", "uk"}, {"pl", "pl"}, {"ar", "ar"}};
+                {"tr", "tr"}, {"uk", "uk"}, {"pl", "pl"}, {"ar", "ar"}, {"zh-rCN", "zh-rcn"}};
         for (String[] language : languages) {
             RuntimeEnvironment.setQualifiers("+" + language[0]);
             Map<String, String> table = TranslationsForTests.of(language[1]);
@@ -217,7 +217,7 @@ public class SettingsL10nTest {
         RuntimeEnvironment.setQualifiers("+en");
         Map<String, String> english = SettingsNavigation.localizedSearchAliases();
         String[][] languages = {{"de", "de"}, {"es", "es"}, {"in-rID", "in"}, {"pt-rBR", "pt-rbr"}, {"ru", "ru"},
-                {"tr", "tr"}, {"uk", "uk"}, {"pl", "pl"}, {"ar", "ar"}};
+                {"tr", "tr"}, {"uk", "uk"}, {"pl", "pl"}, {"ar", "ar"}, {"zh-rCN", "zh-rcn"}};
         for (String[] language : languages) {
             RuntimeEnvironment.setQualifiers("+" + language[0]);
             Map<String, String> table = TranslationsForTests.of(language[1]);
@@ -370,7 +370,7 @@ public class SettingsL10nTest {
         String other = "%1$s. They were set when you patched, so Pause can't turn them off. To rule one out, "
                 + "patch again and leave out the patch in parentheses after it.";
         String[][] languages = {{"en", null}, {"de", "de"}, {"es", "es"}, {"in-rID", "in"}, {"pt-rBR", "pt-rbr"},
-                {"ru", "ru"}, {"tr", "tr"}, {"uk", "uk"}, {"pl", "pl"}, {"ar", "ar"}};
+                {"ru", "ru"}, {"tr", "tr"}, {"uk", "uk"}, {"pl", "pl"}, {"ar", "ar"}, {"zh-rCN", "zh-rcn"}};
         Map<PatchFamily, String> stand = new java.util.LinkedHashMap<>();
         stand.put(PatchFamily.HIDE_ADS, "Hide ads");
         stand.put(PatchFamily.HIDE_AI_PINS, "Hide AI-labeled pins");
@@ -432,7 +432,7 @@ public class SettingsL10nTest {
         for (PatchFamily family : PatchFamily.values()) {
             if (family.staysWhilePaused == null) continue;
             real++;
-            for (String language : new String[]{"en", "de", "es", "in-rID", "pt-rBR", "ru", "tr", "uk", "pl", "ar"}) {
+            for (String language : new String[]{"en", "de", "es", "in-rID", "pt-rBR", "ru", "tr", "uk", "pl", "ar", "zh-rCN"}) {
                 RuntimeEnvironment.setQualifiers("+" + language);
                 String shown = PatchFamily.staysWhilePausedSummary(EnumSet.of(family));
                 if (repeatsItsName(shown, family.patchName)) repeats.add(language + ": " + shown);
@@ -445,7 +445,7 @@ public class SettingsL10nTest {
         PatchFamily.staysWhilePausedForTests = Collections.singletonMap(PatchFamily.HIDE_ADS,
                 "the sponsored message cache cleared when you patched");
         try {
-            for (String language : new String[]{"en", "de", "es", "in-rID", "pt-rBR", "ru", "tr", "uk", "pl", "ar"}) {
+            for (String language : new String[]{"en", "de", "es", "in-rID", "pt-rBR", "ru", "tr", "uk", "pl", "ar", "zh-rCN"}) {
                 RuntimeEnvironment.setQualifiers("+" + language);
                 String shown = PatchFamily.staysWhilePausedSummary(EnumSet.of(PatchFamily.HIDE_ADS));
                 if (repeatsItsName(shown, PatchFamily.HIDE_ADS.patchName)) repeats.add(language + ": " + shown);
@@ -483,7 +483,8 @@ public class SettingsL10nTest {
             "Indonesia", "Polski", "Portugu" + (char) 0xEA + "s (Brasil)",
             new String(new char[] {0x0420, 0x0443, 0x0441, 0x0441, 0x043A, 0x0438, 0x0439}),
             "T" + (char) 0xFC + "rk" + (char) 0xE7 + "e",
-            new String(new char[] {0x0423, 0x043A, 0x0440, 0x0430, 0x0457, 0x043D, 0x0441, 0x044C, 0x043A, 0x0430}));
+            new String(new char[] {0x0423, 0x043A, 0x0440, 0x0430, 0x0457, 0x043D, 0x0441, 0x044C, 0x043A, 0x0430}),
+            "简体中文");
 
     private static Set<String> everythingShown() throws Exception {
         return everythingShown(Activity.class);
