@@ -211,7 +211,7 @@ public class SettingsScreenStatesTest {
     public void theMountErrorAndItsActionsStayReadableAtDoubleTextSizeInEveryShippedLanguage() {
         RuntimeEnvironment.setFontScale(2f);
         try {
-            for (String language : new String[]{"de-rDE", "es-rES", "in-rID", "pt-rBR", "ru-rRU", "tr-rTR", "uk-rUA", "pl-rPL", "ar"}) {
+            for (String language : new String[]{"de-rDE", "es-rES", "in-rID", "pt-rBR", "ru-rRU", "tr-rTR", "uk-rUA", "pl-rPL", "ar", "zh-rCN"}) {
                 RuntimeEnvironment.setQualifiers(language + "-w411dp-h891dp-notnight-xxhdpi");
                 RuntimeEnvironment.setFontScale(2f);
                 SettingsDialog.failNextMount = new IllegalStateException("mount failure");
